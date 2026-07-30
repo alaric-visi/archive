@@ -3,7 +3,7 @@ import { navigationData } from '../data/mockData';
 
 export const AboutPage: React.FC = () => {
   return (
-    <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[120px]">
+    <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[200px]">
       {/* 30% Left Side: Archive List */}
       <aside className="w-full md:w-[30%] flex flex-col">
         <div className="px-8 pb-2 pt-2 flex justify-between border-b border-primary/20 dark:border-outline-variant">
