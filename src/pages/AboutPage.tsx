@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { navigationData } from '../data/mockData';
 import { LocustAnimation } from '../components/LocustAnimation';
+import rawLocustHtml from '../data/locust.html?raw';
 
 export const AboutPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const [currentPage, setCurrentPage] = useState(1);
+  const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
   const itemsPerPage = 20;
   const totalPages = Math.ceil(navigationData.archiveProjects.length / itemsPerPage);
   
@@ -75,7 +77,28 @@ export const AboutPage: React.FC = () => {
       <section className="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
         {projectId === '01-makhno-studio-2021' ? (
           <div className="absolute inset-0 z-10">
-            <LocustAnimation />
+            <div className="absolute top-8 right-8 z-20">
+              <button 
+                onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
+                className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+              >
+                {viewMode === 'animation' ? 'View Code' : 'View Animation'}
+              </button>
+            </div>
+            {viewMode === 'animation' ? (
+              <LocustAnimation />
+            ) : (
+              <div className="w-full h-full pt-20 px-8 pb-8">
+                <div className="w-full h-full overflow-y-auto bg-white text-black p-4 font-label-mono text-[10px] border border-black/10 shadow-lg">
+                  {rawLocustHtml.split('\n').map((line, i) => (
+                    <div key={i} className="flex">
+                      <span className="w-8 shrink-0 text-black/40 select-none text-right pr-4">{i + 1}</span>
+                      <span className="whitespace-pre overflow-x-hidden">{line}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="max-w-4xl relative z-10">
