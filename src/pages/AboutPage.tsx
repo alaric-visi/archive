@@ -3,9 +3,9 @@ import { navigationData } from '../data/mockData';
 
 export const AboutPage: React.FC = () => {
   return (
-    <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[80px]">
+    <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[120px]">
       {/* 30% Left Side: Archive List */}
-      <aside className="w-full md:w-[30%] border-r border-primary/20 dark:border-outline-variant flex flex-col">
+      <aside className="w-full md:w-[30%] flex flex-col">
         <div className="px-8 pb-2 pt-2 flex justify-between border-b border-primary/20 dark:border-outline-variant">
           <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed">Number:</span>
           <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed w-[70%]">Project:</span>
