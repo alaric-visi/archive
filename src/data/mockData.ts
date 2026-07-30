@@ -1,7 +1,7 @@
 export const navigationData = {
   leftLinks: [
     { id: 'space', label: 'Space', url: '#', active: false },
-    { id: 'about', label: 'About', url: '#', active: true }
+    { id: 'about', label: 'About', url: '/about', active: true }
   ],
   themeOptions: {
     light: 'White / Pride',
