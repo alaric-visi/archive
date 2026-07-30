@@ -80,8 +80,8 @@ export const AboutPage: React.FC = () => {
       <section className="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
         {projectId === '01-threejs-critter-models-2026' ? (
           <div className="absolute inset-0 z-10">
-            <div className="absolute top-8 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
-              <h2 className="font-label-mono text-[10px] uppercase text-primary dark:text-on-primary pointer-events-auto">
+            <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
+              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
                 LOCUST
               </h2>
               <div className="flex gap-4 pointer-events-auto">
