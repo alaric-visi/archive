@@ -6,7 +6,7 @@ import rawLocustHtml from '../data/locust.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
-export const AboutPage: React.FC = () => {
+export const NotesPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const [currentPage, setCurrentPage] = useState(1);
   const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
@@ -35,7 +35,7 @@ export const AboutPage: React.FC = () => {
             return (
               <div key={idx} className="relative">
                 <Link 
-                  to={`/about/${slug}`}
+                  to={`/notes/${slug}`}
                   className={`flex justify-between items-center px-8 py-1.5 ${
                     isFourth ? '' : 'border-b border-primary/20 dark:border-outline-variant'
                   } hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-colors cursor-pointer group`}

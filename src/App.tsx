@@ -1,7 +1,8 @@
 import { Routes, Route } from 'react-router-dom'
 import { NavigationBar } from './components/NavigationBar'
 import { HomePage } from './pages/HomePage'
-import { AboutPage } from './pages/AboutPage'
+import { NotesPage } from './pages/NotesPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 function App() {
   return (
@@ -9,8 +10,9 @@ function App() {
       <NavigationBar />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/about/:projectId" element={<AboutPage />} />
+        <Route path="/notes" element={<NotesPage />} />
+        <Route path="/notes/:projectId" element={<NotesPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   )
