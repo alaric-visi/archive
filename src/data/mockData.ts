@@ -16,7 +16,7 @@ export const navigationData = {
     url: '#'
   },
   archiveProjects: [
-    { number: '01', title: 'Makhno Studio / 2021' },
+    { number: '01', title: 'ThreeJS: Critter Models 2026' },
     { number: '02', title: 'Design Education Series / 2023' },
     { number: '03', title: 'UKR Thirteenth Letter / 2023' },
     { number: '04', title: 'Studio SC / 2022' },
