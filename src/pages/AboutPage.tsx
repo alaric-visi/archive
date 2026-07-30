@@ -35,7 +35,7 @@ export const AboutPage: React.FC = () => {
       </aside>
 
       {/* 70% Right Side: Content */}
-      <section className="w-full md:w-[70%] flex flex-col p-12 md:p-24 justify-center">
+      <section className="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24">
         <div className="max-w-4xl">
           <h1 className="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
             OBYS EXPERIMENT SPACE IS AN EVOLVING ARCHIVE OF UNPUBLISHED WORKS
