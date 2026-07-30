@@ -1,7 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { navigationData } from '../data/mockData';
 
 export const AboutPage: React.FC = () => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
+  const totalPages = Math.ceil(navigationData.archiveProjects.length / itemsPerPage);
+  
+  const displayedProjects = navigationData.archiveProjects.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   return (
     <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden">
       {/* 30% Left Side: Archive List */}
@@ -11,7 +20,7 @@ export const AboutPage: React.FC = () => {
           <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed w-[70%]">Project:</span>
         </div>
         <div className="flex flex-col">
-          {navigationData.archiveProjects.map((project, idx) => {
+          {displayedProjects.map((project, idx) => {
             const isFourth = (idx + 1) % 4 === 0;
             return (
               <div key={idx} className="relative">
@@ -30,6 +39,28 @@ export const AboutPage: React.FC = () => {
             );
           })}
         </div>
+        
+        {/* Pagination Nav */}
+        <div className="flex justify-between items-center px-8 py-4 border-b border-primary/20 dark:border-outline-variant">
+          <button 
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+            className="font-label-mono text-[10px] uppercase hover:text-primary dark:hover:text-on-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            Prev
+          </button>
+          <span className="font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">
+            {String(currentPage).padStart(2, '0')} / {String(totalPages).padStart(2, '0')}
+          </span>
+          <button 
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+            className="font-label-mono text-[10px] uppercase hover:text-primary dark:hover:text-on-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            Next
+          </button>
+        </div>
+
         {/* Space Filler */}
         <div className="flex-grow"></div>
       </aside>
