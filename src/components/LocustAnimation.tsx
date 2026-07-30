@@ -37,7 +37,7 @@ export const LocustAnimation: React.FC = () => {
     const iriMats: THREE.MeshStandardMaterial[] = [];
     let hueShift = 0;
 
-    const cam = { dist: 9.5, yaw: 0.55, pitch: 0.26, targetYaw: 0.55, targetPitch: 0.26, targetDist: 9.5, autoYaw: 0 };
+    const cam = { dist: 5.0, yaw: 0.55, pitch: 0.26, targetYaw: 0.55, targetPitch: 0.26, targetDist: 5.0, autoYaw: 0 };
     
     const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     
