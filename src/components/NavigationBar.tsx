@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { navigationData } from '../data/mockData';
-import { LeftMenu } from './LeftMenu';
 
 export interface NavigationBarProps {
   className?: string;
@@ -9,7 +9,7 @@ export interface NavigationBarProps {
 export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) => {
   const [timeString, setTimeString] = useState('');
   const [isDark, setIsDark] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     const updateTime = () => {
@@ -46,29 +46,24 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
       {/* Left Section: Navigation Links & Toggle */}
       <div className="flex flex-col gap-1 md:flex-1">
         <div className="flex items-center gap-1 font-nav-link text-nav-link">
-          {navigationData.leftLinks.map((link, index) => (
-            <React.Fragment key={link.id}>
-              <a 
-                href={link.url} 
-                onClick={(e) => {
-                  if (link.id === 'about') {
-                    e.preventDefault();
-                    setIsMenuOpen(!isMenuOpen);
-                  }
-                }}
-                className={link.id === 'about' && isMenuOpen 
-                  ? "font-bold line-through text-primary dark:text-on-primary" 
-                  : link.active && !isMenuOpen
-                  ? "font-bold text-primary dark:text-on-primary"
-                  : "nav-hover text-secondary dark:text-secondary-fixed"}
-              >
-                {link.label}
-              </a>
-              {index < navigationData.leftLinks.length - 1 && (
-                <span className="text-secondary dark:text-secondary-fixed">,</span>
-              )}
-            </React.Fragment>
-          ))}
+          {navigationData.leftLinks.map((link, index) => {
+            const isActive = location.pathname === link.url;
+            return (
+              <React.Fragment key={link.id}>
+                <Link 
+                  to={link.url} 
+                  className={isActive 
+                    ? "font-bold line-through text-primary dark:text-on-primary" 
+                    : "nav-hover text-secondary dark:text-secondary-fixed"}
+                >
+                  {link.label}
+                </Link>
+                {index < navigationData.leftLinks.length - 1 && (
+                  <span className="text-secondary dark:text-secondary-fixed">,</span>
+                )}
+              </React.Fragment>
+            );
+          })}
         </div>
         <button 
           onClick={toggleTheme}
@@ -80,9 +75,9 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
 
       {/* Center Section: Brand Logo */}
       <div className="flex-shrink-0 md:flex-1 flex justify-center">
-        <a href={navigationData.brand.url} className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50">
+        <Link to={navigationData.brand.url} className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50">
           {navigationData.brand.name}
-        </a>
+        </Link>
       </div>
 
       {/* Right Section: Time & Contact */}
@@ -90,11 +85,10 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
         <div className="font-nav-link text-nav-link text-secondary dark:text-secondary-fixed tabular-nums">
           {timeString}
         </div>
-        <a href={navigationData.contact.url} className="font-nav-link text-nav-link nav-hover text-secondary dark:text-secondary-fixed">
+        <Link to={navigationData.contact.url} className="font-nav-link text-nav-link nav-hover text-secondary dark:text-secondary-fixed">
           {navigationData.contact.label}
-        </a>
+        </Link>
       </div>
-      <LeftMenu isOpen={isMenuOpen} />
     </nav>
   );
 };
