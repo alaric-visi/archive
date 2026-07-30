@@ -81,7 +81,7 @@ export const AboutPage: React.FC = () => {
         {projectId === '01-threejs-critter-models-2026' ? (
           <div className="absolute inset-0 z-10">
             <div className="absolute top-8 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
-              <h2 className="font-display text-[32px] md:text-[48px] leading-none uppercase text-primary dark:text-on-primary pointer-events-auto font-extrabold tracking-tighter">
+              <h2 className="font-label-mono text-[10px] uppercase text-primary dark:text-on-primary pointer-events-auto">
                 LOCUST
               </h2>
               <div className="flex gap-4 pointer-events-auto">
