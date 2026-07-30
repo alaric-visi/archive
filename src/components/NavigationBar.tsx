@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { navigationData } from '../data/mockData';
+import { LeftMenu } from './LeftMenu';
 
 export interface NavigationBarProps {
   className?: string;
@@ -8,6 +9,7 @@ export interface NavigationBarProps {
 export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) => {
   const [timeString, setTimeString] = useState('');
   const [isDark, setIsDark] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     const updateTime = () => {
@@ -48,8 +50,16 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
             <React.Fragment key={link.id}>
               <a 
                 href={link.url} 
-                className={link.active 
+                onClick={(e) => {
+                  if (link.id === 'about') {
+                    e.preventDefault();
+                    setIsMenuOpen(!isMenuOpen);
+                  }
+                }}
+                className={link.id === 'about' && isMenuOpen 
                   ? "font-bold line-through text-primary dark:text-on-primary" 
+                  : link.active && !isMenuOpen
+                  ? "font-bold text-primary dark:text-on-primary"
                   : "nav-hover text-secondary dark:text-secondary-fixed"}
               >
                 {link.label}
@@ -70,7 +80,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
 
       {/* Center Section: Brand Logo */}
       <div className="flex-shrink-0 md:flex-1 flex justify-center">
-        <a href={navigationData.brand.url} className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold">
+        <a href={navigationData.brand.url} className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50">
           {navigationData.brand.name}
         </a>
       </div>
@@ -84,6 +94,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
           {navigationData.contact.label}
         </a>
       </div>
+      <LeftMenu isOpen={isMenuOpen} />
     </nav>
   );
 };
