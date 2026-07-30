@@ -80,13 +80,26 @@ export const AboutPage: React.FC = () => {
       <section className="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
         {projectId === '01-threejs-critter-models-2026' ? (
           <div className="absolute inset-0 z-10">
-            <div className="absolute top-8 right-8 z-20">
-              <button 
-                onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
-                className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
-              >
-                {viewMode === 'animation' ? 'View Code' : 'View Animation'}
-              </button>
+            <div className="absolute top-8 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
+              <h2 className="font-display text-[32px] md:text-[48px] leading-none uppercase text-primary dark:text-on-primary pointer-events-auto font-extrabold tracking-tighter">
+                LOCUST
+              </h2>
+              <div className="flex gap-4 pointer-events-auto">
+                {viewMode === 'code' && (
+                  <button 
+                    onClick={() => navigator.clipboard.writeText(rawLocustHtml)}
+                    className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+                  >
+                    Copy
+                  </button>
+                )}
+                <button 
+                  onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
+                  className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+                >
+                  {viewMode === 'animation' ? 'View Code' : 'View Animation'}
+                </button>
+              </div>
             </div>
             {viewMode === 'animation' ? (
               <LocustAnimation />
