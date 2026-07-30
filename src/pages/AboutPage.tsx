@@ -3,7 +3,7 @@ import { navigationData } from '../data/mockData';
 
 export const AboutPage: React.FC = () => {
   return (
-    <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px]">
+    <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden">
       {/* 30% Left Side: Archive List */}
       <aside className="w-full md:w-[30%] flex flex-col">
         <div className="px-8 pb-2 pt-2 flex justify-between border-b border-primary/20 dark:border-outline-variant">
@@ -11,27 +11,27 @@ export const AboutPage: React.FC = () => {
           <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed w-[70%]">Project:</span>
         </div>
         <div className="flex flex-col">
-          {navigationData.archiveProjects.map((project, idx) => (
-            <div 
-              key={idx}
-              className="flex justify-between items-center px-8 py-1.5 border-b border-primary/20 dark:border-outline-variant hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-colors cursor-pointer group"
-            >
-              <span className="font-label-mono text-[10px]">{project.number}</span>
-              <span className="font-label-mono text-[10px] w-[70%] group-hover:translate-x-1 transition-transform">{project.title}</span>
-            </div>
-          ))}
+          {navigationData.archiveProjects.map((project, idx) => {
+            const isFourth = (idx + 1) % 4 === 0;
+            return (
+              <div key={idx} className="relative">
+                <div 
+                  className={`flex justify-between items-center px-8 py-1.5 ${
+                    isFourth ? '' : 'border-b border-primary/20 dark:border-outline-variant'
+                  } hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-colors cursor-pointer group`}
+                >
+                  <span className="font-label-mono text-[10px]">{project.number}</span>
+                  <span className="font-label-mono text-[10px] w-[70%] group-hover:translate-x-1 transition-transform">{project.title}</span>
+                </div>
+                {isFourth && (
+                  <div className="absolute left-0 bottom-0 w-screen h-[1px] bg-primary/20 dark:bg-outline-variant pointer-events-none z-0" />
+                )}
+              </div>
+            );
+          })}
         </div>
         {/* Space Filler */}
         <div className="flex-grow"></div>
-        <div className="p-8">
-          <div className="w-full h-64 relative border border-primary/20 overflow-hidden grayscale hover:grayscale-0 transition-all duration-500">
-            <img 
-              alt="A high-contrast, black and white architectural photograph" 
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhgeE6d0ZX5CHAyYs-XO_AaLx3CmaxyNXVAqzksjDT29_b2znDc1xW67iBjWkhwxRwmuiQP7Wqgt68pkaTpGluQQlkAK6W9nP25DBWxdp200oNLo1sw6FI71v1xpCmUf5uEMupoV48yBMzuiPykrS3ZQ4SRCcRNyAEid5VzwivCQYnt1k5455SqaHYUAKJ7CZysd3xQg102GaLFVOdFUU4HpN_6nJmV2QjkaozrvHMAA1LKTkZkbJ5irPr6fC7Y9Vh9nXgyFdyvC6C"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
       </aside>
 
       {/* 70% Right Side: Content */}
