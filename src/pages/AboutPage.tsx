@@ -6,18 +6,18 @@ export const AboutPage: React.FC = () => {
     <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[80px]">
       {/* 30% Left Side: Archive List */}
       <aside className="w-full md:w-[30%] border-r border-primary/20 dark:border-outline-variant flex flex-col">
-        <div className="px-8 pb-4 pt-4 flex justify-between border-b border-primary/20 dark:border-outline-variant">
-          <span className="font-label-mono text-label-mono uppercase text-secondary dark:text-secondary-fixed">Number:</span>
-          <span className="font-label-mono text-label-mono uppercase text-secondary dark:text-secondary-fixed w-[70%]">Project:</span>
+        <div className="px-8 pb-2 pt-2 flex justify-between border-b border-primary/20 dark:border-outline-variant">
+          <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed">Number:</span>
+          <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed w-[70%]">Project:</span>
         </div>
         <div className="flex flex-col">
           {navigationData.archiveProjects.map((project, idx) => (
             <div 
               key={idx}
-              className="flex justify-between items-center px-8 py-4 border-b border-primary/20 dark:border-outline-variant hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-colors cursor-pointer group"
+              className="flex justify-between items-center px-8 py-1.5 border-b border-primary/20 dark:border-outline-variant hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-colors cursor-pointer group"
             >
-              <span className="font-label-mono text-label-mono">{project.number}</span>
-              <span className="font-label-mono text-label-mono w-[70%] group-hover:translate-x-1 transition-transform">{project.title}</span>
+              <span className="font-label-mono text-[10px]">{project.number}</span>
+              <span className="font-label-mono text-[10px] w-[70%] group-hover:translate-x-1 transition-transform">{project.title}</span>
             </div>
           ))}
         </div>
