@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { navigationData } from '../data/mockData';
 import { LocustAnimation } from '../components/LocustAnimation';
 import rawLocustHtml from '../data/locust.html?raw';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 export const AboutPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -88,14 +90,28 @@ export const AboutPage: React.FC = () => {
             {viewMode === 'animation' ? (
               <LocustAnimation />
             ) : (
-              <div className="w-full h-full pt-20 px-8 pb-8">
-                <div className="w-full h-full overflow-y-auto bg-white text-black p-4 font-label-mono text-[10px] border border-black/10 shadow-lg">
-                  {rawLocustHtml.split('\n').map((line, i) => (
-                    <div key={i} className="flex">
-                      <span className="w-8 shrink-0 text-black/40 select-none text-right pr-4">{i + 1}</span>
-                      <span className="whitespace-pre overflow-x-hidden">{line}</span>
-                    </div>
-                  ))}
+              <div className="w-full h-full pt-20 px-8 pb-8 relative z-10">
+                <div className="w-full h-full overflow-y-auto font-label-mono text-[10px]">
+                  <SyntaxHighlighter
+                    language="html"
+                    style={vscDarkPlus}
+                    showLineNumbers={true}
+                    customStyle={{
+                      backgroundColor: 'transparent',
+                      background: 'transparent',
+                      padding: '1rem',
+                      margin: 0,
+                      border: 'none',
+                      boxShadow: 'none',
+                    }}
+                    codeTagProps={{
+                      style: {
+                        fontFamily: 'inherit',
+                      }
+                    }}
+                  >
+                    {rawLocustHtml}
+                  </SyntaxHighlighter>
                 </div>
               </div>
             )}
