@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { navigationData } from '../data/mockData';
+import { LocustAnimation } from '../components/LocustAnimation';
 
 export const AboutPage: React.FC = () => {
+  const { projectId } = useParams<{ projectId: string }>();
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
   const totalPages = Math.ceil(navigationData.archiveProjects.length / itemsPerPage);
@@ -22,16 +25,19 @@ export const AboutPage: React.FC = () => {
         <div className="flex flex-col">
           {displayedProjects.map((project, idx) => {
             const isFourth = (idx + 1) % 4 === 0;
+            const slug = `${project.number}-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+            
             return (
               <div key={idx} className="relative">
-                <div 
+                <Link 
+                  to={`/about/${slug}`}
                   className={`flex justify-between items-center px-8 py-1.5 ${
                     isFourth ? '' : 'border-b border-primary/20 dark:border-outline-variant'
                   } hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-colors cursor-pointer group`}
                 >
                   <span className="font-label-mono text-[10px]">{project.number}</span>
                   <span className="font-label-mono text-[10px] w-[70%] group-hover:translate-x-1 transition-transform">{project.title}</span>
-                </div>
+                </Link>
                 {isFourth && (
                   <div className="absolute left-0 bottom-0 w-screen h-[1px] bg-primary/20 dark:bg-outline-variant pointer-events-none z-0" />
                 )}
@@ -66,32 +72,38 @@ export const AboutPage: React.FC = () => {
       </aside>
 
       {/* 70% Right Side: Content */}
-      <section className="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24">
-        <div className="max-w-4xl">
-          <h1 className="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            OBYS EXPERIMENT SPACE IS AN EVOLVING ARCHIVE OF UNPUBLISHED WORKS
-          </h1>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16">
-            <div>
-              <p className="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-                Experiment Space is a digital playground where we document our creative process, internal explorations, and unfinished masterpieces. It is a living archive of what could have been and what is yet to come.
-              </p>
-              <div className="mt-12">
-                <button className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
-                  View Archive
-                </button>
+      <section className="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
+        {projectId === '01-makhno-studio-2021' ? (
+          <div className="absolute inset-0 z-10">
+            <LocustAnimation />
+          </div>
+        ) : (
+          <div className="max-w-4xl relative z-10">
+            <h1 className="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+              OBYS EXPERIMENT SPACE IS AN EVOLVING ARCHIVE OF UNPUBLISHED WORKS
+            </h1>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16">
+              <div>
+                <p className="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+                  Experiment Space is a digital playground where we document our creative process, internal explorations, and unfinished masterpieces. It is a living archive of what could have been and what is yet to come.
+                </p>
+                <div className="mt-12">
+                  <button className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
+                    View Archive
+                  </button>
+                </div>
+              </div>
+              <div className="border-l border-primary/20 dark:border-outline-variant pl-8 flex flex-col justify-end">
+                <span className="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed mb-4">EST. 2024 / UKRAINE</span>
+                <p className="font-label-mono text-label-mono uppercase leading-tight text-primary dark:text-on-primary">
+                  Pushing the boundaries of digital experience through uncompromising structural design and rhythmic typography.
+                </p>
               </div>
             </div>
-            <div className="border-l border-primary/20 dark:border-outline-variant pl-8 flex flex-col justify-end">
-              <span className="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed mb-4">EST. 2024 / UKRAINE</span>
-              <p className="font-label-mono text-label-mono uppercase leading-tight text-primary dark:text-on-primary">
-                Pushing the boundaries of digital experience through uncompromising structural design and rhythmic typography.
-              </p>
-            </div>
           </div>
-        </div>
+        )}
         {/* Atmospheric element */}
-        <div className="mt-32 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
+        <div className={`mt-32 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible ${projectId ? 'hidden' : ''}`}>
           <div className="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">SCANNING_ARCHIVE_002.4</div>
         </div>
       </section>
