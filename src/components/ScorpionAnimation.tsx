@@ -51,12 +51,12 @@ export const ScorpionAnimation: React.FC = () => {
       nextSnap = 2.5;
 
     const cam = {
-      dist: 8,
+      dist: 6,
       yaw: 0.6,
       pitch: 0.34,
       targetYaw: 0.6,
       targetPitch: 0.34,
-      targetDist: 8,
+      targetDist: 6,
       autoYaw: 0,
     };
 
@@ -620,7 +620,7 @@ export const ScorpionAnimation: React.FC = () => {
       });
 
       g.scale.setScalar(1.05);
-      g.position.y = 0.0;
+      g.position.y = 0.3;
       return g;
     }
 
@@ -736,7 +736,7 @@ export const ScorpionAnimation: React.FC = () => {
       // body attitude: low scuttle, rearing up slightly during a strike
       const busy = Math.min(1, gaitSpeed / 2);
       scorpion.position.y =
-        0.0 + Math.sin(walk * 2) * 0.03 * busy + strikeEase * 0.1;
+        0.3 + Math.sin(walk * 2) * 0.03 * busy + strikeEase * 0.1;
       scorpion.position.x = Math.sin(walk) * 0.02 * busy;
       scorpion.rotation.z = Math.sin(walk * 2) * 0.015 * busy;
       scorpion.rotation.x = Math.sin(t * 0.9) * 0.015 - strikeEase * 0.08;
