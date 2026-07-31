@@ -7,6 +7,8 @@ import { ButterflyAnimation } from '../components/ButterflyAnimation';
 import rawButterflyHtml from '../data/butterfly.html?raw';
 import { CockroachAnimation } from '../components/CockroachAnimation';
 import rawCockroachHtml from '../data/cockroach.html?raw';
+import { SpiderAnimation } from '../components/SpiderAnimation';
+import rawSpiderHtml from '../data/spider.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -238,6 +240,58 @@ export const NotesPage: React.FC = () => {
               </div>
             )}
           </div>
+        ) : projectId === 'threejs-critters' && subId === 'spider' ? (
+          <div className="absolute inset-0 z-10">
+            <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
+              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
+                SPIDER
+              </h2>
+              <div className="flex gap-4 pointer-events-auto">
+                {viewMode === 'code' && (
+                  <button 
+                    onClick={() => navigator.clipboard.writeText(rawSpiderHtml)}
+                    className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+                  >
+                    Copy
+                  </button>
+                )}
+                <button 
+                  onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
+                  className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+                >
+                  {viewMode === 'animation' ? 'View Code' : 'View Animation'}
+                </button>
+              </div>
+            </div>
+            {viewMode === 'animation' ? (
+              <SpiderAnimation />
+            ) : (
+              <div className="w-full h-full pt-20 px-8 pb-8 relative z-10">
+                <div className="w-full h-full overflow-y-auto font-label-mono text-[10px]">
+                  <SyntaxHighlighter
+                    language="html"
+                    style={vscDarkPlus}
+                    showLineNumbers={true}
+                    customStyle={{
+                      backgroundColor: 'transparent',
+                      background: 'transparent',
+                      padding: '1rem',
+                      margin: 0,
+                      border: 'none',
+                      boxShadow: 'none',
+                    }}
+                    codeTagProps={{
+                      style: {
+                        fontFamily: 'inherit',
+                      }
+                    }}
+                  >
+                    {rawSpiderHtml}
+                  </SyntaxHighlighter>
+                </div>
+              </div>
+            )}
+          </div>
         ) : projectId === 'threejs-critters' ? (
           <div className="max-w-4xl relative z-10">
             <h1 className="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
@@ -246,7 +300,7 @@ export const NotesPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16">
               <div>
                 <p className="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-                  Interactive 3D model explorations and procedural animation using Three.js. This experiment features detailed locust, butterfly, and cockroach models with dynamic camera controls.
+                  Interactive 3D model explorations and procedural animation using Three.js. This experiment features detailed locust, butterfly, cockroach, and spider models with dynamic camera controls.
                 </p>
                 <div className="mt-12 flex flex-wrap gap-4">
                   <Link to="/notes/threejs-critters/locust" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
@@ -257,6 +311,9 @@ export const NotesPage: React.FC = () => {
                   </Link>
                   <Link to="/notes/threejs-critters/cockroach" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
                     COCKROACH
+                  </Link>
+                  <Link to="/notes/threejs-critters/spider" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
+                    SPIDER
                   </Link>
                 </div>
               </div>
