@@ -12,6 +12,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/notes" element={<NotesPage />} />
         <Route path="/notes/:projectId" element={<NotesPage />} />
+        <Route path="/notes/:projectId/:subId" element={<NotesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
