@@ -43,12 +43,12 @@ export const TreehopperAnimation: React.FC = () => {
     const GOLD = Math.PI * (3 - Math.sqrt(5));
 
     const cam = {
-      dist: 8.6,
+      dist: 4.5,
       yaw: 0.75,
       pitch: 0.12,
       targetYaw: 0.75,
       targetPitch: 0.12,
-      targetDist: 8.6,
+      targetDist: 4.5,
       autoYaw: 0,
     };
 
