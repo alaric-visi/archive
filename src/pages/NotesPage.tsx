@@ -30,7 +30,7 @@ export const NotesPage: React.FC = () => {
         <div className="flex flex-col">
           {displayedProjects.map((project, idx) => {
             const isFourth = (idx + 1) % 4 === 0;
-            const slug = `${project.number}-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+            const slug = 'slug' in project ? project.slug : `${project.number}-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
             
             return (
               <div key={idx} className="relative">
@@ -78,7 +78,7 @@ export const NotesPage: React.FC = () => {
 
       {/* 70% Right Side: Content */}
       <section className="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
-        {projectId === '01-threejs-critter-models-2026' ? (
+        {projectId === 'threejs-critters' ? (
           <div className="absolute inset-0 z-10">
             <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
               <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
