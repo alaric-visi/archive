@@ -75,7 +75,7 @@ export const SpiderAnimation: React.FC = () => {
         Math.sin(p) * cam.dist + 0.4,
         Math.cos(total) * Math.cos(p) * cam.dist,
       );
-      camera.lookAt(0, 0.1, -0.2);
+      camera.lookAt(0, -0.1, -0.2);
     }
 
     function chitin(color: any, opts: any = {}) {
@@ -554,7 +554,8 @@ export const SpiderAnimation: React.FC = () => {
         );
       });
 
-      g.scale.setScalar(1.1);
+      g.scale.setScalar(1.35);
+      g.position.y = 0.2;
       return g;
     }
 
@@ -647,7 +648,7 @@ export const SpiderAnimation: React.FC = () => {
       }
 
       const busy = Math.min(1, gaitSpeed / 2);
-      spider.position.y = Math.sin(walk * 2) * 0.035 * busy - 0.05;
+      spider.position.y = 0.2 + Math.sin(walk * 2) * 0.035 * busy - 0.05;
       spider.position.x = Math.sin(walk) * 0.02 * busy;
       spider.rotation.z = Math.sin(walk * 2) * 0.018 * busy;
       spider.rotation.x = Math.sin(t * 0.9) * 0.02;

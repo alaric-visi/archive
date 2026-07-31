@@ -81,10 +81,10 @@ export const ScorpionAnimation: React.FC = () => {
       const p = Math.max(-1.35, Math.min(1.35, cam.pitch));
       camera.position.set(
         Math.sin(total) * Math.cos(p) * cam.dist,
-        Math.sin(p) * cam.dist + 0.4,
+        Math.sin(p) * cam.dist + 0.6,
         Math.cos(total) * Math.cos(p) * cam.dist,
       );
-      camera.lookAt(0, 0.35, -0.2);
+      camera.lookAt(0, 0.0, -0.2);
     }
 
     function chitin(color: any, opts: any = {}) {
@@ -620,7 +620,7 @@ export const ScorpionAnimation: React.FC = () => {
       });
 
       g.scale.setScalar(1.05);
-      g.position.y = 0.3;
+      g.position.y = 0.5;
       return g;
     }
 
@@ -736,7 +736,7 @@ export const ScorpionAnimation: React.FC = () => {
       // body attitude: low scuttle, rearing up slightly during a strike
       const busy = Math.min(1, gaitSpeed / 2);
       scorpion.position.y =
-        0.3 + Math.sin(walk * 2) * 0.03 * busy + strikeEase * 0.1;
+        0.5 + Math.sin(walk * 2) * 0.03 * busy + strikeEase * 0.1;
       scorpion.position.x = Math.sin(walk) * 0.02 * busy;
       scorpion.rotation.z = Math.sin(walk * 2) * 0.015 * busy;
       scorpion.rotation.x = Math.sin(t * 0.9) * 0.015 - strikeEase * 0.08;
