@@ -733,15 +733,12 @@ export const DragonAnimation: React.FC = () => {
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      className={`w-full h-full min-h-[600px] relative`}
-    >
-      <canvas
-        ref={canvasRef}
-        className="w-full h-full cursor-grab active:cursor-grabbing absolute inset-0 z-20"
-        style={{ touchAction: "none" }}
+    <div ref={containerRef} className="fixed inset-0 pointer-events-none z-0">
+      <canvas 
+        ref={canvasRef} 
+        className="w-full h-full pointer-events-none block" 
       />
+      <div className="absolute top-0 right-0 w-full md:w-[70%] h-full z-20 cursor-grab active:cursor-grabbing pointer-events-auto" style={{ touchAction: 'none' }} />
     </div>
   );
 };
