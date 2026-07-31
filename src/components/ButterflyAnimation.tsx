@@ -43,12 +43,12 @@ export const ButterflyAnimation: React.FC = () => {
     let hueShift = 0;
 
     const cam = {
-      dist: 9,
+      dist: 6,
       yaw: 0.5,
       pitch: 0.3,
       targetYaw: 0.5,
       targetPitch: 0.3,
-      targetDist: 9,
+      targetDist: 6,
       autoYaw: 0,
     };
 
