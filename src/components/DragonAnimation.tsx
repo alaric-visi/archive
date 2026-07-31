@@ -5,7 +5,6 @@ import * as THREE from "three";
 export const DragonAnimation: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [scopeOn, setScopeOn] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current || !canvasRef.current) return;
@@ -531,7 +530,7 @@ export const DragonAnimation: React.FC = () => {
       tailFin.add(fin);
       nodeGroups[NODES - 3].add(tailFin);
 
-      g.scale.setScalar(0.62);
+      g.scale.setScalar(0.31);
       return g;
     }
 
@@ -731,51 +730,13 @@ export const DragonAnimation: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className={`w-full h-full min-h-[600px] relative ${scopeOn ? "scope-on" : ""}`}
+      className={`w-full h-full min-h-[600px] relative`}
     >
-      <style>{`
-        .retroscope-btn {
-          position: absolute; z-index: 6; left: 50%; bottom: 22px; transform: translateX(-50%);
-          font: 600 12px/1 ui-monospace, monospace; letter-spacing: .28em; text-transform: uppercase;
-          color: #9fb6cc; background: rgba(10,14,20,.55); border: 1px solid rgba(150,180,205,.35);
-          padding: 12px 22px; border-radius: 40px; cursor: pointer; backdrop-filter: blur(6px);
-          transition: all .25s ease; user-select: none;
-        }
-        .retroscope-btn:hover { border-color: rgba(150,180,205,.7); color: #dff; }
-        .scope-on .retroscope-btn {
-          color: #032; background: rgba(30,255,130,.9); border-color: #a9ffbf;
-          box-shadow: 0 0 18px rgba(40,255,130,.7), 0 0 46px rgba(40,255,130,.35);
-        }
-        .scope-on canvas {
-          filter: grayscale(1) sepia(1) hue-rotate(80deg) saturate(5) brightness(1.15) contrast(1.2);
-        }
-        .scope-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; display: none; }
-        .scope-on .scope-layer { display: block; }
-        .scope-layer > div { position: absolute; inset: 0; }
-        .scope-layer .glow { background: radial-gradient(circle at 50% 46%, rgba(30,255,130,.08), rgba(0,0,0,0) 62%); animation: nvflick 3.6s steps(24) infinite; }
-        .scope-layer .scan { background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,25,8,.45) 2px 3px); animation: nvscan 7s linear infinite; }
-        .scope-layer .vig { box-shadow: inset 0 0 200px 50px rgba(0,0,0,.8); }
-        .scope-layer .mask { background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 54%, rgba(0,0,0,.5) 72%, rgba(0,0,0,.94) 100%); }
-        @keyframes nvscan { from { background-position: 0 0; } to { background-position: 0 240px; } }
-        @keyframes nvflick { 0%,100% { opacity: .55; } 40% { opacity: .9; } 62% { opacity: .4; } 80% { opacity: .75; } }
-      `}</style>
       <canvas
         ref={canvasRef}
         className="w-full h-full cursor-grab active:cursor-grabbing absolute inset-0 z-20"
         style={{ touchAction: "none" }}
       />
-      <div className="scope-layer">
-        <div className="glow"></div>
-        <div className="scan"></div>
-        <div className="vig"></div>
-        <div className="mask"></div>
-      </div>
-      <button
-        className="retroscope-btn pointer-events-auto"
-        onClick={() => setScopeOn(!scopeOn)}
-      >
-        retroscope
-      </button>
     </div>
   );
 };
