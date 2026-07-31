@@ -63,6 +63,11 @@ export const ButterflyAnimation: React.FC = () => {
       if (camera) {
         camera.aspect = w / h;
         camera.fov = w < 480 ? 58 : w < 768 ? 52 : 46;
+        if (w >= 768) {
+          camera.setViewOffset(w, h, -w * 0.15, 0, w, h);
+        } else {
+          camera.clearViewOffset();
+        }
         camera.updateProjectionMatrix();
       }
     }
@@ -722,7 +727,7 @@ export const ButterflyAnimation: React.FC = () => {
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+      container.setPointerCapture(e.pointerId);
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!dragging) return;
@@ -755,25 +760,25 @@ export const ButterflyAnimation: React.FC = () => {
     const onTouchEnd = () => (pinchD = 0);
 
     function addPointerControls() {
-      canvas.addEventListener("pointerdown", onPointerDown);
-      canvas.addEventListener("pointermove", onPointerMove);
-      canvas.addEventListener("pointerup", onPointerStop);
-      canvas.addEventListener("pointercancel", onPointerStop);
-      canvas.addEventListener("pointerleave", onPointerStop);
-      canvas.addEventListener("wheel", onWheel, { passive: false });
-      canvas.addEventListener("touchmove", onTouchMove, { passive: true });
-      canvas.addEventListener("touchend", onTouchEnd);
+      container.addEventListener("pointerdown", onPointerDown);
+      container.addEventListener("pointermove", onPointerMove);
+      container.addEventListener("pointerup", onPointerStop);
+      container.addEventListener("pointercancel", onPointerStop);
+      container.addEventListener("pointerleave", onPointerStop);
+      container.addEventListener("wheel", onWheel, { passive: false });
+      container.addEventListener("touchmove", onTouchMove, { passive: true });
+      container.addEventListener("touchend", onTouchEnd);
     }
 
     function removePointerControls() {
-      canvas.removeEventListener("pointerdown", onPointerDown);
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("pointerup", onPointerStop);
-      canvas.removeEventListener("pointercancel", onPointerStop);
-      canvas.removeEventListener("pointerleave", onPointerStop);
-      canvas.removeEventListener("wheel", onWheel);
-      canvas.removeEventListener("touchmove", onTouchMove);
-      canvas.removeEventListener("touchend", onTouchEnd);
+      container.removeEventListener("pointerdown", onPointerDown);
+      container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointerup", onPointerStop);
+      container.removeEventListener("pointercancel", onPointerStop);
+      container.removeEventListener("pointerleave", onPointerStop);
+      container.removeEventListener("wheel", onWheel);
+      container.removeEventListener("touchmove", onTouchMove);
+      container.removeEventListener("touchend", onTouchEnd);
     }
 
     window.addEventListener("resize", updateSize);
@@ -801,13 +806,13 @@ export const ButterflyAnimation: React.FC = () => {
     };
   }, []);
 
-  return (
-    <div ref={containerRef} className="w-full h-full min-h-[600px] relative">
-      <canvas
-        ref={canvasRef}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
-        style={{ touchAction: "none" }}
+    return (
+    <div ref={containerRef} className="fixed inset-0 pointer-events-none z-0">
+      <canvas 
+        ref={canvasRef} 
+        className="w-full h-full pointer-events-none block" 
       />
+      <div className="absolute top-0 right-0 w-full md:w-[70%] h-full z-20 cursor-grab active:cursor-grabbing pointer-events-auto" style={{ touchAction: 'none' }} />
     </div>
   );
 };

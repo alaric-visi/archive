@@ -69,6 +69,11 @@ export const DragonAnimation: React.FC = () => {
       if (camera) {
         camera.aspect = w / h;
         camera.fov = w < 480 ? 58 : w < 768 ? 52 : 46;
+        if (w >= 768) {
+          camera.setViewOffset(w, h, -w * 0.15, 0, w, h);
+        } else {
+          camera.clearViewOffset();
+        }
         camera.updateProjectionMatrix();
       }
     }
@@ -530,7 +535,7 @@ export const DragonAnimation: React.FC = () => {
       tailFin.add(fin);
       nodeGroups[NODES - 3].add(tailFin);
 
-      g.scale.setScalar(0.31);
+      g.scale.setScalar(0.45);
       return g;
     }
 
@@ -648,7 +653,7 @@ export const DragonAnimation: React.FC = () => {
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+      container.setPointerCapture(e.pointerId);
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!dragging) return;
@@ -681,25 +686,25 @@ export const DragonAnimation: React.FC = () => {
     const onTouchEnd = () => (pinchD = 0);
 
     function addPointerControls() {
-      canvas.addEventListener("pointerdown", onPointerDown);
-      canvas.addEventListener("pointermove", onPointerMove);
-      canvas.addEventListener("pointerup", onPointerStop);
-      canvas.addEventListener("pointercancel", onPointerStop);
-      canvas.addEventListener("pointerleave", onPointerStop);
-      canvas.addEventListener("wheel", onWheel, { passive: false });
-      canvas.addEventListener("touchmove", onTouchMove, { passive: true });
-      canvas.addEventListener("touchend", onTouchEnd);
+      container.addEventListener("pointerdown", onPointerDown);
+      container.addEventListener("pointermove", onPointerMove);
+      container.addEventListener("pointerup", onPointerStop);
+      container.addEventListener("pointercancel", onPointerStop);
+      container.addEventListener("pointerleave", onPointerStop);
+      container.addEventListener("wheel", onWheel, { passive: false });
+      container.addEventListener("touchmove", onTouchMove, { passive: true });
+      container.addEventListener("touchend", onTouchEnd);
     }
 
     function removePointerControls() {
-      canvas.removeEventListener("pointerdown", onPointerDown);
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("pointerup", onPointerStop);
-      canvas.removeEventListener("pointercancel", onPointerStop);
-      canvas.removeEventListener("pointerleave", onPointerStop);
-      canvas.removeEventListener("wheel", onWheel);
-      canvas.removeEventListener("touchmove", onTouchMove);
-      canvas.removeEventListener("touchend", onTouchEnd);
+      container.removeEventListener("pointerdown", onPointerDown);
+      container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointerup", onPointerStop);
+      container.removeEventListener("pointercancel", onPointerStop);
+      container.removeEventListener("pointerleave", onPointerStop);
+      container.removeEventListener("wheel", onWheel);
+      container.removeEventListener("touchmove", onTouchMove);
+      container.removeEventListener("touchend", onTouchEnd);
     }
 
     window.addEventListener("resize", updateSize);
