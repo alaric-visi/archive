@@ -42,12 +42,12 @@ export const SpiderAnimation: React.FC = () => {
     let hueShift = 0;
 
     const cam = {
-      dist: 9.5,
+      dist: 7.5,
       yaw: 0.5,
       pitch: 0.36,
       targetYaw: 0.5,
       targetPitch: 0.36,
-      targetDist: 9.5,
+      targetDist: 7.5,
       autoYaw: 0,
     };
 

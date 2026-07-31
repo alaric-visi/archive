@@ -39,10 +39,10 @@ function updateSize(){
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 }
 
-const cam = { dist: 9.5, yaw: 0.5, pitch: 0.36, targetYaw: 0.5, targetPitch: 0.36, targetDist: 9.5, autoYaw: 0 };
+const cam = { dist: 7.5, yaw: 0.5, pitch: 0.36, targetYaw: 0.5, targetPitch: 0.36, targetDist: 7.5, autoYaw: 0 };
 function updateCamera(){
   const w = innerWidth;
-  if (w < 480) cam.targetDist = Math.min(Math.max(cam.targetDist, 9.5), 14);
+  if (w < 480) cam.targetDist = Math.min(Math.max(cam.targetDist, 7.5), 14);
   camera.fov = w < 480 ? 58 : w < 768 ? 52 : 46;
   camera.updateProjectionMatrix();
 }
