@@ -3,6 +3,7 @@ import Layout from '../../../layouts/Layout.astro';
 import { ArchiveSidebar } from '../../../components/ArchiveSidebar';
 import { CritterViewer } from '../../../components/CritterViewer';
 import { VantaViewer } from '../../../components/VantaViewer';
+import { CathedralViewer } from '../../../components/CathedralViewer';
 
 import rawLocustHtml from '../../../data/locust.html?raw';
 import rawButterflyHtml from '../../../data/butterfly.html?raw';
@@ -23,6 +24,7 @@ import rawDotsHtml from '../../../data/vantajs-dots.html?raw';
 import rawBirdsHtml from '../../../data/vantajs-birds.html?raw';
 import rawTrunkHtml from '../../../data/vantajs-trunk.html?raw';
 import rawTopologyHtml from '../../../data/vantajs-topology.html?raw';
+import rawLatticeHtml from '../../../data/cathedral-lattice.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -49,6 +51,10 @@ const vantaCodeRegistry: Record<string, string> = {
   topology: rawTopologyHtml,
 };
 
+const cathedralCodeRegistry: Record<string, string> = {
+  lattice: rawLatticeHtml,
+};
+
 export function getStaticPaths() {
   const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper'];
   const critterPaths = critters.map((critter) => ({
@@ -68,35 +74,47 @@ export function getStaticPaths() {
     props: { type: 'vanta', item: shader }
   }));
 
-  return [...critterPaths, ...vantaPaths];
+  const cathedrals = ['lattice'];
+  const cathedralPaths = cathedrals.map((item) => ({
+    params: {
+      projectId: 'cathedrals',
+      subId: item,
+    },
+    props: { type: 'cathedral', item }
+  }));
+
+  return [...critterPaths, ...vantaPaths, ...cathedralPaths];
 }
 
 const { projectId, subId } = Astro.params;
-const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta'; item: string };
-const code = type === 'vanta' ? (vantaCodeRegistry[item] || '') : (critterCodeRegistry[item] || '');
-const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
-const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
+const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral'; item: string };
+const code = type === 'vanta' ? (vantaCodeRegistry[item] || '') : type === 'cathedral' ? (cathedralCodeRegistry[item] || '') : (critterCodeRegistry[item] || '');
+const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
+const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
+const isDarkShaderPage = type === 'vanta' || type === 'cathedral';
 ---
 
 <Layout 
   title={titleText} 
   description={descText}
 >
-  <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary relative z-10 ${type === 'vanta' ? 'pointer-events-none dark text-on-primary' : ''}`}>
+  <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary relative z-10 ${isDarkShaderPage ? 'pointer-events-none dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load currentSlug={projectId} forceDark={type === 'vanta'} />
+    <ArchiveSidebar client:load currentSlug={projectId} forceDark={isDarkShaderPage} />
 
     <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
     <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative min-h-[700px]">
       {type === 'vanta' ? (
         <VantaViewer client:only="react" shader={item} code={code} />
+      ) : type === 'cathedral' ? (
+        <CathedralViewer client:only="react" item={item} code={code} />
       ) : (
         <CritterViewer client:only="react" critter={item} />
       )}
 
       <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
       <div aria-hidden="true" style="display: none !important;">
-        <h2>{item.toUpperCase()} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
+        <h2>{item.toUpperCase()} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
         <pre><code class="language-html">{code}</code></pre>
       </div>
     </section>

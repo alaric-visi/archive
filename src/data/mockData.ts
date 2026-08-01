@@ -18,7 +18,7 @@ export const navigationData = {
   archiveProjects: [
     { number: '01', title: 'ThreeJS: Critter Models 2026', slug: 'threejs-critters' },
     { number: '02', title: 'VantaJS Shaders', slug: 'vantajs' },
-    { number: '03', title: 'UKR Thirteenth Letter / 2023' },
+    { number: '03', title: 'Cathedrals', slug: 'cathedrals' },
     { number: '04', title: 'Studio SC / 2022' },
     { number: '05', title: 'Shibuya Films / 2024' },
     { number: '06', title: 'Format / 2025' },
