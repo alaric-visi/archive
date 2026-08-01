@@ -32,10 +32,13 @@ const isCrittersProject = projectId === 'threejs-critters';
     <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
       {isCrittersProject ? (
         <div class="max-w-4xl relative z-10">
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-8 text-primary dark:text-on-primary font-extrabold">
+          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
+            Project Ref // {project.number}
+          </span>
+          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
             THREEJS: CRITTER MODELS 2026
           </h1>
-          <div class="mt-8 max-w-2xl">
+          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
             <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
               Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls.
             </p>
