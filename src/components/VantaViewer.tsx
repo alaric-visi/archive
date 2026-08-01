@@ -9,6 +9,7 @@ import rawGlobeHtml from '../data/vantajs-globe.html?raw';
 import rawNetHtml from '../data/vantajs-net.html?raw';
 import rawDotsHtml from '../data/vantajs-dots.html?raw';
 import rawBirdsHtml from '../data/vantajs-birds.html?raw';
+import rawTrunkHtml from '../data/vantajs-trunk.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -33,6 +34,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
     net: rawNetHtml,
     dots: rawDotsHtml,
     birds: rawBirdsHtml,
+    trunk: rawTrunkHtml,
   };
   const activeCode = code || vantaMap[shader] || rawCloudsHtml;
 
