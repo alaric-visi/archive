@@ -13,8 +13,8 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
   const navigate = useNavigate();
   const [swipeState, setSwipeState] = useState<'idle' | 'in' | 'out' | 'reset'>('idle');
 
-  const handleLinkClick = (e: React.MouseEvent, url: string, id: string) => {
-    if (id === 'notes') {
+  const handleLinkClick = (e: React.MouseEvent, url: string, id?: string) => {
+    if (id === 'notes' || id === 'brand') {
       e.preventDefault();
       if (swipeState !== 'idle') return;
 
@@ -112,7 +112,11 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
 
       {/* Center Section: Brand Logo */}
       <div className="flex-shrink-0 md:flex-1 flex justify-center">
-        <Link to={navigationData.brand.url} className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50">
+        <Link 
+          to={navigationData.brand.url} 
+          onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')}
+          className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50"
+        >
           {navigationData.brand.name}
         </Link>
       </div>
