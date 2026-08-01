@@ -102,7 +102,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
               onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
               className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
             >
-              {viewMode === 'animation' ? 'View Code' : 'View Animation'}
+              {viewMode === 'animation' ? 'View Code' : 'Hide Code'}
             </button>
           </div>
         </div>
