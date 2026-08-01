@@ -24,7 +24,7 @@ const isCrittersProject = projectId === 'threejs-critters';
   title={`${project.title} | OBYS Archive`} 
   description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : `Project archive entry ${project.number}: ${project.title}`}
 >
-  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[220px] overflow-hidden text-primary dark:text-on-primary">
+  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
     <!-- 30% Left Side: Archive List -->
     <ArchiveSidebar client:load currentSlug={projectId} />
 
