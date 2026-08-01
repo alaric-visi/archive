@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import rawLatticeHtml from '../data/cathedral-lattice.html?raw';
+import rawLostHtml from '../data/cathedral-lost.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -14,6 +15,7 @@ export const CathedralViewer: React.FC<CathedralViewerProps> = ({ item, code }) 
 
   const cathedralMap: Record<string, string> = {
     lattice: rawLatticeHtml,
+    lost: rawLostHtml,
   };
   const activeCode = code || cathedralMap[item] || rawLatticeHtml;
 

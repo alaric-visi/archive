@@ -25,6 +25,7 @@ import rawBirdsHtml from '../../../data/vantajs-birds.html?raw';
 import rawTrunkHtml from '../../../data/vantajs-trunk.html?raw';
 import rawTopologyHtml from '../../../data/vantajs-topology.html?raw';
 import rawLatticeHtml from '../../../data/cathedral-lattice.html?raw';
+import rawLostHtml from '../../../data/cathedral-lost.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -53,6 +54,7 @@ const vantaCodeRegistry: Record<string, string> = {
 
 const cathedralCodeRegistry: Record<string, string> = {
   lattice: rawLatticeHtml,
+  lost: rawLostHtml,
 };
 
 export function getStaticPaths() {
@@ -74,7 +76,7 @@ export function getStaticPaths() {
     props: { type: 'vanta', item: shader }
   }));
 
-  const cathedrals = ['lattice'];
+  const cathedrals = ['lattice', 'lost'];
   const cathedralPaths = cathedrals.map((item) => ({
     params: {
       projectId: 'cathedrals',
