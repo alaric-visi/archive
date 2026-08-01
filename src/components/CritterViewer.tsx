@@ -72,12 +72,14 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
       {viewMode === 'animation' ? (
         <AnimationComponent />
       ) : (
-        <div className="w-full h-full pt-20 px-8 pb-8 relative z-30">
-          <div className="w-full h-full overflow-y-auto font-label-mono text-[10px]">
+        <div className="w-full h-full pt-20 px-8 pb-8 relative z-30 overflow-hidden">
+          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px]">
             <SyntaxHighlighter
               language="html"
               style={vscDarkPlus}
               showLineNumbers={true}
+              wrapLines={true}
+              wrapLongLines={true}
               customStyle={{
                 backgroundColor: 'transparent',
                 background: 'transparent',
@@ -85,10 +87,17 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
                 margin: 0,
                 border: 'none',
                 boxShadow: 'none',
+                overflowX: 'hidden',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+                overflowWrap: 'anywhere',
               }}
               codeTagProps={{
                 style: {
                   fontFamily: 'inherit',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
                 }
               }}
             >

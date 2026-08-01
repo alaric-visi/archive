@@ -125,11 +125,13 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
       {/* Code View Overlay */}
       {viewMode === 'code' && (
         <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-transparent overflow-hidden">
-          <div className="w-full h-full overflow-y-auto font-label-mono text-[10px] pr-2">
+          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
             <SyntaxHighlighter
               language="html"
               style={vscDarkPlus}
               showLineNumbers={true}
+              wrapLines={true}
+              wrapLongLines={true}
               customStyle={{
                 backgroundColor: 'transparent',
                 background: 'transparent',
@@ -137,10 +139,17 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
                 margin: 0,
                 border: 'none',
                 boxShadow: 'none',
+                overflowX: 'hidden',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+                overflowWrap: 'anywhere',
               }}
               codeTagProps={{
                 style: {
                   fontFamily: 'inherit',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
                 }
               }}
             >
