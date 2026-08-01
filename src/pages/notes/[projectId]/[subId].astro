@@ -2,6 +2,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import { ArchiveSidebar } from '../../../components/ArchiveSidebar';
 import { CritterViewer } from '../../../components/CritterViewer';
+import { VantaViewer } from '../../../components/VantaViewer';
 
 import rawLocustHtml from '../../../data/locust.html?raw';
 import rawButterflyHtml from '../../../data/butterfly.html?raw';
@@ -10,6 +11,7 @@ import rawSpiderHtml from '../../../data/spider.html?raw';
 import rawScorpionHtml from '../../../data/scorpion.html?raw';
 import rawDragonHtml from '../../../data/dragon.html?raw';
 import rawTreehopperHtml from '../../../data/treehopper.html?raw';
+import rawCloudsHtml from '../../../data/vantajs-clouds.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -23,36 +25,53 @@ const critterCodeRegistry: Record<string, string> = {
 
 export function getStaticPaths() {
   const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper'];
-  return critters.map((critter) => ({
+  const critterPaths = critters.map((critter) => ({
     params: {
       projectId: 'threejs-critters',
       subId: critter,
     },
-    props: { critter }
+    props: { type: 'critter', item: critter }
   }));
+
+  const vantaShaders = ['clouds'];
+  const vantaPaths = vantaShaders.map((shader) => ({
+    params: {
+      projectId: 'vantajs',
+      subId: shader,
+    },
+    props: { type: 'vanta', item: shader }
+  }));
+
+  return [...critterPaths, ...vantaPaths];
 }
 
-const { subId } = Astro.params;
-const { critter } = Astro.props;
-const animationCode = critterCodeRegistry[critter] || '';
+const { projectId, subId } = Astro.params;
+const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta'; item: string };
+const code = type === 'vanta' ? rawCloudsHtml : (critterCodeRegistry[item] || '');
+const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
+const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
 ---
 
 <Layout 
-  title={`${critter.toUpperCase()} | ThreeJS Critter Models 2026`} 
-  description={`Real-time interactive WebGL procedural 3D model exploration of ${critter} engineered with algorithmic kinematics and dynamic orbit controls.`}
+  title={titleText} 
+  description={descText}
 >
-  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
+  <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary relative z-10 ${type === 'vanta' ? 'pointer-events-none' : ''}`}>
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load currentSlug="threejs-critters" />
+    <ArchiveSidebar client:load currentSlug={projectId} />
 
-    <!-- 70% Right Side: Content & 3D WebGL Island -->
+    <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
     <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative min-h-[700px]">
-      <CritterViewer client:only="react" critter={critter} />
+      {type === 'vanta' ? (
+        <VantaViewer client:only="react" shader={item} />
+      ) : (
+        <CritterViewer client:only="react" critter={item} />
+      )}
 
       <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
       <div aria-hidden="true" style="display: none !important;">
-        <h2>{critter.toUpperCase()} - THREEJS PROCEDURAL ANIMATION SOURCE CODE</h2>
-        <pre><code class="language-html">{animationCode}</code></pre>
+        <h2>{item.toUpperCase()} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
+        <pre><code class="language-html">{code}</code></pre>
       </div>
     </section>
   </main>

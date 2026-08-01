@@ -17,12 +17,14 @@ const { projectId } = Astro.params;
 const { project } = Astro.props;
 
 const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper'];
+const vantaShaders = ['clouds'];
 const isCrittersProject = projectId === 'threejs-critters';
+const isVantaProject = projectId === 'vantajs';
 ---
 
 <Layout 
   title={`${project.title} | OBYS Archive`} 
-  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : `Project archive entry ${project.number}: ${project.title}`}
+  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : isVantaProject ? "Interactive procedural GPU background shaders and reactive dynamic atmospheres with real-time WebGL canvas controls." : `Project archive entry ${project.number}: ${project.title}`}
 >
   <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
     <!-- 30% Left Side: Archive List -->
@@ -50,6 +52,31 @@ const isCrittersProject = projectId === 'threejs-critters';
                 >
                   <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
                   {critter.toUpperCase()}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : isVantaProject ? (
+        <div class="max-w-4xl relative z-10">
+          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
+            Project Ref // {project.number}
+          </span>
+          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+            VANTAJS SHADERS 2026
+          </h1>
+          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
+            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+              Interactive procedural GPU background shaders and reactive dynamic atmospheres. Real-time WebGL canvas experiences engineered with algorithmic lighting and retroscope visualization controls.
+            </p>
+            <div class="mt-10 flex flex-wrap gap-3.5">
+              {vantaShaders.map((shader) => (
+                <a 
+                  href={`/notes/vantajs/${shader}`} 
+                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                >
+                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
+                  {shader.toUpperCase()}
                 </a>
               ))}
             </div>
