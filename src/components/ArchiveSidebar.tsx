@@ -16,7 +16,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = () => {
   );
 
   return (
-    <aside className="w-full md:w-[30%] flex flex-col pointer-events-auto">
+    <aside className="w-full md:w-[30%] flex flex-col pointer-events-auto relative z-30">
       <div className="px-8 pb-2 pt-2 flex justify-between relative">
         <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed">Number:</span>
         <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed w-[70%]">Project:</span>

@@ -233,7 +233,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
       )}
 
       {/* OBYS Navigation Bar Overlay inside Right Section */}
-      <div className="absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-8 pt-10">
+      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between p-8 pt-10">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
@@ -281,7 +281,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-24 px-8 pb-8 z-30 pointer-events-auto bg-black/80 backdrop-blur-md overflow-hidden">
+        <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-black/80 backdrop-blur-md overflow-hidden">
           <div className="w-full h-full overflow-y-auto font-label-mono text-[10px] pr-2">
             <SyntaxHighlighter
               language="html"
