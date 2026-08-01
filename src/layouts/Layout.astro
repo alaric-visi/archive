@@ -46,8 +46,8 @@ const {
   </head>
   <body class="bg-surface-container-lowest text-primary dark:bg-primary dark:text-on-primary min-h-[max(884px,100dvh)] transition-colors duration-300 antialiased font-sans">
     <!-- Static Hidden Index for SEO Bots and Web Crawlers -->
-    <nav class="hidden" aria-label="Full Archive Index">
-      <ul>
+    <nav aria-label="Full Archive Index" style="display: none !important; position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; pointer-events: none !important;">
+      <ul style="display: none !important;">
         {navigationData.archiveProjects.map((proj) => {
           const slug = 'slug' in proj ? proj.slug : `${proj.number}-${proj.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
           return <li><a href={`/notes/${slug}`}>{proj.number} - {proj.title}</a></li>;
