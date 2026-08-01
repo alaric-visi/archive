@@ -3,6 +3,24 @@ import Layout from '../../../layouts/Layout.astro';
 import { ArchiveSidebar } from '../../../components/ArchiveSidebar';
 import { CritterViewer } from '../../../components/CritterViewer';
 
+import rawLocustHtml from '../../../data/locust.html?raw';
+import rawButterflyHtml from '../../../data/butterfly.html?raw';
+import rawCockroachHtml from '../../../data/cockroach.html?raw';
+import rawSpiderHtml from '../../../data/spider.html?raw';
+import rawScorpionHtml from '../../../data/scorpion.html?raw';
+import rawDragonHtml from '../../../data/dragon.html?raw';
+import rawTreehopperHtml from '../../../data/treehopper.html?raw';
+
+const critterCodeRegistry: Record<string, string> = {
+  locust: rawLocustHtml,
+  butterfly: rawButterflyHtml,
+  cockroach: rawCockroachHtml,
+  spider: rawSpiderHtml,
+  scorpion: rawScorpionHtml,
+  dragon: rawDragonHtml,
+  treehopper: rawTreehopperHtml,
+};
+
 export function getStaticPaths() {
   const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper'];
   return critters.map((critter) => ({
@@ -16,6 +34,7 @@ export function getStaticPaths() {
 
 const { subId } = Astro.params;
 const { critter } = Astro.props;
+const animationCode = critterCodeRegistry[critter] || '';
 ---
 
 <Layout 
@@ -29,6 +48,12 @@ const { critter } = Astro.props;
     <!-- 70% Right Side: Content & 3D WebGL Island -->
     <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative min-h-[700px]">
       <CritterViewer client:only="react" critter={critter} />
+
+      <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
+      <div aria-hidden="true" style="display: none !important;">
+        <h2>{critter.toUpperCase()} - THREEJS PROCEDURAL ANIMATION SOURCE CODE</h2>
+        <pre><code class="language-html">{animationCode}</code></pre>
+      </div>
     </section>
   </main>
 </Layout>
