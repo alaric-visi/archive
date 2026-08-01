@@ -170,44 +170,6 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
           95% { background: rgba(120,255,160,0.03); }
           96% { background: rgba(0,0,0,0); }
         }
-        .retro-btn {
-          font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-          color: ${isRetro ? '#8affa0' : '#ffffff'};
-          background: ${isRetro ? 'rgba(2, 14, 6, 0.72)' : 'rgba(8, 12, 18, 0.58)'};
-          border: 1px solid ${isRetro ? 'rgba(138, 255, 160, 0.55)' : 'rgba(255, 255, 255, 0.32)'};
-          backdrop-filter: blur(8px);
-          -webkit-backdrop-filter: blur(8px);
-          cursor: pointer;
-          min-height: 48px;
-          padding: 0 20px;
-          border-radius: 999px;
-          font-size: 13px;
-          font-weight: 700;
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-          box-shadow: 0 0 28px ${isRetro ? 'rgba(138, 255, 160, 0.4)' : 'rgba(20, 136, 204, 0.45)'};
-          transition: all 0.25s ease;
-          pointer-events: auto;
-        }
-        .retro-btn:hover {
-          background: ${isRetro ? 'rgba(138, 255, 160, 0.16)' : 'rgba(255, 255, 255, 0.16)'};
-          box-shadow: 0 0 46px ${isRetro ? 'rgba(138, 255, 160, 0.4)' : 'rgba(20, 136, 204, 0.45)'};
-          transform: translateY(-1px);
-        }
-        .retro-lamp {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: currentColor;
-          opacity: ${isRetro ? '1' : '0.35'};
-          box-shadow: ${isRetro ? '0 0 10px currentColor' : 'none'};
-          transition: all 0.25s ease;
-        }
-        @media (max-width: 560px) {
-          .retro-btn { padding: 0 16px; font-size: 12px; }
         }
       `}</style>
 
@@ -238,14 +200,22 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
               href="/notes/vantajs"
-              className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+              className={`group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] ${
+                shader === 'clouds'
+                  ? 'bg-white text-black border-white hover:bg-neutral-200 hover:text-black'
+                  : 'border-primary/40 dark:border-on-primary/40 text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
+              }`}
               title="Back to VantaJS Shaders"
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </a>
-            <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest bg-background/80 dark:bg-neutral-950/80 px-2 py-1 backdrop-blur-sm border border-primary/20 dark:border-on-primary/20">
+            <h2 className={`font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border ${
+              shader === 'clouds'
+                ? 'bg-white text-black border-white'
+                : 'text-primary dark:text-on-primary bg-background/80 dark:bg-neutral-950/80 backdrop-blur-sm border-primary/20 dark:border-on-primary/20'
+            }`}>
               {shader.toUpperCase()}
             </h2>
           </div>
@@ -268,12 +238,16 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
           </div>
         </div>
 
-        {/* Retroscope Control Button (Bottom Right) */}
+        {/* Retroscope Control Button */}
         {viewMode === 'animation' && (
-          <div className="flex justify-end items-end pb-4 pointer-events-none">
-            <button onClick={toggleRetro} className="retro-btn" type="button">
-              <span className="retro-lamp" aria-hidden="true"></span>
-              <span>{isRetro ? 'Normal' : 'Retroscope'}</span>
+          <div className="flex justify-end items-end pb-36 md:pb-52 pointer-events-none">
+            <button 
+              onClick={toggleRetro} 
+              className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer flex items-center gap-2 pointer-events-auto" 
+              type="button"
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${isRetro ? 'bg-green-500 shadow-[0_0_6px_#22c55e]' : 'bg-current opacity-40'}`} aria-hidden="true"></span>
+              <span>{isRetro ? 'Normal Mode' : 'Retroscope Mode'}</span>
             </button>
           </div>
         )}
