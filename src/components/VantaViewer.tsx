@@ -2,39 +2,61 @@ import React, { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 // @ts-ignore
 import CLOUDS from 'vanta/dist/vanta.clouds.min';
+// @ts-ignore
+import WAVES from 'vanta/dist/vanta.waves.min';
 import rawCloudsHtml from '../data/vantajs-clouds.html?raw';
+import rawWavesHtml from '../data/vantajs-waves.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 export interface VantaViewerProps {
   shader: string;
+  code?: string;
 }
 
-const DEF_NORMAL = {
+const CLOUDS_NORMAL = {
   skyColor: 0x1488cc,
   cloudColor: 0x6dd5fa,
   cloudShadowColor: 0x183550,
   sunColor: 0xff9919,
   sunGlareColor: 0xff6633,
   sunlightColor: 0xff9933,
+  speed: 1,
 };
 
-const DEF_RETRO = {
+const CLOUDS_RETRO = {
   skyColor: 0x020805,
   cloudColor: 0x2fae55,
   cloudShadowColor: 0x000000,
   sunColor: 0x8affa0,
   sunGlareColor: 0xffffff,
   sunlightColor: 0x8affa0,
+  speed: 0.6,
 };
 
-export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
+const WAVES_BASE = {
+  scale: 1.00,
+  scaleMobile: 1.00,
+  shininess: 150.00,
+  waveHeight: 30.50,
+  waveSpeed: 1.65,
+  zoom: 1.16,
+};
+
+const WAVES_RETRO = {
+  color: 0x0d3a1f,
+};
+
+export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
   const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
   const [isRetro, setIsRetro] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const vantaRef = useRef<HTMLDivElement>(null);
   const effectRef = useRef<any>(null);
+  const normalColorRef = useRef<number>(0x005588);
+
+  const activeCode = code || (shader === 'waves' ? rawWavesHtml : rawCloudsHtml);
 
   useEffect(() => {
     if (!vantaRef.current) return;
@@ -45,23 +67,41 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
     }
 
     try {
-      effectRef.current = CLOUDS({
-        el: vantaRef.current,
-        THREE: THREE,
-        mouseControls: true,
-        touchControls: true,
-        gyroControls: false,
-        minHeight: 200.00,
-        minWidth: 200.00,
-        speed: 1,
-        ...DEF_NORMAL
-      });
-      if (vantaRef.current) {
-        vantaRef.current.style.backgroundColor = '#1488cc';
+      if (shader === 'waves') {
+        effectRef.current = WAVES({
+          el: vantaRef.current,
+          THREE: THREE,
+          mouseControls: true,
+          touchControls: true,
+          gyroControls: false,
+          minHeight: 200.00,
+          minWidth: 200.00,
+          ...WAVES_BASE
+        });
+        if (vantaRef.current) {
+          vantaRef.current.style.backgroundColor = '#000000';
+        }
+        if (effectRef.current && effectRef.current.options) {
+          normalColorRef.current = effectRef.current.options.color || 0x005588;
+        }
+      } else {
+        effectRef.current = CLOUDS({
+          el: vantaRef.current,
+          THREE: THREE,
+          mouseControls: true,
+          touchControls: true,
+          gyroControls: false,
+          minHeight: 200.00,
+          minWidth: 200.00,
+          ...CLOUDS_NORMAL
+        });
+        if (vantaRef.current) {
+          vantaRef.current.style.backgroundColor = '#1488cc';
+        }
       }
     } catch (err) {
-      console.error('[vantajs clouds] failed to start:', err);
-      setErrorMessage("Clouds couldn't start. Your browser may not support WebGL.");
+      console.error(`[vantajs ${shader}] failed to start:`, err);
+      setErrorMessage(`${shader === 'waves' ? 'Waves' : 'Clouds'} couldn't start. Your browser may not support WebGL.`);
     }
 
     return () => {
@@ -74,15 +114,22 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
         effectRef.current = null;
       }
     };
-  }, []);
+  }, [shader]);
 
   const toggleRetro = () => {
     const nextRetro = !isRetro;
     setIsRetro(nextRetro);
     if (effectRef.current) {
-      effectRef.current.setOptions(nextRetro ? DEF_RETRO : DEF_NORMAL);
-      if (vantaRef.current) {
-        vantaRef.current.style.backgroundColor = nextRetro ? '#04120a' : '#1488cc';
+      if (shader === 'waves') {
+        effectRef.current.setOptions(nextRetro ? WAVES_RETRO : { color: normalColorRef.current });
+        if (vantaRef.current) {
+          vantaRef.current.style.backgroundColor = nextRetro ? '#04120a' : '#000000';
+        }
+      } else {
+        effectRef.current.setOptions(nextRetro ? CLOUDS_RETRO : CLOUDS_NORMAL);
+        if (vantaRef.current) {
+          vantaRef.current.style.backgroundColor = nextRetro ? '#04120a' : '#1488cc';
+        }
       }
     }
   };
@@ -200,22 +247,14 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
               href="/notes/vantajs"
-              className={`group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] ${
-                shader === 'clouds'
-                  ? 'bg-white text-black border-white hover:bg-neutral-200 hover:text-black'
-                  : 'border-primary/40 dark:border-on-primary/40 text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
-              }`}
+              className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-white text-black border-white hover:bg-neutral-200 hover:text-black"
               title="Back to VantaJS Shaders"
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </a>
-            <h2 className={`font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border ${
-              shader === 'clouds'
-                ? 'bg-white text-black border-white'
-                : 'text-primary dark:text-on-primary bg-background/80 dark:bg-neutral-950/80 backdrop-blur-sm border-primary/20 dark:border-on-primary/20'
-            }`}>
+            <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-white text-black border-white">
               {shader.toUpperCase()}
             </h2>
           </div>
@@ -223,7 +262,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
           <div className="flex gap-4 pointer-events-auto">
             {viewMode === 'code' && (
               <button 
-                onClick={() => navigator.clipboard.writeText(rawCloudsHtml)}
+                onClick={() => navigator.clipboard.writeText(activeCode)}
                 className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
               >
                 Copy
@@ -275,7 +314,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
                 }
               }}
             >
-              {rawCloudsHtml}
+              {activeCode}
             </SyntaxHighlighter>
           </div>
         </div>

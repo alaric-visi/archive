@@ -12,6 +12,7 @@ import rawScorpionHtml from '../../../data/scorpion.html?raw';
 import rawDragonHtml from '../../../data/dragon.html?raw';
 import rawTreehopperHtml from '../../../data/treehopper.html?raw';
 import rawCloudsHtml from '../../../data/vantajs-clouds.html?raw';
+import rawWavesHtml from '../../../data/vantajs-waves.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -21,6 +22,11 @@ const critterCodeRegistry: Record<string, string> = {
   scorpion: rawScorpionHtml,
   dragon: rawDragonHtml,
   treehopper: rawTreehopperHtml,
+};
+
+const vantaCodeRegistry: Record<string, string> = {
+  clouds: rawCloudsHtml,
+  waves: rawWavesHtml,
 };
 
 export function getStaticPaths() {
@@ -33,7 +39,7 @@ export function getStaticPaths() {
     props: { type: 'critter', item: critter }
   }));
 
-  const vantaShaders = ['clouds'];
+  const vantaShaders = ['clouds', 'waves'];
   const vantaPaths = vantaShaders.map((shader) => ({
     params: {
       projectId: 'vantajs',
@@ -47,7 +53,7 @@ export function getStaticPaths() {
 
 const { projectId, subId } = Astro.params;
 const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta'; item: string };
-const code = type === 'vanta' ? rawCloudsHtml : (critterCodeRegistry[item] || '');
+const code = type === 'vanta' ? (vantaCodeRegistry[item] || '') : (critterCodeRegistry[item] || '');
 const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
 const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
 ---
@@ -63,7 +69,7 @@ const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader
     <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
     <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative min-h-[700px]">
       {type === 'vanta' ? (
-        <VantaViewer client:only="react" shader={item} />
+        <VantaViewer client:only="react" shader={item} code={code} />
       ) : (
         <CritterViewer client:only="react" critter={item} />
       )}
