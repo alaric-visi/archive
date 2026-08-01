@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import rawCloudsHtml from '../data/vantajs-clouds.html?raw';
 import rawWavesHtml from '../data/vantajs-waves.html?raw';
 import rawFogHtml from '../data/vantajs-fog.html?raw';
+import rawCellsHtml from '../data/vantajs-cells.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -19,6 +20,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
     clouds: rawCloudsHtml,
     waves: rawWavesHtml,
     fog: rawFogHtml,
+    cells: rawCellsHtml,
   };
   const activeCode = code || vantaMap[shader] || rawCloudsHtml;
 
