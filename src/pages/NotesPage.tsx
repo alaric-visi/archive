@@ -456,43 +456,42 @@ export const NotesPage: React.FC = () => {
           </div>
         ) : projectId === 'threejs-critters' ? (
           <div className="max-w-4xl relative z-10">
-            <h1 className="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+            <h1 className="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-8 text-primary dark:text-on-primary font-extrabold">
               THREEJS: CRITTER MODELS 2026
             </h1>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16">
-              <div>
-                <p className="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-                  Interactive 3D model explorations and procedural animation using Three.js. This experiment features detailed locust, butterfly, cockroach, spider, scorpion, dragon, and treehopper models with dynamic camera controls.
-                </p>
-                <div className="mt-12 flex flex-wrap gap-4">
-                  <Link to="/notes/threejs-critters/locust" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
-                    LOCUST
-                  </Link>
-                  <Link to="/notes/threejs-critters/butterfly" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
-                    BUTTERFLY
-                  </Link>
-                  <Link to="/notes/threejs-critters/cockroach" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
-                    COCKROACH
-                  </Link>
-                  <Link to="/notes/threejs-critters/spider" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
-                    SPIDER
-                  </Link>
-                  <Link to="/notes/threejs-critters/scorpion" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
-                    SCORPION
-                  </Link>
-                  <Link to="/notes/threejs-critters/dragon" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
-                    DRAGON
-                  </Link>
-                  <Link to="/notes/threejs-critters/treehopper" className="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-[10px] font-bold uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
-                    TREEHOPPER
-                  </Link>
-                </div>
-              </div>
-              <div className="border-l border-primary/20 dark:border-outline-variant pl-8 flex flex-col justify-end">
-                <span className="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed mb-4">EST. 2026 / UKRAINE</span>
-                <p className="font-label-mono text-label-mono uppercase leading-tight text-primary dark:text-on-primary">
-                  Pushing the boundaries of digital experience through interactive 3D WebGL scenes.
-                </p>
+            <div className="mt-8 max-w-2xl">
+              <p className="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+                Interactive 3D model explorations and procedural animation using Three.js. This experiment features detailed locust, butterfly, cockroach, spider, scorpion, dragon, and treehopper models with dynamic camera controls.
+              </p>
+              <div className="mt-10 flex flex-wrap gap-3.5">
+                <Link to="/notes/threejs-critters/locust" className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                  <span className="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors" />
+                  LOCUST
+                </Link>
+                <Link to="/notes/threejs-critters/butterfly" className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                  <span className="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors" />
+                  BUTTERFLY
+                </Link>
+                <Link to="/notes/threejs-critters/cockroach" className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                  <span className="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors" />
+                  COCKROACH
+                </Link>
+                <Link to="/notes/threejs-critters/spider" className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                  <span className="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors" />
+                  SPIDER
+                </Link>
+                <Link to="/notes/threejs-critters/scorpion" className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                  <span className="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors" />
+                  SCORPION
+                </Link>
+                <Link to="/notes/threejs-critters/dragon" className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                  <span className="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors" />
+                  DRAGON
+                </Link>
+                <Link to="/notes/threejs-critters/treehopper" className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                  <span className="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors" />
+                  TREEHOPPER
+                </Link>
               </div>
             </div>
           </div>
