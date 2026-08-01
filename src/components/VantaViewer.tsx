@@ -233,7 +233,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
       )}
 
       {/* OBYS Navigation Bar Overlay inside Right Section */}
-      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between p-8 pt-10">
+      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between p-8 pt-10 dark text-on-primary">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a

@@ -3,9 +3,10 @@ import { navigationData } from '../data/mockData';
 
 export interface ArchiveSidebarProps {
   currentSlug?: string;
+  forceDark?: boolean;
 }
 
-export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = () => {
+export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ forceDark }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
   const totalPages = Math.ceil(navigationData.archiveProjects.length / itemsPerPage);
@@ -16,7 +17,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = () => {
   );
 
   return (
-    <aside className="w-full md:w-[30%] flex flex-col pointer-events-auto relative z-30">
+    <aside className={`w-full md:w-[30%] flex flex-col pointer-events-auto relative z-30 ${forceDark ? 'dark text-on-primary' : ''}`}>
       <div className="px-8 pb-2 pt-2 flex justify-between relative">
         <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed">Number:</span>
         <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed w-[70%]">Project:</span>
