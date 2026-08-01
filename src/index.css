@@ -5,7 +5,7 @@
 
 @layer base {
   body {
-    @apply bg-surface-container-lowest text-primary min-h-[max(884px,100dvh)];
+    @apply bg-surface-container-lowest text-primary dark:bg-primary dark:text-on-primary min-h-[max(884px,100dvh)] transition-colors duration-300;
     font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
   }

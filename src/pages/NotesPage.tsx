@@ -31,7 +31,7 @@ export const NotesPage: React.FC = () => {
   );
 
   return (
-    <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden">
+    <main className="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
       {/* 30% Left Side: Archive List */}
       <aside className="w-full md:w-[30%] flex flex-col">
         <div className="px-8 pb-2 pt-2 flex justify-between relative">
