@@ -64,9 +64,9 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
 
   return (
     <>
-      {/* Full Page Vertical Black Swipe Overlay */}
+      {/* Full Page Vertical Black/White Swipe Overlay */}
       <div 
-        className={`fixed inset-0 w-full h-full z-[99999] bg-black pointer-events-none border-t border-b border-neutral-700/40 shadow-2xl ${
+        className={`fixed inset-0 w-full h-full z-[99999] bg-black dark:bg-white pointer-events-none border-t border-b border-neutral-700/40 dark:border-neutral-300/40 shadow-2xl ${
           swipeState === 'in'
             ? 'transform translate-y-0 transition-transform duration-[450ms] ease-[cubic-bezier(0.65,0,0.35,1)] pointer-events-auto'
             : swipeState === 'out'
