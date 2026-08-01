@@ -93,9 +93,20 @@ export const NotesPage: React.FC = () => {
         {projectId === 'threejs-critters' && subId === 'locust' ? (
           <div className="absolute inset-0 z-10">
             <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
-              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
-                LOCUST
-              </h2>
+              <div className="flex items-center gap-3 pointer-events-auto">
+                <Link
+                  to="/notes/threejs-critters"
+                  className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                  title="Back to Critter Models"
+                >
+                  <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                  </svg>
+                </Link>
+                <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest">
+                  LOCUST
+                </h2>
+              </div>
               <div className="flex gap-4 pointer-events-auto">
                 {viewMode === 'code' && (
                   <button 
@@ -145,9 +156,20 @@ export const NotesPage: React.FC = () => {
         ) : projectId === 'threejs-critters' && subId === 'butterfly' ? (
           <div className="absolute inset-0 z-10">
             <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
-              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
-                BUTTERFLY
-              </h2>
+              <div className="flex items-center gap-3 pointer-events-auto">
+                <Link
+                  to="/notes/threejs-critters"
+                  className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                  title="Back to Critter Models"
+                >
+                  <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                  </svg>
+                </Link>
+                <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest">
+                  BUTTERFLY
+                </h2>
+              </div>
               <div className="flex gap-4 pointer-events-auto">
                 {viewMode === 'code' && (
                   <button 
@@ -197,9 +219,20 @@ export const NotesPage: React.FC = () => {
         ) : projectId === 'threejs-critters' && subId === 'cockroach' ? (
           <div className="absolute inset-0 z-10">
             <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
-              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
-                COCKROACH
-              </h2>
+              <div className="flex items-center gap-3 pointer-events-auto">
+                <Link
+                  to="/notes/threejs-critters"
+                  className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                  title="Back to Critter Models"
+                >
+                  <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                  </svg>
+                </Link>
+                <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest">
+                  COCKROACH
+                </h2>
+              </div>
               <div className="flex gap-4 pointer-events-auto">
                 {viewMode === 'code' && (
                   <button 
@@ -249,9 +282,20 @@ export const NotesPage: React.FC = () => {
         ) : projectId === 'threejs-critters' && subId === 'spider' ? (
           <div className="absolute inset-0 z-10">
             <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
-              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
-                SPIDER
-              </h2>
+              <div className="flex items-center gap-3 pointer-events-auto">
+                <Link
+                  to="/notes/threejs-critters"
+                  className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                  title="Back to Critter Models"
+                >
+                  <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                  </svg>
+                </Link>
+                <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest">
+                  SPIDER
+                </h2>
+              </div>
               <div className="flex gap-4 pointer-events-auto">
                 {viewMode === 'code' && (
                   <button 
@@ -301,9 +345,20 @@ export const NotesPage: React.FC = () => {
         ) : projectId === 'threejs-critters' && subId === 'scorpion' ? (
           <div className="absolute inset-0 z-10">
             <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
-              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
-                SCORPION
-              </h2>
+              <div className="flex items-center gap-3 pointer-events-auto">
+                <Link
+                  to="/notes/threejs-critters"
+                  className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                  title="Back to Critter Models"
+                >
+                  <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                  </svg>
+                </Link>
+                <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest">
+                  SCORPION
+                </h2>
+              </div>
               <div className="flex gap-4 pointer-events-auto">
                 {viewMode === 'code' && (
                   <button 
@@ -353,9 +408,20 @@ export const NotesPage: React.FC = () => {
         ) : projectId === 'threejs-critters' && subId === 'dragon' ? (
           <div className="absolute inset-0 z-10">
             <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
-              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
-                DRAGON
-              </h2>
+              <div className="flex items-center gap-3 pointer-events-auto">
+                <Link
+                  to="/notes/threejs-critters"
+                  className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                  title="Back to Critter Models"
+                >
+                  <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                  </svg>
+                </Link>
+                <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest">
+                  DRAGON
+                </h2>
+              </div>
               <div className="flex gap-4 pointer-events-auto">
                 {viewMode === 'code' && (
                   <button 
@@ -405,9 +471,20 @@ export const NotesPage: React.FC = () => {
         ) : projectId === 'threejs-critters' && subId === 'treehopper' ? (
           <div className="absolute inset-0 z-10">
             <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
-              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary pointer-events-auto">
-                TREEHOPPER
-              </h2>
+              <div className="flex items-center gap-3 pointer-events-auto">
+                <Link
+                  to="/notes/threejs-critters"
+                  className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                  title="Back to Critter Models"
+                >
+                  <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                  </svg>
+                </Link>
+                <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest">
+                  TREEHOPPER
+                </h2>
+              </div>
               <div className="flex gap-4 pointer-events-auto">
                 {viewMode === 'code' && (
                   <button 
