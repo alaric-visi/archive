@@ -1,0 +1,84 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { ArchiveSidebar } from '../../../components/ArchiveSidebar';
+import { navigationData } from '../../../data/mockData';
+
+export function getStaticPaths() {
+  return navigationData.archiveProjects.map((project) => {
+    const slug = 'slug' in project ? project.slug : `${project.number}-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    return {
+      params: { projectId: slug },
+      props: { project, slug }
+    };
+  });
+}
+
+const { projectId } = Astro.params;
+const { project } = Astro.props;
+
+const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper'];
+const isCrittersProject = projectId === 'threejs-critters';
+---
+
+<Layout 
+  title={`${project.title} | OBYS Archive`} 
+  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : `Project archive entry ${project.number}: ${project.title}`}
+>
+  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
+    {/* 30% Left Side: Archive List */}
+    <ArchiveSidebar client:load currentSlug={projectId} />
+
+    {/* 70% Right Side: Content */}
+    <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
+      {isCrittersProject ? (
+        <div class="max-w-4xl relative z-10">
+          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-8 text-primary dark:text-on-primary font-extrabold">
+            THREEJS: CRITTER MODELS 2026
+          </h1>
+          <div class="mt-8 max-w-2xl">
+            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+              Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls.
+            </p>
+            <div class="mt-10 flex flex-wrap gap-3.5">
+              {critters.map((critter) => (
+                <a 
+                  href={`/notes/threejs-critters/${critter}`} 
+                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                >
+                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
+                  {critter.toUpperCase()}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div class="max-w-4xl relative z-10">
+          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
+            Project Ref // {project.number}
+          </span>
+          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+            {project.title}
+          </h1>
+          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
+            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+              Experimental project data and conceptual documentation for this archive sequence are undergoing synthesis or remain restricted under developmental protocols.
+            </p>
+            <div class="mt-12">
+              <a href="/notes" class="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
+                Return to Archive
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Atmospheric Element */}
+      <div class="mt-32 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
+        <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">
+          {`SCANNING_PROJECT_${project.number}`}
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
