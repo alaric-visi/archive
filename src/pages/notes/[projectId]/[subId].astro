@@ -16,6 +16,7 @@ import rawWavesHtml from '../../../data/vantajs-waves.html?raw';
 import rawFogHtml from '../../../data/vantajs-fog.html?raw';
 import rawCellsHtml from '../../../data/vantajs-cells.html?raw';
 import rawRingsHtml from '../../../data/vantajs-rings.html?raw';
+import rawHaloHtml from '../../../data/vantajs-halo.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -33,6 +34,7 @@ const vantaCodeRegistry: Record<string, string> = {
   fog: rawFogHtml,
   cells: rawCellsHtml,
   rings: rawRingsHtml,
+  halo: rawHaloHtml,
 };
 
 export function getStaticPaths() {
@@ -45,7 +47,7 @@ export function getStaticPaths() {
     props: { type: 'critter', item: critter }
   }));
 
-  const vantaShaders = ['clouds', 'waves', 'fog', 'cells', 'rings'];
+  const vantaShaders = ['clouds', 'waves', 'fog', 'cells', 'rings', 'halo'];
   const vantaPaths = vantaShaders.map((shader) => ({
     params: {
       projectId: 'vantajs',
