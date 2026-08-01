@@ -56,14 +56,14 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
           {viewMode === 'code' && (
             <button 
               onClick={() => navigator.clipboard.writeText(data.code)}
-              className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+              className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
             >
               Copy
             </button>
           )}
           <button 
             onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
-            className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+            className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
           >
             {viewMode === 'animation' ? 'View Code' : 'View Animation'}
           </button>

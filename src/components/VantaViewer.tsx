@@ -224,14 +224,14 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
             {viewMode === 'code' && (
               <button 
                 onClick={() => navigator.clipboard.writeText(rawCloudsHtml)}
-                className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+                className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
               >
                 Copy
               </button>
             )}
             <button 
               onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
-              className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+              className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
             >
               {viewMode === 'animation' ? 'View Code' : 'View Animation'}
             </button>
@@ -240,10 +240,10 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
 
         {/* Retroscope Control Button */}
         {viewMode === 'animation' && (
-          <div className="flex justify-end items-end pb-36 md:pb-52 pointer-events-none">
+          <div className="flex justify-end items-end pb-16 md:pb-20 pointer-events-none">
             <button 
               onClick={toggleRetro} 
-              className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer flex items-center gap-2 pointer-events-auto" 
+              className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer flex items-center gap-2 pointer-events-auto" 
               type="button"
             >
               <span className={`w-1.5 h-1.5 rounded-full ${isRetro ? 'bg-green-500 shadow-[0_0_6px_#22c55e]' : 'bg-current opacity-40'}`} aria-hidden="true"></span>
