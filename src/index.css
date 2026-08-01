@@ -9,6 +9,9 @@
     font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
   }
+  astro-island {
+    display: contents;
+  }
 }
 
 @layer utilities {

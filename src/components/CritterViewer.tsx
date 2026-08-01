@@ -37,7 +37,7 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
 
   return (
     <div className="absolute inset-0 z-10">
-      <div className="absolute top-10 left-8 right-8 z-20 flex justify-between items-center pointer-events-none">
+      <div className="absolute top-10 left-8 right-8 z-[100] flex justify-between items-center pointer-events-none">
         <div className="flex items-center gap-3 pointer-events-auto">
           <a
             href="/notes/threejs-critters"
@@ -72,7 +72,7 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
       {viewMode === 'animation' ? (
         <AnimationComponent />
       ) : (
-        <div className="w-full h-full pt-20 px-8 pb-8 relative z-10">
+        <div className="w-full h-full pt-20 px-8 pb-8 relative z-30">
           <div className="w-full h-full overflow-y-auto font-label-mono text-[10px]">
             <SyntaxHighlighter
               language="html"

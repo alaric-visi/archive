@@ -17,20 +17,6 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = () => {
 
   return (
     <aside className="w-full md:w-[30%] flex flex-col">
-      {/* Hidden full archive list for web crawlers and SEO bots to discover all URLs */}
-      <nav aria-label="Full Project Archive Index" className="sr-only">
-        <ul>
-          {navigationData.archiveProjects.map((proj, idx) => {
-            const slug = 'slug' in proj ? proj.slug : `${proj.number}-${proj.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-            return (
-              <li key={idx}>
-                <a href={`/notes/${slug}`}>{proj.number} - {proj.title}</a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
       <div className="px-8 pb-2 pt-2 flex justify-between relative">
         <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed">Number:</span>
         <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed w-[70%]">Project:</span>
