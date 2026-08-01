@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import rawLatticeHtml from '../data/cathedral-lattice.html?raw';
 import rawLostHtml from '../data/cathedral-lost.html?raw';
 import rawLucentHtml from '../data/cathedral-lucent.html?raw';
+import rawLumenHtml from '../data/cathedral-lumen.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -18,6 +19,7 @@ export const CathedralViewer: React.FC<CathedralViewerProps> = ({ item, code }) 
     lattice: rawLatticeHtml,
     lost: rawLostHtml,
     lucent: rawLucentHtml,
+    lumen: rawLumenHtml,
   };
   const activeCode = code || cathedralMap[item] || rawLatticeHtml;
 
