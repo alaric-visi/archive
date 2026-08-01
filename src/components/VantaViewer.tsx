@@ -255,7 +255,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader }) => {
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-black/80 backdrop-blur-md overflow-hidden">
+        <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-transparent overflow-hidden">
           <div className="w-full h-full overflow-y-auto font-label-mono text-[10px] pr-2">
             <SyntaxHighlighter
               language="html"
