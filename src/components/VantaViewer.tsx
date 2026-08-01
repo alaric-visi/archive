@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import rawCloudsHtml from '../data/vantajs-clouds.html?raw';
 import rawWavesHtml from '../data/vantajs-waves.html?raw';
+import rawFogHtml from '../data/vantajs-fog.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -14,7 +15,12 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
   const [isRetro, setIsRetro] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const activeCode = code || (shader === 'waves' ? rawWavesHtml : rawCloudsHtml);
+  const vantaMap: Record<string, string> = {
+    clouds: rawCloudsHtml,
+    waves: rawWavesHtml,
+    fog: rawFogHtml,
+  };
+  const activeCode = code || vantaMap[shader] || rawCloudsHtml;
 
   // Hide the internal controls button inside the iframe so our standard React overlay controls handle interactivity
   const srcDoc = useMemo(() => {
