@@ -34,7 +34,11 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ forceDark }) => 
                 href={`/notes/${slug}`}
                 className={`flex justify-between items-center px-8 py-1.5 ${
                   isFourth ? '' : 'border-b border-primary/20 dark:border-outline-variant'
-                } hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-colors cursor-pointer group`}
+                } ${
+                  forceDark 
+                    ? 'hover:bg-black hover:text-white dark:hover:bg-black dark:hover:text-white' 
+                    : 'hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
+                } transition-colors cursor-pointer group`}
               >
                 <span className="font-label-mono text-[10px]">{project.number}</span>
                 <span className="font-label-mono text-[10px] w-[70%] group-hover:translate-x-1 transition-transform">{project.title}</span>
