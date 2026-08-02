@@ -31,6 +31,7 @@ import rawLumenHtml from '../../../data/cathedral-lumen.html?raw';
 import rawGlassHtml from '../../../data/cathedral-glass.html?raw';
 import rawDiscoHtml from '../../../data/cathedral-disco.html?raw';
 import rawHyperionHtml from '../../../data/cathedral-hyperion.html?raw';
+import rawLatentHtml from '../../../data/cathedral-latent.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -65,6 +66,7 @@ const cathedralCodeRegistry: Record<string, string> = {
   glass: rawGlassHtml,
   disco: rawDiscoHtml,
   hyperion: rawHyperionHtml,
+  latent: rawLatentHtml,
 };
 
 export function getStaticPaths() {
@@ -86,7 +88,7 @@ export function getStaticPaths() {
     props: { type: 'vanta', item: shader }
   }));
 
-  const cathedrals = ['lattice', 'lost', 'lucent', 'lumen', 'glass', 'disco', 'hyperion'];
+  const cathedrals = ['lattice', 'lost', 'lucent', 'lumen', 'glass', 'disco', 'hyperion', 'latent'];
   const cathedralPaths = cathedrals.map((item) => ({
     params: {
       projectId: 'cathedrals',

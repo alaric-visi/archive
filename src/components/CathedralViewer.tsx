@@ -6,6 +6,7 @@ import rawLumenHtml from '../data/cathedral-lumen.html?raw';
 import rawGlassHtml from '../data/cathedral-glass.html?raw';
 import rawDiscoHtml from '../data/cathedral-disco.html?raw';
 import rawHyperionHtml from '../data/cathedral-hyperion.html?raw';
+import rawLatentHtml from '../data/cathedral-latent.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -26,6 +27,7 @@ export const CathedralViewer: React.FC<CathedralViewerProps> = ({ item, code }) 
     glass: rawGlassHtml,
     disco: rawDiscoHtml,
     hyperion: rawHyperionHtml,
+    latent: rawLatentHtml,
   };
   const activeCode = code || cathedralMap[item] || rawLatticeHtml;
 
