@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import rawCloudsHtml from '../data/vantajs-clouds.html?raw';
 import rawWavesHtml from '../data/vantajs-waves.html?raw';
-import rawFogHtml from '../data/vantajs-fog.html?raw';
 import rawCellsHtml from '../data/vantajs-cells.html?raw';
 import rawRingsHtml from '../data/vantajs-rings.html?raw';
 import rawHaloHtml from '../data/vantajs-halo.html?raw';
@@ -27,7 +26,6 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
   const vantaMap: Record<string, string> = {
     clouds: rawCloudsHtml,
     waves: rawWavesHtml,
-    fog: rawFogHtml,
     cells: rawCellsHtml,
     rings: rawRingsHtml,
     halo: rawHaloHtml,
