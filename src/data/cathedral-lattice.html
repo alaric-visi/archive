@@ -161,8 +161,8 @@ float reactionDiffusion(vec2 p, float t){
 }
 
 vec3 palette(float tcol, float shift){
-  vec3 a = vec3(0.55, 0.5, 0.55);
-  vec3 b = vec3(0.45, 0.45, 0.5);
+  vec3 a = vec3(0.32, 0.28, 0.32);
+  vec3 b = vec3(0.28, 0.26, 0.30);
   vec3 c = vec3(1.0, 0.9, 0.6);
   vec3 d = vec3(0.30+0.1*sin(shift*0.7), 0.55+0.1*cos(shift*0.5), 0.75+0.15*sin(shift*0.3));
   return a + b*cos(TAU*(c*tcol + d));
@@ -220,23 +220,23 @@ void main(){
   vec3 baseColor = palette(colorIndex*0.6 + 0.15*sin(t*0.0027), globalShift);
 
   float depthFalloff = exp(-length(warped)*0.55);
-  vec3 col = baseColor * (0.35 + 0.9*diff) ;
-  col += baseColor * glowBig * 1.4;
-  col += vec3(1.0,0.96,0.9) * glowSmall * 0.8;
-  col += vec3(1.0) * spec * 0.5;
-  col += baseColor * foldLines * 0.25;
-  col *= 0.6 + 0.5*depthFalloff;
+  vec3 col = baseColor * (0.25 + 0.7*diff);
+  col += baseColor * glowBig * 0.8;
+  col += vec3(0.7,0.65,0.6) * glowSmall * 0.4;
+  col += vec3(0.7) * spec * 0.3;
+  col += baseColor * foldLines * 0.15;
+  col *= 0.4 + 0.5*depthFalloff;
 
   float shimmer = smoothstep(0.45, 0.5, rd) * (0.5+0.5*sin(t*0.4 + colorIndex*10.0));
-  col += vec3(0.8,0.9,1.0) * shimmer * 0.18;
+  col += vec3(0.5,0.6,0.7) * shimmer * 0.12;
 
-  col += vec3(1.0,0.7,0.4) * pointerInfluence * 0.25 * (0.5+0.5*sin(pd*10.0 - t*2.0));
+  col += vec3(0.8,0.5,0.3) * pointerInfluence * 0.18 * (0.5+0.5*sin(pd*10.0 - t*2.0));
 
   float vig = smoothstep(1.5, 0.2, length(uv)/aspect*0.85);
-  col *= mix(0.55, 1.05, vig);
+  col *= mix(0.35, 0.95, vig);
 
-  col = col / (1.0 + col*0.6);
-  col = pow(col, vec3(0.85));
+  col = col / (1.0 + col*1.0);
+  col = pow(col, vec3(1.1));
 
   float dither = (hash21(gl_FragCoord.xy + fract(t)) - 0.5) / 255.0 * 2.0;
   col += dither;
