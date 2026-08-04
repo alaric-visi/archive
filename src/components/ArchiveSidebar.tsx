@@ -6,13 +6,21 @@ export interface ArchiveSidebarProps {
   forceDark?: boolean;
 }
 
-export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ forceDark }) => {
+export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isMenuHidden, setIsMenuHidden] = useState(() => {
     if (typeof window !== 'undefined') {
+      const isBinaural = window.location.pathname.includes('binaural-protocol') || currentSlug === 'binaural-protocol';
+      if (isBinaural) {
+        // For Binaural Protocol, default to hidden unless explicitly overridden in the current session
+        const sessionOverride = sessionStorage.getItem('binaural_menu_interacted');
+        if (!sessionOverride) {
+          return true;
+        }
+      }
       return localStorage.getItem('obys_archive_menu_hidden') === 'true';
     }
-    return false;
+    return currentSlug === 'binaural-protocol';
   });
 
   const itemsPerPage = 20;
@@ -26,8 +34,21 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ forceDark }) => 
   useEffect(() => {
     const handleSync = () => {
       if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem('obys_archive_menu_hidden');
-        setIsMenuHidden(stored === 'true');
+        const path = window.location.pathname;
+        const isBinaural = path.includes('binaural-protocol') || currentSlug === 'binaural-protocol';
+        const sessionOverride = sessionStorage.getItem('binaural_menu_interacted');
+        
+        if (isBinaural && !sessionOverride) {
+          setIsMenuHidden(true);
+          localStorage.setItem('obys_archive_menu_hidden', 'true');
+        } else {
+          const stored = localStorage.getItem('obys_archive_menu_hidden');
+          if (stored !== null) {
+            setIsMenuHidden(stored === 'true');
+          } else if (isBinaural) {
+            setIsMenuHidden(true);
+          }
+        }
       }
     };
 
@@ -38,19 +59,23 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ forceDark }) => 
       window.removeEventListener('astro:page-load', handleSync);
       window.removeEventListener('archive-menu-toggle', handleSync);
     };
-  }, []);
+  }, [currentSlug]);
 
   const toggleMenu = () => {
     const nextState = !isMenuHidden;
     setIsMenuHidden(nextState);
     if (typeof window !== 'undefined') {
+      const isBinaural = window.location.pathname.includes('binaural-protocol') || currentSlug === 'binaural-protocol';
+      if (isBinaural) {
+        sessionStorage.setItem('binaural_menu_interacted', 'true');
+      }
       localStorage.setItem('obys_archive_menu_hidden', nextState ? 'true' : 'false');
       window.dispatchEvent(new Event('archive-menu-toggle'));
     }
   };
 
   return (
-    <aside className={`w-full md:w-[30%] flex flex-col pointer-events-auto relative z-30 ${forceDark ? 'dark text-on-primary' : ''}`}>
+    <aside className={`w-full md:w-[30%] flex flex-col relative z-30 ${isMenuHidden ? 'pointer-events-none' : 'pointer-events-auto'} ${forceDark ? 'dark text-on-primary' : ''}`}>
       <div className="px-8 pb-2 pt-2 flex justify-between items-center relative select-none">
         <span className={`font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>Number:</span>
         <div className="flex justify-between items-center w-[70%]">

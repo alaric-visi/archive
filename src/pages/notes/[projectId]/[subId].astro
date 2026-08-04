@@ -122,13 +122,14 @@ const code = type === 'vanta' ? (vantaCodeRegistry[item] || '') : type === 'cath
 const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
 const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
 const isDarkShaderPage = type === 'vanta' || type === 'cathedral';
+const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'binaural';
 ---
 
 <Layout 
   title={titleText} 
   description={descText}
 >
-  <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary relative z-10 ${isDarkShaderPage ? 'pointer-events-none dark text-on-primary' : ''}`}>
+  <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
     <ArchiveSidebar client:load currentSlug={projectId} forceDark={isDarkShaderPage} />
 
