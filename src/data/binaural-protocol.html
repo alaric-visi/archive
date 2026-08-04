@@ -3,616 +3,719 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Binaural Protocol v2.0</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js">
-    </script>
+    <title>Binaural Protocol v2.0 // OBYS Archive</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=VT323&family=Comic+Neue:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --text-secondary: #5d5f5f;
+            --border-color: rgba(0, 0, 0, 0.18);
+            --surface: #f5f3f3;
+            --surface-hover: #efeded;
+            --accent-trace-r: #808080;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #050505;
+                --text-color: #ffffff;
+                --text-secondary: #848484;
+                --border-color: rgba(255, 255, 255, 0.18);
+                --surface: #141515;
+                --surface-hover: #1f2020;
+                --accent-trace-r: #8c8c8c;
+            }
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #050505;
+            --text-color: #ffffff;
+            --text-secondary: #848484;
+            --border-color: rgba(255, 255, 255, 0.18);
+            --surface: #141515;
+            --surface-hover: #1f2020;
+            --accent-trace-r: #8c8c8c;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --text-secondary: #5d5f5f;
+            --border-color: rgba(0, 0, 0, 0.18);
+            --surface: #f5f3f3;
+            --surface-hover: #efeded;
+            --accent-trace-r: #808080;
         }
 
         body {
-            font-family: 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
-            color: #000080;
-            margin: 0;
-            padding: 16px;
-            background-color: #008080;
-            background-image: repeating-conic-gradient(#00a0a0 0% 25%, #008080 0% 50%);
-            background-size: 24px 24px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-color);
+            background-color: var(--bg-color);
             min-height: 100vh;
-        }
-
-        .marquee-wrap {
-            background: #000080;
-            border: 4px ridge #c0c0c0;
-            padding: 4px 0;
-            margin-bottom: 12px;
-        }
-        marquee {
-            color: #ffff00;
-            font-family: 'VT323', monospace;
-            font-size: 22px;
-            letter-spacing: 1px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
 
         main {
-            max-width: 860px;
+            width: 100%;
+            max-width: 980px;
             margin: 0 auto;
-            background: #c0c0c0;
-            border: 4px outset #eeeeee;
-            padding: 4px;
-            box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.4);
+            padding: 20px 28px 60px;
         }
 
-        .titlebar {
-            background: linear-gradient(90deg, #000080, #1084d0);
-            color: white;
-            font-family: 'VT323', monospace;
-            font-size: 20px;
-            padding: 4px 8px;
+        /* Architectural Header */
+        .header-section {
+            margin-bottom: 28px;
+        }
+        .meta-line {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        h1 {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 0.95;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            color: var(--text-color);
+        }
+        .description {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-color);
+            max-width: 720px;
+            font-weight: 400;
+        }
+        .divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 24px 0 24px 0;
+            position: relative;
+        }
+        .scan-tag {
+            position: absolute;
+            top: -20px;
+            right: 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* Telemetry & Status Bar */
+        .status-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
-        .titlebar-buttons span {
-            display: inline-block;
-            width: 18px;
-            height: 16px;
-            background: #c0c0c0;
-            border: 2px outset #eee;
-            text-align: center;
-            font-family: monospace;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            padding: 14px 18px;
+            font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
-            font-weight: bold;
-            color: black;
-            margin-left: 3px;
-            line-height: 12px;
+            letter-spacing: 0.08em;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+            text-transform: uppercase;
         }
-
-        .content {
-            background: #d4d0c8;
-            padding: 14px;
-        }
-
-        h1 {
-            font-family: 'VT323', monospace;
-            font-size: 40px;
-            color: #ff00ff;
-            text-align: center;
-            margin: 6px 0 0 0;
-            text-shadow: 2px 2px 0 #000080, -1px -1px 0 #00ffff;
-        }
-        .subtitle {
-            text-align: center;
-            font-family: 'VT323', monospace;
-            font-size: 18px;
-            color: #008000;
-            margin-bottom: 4px;
-        }
-        .blink {
-            animation: blinker 1s step-start infinite;
-        }
-        @keyframes blinker {
-            50% {
-                opacity: 0;
-            }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .blink {
-                animation: none;
-            }
-        }
-
-        .hr90s {
-            height: 6px;
-            background: repeating-linear-gradient(90deg, #ff0000 0 8px, #ffff00 8px 16px, #00ff00 16px 24px, #00ffff 24px 32px, #ff00ff 32px 40px);
-            border: none;
-            margin: 10px 0;
-        }
-
-        .status-box {
-            background: black;
-            border: 3px inset #888;
-            padding: 6px 10px;
-            font-family: 'VT323', monospace;
-            font-size: 20px;
+        .status-left {
             display: flex;
             align-items: center;
-            gap: 10px;
-            justify-content: center;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
+            gap: 8px;
         }
         #status-indicator {
-            width: 14px;
-            height: 14px;
-            background: #444;
-            border: 1px solid #000;
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            transition: background 0.2s, box-shadow 0.2s;
         }
-        #status-text {
-            color: #00ff00;
-            letter-spacing: 2px;
+        .status-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
         }
         #timer-readout {
-            color: #00ffff;
-            letter-spacing: 2px;
+            font-weight: 700;
+            color: var(--text-color);
         }
         .beat-led-wrap {
             display: flex;
             align-items: center;
-            gap: 5px;
-            color: #888;
-            font-size: 14px;
+            gap: 6px;
         }
         #beat-led {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #330033;
-            border: 1px solid #000;
+            width: 8px;
+            height: 8px;
+            background: var(--border-color);
+            border: 1px solid var(--border-color);
+            transition: background 0.05s, transform 0.05s;
+        }
+        #engine-status {
+            color: var(--text-secondary);
         }
 
-        .warning-table {
-            width: 100%;
-            border: 3px dashed #ff0000;
-            background: #ffff99;
-            padding: 8px;
-            margin-bottom: 14px;
-            font-size: 14px;
+        /* Notice Box */
+        .notice-box {
+            border-left: 2px solid var(--text-color);
+            background: var(--surface);
+            padding: 16px 20px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 32px;
+            color: var(--text-color);
         }
-        .warning-table strong {
-            color: #cc0000;
-        }
-        .sci-note {
+        .notice-header {
+            font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
-            color: #665500;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+        #warn-speaker-ok {
+            color: var(--text-color);
+            font-weight: 700;
         }
 
+        /* Modules & Controls Layout */
+        .modules-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        .module-col {
+            flex: 1;
+            min-width: 300px;
+        }
         .panel {
-            background: #ece9d8;
-            border: 2px groove #fff;
-            padding: 10px;
-            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-bottom: 24px;
+            background: transparent;
         }
         .panel-title {
-            font-family: 'VT323', monospace;
-            font-size: 20px;
-            background: #000080;
-            color: #ffff00;
-            padding: 2px 6px;
-            margin: -10px -10px 8px -10px;
-        }
-
-        label.ctrl-label {
-            font-weight: bold;
-            font-size: 13px;
-            color: #000080;
-        }
-        .val-readout {
-            font-family: 'VT323', monospace;
-            font-size: 18px;
-            background: black;
-            color: #ff00ff;
-            padding: 0 6px;
-            border: 2px inset #888;
-            min-width: 70px;
-            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            display: block;
         }
 
         .ctrl-row {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2px;
-            gap: 8px;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+        label.ctrl-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        .val-readout {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-color);
+            background: var(--surface);
+            padding: 3px 8px;
+            border: 1px solid var(--border-color);
+            min-width: 74px;
+            text-align: right;
         }
         .ctrl-hint {
-            font-size: 11px;
-            color: #444;
-            margin: 2px 0 8px 0;
-            font-style: italic;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin: 6px 0 14px 0;
+            line-height: 1.4;
         }
 
+        /* Sleek Minimalist Sliders */
         input[type=range] {
             -webkit-appearance: none;
             width: 100%;
-            height: 18px;
-            background: repeating-linear-gradient(90deg, #999 0 2px, #ccc 2px 4px);
-            border: 2px inset #888;
+            height: 2px;
+            background: var(--border-color);
+            outline: none;
+            margin: 10px 0 6px 0;
+            cursor: pointer;
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 22px;
+            height: 14px;
             width: 14px;
-            background: #ff00ff;
-            border: 2px outset #ffccff;
+            border-radius: 0;
+            background: var(--text-color);
+            border: 1px solid var(--bg-color);
+            box-shadow: 0 0 0 1px var(--text-color);
             cursor: pointer;
+            transition: transform 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 14px;
+            width: 14px;
+            border-radius: 0;
+            background: var(--text-color);
+            border: 1px solid var(--bg-color);
+            box-shadow: 0 0 0 1px var(--text-color);
+            cursor: pointer;
+            transition: transform 0.15s;
         }
         input[type=range]:disabled {
-            opacity: 0.45;
+            opacity: 0.35;
+            cursor: not-allowed;
         }
         input[type=range]:disabled::-webkit-slider-thumb {
-            background: #888;
-            border-color: #aaa;
+            background: var(--text-secondary);
+            box-shadow: none;
+            cursor: not-allowed;
         }
 
-        select.retro-select {
-            font-family: 'VT323', monospace;
-            font-size: 16px;
-            background: white;
-            border: 2px inset #888;
-            color: #000080;
-            padding: 2px 4px;
+        select.modern-select {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--surface);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 0;
+            outline: none;
+            cursor: pointer;
+            text-transform: uppercase;
         }
 
         .checkbox-row {
             display: flex;
             align-items: center;
-            gap: 6px;
-            margin-top: 6px;
-            font-size: 12px;
+            gap: 10px;
+            margin-top: 14px;
+            font-size: 13px;
+            cursor: pointer;
         }
-        .checkbox-row input {
-            width: 16px;
-            height: 16px;
+        .checkbox-row input[type=checkbox] {
+            width: 15px;
+            height: 15px;
+            accent-color: var(--text-color);
+            cursor: pointer;
+            border-radius: 0;
+        }
+        .checkbox-row label {
+            cursor: pointer;
         }
 
+        /* Buttons & Presets */
+        .btn-grid {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
         .preset-btn,
         .timer-btn,
         .scope-btn {
-            font-family: 'VT323', monospace;
-            background: #c0c0c0;
-            border: 3px outset #eee;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 8px 6px;
             cursor: pointer;
-            color: #000080;
-        }
-        .preset-btn {
+            transition: all 0.15s ease;
+            border-radius: 0;
             flex: 1;
-            font-size: 15px;
-            padding: 6px 2px;
+            text-align: center;
         }
-        .preset-btn:active,
-        .timer-btn:active,
-        .scope-btn:active {
-            border-style: inset;
+        .preset-btn:hover,
+        .timer-btn:hover,
+        .scope-btn:hover {
+            background: var(--surface);
+            border-color: var(--text-color);
         }
         .preset-btn.active-preset,
         .timer-btn.active-timer,
         .scope-btn.active-scope {
-            border-style: inset;
-            background: #ffff00;
-            color: #cc0000;
-        }
-        .timer-btn {
-            flex: 1;
-            font-size: 16px;
-            padding: 5px 2px;
+            background: var(--text-color);
+            color: var(--bg-color);
+            border-color: var(--text-color);
+            font-weight: 700;
         }
         .scope-btn {
-            font-size: 13px;
-            padding: 1px 6px;
+            padding: 4px 10px;
+            font-size: 10px;
+            flex: initial;
         }
 
+        /* Visualizer Panel */
         #viz-panel {
-            background: black;
-            border: 4px inset #888;
-            padding: 4px;
+            background: #0b0c0c;
+            border: 1px solid var(--border-color);
+            padding: 12px;
             position: relative;
-            height: 190px;
+            margin-bottom: 16px;
         }
         .viz-label-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-family: 'VT323', monospace;
-            font-size: 14px;
-            padding: 2px 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
         }
         canvas#visualizer {
             width: 100%;
-            height: 134px;
+            height: 140px;
             display: block;
         }
 
+        /* Master Power Switch */
         #btn-power {
             width: 100%;
-            font-family: 'VT323', monospace;
-            font-size: 26px;
-            padding: 12px;
-            background: #ff0000;
-            color: #ffff00;
-            border: 5px outset #ff8888;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            padding: 16px;
+            background: var(--text-color);
+            color: var(--bg-color);
+            border: 2px solid var(--text-color);
             cursor: pointer;
-            letter-spacing: 2px;
-            text-shadow: 2px 2px 0 #800000;
+            transition: all 0.2s ease;
+            border-radius: 0;
+            text-align: center;
+        }
+        #btn-power:hover {
+            opacity: 0.88;
         }
         #btn-power:active {
-            border-style: inset;
+            transform: translateY(1px);
         }
         #btn-power.playing {
-            background: #00cc00;
-            border-color: #99ff99;
-            color: #000080;
+            background: transparent;
+            color: var(--text-color);
+            border: 2px solid var(--text-color);
         }
         #btn-power:disabled {
-            opacity: 0.7;
+            opacity: 0.5;
             cursor: wait;
         }
 
-        #engine-status {
-            text-align: center;
-            font-family: 'VT323', monospace;
-            font-size: 14px;
-            color: #444;
-            margin-top: 6px;
-        }
-
+        /* 16-Step Rhythm Sequencer */
         .seq-grid {
             display: grid;
-            grid-template-columns: 58px repeat(16, 1fr);
-            gap: 3px;
-            margin-top: 8px;
+            grid-template-columns: 76px repeat(16, 1fr);
+            gap: 4px;
+            margin-top: 16px;
         }
         .seq-track-lbl {
-            font-family: 'VT323', monospace;
-            font-size: 15px;
-            color: #000080;
-            background: #c0c0c0;
-            border: 2px outset #eee;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--text-color);
+            background: var(--surface);
+            border: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: center;
+            text-transform: uppercase;
         }
         .seq-cell {
-            height: 26px;
-            background: #a8a8a8;
-            border: 2px outset #ddd;
+            height: 32px;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
             cursor: pointer;
             padding: 0;
+            border-radius: 0;
+            transition: background-color 0.1s, border-color 0.1s;
+        }
+        .seq-cell:hover {
+            border-color: var(--text-color);
         }
         .seq-cell.beat-group {
-            border-left: 3px solid #000080;
+            border-left: 2px solid var(--text-color);
         }
         .seq-cell.on {
-            background: #ff00ff;
-            border-style: inset;
-            border-color: #ffccff;
-            box-shadow: inset 0 0 4px #800080;
+            background: var(--text-color);
+            border-color: var(--text-color);
         }
         .seq-cell.playing-col {
-            outline: 2px solid #ffff00;
-            outline-offset: -1px;
+            outline: 2px solid var(--text-secondary);
+            outline-offset: -2px;
         }
         .seq-cell.on.playing-col {
-            background: #ffff00;
+            opacity: 0.7;
         }
         .drum-controls-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 14px;
+            gap: 24px;
             align-items: flex-end;
-            margin-top: 4px;
+            margin-top: 16px;
         }
-        .drum-controls-row>div {
+        .drum-controls-row > div {
             flex: 1;
-            min-width: 150px;
+            min-width: 220px;
         }
     </style>
 </head>
 <body>
 
-    <div class="marquee-wrap">
-        <marquee behavior="scroll" direction="left">*** WELCOME TO THE ACOUSTIC BINAURAL PROTOCOL v2.0 *** NOW WITH SLEEP TIMER + X/Y OSCILLOSCOPE + SPEAKER MODE *** REQUIRES HEADPHONES (UNLESS SPEAKER MODE!!) *** BEST VIEWED AT 800x600 *** PLEASE SIGN THE GUESTBOOK *** </marquee>
-    </div>
-
     <main>
-        <div class="titlebar">
-            <span>C:\PROGRAMS\AEP\euphoria2.exe</span>
-            <div class="titlebar-buttons">
-                <span>_</span><span>&#9633;</span><span>X</span>
+        <header class="header-section">
+            <div class="meta-line">
+                <span>PROJECT REF // 04</span>
+                <span>ACOUSTIC TRANSLATION PROTOCOL</span>
+                <span>SYS_VER_2.0</span>
+            </div>
+            <h1>Binaural Protocol</h1>
+            <p class="description">
+                An acoustic binaural translation engine and reactive frequency synthesiser. Engineered with real-time stereo isolation, psychoacoustic beat offset modulation, dual-trace oscilloscopes, and an integrated 16-step programmable rhythm sequencer.
+            </p>
+            <div class="divider">
+                <span class="scan-tag">AUDIO_ENGINE // READY</span>
+            </div>
+        </header>
+
+        <div class="status-bar">
+            <div class="status-left">
+                <span id="status-indicator"></span>
+                <span id="status-text">STANDBY // READY</span>
+            </div>
+            <div class="status-meta">
+                <span>TIMER: <span id="timer-readout">&#8734;</span></span>
+                <span class="beat-led-wrap">PULSE: <span id="beat-led"></span></span>
+                <span id="engine-status">ENGINE: OFFLINE</span>
             </div>
         </div>
 
-        <div class="content">
-            <h1>Acoustic Binaural Protocol</h1>
-            <p class="subtitle">&lt;&lt; BINAURAL TRANSLATION ENGINE v2.0 &gt;&gt; <span class="blink">UPGRADED!!</span></p>
-            <hr class="hr90s">
-
-            <div class="status-box">
-                <div id="status-indicator"></div>
-                <span id="status-text">STANDBY</span>
-                <span id="timer-readout">&#8734;</span>
-                <div class="beat-led-wrap">BEAT:
-                    <div id="beat-led"></div>
-                </div>
+        <div class="notice-box">
+            <div class="notice-header">
+                <span>ACOUSTIC SPECIFICATION &amp; REQUIREMENTS</span>
+                <span id="warn-speaker-ok" style="display:none;">[ ISOCHRONIC SPEAKER MODE ACTIVE ]</span>
             </div>
+            <p>
+                <strong>Stereophonic Headphones Required:</strong> Binaural beat synthesis relies on transmitting isolated acoustic frequencies independently to left and right ear channels to induce neural harmonic entrainment. Verify L/R channel alignment prior to initiation. For external ambient acoustic spaces without stereo separation, activate Isochronic Speaker Mode below.
+            </p>
+        </div>
 
-            <table class="warning-table" cellpadding="0" cellspacing="0">
-                <tr>
-                    <td style="width:32px; vertical-align:top; font-size:22px;">&#9888;</td>
-                    <td>
-                        <strong class="blink">HEADPHONES REQUIRED!!!</strong> <span id="warn-speaker-ok" style="display:none; color:#008000; font-weight:bold;">(SPEAKER MODE ACTIVE &mdash; headphones optional!)</span><br>
-                        Binaural beats require stereo isolation to function. Ensure L/R channels are properly oriented. Start with low volume. Do not operate heavy machinery. Void where prohibited.<br>
-                        <span class="sci-note">Scientific note: evidence that binaural beats alter brain states is mixed at best. Enjoy this as ambient relaxation, not medicine.</span>
-                    </td>
-                </tr>
-            </table>
+        <div class="modules-grid">
 
-            <div style="display:flex; flex-wrap:wrap; gap:14px;">
+            <div class="module-col">
 
-                <div style="flex:1; min-width:280px;">
-
-                    <div class="panel">
-                        <div class="panel-title">CARRIER FREQUENCY (BECK BASE)</div>
-                        <div class="ctrl-row">
-                            <label class="ctrl-label" for="sl-carrier">Left Ear Base</label>
-                            <span id="lbl-carrier" class="val-readout">111.0 Hz</span>
-                        </div>
-                        <input type="range" id="sl-carrier" min="60" max="250" step="0.5" value="111.0">
-                        <p class="ctrl-hint">Base frequency delivered to the left ear.</p>
-                        <div class="ctrl-row">
-                            <label class="ctrl-label" for="sel-wave">Oscillator Shape</label>
-                            <select id="sel-wave" class="retro-select">
-                                <option value="sine" selected>SINE</option>
-                                <option value="triangle">TRIANGLE</option>
-                            </select>
-                        </div>
-                        <div class="checkbox-row">
-                            <input type="checkbox" id="cb-harmonic" checked>
-                            <label for="cb-harmonic">Enable 10x Harmonic Multiplex</label>
-                        </div>
+                <div class="panel">
+                    <span class="panel-title">CARRIER FREQUENCY // BASE CHANNEL</span>
+                    <div class="ctrl-row">
+                        <label class="ctrl-label" for="sl-carrier">Left Channel Base</label>
+                        <span id="lbl-carrier" class="val-readout">111.0 Hz</span>
                     </div>
-
-                    <div class="panel">
-                        <div class="panel-title">BINAURAL OFFSET (TARGET STATE)</div>
-                        <div class="ctrl-row">
-                            <label class="ctrl-label" for="sl-offset">Right Ear Delta</label>
-                            <span id="lbl-offset" class="val-readout">2.5 Hz</span>
-                        </div>
-                        <input type="range" id="sl-offset" min="0.5" max="40" step="0.1" value="2.5">
-                        <p class="ctrl-hint">0.5-4Hz Delta &middot; 4-8Hz Theta &middot; 8-13Hz Alpha &middot; 30-40Hz Gamma.</p>
-                        <div class="checkbox-row">
-                            <input type="checkbox" id="cb-isochronic">
-                            <label for="cb-isochronic"><b>SPEAKER MODE</b> (isochronic pulse &mdash; no headphones needed)</label>
-                        </div>
+                    <input type="range" id="sl-carrier" min="60" max="250" step="0.5" value="111.0">
+                    <p class="ctrl-hint">Primary reference carrier wave delivered to the left audio channel.</p>
+                    <div class="ctrl-row">
+                        <label class="ctrl-label" for="sel-wave">Oscillator Waveform</label>
+                        <select id="sel-wave" class="modern-select">
+                            <option value="sine" selected>SINE</option>
+                            <option value="triangle">TRIANGLE</option>
+                        </select>
                     </div>
-
-                    <div class="panel">
-                        <div class="panel-title">RHYTHM GATING (LFO)</div>
-                        <div class="ctrl-row">
-                            <label class="ctrl-label" for="sl-gating">Pulse Rate</label>
-                            <span id="lbl-gating" class="val-readout">2.0 Hz</span>
-                        </div>
-                        <input type="range" id="sl-gating" min="0.1" max="12" step="0.1" value="2.0">
-                        <div class="ctrl-row" style="margin-top:6px;">
-                            <label class="ctrl-label" for="sl-depth">Gate Depth</label>
-                            <span id="lbl-depth" class="val-readout">80%</span>
-                        </div>
-                        <input type="range" id="sl-depth" min="0" max="100" step="1" value="80">
-                        <p class="ctrl-hint">In SPEAKER MODE the pulse locks to the offset frequency at full depth.</p>
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="cb-harmonic" checked>
+                        <label for="cb-harmonic">Enable 10x Harmonic Multiplexing</label>
                     </div>
-
-                    <div class="panel">
-                        <div class="panel-title">NOISE MASKING</div>
-                        <div class="ctrl-row">
-                            <label class="ctrl-label" for="sel-noise">Noise Color</label>
-                            <select id="sel-noise" class="retro-select">
-                                <option value="pink" selected>PINK</option>
-                                <option value="brown">BROWN</option>
-                                <option value="white">WHITE</option>
-                            </select>
-                        </div>
-                        <div class="ctrl-row" style="margin-top:6px;">
-                            <label class="ctrl-label" for="sl-noise">Static Blend</label>
-                            <span id="lbl-noise" class="val-readout">30%</span>
-                        </div>
-                        <input type="range" id="sl-noise" min="0" max="100" step="1" value="30">
-                    </div>
-
-                    <div class="panel">
-                        <div class="panel-title">MASTER INTENSITY</div>
-                        <div class="ctrl-row">
-                            <label class="ctrl-label" for="sl-volume">Output Volume</label>
-                            <span id="lbl-volume" class="val-readout">35%</span>
-                        </div>
-                        <input type="range" id="sl-volume" min="0" max="100" step="1" value="35">
-                        <p class="ctrl-hint">Starts low on purpose. Your ears will thank us.</p>
-                    </div>
-
                 </div>
 
-                <div style="flex:1; min-width:280px;">
-
-                    <div class="panel">
-                        <div class="panel-title">SESSION PRESETS</div>
-                        <div style="display:flex; gap:6px;">
-                            <button class="preset-btn" data-preset="delta">Deep Delta<br>[2Hz]</button>
-                            <button class="preset-btn" data-preset="theta">Theta Trance<br>[5Hz]</button>
-                            <button class="preset-btn" data-preset="alpha">Alpha Focus<br>[10Hz]</button>
-                            <button class="preset-btn" data-preset="gamma">Gamma Blast<br>[40Hz]</button>
-                        </div>
-                        <p class="ctrl-hint" style="margin-bottom:0;">Presets configure carrier, offset, gating and noise together.</p>
+                <div class="panel">
+                    <span class="panel-title">BINAURAL OFFSET // TARGET STATE</span>
+                    <div class="ctrl-row">
+                        <label class="ctrl-label" for="sl-offset">Right Channel Delta</label>
+                        <span id="lbl-offset" class="val-readout">2.5 Hz</span>
                     </div>
-
-                    <div class="panel">
-                        <div class="panel-title">SLEEP TIMER (AUTO-FADE)</div>
-                        <div style="display:flex; gap:6px;">
-                            <button class="timer-btn active-timer" data-mins="0">&#8734;</button>
-                            <button class="timer-btn" data-mins="15">15 MIN</button>
-                            <button class="timer-btn" data-mins="30">30 MIN</button>
-                            <button class="timer-btn" data-mins="60">60 MIN</button>
-                        </div>
-                        <p class="ctrl-hint" style="margin-bottom:0;">Fades to silence over the final 15 seconds, then powers down.</p>
+                    <input type="range" id="sl-offset" min="0.5" max="40" step="0.1" value="2.5">
+                    <p class="ctrl-hint">0.5-4Hz Delta &middot; 4-8Hz Theta &middot; 8-13Hz Alpha &middot; 30-40Hz Gamma.</p>
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="cb-isochronic">
+                        <label for="cb-isochronic"><b>ISOCHRONIC SPEAKER MODE</b> (Pulse entrainment without headphones)</label>
                     </div>
+                </div>
 
-                    <div id="viz-panel">
-                        <div class="viz-label-row">
-                            <span id="viz-left-lbl" style="color:#ff8800;">L: <b>AMBER</b></span>
-                            <span>
-                                <button class="scope-btn active-scope" id="btn-dual">DUAL TRACE</button>
-                                <button class="scope-btn" id="btn-xy">X/Y MODE</button>
-                            </span>
-                            <span id="viz-right-lbl" style="color:#00ffff;">R: <b>CYAN</b></span>
-                        </div>
-                        <canvas id="visualizer"></canvas>
+                <div class="panel">
+                    <span class="panel-title">RHYTHM GATING // MODULATION</span>
+                    <div class="ctrl-row">
+                        <label class="ctrl-label" for="sl-gating">Pulse Frequency</label>
+                        <span id="lbl-gating" class="val-readout">2.0 Hz</span>
                     </div>
-
-                    <div style="height:10px;"></div>
-
-                    <button id="btn-power">&#9654; INITIALIZE PROTOCOL</button>
-
-                    <div style="text-align:center;">
-                        <p id="engine-status">Audio Engine: Disconnected</p>
+                    <input type="range" id="sl-gating" min="0.1" max="12" step="0.1" value="2.0">
+                    <div class="ctrl-row" style="margin-top:12px;">
+                        <label class="ctrl-label" for="sl-depth">Gate Depth</label>
+                        <span id="lbl-depth" class="val-readout">80%</span>
                     </div>
+                    <input type="range" id="sl-depth" min="0" max="100" step="1" value="80">
+                    <p class="ctrl-hint">In Isochronic Speaker Mode, modulation rate synchronises directly to offset delta.</p>
+                </div>
+
+                <div class="panel">
+                    <span class="panel-title">NOISE MASKING // ATMOSPHERE</span>
+                    <div class="ctrl-row">
+                        <label class="ctrl-label" for="sel-noise">Noise Spectrum</label>
+                        <select id="sel-noise" class="modern-select">
+                            <option value="pink" selected>PINK</option>
+                            <option value="brown">BROWN</option>
+                            <option value="white">WHITE</option>
+                        </select>
+                    </div>
+                    <div class="ctrl-row" style="margin-top:12px;">
+                        <label class="ctrl-label" for="sl-noise">Static Blend</label>
+                        <span id="lbl-noise" class="val-readout">30%</span>
+                    </div>
+                    <input type="range" id="sl-noise" min="0" max="100" step="1" value="30">
+                </div>
+
+                <div class="panel">
+                    <span class="panel-title">MASTER INTENSITY // OUTPUT</span>
+                    <div class="ctrl-row">
+                        <label class="ctrl-label" for="sl-volume">Output Volume</label>
+                        <span id="lbl-volume" class="val-readout">35%</span>
+                    </div>
+                    <input type="range" id="sl-volume" min="0" max="100" step="1" value="35">
+                    <p class="ctrl-hint">Initial acoustic amplitude is moderated by default to ensure comfort.</p>
                 </div>
 
             </div>
 
-            <div class="panel" style="margin-top:2px;">
-                <div class="panel-title">RHYTHM SECTION &lt;DRUM.EXE&gt; <span class="blink" style="color:#00ff00;">NEW!!</span></div>
+            <div class="module-col">
 
-                <div class="checkbox-row" style="margin-top:0;">
-                    <input type="checkbox" id="cb-drums">
-                    <label for="cb-drums"><b>ENGAGE DRUM MACHINE</b> (runs while protocol is transmitting)</label>
+                <div class="panel">
+                    <span class="panel-title">SESSION PRESETS // TARGET CONFIGURATION</span>
+                    <div class="btn-grid">
+                        <button class="preset-btn" data-preset="delta">Deep Delta<br>[2Hz]</button>
+                        <button class="preset-btn" data-preset="theta">Theta Trance<br>[5Hz]</button>
+                        <button class="preset-btn" data-preset="alpha">Alpha Focus<br>[10Hz]</button>
+                        <button class="preset-btn" data-preset="gamma">Gamma Blast<br>[40Hz]</button>
+                    </div>
+                    <p class="ctrl-hint" style="margin-bottom:0;">Presets synchronise carrier frequency, offset delta, gating rates, and atmosphere levels.</p>
                 </div>
 
-                <div class="drum-controls-row">
-                    <div>
-                        <div class="ctrl-row">
-                            <label class="ctrl-label" for="sl-bpm">Tempo</label>
-                            <span id="lbl-bpm" class="val-readout">90 BPM</span>
-                        </div>
-                        <input type="range" id="sl-bpm" min="50" max="180" step="1" value="90">
-                        <div class="checkbox-row">
-                            <input type="checkbox" id="cb-sync">
-                            <label for="cb-sync">SYNC TO GATE (1 pulse = 1 beat)</label>
-                        </div>
+                <div class="panel">
+                    <span class="panel-title">SLEEP TIMER // AUTO-FADE PROTOCOL</span>
+                    <div class="btn-grid">
+                        <button class="timer-btn active-timer" data-mins="0">&#8734;</button>
+                        <button class="timer-btn" data-mins="15">15 MIN</button>
+                        <button class="timer-btn" data-mins="30">30 MIN</button>
+                        <button class="timer-btn" data-mins="60">60 MIN</button>
                     </div>
-                    <div>
-                        <div class="ctrl-row">
-                            <label class="ctrl-label" for="sl-drumvol">Drum Volume</label>
-                            <span id="lbl-drumvol" class="val-readout">50%</span>
-                        </div>
-                        <input type="range" id="sl-drumvol" min="0" max="100" step="1" value="50">
-                        <div style="display:flex; gap:6px; margin-top:8px;">
-                            <button class="preset-btn drum-preset" data-pattern="downtempo">DOWNTEMPO</button>
-                            <button class="preset-btn drum-preset" data-pattern="boombap">BOOM BAP</button>
-                            <button class="preset-btn drum-preset" data-pattern="techno">TECHNO</button>
-                            <button class="preset-btn drum-preset" data-pattern="clear">CLEAR</button>
-                        </div>
-                    </div>
+                    <p class="ctrl-hint" style="margin-bottom:0;">Fades smoothly to silence over the terminal 15 seconds before powering down.</p>
                 </div>
 
-                <div class="seq-grid" id="seq-grid"></div>
-                <p class="ctrl-hint" style="margin-bottom:0;">Click cells to program the 16-step pattern. Yellow column = current step.</p>
+                <div id="viz-panel">
+                    <div class="viz-label-row">
+                        <span id="viz-left-lbl">CH 01: <span style="color:#ffffff;">WHITE</span></span>
+                        <span>
+                            <button class="scope-btn active-scope" id="btn-dual">DUAL TRACE</button>
+                            <button class="scope-btn" id="btn-xy">X/Y LISSAJOUS</button>
+                        </span>
+                        <span id="viz-right-lbl">CH 02: <span style="color:#8c8c8c;">GREY</span></span>
+                    </div>
+                    <canvas id="visualizer"></canvas>
+                </div>
+
+                <button id="btn-power">[ INITIALISE PROTOCOL ]</button>
             </div>
 
         </div>
+
+        <div class="panel" style="margin-top:8px;">
+            <span class="panel-title">RHYTHM SYNTHESISER // 16-STEP SEQUENCER</span>
+
+            <div class="checkbox-row" style="margin-top:0;">
+                <input type="checkbox" id="cb-drums">
+                <label for="cb-drums"><b>ENGAGE RHYTHM SYNTHESISER</b> (Operates concurrently during acoustic transmission)</label>
+            </div>
+
+            <div class="drum-controls-row">
+                <div>
+                    <div class="ctrl-row">
+                        <label class="ctrl-label" for="sl-bpm">Tempo</label>
+                        <span id="lbl-bpm" class="val-readout">90 BPM</span>
+                    </div>
+                    <input type="range" id="sl-bpm" min="50" max="180" step="1" value="90">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="cb-sync">
+                        <label for="cb-sync">SYNC TO GATE (1 pulse = 1 beat)</label>
+                    </div>
+                </div>
+                <div>
+                    <div class="ctrl-row">
+                        <label class="ctrl-label" for="sl-drumvol">Drum Volume</label>
+                        <span id="lbl-drumvol" class="val-readout">50%</span>
+                    </div>
+                    <input type="range" id="sl-drumvol" min="0" max="100" step="1" value="50">
+                    <div class="btn-grid" style="margin-top:12px; margin-bottom:0;">
+                        <button class="preset-btn drum-preset" data-pattern="downtempo">DOWNTEMPO</button>
+                        <button class="preset-btn drum-preset" data-pattern="boombap">BOOM BAP</button>
+                        <button class="preset-btn drum-preset" data-pattern="techno">TECHNO</button>
+                        <button class="preset-btn drum-preset" data-pattern="clear">CLEAR</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="seq-grid" id="seq-grid"></div>
+            <p class="ctrl-hint" style="margin-top:12px; margin-bottom:0;">Click grid cells to formulate the 16-step sequence. Highlighted column denotes active progression.</p>
+        </div>
+
     </main>
 
     <script>
+        function syncTheme() {
+            try {
+                if (window.parent && window.parent.document && window.parent.document.documentElement) {
+                    const isDark = window.parent.document.documentElement.classList.contains('dark');
+                    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+                }
+            } catch (e) {}
+        }
+        window.addEventListener('load', syncTheme);
+        window.addEventListener('message', syncTheme);
+        setInterval(syncTheme, 500);
+
         let isInitialized = false;
         let isPlaying = false;
         let sourcesRunning = false;
@@ -746,8 +849,8 @@
             applySpeakerMode();
 
             isInitialized = true;
-            engineStatus.textContent = 'Audio Engine: Tone.js Online';
-            engineStatus.style.color = '#008000';
+            engineStatus.textContent = 'ENGINE: TONE.JS ONLINE';
+            engineStatus.style.color = 'var(--text-color)';
         }
 
         function sliderToDecibels(v) {
@@ -823,7 +926,7 @@
         async function startPlayback() {
             if (!isInitialized) {
                 btnPower.disabled = true;
-                btnPower.innerHTML = '&#9203; LOADING.EXE...';
+                btnPower.textContent = '[ LOADING ENGINE... ]';
                 await initAudioEngine();
                 btnPower.disabled = false;
             }
@@ -838,12 +941,12 @@
             isPlaying = true;
             fadeOutStarted = false;
 
-            btnPower.innerHTML = '&#9724; TERMINATE';
+            btnPower.textContent = '[ TERMINATE PROTOCOL ]';
             btnPower.classList.add('playing');
-            statusIndicator.style.background = '#ff0000';
-            statusIndicator.classList.add('blink');
-            statusText.textContent = 'TRANSMITTING';
-            statusText.style.color = '#ffff00';
+            statusIndicator.style.background = 'var(--text-color)';
+            statusIndicator.style.boxShadow = '0 0 8px var(--text-color)';
+            statusText.textContent = 'TRANSMITTING // ACTIVE';
+            statusText.style.color = 'var(--text-color)';
 
             startTimerTick();
             startViz();
@@ -866,12 +969,12 @@
                 }
             }
 
-            btnPower.innerHTML = '&#9654; RESUME PROTOCOL';
+            btnPower.textContent = '[ INITIALISE PROTOCOL ]';
             btnPower.classList.remove('playing');
-            statusIndicator.style.background = '#444';
-            statusIndicator.classList.remove('blink');
-            statusText.textContent = 'STANDBY';
-            statusText.style.color = '#00ff00';
+            statusIndicator.style.background = 'var(--text-secondary)';
+            statusIndicator.style.boxShadow = 'none';
+            statusText.textContent = 'STANDBY // READY';
+            statusText.style.color = 'var(--text-color)';
         }
 
         btnPower.addEventListener('click', async () => {
@@ -916,8 +1019,7 @@
                     fadeOutStarted = true;
                     fadeGain.gain.cancelScheduledValues(Tone.now());
                     fadeGain.gain.rampTo(0, TIMER_FADE);
-                    statusText.textContent = 'FADING...';
-                    statusText.style.color = '#ff8800';
+                    statusText.textContent = 'FADING // TIMER';
                 }
                 if (timerRemaining <= 0) {
                     stopPlayback(true);
@@ -1019,18 +1121,13 @@
             btnDual.classList.toggle('active-scope', mode === 'dual');
             btnXY.classList.toggle('active-scope', mode === 'xy');
             if (mode === 'xy') {
-                vizLeftLbl.innerHTML = 'X: <b>LEFT</b>';
-                vizRightLbl.innerHTML = 'Y: <b>RIGHT</b>';
-                vizLeftLbl.style.color = '#00ff00';
-                vizRightLbl.style.color = '#00ff00';
+                vizLeftLbl.innerHTML = 'X: <span style="color:#ffffff;">LEFT CH</span>';
+                vizRightLbl.innerHTML = 'Y: <span style="color:#ffffff;">RIGHT CH</span>';
             } else {
-                vizLeftLbl.innerHTML = 'L: <b>AMBER</b>';
-                vizRightLbl.innerHTML = 'R: <b>CYAN</b>';
-                vizLeftLbl.style.color = '#ff8800';
-                vizRightLbl.style.color = '#00ffff';
+                vizLeftLbl.innerHTML = 'CH 01: <span style="color:#ffffff;">WHITE</span>';
+                vizRightLbl.innerHTML = 'CH 02: <span style="color:#8c8c8c;">GREY</span>';
             }
-            ctx.fillStyle = 'black';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawFlatLine();
         }
         btnDual.addEventListener('click', () => setVizMode('dual'));
         btnXY.addEventListener('click', () => setVizMode('xy'));
@@ -1045,9 +1142,9 @@
             const beatFreq = parseFloat(controls.offset.slider.value);
             beatPhase = (beatPhase + dt * beatFreq) % 1;
             const brightness = (Math.sin(beatPhase * Math.PI * 2) + 1) / 2;
-            const c = Math.round(60 + brightness * 195);
-            beatLed.style.background = 'rgb(' + c + ',0,' + c + ')';
-            beatLed.style.boxShadow = brightness > 0.6 ? '0 0 6px #ff00ff' : 'none';
+            const isBright = brightness > 0.6;
+            beatLed.style.background = isBright ? 'var(--text-color)' : 'var(--border-color)';
+            beatLed.style.boxShadow = isBright ? '0 0 6px var(--text-color)' : 'none';
         }
 
         function startViz() {
@@ -1060,7 +1157,7 @@
             if (!isPlaying) {
                 rafActive = false;
                 lastFrameTime = null;
-                beatLed.style.background = '#330033';
+                beatLed.style.background = 'var(--border-color)';
                 beatLed.style.boxShadow = 'none';
                 drawFlatLine();
                 return;
@@ -1074,35 +1171,32 @@
             const valuesR = analyserR.getValue();
 
             if (vizMode === 'dual') {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                ctx.fillStyle = 'rgba(11, 12, 12, 0.35)';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
-                drawWave(valuesR, '#00ffff');
-                drawWave(valuesL, '#ff8800');
+                drawWave(valuesR, '#777777');
+                drawWave(valuesL, '#ffffff');
             } else {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+                ctx.fillStyle = 'rgba(11, 12, 12, 0.18)';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 const cx = canvas.width / 2;
                 const cy = canvas.height / 2;
                 const scale = Math.min(canvas.width, canvas.height) * 0.42;
                 ctx.beginPath();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#ffffff';
                 for (let i = 0; i < valuesL.length; i++) {
                     const x = cx + valuesL[i] * scale;
                     const y = cy - valuesR[i] * scale;
                     if (i === 0) ctx.moveTo(x, y);
                     else ctx.lineTo(x, y);
                 }
-                ctx.shadowBlur = 8;
-                ctx.shadowColor = '#00ff00';
                 ctx.stroke();
             }
-            ctx.shadowBlur = 0;
         }
 
         function drawWave(values, color) {
             ctx.beginPath();
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 1.5;
             ctx.strokeStyle = color;
             for (let i = 0; i < values.length; i++) {
                 const x = (i / values.length) * canvas.width;
@@ -1110,19 +1204,22 @@
                 if (i === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
             }
-            ctx.shadowBlur = 8;
-            ctx.shadowColor = color;
+            if (color === '#ffffff') {
+                ctx.shadowBlur = 6;
+                ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
+            }
             ctx.stroke();
+            ctx.shadowBlur = 0;
         }
 
         function drawFlatLine() {
-            ctx.fillStyle = 'black';
+            ctx.fillStyle = '#0b0c0c';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.beginPath();
             ctx.moveTo(0, canvas.height / 2);
             ctx.lineTo(canvas.width, canvas.height / 2);
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#003300';
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
             ctx.stroke();
         }
 

@@ -48,11 +48,11 @@ export const BinauralViewer: React.FC<BinauralViewerProps> = ({ code }) => {
       </div>
 
       {/* Main Viewport Space */}
-      <div className="w-full flex-1 relative border border-primary/20 dark:border-outline-variant bg-black overflow-hidden shadow-2xl min-h-[720px] h-[calc(100vh-240px)]">
+      <div className="w-full flex-1 relative border border-primary/20 dark:border-outline-variant bg-surface-container-lowest dark:bg-primary overflow-hidden shadow-2xl min-h-[720px] h-[calc(100vh-240px)]">
         {viewMode === 'app' ? (
           <iframe
             srcDoc={activeCode}
-            className="w-full h-full border-none bg-[#008080]"
+            className="w-full h-full border-none bg-transparent"
             allow="autoplay; microphone; fullscreen"
             title="Acoustic Binaural Protocol v2.0"
           />
