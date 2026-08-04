@@ -1,11 +1,10 @@
 // @ts-nocheck
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 export const TardigradeAnimation: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [scopeOn, setScopeOn] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current || !canvasRef.current) return;
@@ -38,12 +37,12 @@ export const TardigradeAnimation: React.FC = () => {
     let hueShift = 0;
 
     const cam = {
-      dist: 7.2,
+      dist: 4.0,
       yaw: 0.5,
       pitch: 0.28,
       targetYaw: 0.5,
       targetPitch: 0.28,
-      targetDist: 7.2,
+      targetDist: 4.0,
       autoYaw: 0,
     };
 
@@ -615,67 +614,10 @@ export const TardigradeAnimation: React.FC = () => {
 
   return (
     <div ref={containerRef} className="fixed inset-0 pointer-events-none z-0">
-      <style>{`
-        @keyframes nvscan { from { background-position: 0 0; } to { background-position: 0 240px; } }
-        @keyframes nvflick { 0%, 100% { opacity: .55; } 40% { opacity: .9; } 62% { opacity: .4; } 80% { opacity: .75; } }
-        .retroscope-btn {
-          position: fixed; z-index: 50; left: 50%; bottom: 28px; transform: translateX(-50%);
-          font: 600 11px/1 ui-monospace, monospace; letter-spacing: .28em; text-transform: uppercase;
-          color: #9fb6cc; background: rgba(10,14,20,.55); border: 1px solid rgba(150,180,205,.35);
-          padding: 12px 22px; border-radius: 40px; cursor: pointer; backdrop-filter: blur(6px);
-          transition: all .25s ease; user-select: none; pointer-events: auto;
-        }
-        @media (min-width: 768px) {
-          .retroscope-btn { left: 65%; }
-        }
-        .retroscope-btn:hover { border-color: rgba(150,180,205,.7); color: #dff; }
-        .retroscope-btn.active {
-          color: #032; background: rgba(30,255,130,.9); border-color: #a9ffbf;
-          box-shadow: 0 0 18px rgba(40,255,130,.7), 0 0 46px rgba(40,255,130,.35);
-        }
-        .scope-overlay { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
-        .scope-overlay > div { position: absolute; inset: 0; }
-        .scope-glow { background: radial-gradient(circle at 50% 46%, rgba(30,255,130,.08), rgba(0,0,0,0) 62%); animation: nvflick 3.6s steps(24) infinite; }
-        .scope-scan { background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,25,8,.45) 2px 3px); animation: nvscan 7s linear infinite; }
-        .scope-vig { box-shadow: inset 0 0 200px 50px rgba(0,0,0,.8); }
-        .scope-mask { background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 54%, rgba(0,0,0,.5) 72%, rgba(0,0,0,.94) 100%); }
-        .scope-reticle {
-          left: 50% !important; top: 50% !important; inset: auto !important; width: min(62vmin,540px); height: min(62vmin,540px);
-          transform: translate(-50%,-50%); border: 1px solid rgba(140,255,165,.45); border-radius: 50%;
-          box-shadow: 0 0 14px rgba(40,255,130,.25) inset;
-        }
-        @media (min-width: 768px) {
-          .scope-reticle { left: 65% !important; }
-        }
-        .scope-reticle::before, .scope-reticle::after { content: ''; position: absolute; background: rgba(140,255,165,.4); }
-        .scope-reticle::before { left: 50%; top: -9%; width: 1px; height: 118%; transform: translateX(-50%); }
-        .scope-reticle::after { top: 50%; left: -9%; height: 1px; width: 118%; transform: translateY(-50%); }
-      `}</style>
-
       <canvas 
         ref={canvasRef} 
-        className="w-full h-full pointer-events-none block transition-all duration-300"
-        style={scopeOn ? { filter: "grayscale(1) sepia(1) hue-rotate(80deg) saturate(5) brightness(1.15) contrast(1.2)" } : {}}
+        className="w-full h-full pointer-events-none block" 
       />
-
-      {scopeOn && (
-        <div className="scope-overlay">
-          <div className="scope-glow" />
-          <div className="scope-scan" />
-          <div className="scope-vig" />
-          <div className="scope-mask" />
-          <div className="scope-reticle" />
-        </div>
-      )}
-
-      <button
-        onClick={() => setScopeOn(!scopeOn)}
-        className={`retroscope-btn ${scopeOn ? "active" : ""}`}
-        type="button"
-      >
-        retroscope
-      </button>
-
       <div className="absolute top-0 right-0 w-full md:w-[70%] h-full z-20 cursor-grab active:cursor-grabbing pointer-events-auto" style={{ touchAction: "none" }} />
     </div>
   );
