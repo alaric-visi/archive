@@ -4,23 +4,24 @@ import { navigationData } from '../data/mockData';
 export interface ArchiveSidebarProps {
   currentSlug?: string;
   forceDark?: boolean;
+  defaultHidden?: boolean;
 }
 
-export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark }) => {
+export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark, defaultHidden }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isMenuHidden, setIsMenuHidden] = useState(() => {
     if (typeof window !== 'undefined') {
-      const isBinaural = window.location.pathname.includes('binaural-protocol') || currentSlug === 'binaural-protocol';
-      if (isBinaural) {
-        // For Binaural Protocol, default to hidden unless explicitly overridden in the current session
-        const sessionOverride = sessionStorage.getItem('binaural_menu_interacted');
+      const isBinauralApp = defaultHidden || window.location.pathname.includes('binaural-protocol/app');
+      if (isBinauralApp) {
+        // For Binaural Protocol app page ONLY, default to hidden unless explicitly overridden in the current session
+        const sessionOverride = sessionStorage.getItem('binaural_app_menu_interacted');
         if (!sessionOverride) {
           return true;
         }
       }
       return localStorage.getItem('obys_archive_menu_hidden') === 'true';
     }
-    return currentSlug === 'binaural-protocol';
+    return defaultHidden === true;
   });
 
   const itemsPerPage = 20;
@@ -35,17 +36,17 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
     const handleSync = () => {
       if (typeof window !== 'undefined') {
         const path = window.location.pathname;
-        const isBinaural = path.includes('binaural-protocol') || currentSlug === 'binaural-protocol';
-        const sessionOverride = sessionStorage.getItem('binaural_menu_interacted');
+        const isBinauralApp = defaultHidden || path.includes('binaural-protocol/app');
+        const sessionOverride = sessionStorage.getItem('binaural_app_menu_interacted');
         
-        if (isBinaural && !sessionOverride) {
+        if (isBinauralApp && !sessionOverride) {
           setIsMenuHidden(true);
           localStorage.setItem('obys_archive_menu_hidden', 'true');
         } else {
           const stored = localStorage.getItem('obys_archive_menu_hidden');
           if (stored !== null) {
             setIsMenuHidden(stored === 'true');
-          } else if (isBinaural) {
+          } else if (isBinauralApp) {
             setIsMenuHidden(true);
           }
         }
@@ -59,15 +60,15 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
       window.removeEventListener('astro:page-load', handleSync);
       window.removeEventListener('archive-menu-toggle', handleSync);
     };
-  }, [currentSlug]);
+  }, [currentSlug, defaultHidden]);
 
   const toggleMenu = () => {
     const nextState = !isMenuHidden;
     setIsMenuHidden(nextState);
     if (typeof window !== 'undefined') {
-      const isBinaural = window.location.pathname.includes('binaural-protocol') || currentSlug === 'binaural-protocol';
-      if (isBinaural) {
-        sessionStorage.setItem('binaural_menu_interacted', 'true');
+      const isBinauralApp = defaultHidden || window.location.pathname.includes('binaural-protocol/app');
+      if (isBinauralApp) {
+        sessionStorage.setItem('binaural_app_menu_interacted', 'true');
       }
       localStorage.setItem('obys_archive_menu_hidden', nextState ? 'true' : 'false');
       window.dispatchEvent(new Event('archive-menu-toggle'));

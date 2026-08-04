@@ -1,17 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import rawBinauralHtml from '../data/binaural-protocol.html?raw';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 export interface BinauralViewerProps {
   code?: string;
 }
 
 export const BinauralViewer: React.FC<BinauralViewerProps> = ({ code }) => {
-  const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
   const [isMenuHidden, setIsMenuHidden] = useState(() => {
     if (typeof window !== 'undefined') {
-      const sessionOverride = sessionStorage.getItem('binaural_menu_interacted');
+      const sessionOverride = sessionStorage.getItem('binaural_app_menu_interacted');
       if (!sessionOverride) {
         return true;
       }
@@ -23,7 +20,7 @@ export const BinauralViewer: React.FC<BinauralViewerProps> = ({ code }) => {
   useEffect(() => {
     const handleSync = () => {
       if (typeof window !== 'undefined') {
-        const sessionOverride = sessionStorage.getItem('binaural_menu_interacted');
+        const sessionOverride = sessionStorage.getItem('binaural_app_menu_interacted');
         if (!sessionOverride) {
           setIsMenuHidden(true);
         } else {
@@ -46,16 +43,14 @@ export const BinauralViewer: React.FC<BinauralViewerProps> = ({ code }) => {
   return (
     <>
       {/* Animated Full Screen Isolated Binaural Protocol App Background */}
-      {viewMode === 'app' ? (
-        <iframe
-          srcDoc={activeCode}
-          className={`fixed top-0 bottom-0 right-0 ${
-            isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-          } h-full border-none z-0 pointer-events-auto bg-surface-container-lowest dark:bg-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
-          allow="autoplay; microphone; fullscreen"
-          title="Acoustic Binaural Protocol v2.0"
-        />
-      ) : null}
+      <iframe
+        srcDoc={activeCode}
+        className={`fixed top-0 bottom-0 right-0 ${
+          isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
+        } h-full border-none z-0 pointer-events-auto bg-surface-container-lowest dark:bg-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
+        allow="autoplay; microphone; fullscreen"
+        title="Acoustic Binaural Protocol v2.0"
+      />
 
       {/* OBYS Navigation Overlay: Slides seamlessly across viewport with menu toggle */}
       <div className={`fixed top-0 pt-[135px] bottom-0 right-0 ${
@@ -76,64 +71,8 @@ export const BinauralViewer: React.FC<BinauralViewerProps> = ({ code }) => {
               BINAURAL PROTOCOL v2.0
             </h2>
           </div>
-
-          <div className="flex gap-4 pointer-events-auto">
-            {viewMode === 'code' && (
-              <button 
-                onClick={() => navigator.clipboard.writeText(activeCode)}
-                className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.5)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] hover:shadow-none"
-              >
-                Copy
-              </button>
-            )}
-            <button 
-              onClick={() => setViewMode(v => v === 'app' ? 'code' : 'app')}
-              className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.5)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] hover:shadow-none"
-            >
-              {viewMode === 'app' ? 'View Code' : 'View App'}
-            </button>
-          </div>
         </div>
       </div>
-
-      {/* Code View Overlay */}
-      {viewMode === 'code' && (
-        <div className={`fixed top-0 bottom-0 right-0 ${
-          isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-        } pt-36 px-12 md:px-24 pb-12 z-[80] pointer-events-auto bg-surface-container-lowest dark:bg-primary overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}>
-          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2 border border-primary/20 dark:border-outline-variant p-6 bg-[#1e1e1e]">
-            <SyntaxHighlighter
-              language="html"
-              style={vscDarkPlus}
-              showLineNumbers={true}
-              wrapLines={true}
-              wrapLongLines={true}
-              customStyle={{
-                backgroundColor: 'transparent',
-                background: 'transparent',
-                padding: '0.5rem',
-                margin: 0,
-                border: 'none',
-                boxShadow: 'none',
-                overflowX: 'hidden',
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-                overflowWrap: 'anywhere',
-              }}
-              codeTagProps={{
-                style: {
-                  fontFamily: 'inherit',
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  overflowWrap: 'anywhere',
-                }
-              }}
-            >
-              {activeCode}
-            </SyntaxHighlighter>
-          </div>
-        </div>
-      )}
     </>
   );
 };
