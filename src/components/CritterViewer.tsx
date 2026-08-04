@@ -13,6 +13,8 @@ import { DragonAnimation } from './DragonAnimation';
 import rawDragonHtml from '../data/dragon.html?raw';
 import { TreehopperAnimation } from './TreehopperAnimation';
 import rawTreehopperHtml from '../data/treehopper.html?raw';
+import { TardigradeAnimation } from './TardigradeAnimation';
+import rawTardigradeHtml from '../data/tardigrade.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -28,6 +30,7 @@ const critterRegistry: Record<string, { title: string; component: React.FC; code
   scorpion: { title: 'SCORPION', component: ScorpionAnimation, code: rawScorpionHtml },
   dragon: { title: 'DRAGON', component: DragonAnimation, code: rawDragonHtml },
   treehopper: { title: 'TREEHOPPER', component: TreehopperAnimation, code: rawTreehopperHtml },
+  tardigrade: { title: 'TARDIGRADE', component: TardigradeAnimation, code: rawTardigradeHtml },
 };
 
 export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
