@@ -226,7 +226,7 @@ export const DiatomsAnimation: React.FC = () => {
         cell.add(tip);
       });
       const raphe = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.16, r * 0.16, len * 0.85, 4), line);
-      rophe.rotation.z = Math.PI / 2;
+      raphe.rotation.z = Math.PI / 2;
       cell.add(raphe);
       for (let i = 1; i < nRing; i++) {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.05, r * 0.14, 4, 10), line);
