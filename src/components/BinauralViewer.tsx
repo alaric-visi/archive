@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import rawBinauralHtml from '../data/binaural-protocol.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -9,15 +9,49 @@ export interface BinauralViewerProps {
 
 export const BinauralViewer: React.FC<BinauralViewerProps> = ({ code }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
+  const [isMenuHidden, setIsMenuHidden] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const sessionOverride = sessionStorage.getItem('binaural_menu_interacted');
+      if (!sessionOverride) {
+        return true;
+      }
+      return localStorage.getItem('obys_archive_menu_hidden') === 'true';
+    }
+    return true;
+  });
+
+  useEffect(() => {
+    const handleSync = () => {
+      if (typeof window !== 'undefined') {
+        const sessionOverride = sessionStorage.getItem('binaural_menu_interacted');
+        if (!sessionOverride) {
+          setIsMenuHidden(true);
+        } else {
+          setIsMenuHidden(localStorage.getItem('obys_archive_menu_hidden') === 'true');
+        }
+      }
+    };
+
+    handleSync();
+    window.addEventListener('archive-menu-toggle', handleSync);
+    window.addEventListener('astro:page-load', handleSync);
+    return () => {
+      window.removeEventListener('archive-menu-toggle', handleSync);
+      window.removeEventListener('astro:page-load', handleSync);
+    };
+  }, []);
+
   const activeCode = code || rawBinauralHtml;
 
   return (
     <>
-      {/* Full Screen Isolated Binaural Protocol App Background */}
+      {/* Animated Full Screen Isolated Binaural Protocol App Background */}
       {viewMode === 'app' ? (
         <iframe
           srcDoc={activeCode}
-          className="fixed inset-0 w-full h-full border-none z-0 pointer-events-auto bg-surface-container-lowest dark:bg-primary"
+          className={`fixed top-0 bottom-0 right-0 ${
+            isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
+          } h-full border-none z-0 pointer-events-auto bg-surface-container-lowest dark:bg-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
           allow="autoplay; microphone; fullscreen"
           title="Acoustic Binaural Protocol v2.0"
         />
@@ -62,7 +96,9 @@ export const BinauralViewer: React.FC<BinauralViewerProps> = ({ code }) => {
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="fixed inset-0 pt-36 px-12 md:px-24 pb-12 z-[80] pointer-events-auto bg-surface-container-lowest dark:bg-primary overflow-hidden">
+        <div className={`fixed top-0 bottom-0 right-0 ${
+          isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
+        } pt-36 px-12 md:px-24 pb-12 z-[80] pointer-events-auto bg-surface-container-lowest dark:bg-primary overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}>
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2 border border-primary/20 dark:border-outline-variant p-6 bg-[#1e1e1e]">
             <SyntaxHighlighter
               language="html"
