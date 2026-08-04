@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { navigationData } from '../data/mockData';
 
 export interface ArchiveSidebarProps {
@@ -8,6 +8,13 @@ export interface ArchiveSidebarProps {
 
 export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ forceDark }) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [isMenuHidden, setIsMenuHidden] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('obys_archive_menu_hidden') === 'true';
+    }
+    return false;
+  });
+
   const itemsPerPage = 20;
   const totalPages = Math.ceil(navigationData.archiveProjects.length / itemsPerPage);
   
@@ -16,11 +23,46 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ forceDark }) => 
     currentPage * itemsPerPage
   );
 
+  useEffect(() => {
+    const handleSync = () => {
+      if (typeof window !== 'undefined') {
+        const stored = localStorage.getItem('obys_archive_menu_hidden');
+        setIsMenuHidden(stored === 'true');
+      }
+    };
+
+    handleSync();
+    window.addEventListener('astro:page-load', handleSync);
+    window.addEventListener('archive-menu-toggle', handleSync);
+    return () => {
+      window.removeEventListener('astro:page-load', handleSync);
+      window.removeEventListener('archive-menu-toggle', handleSync);
+    };
+  }, []);
+
+  const toggleMenu = () => {
+    const nextState = !isMenuHidden;
+    setIsMenuHidden(nextState);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('obys_archive_menu_hidden', nextState ? 'true' : 'false');
+      window.dispatchEvent(new Event('archive-menu-toggle'));
+    }
+  };
+
   return (
     <aside className={`w-full md:w-[30%] flex flex-col pointer-events-auto relative z-30 ${forceDark ? 'dark text-on-primary' : ''}`}>
-      <div className="px-8 pb-2 pt-2 flex justify-between relative">
-        <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed">Number:</span>
-        <span className="font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed w-[70%]">Project:</span>
+      <div className="px-8 pb-2 pt-2 flex justify-between items-center relative select-none">
+        <span className={`font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>Number:</span>
+        <div className="flex justify-between items-center w-[70%]">
+          <span className={`font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>Project:</span>
+          <button
+            onClick={toggleMenu}
+            className="font-label-mono text-[10px] uppercase font-bold tracking-wider hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer text-secondary dark:text-secondary-fixed underline decoration-dotted ml-2 pointer-events-auto"
+            aria-label="Toggle archive navigation menu items visibility"
+          >
+            {isMenuHidden ? '[ + SHOW MENU ]' : '[ - HIDE MENU ]'}
+          </button>
+        </div>
         <div className="absolute left-0 bottom-0 w-screen h-[1px] bg-primary/20 dark:bg-outline-variant pointer-events-none z-0" />
       </div>
       <div className="flex flex-col">
@@ -32,16 +74,19 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ forceDark }) => 
             <div key={idx} className="relative">
               <a 
                 href={`/notes/${slug}`}
+                tabIndex={isMenuHidden ? -1 : 0}
                 className={`flex justify-between items-center px-8 py-1.5 ${
                   isFourth ? '' : 'border-b border-primary/20 dark:border-outline-variant'
+                } ${
+                  isMenuHidden ? 'pointer-events-none' : ''
                 } ${
                   forceDark 
                     ? 'hover:bg-black hover:text-white dark:hover:bg-black dark:hover:text-white' 
                     : 'hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
                 } transition-colors cursor-pointer group`}
               >
-                <span className="font-label-mono text-[10px]">{project.number}</span>
-                <span className="font-label-mono text-[10px] w-[70%] group-hover:translate-x-1 transition-transform">{project.title}</span>
+                <span className={`font-label-mono text-[10px] transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 select-none pointer-events-none' : 'opacity-100'}`}>{project.number}</span>
+                <span className={`font-label-mono text-[10px] w-[70%] group-hover:translate-x-1 transition-transform transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 select-none pointer-events-none' : 'opacity-100'}`}>{project.title}</span>
               </a>
               {isFourth && (
                 <div className="absolute left-0 bottom-0 w-screen h-[1px] bg-primary/20 dark:bg-outline-variant pointer-events-none z-0" />
@@ -54,19 +99,19 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ forceDark }) => 
       {/* Pagination Nav */}
       <div className="flex justify-between items-center px-8 py-4 border-b border-primary/20 dark:border-outline-variant">
         <button 
-          disabled={currentPage === 1}
+          disabled={currentPage === 1 || isMenuHidden}
           onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-          className="font-label-mono text-[10px] uppercase hover:text-primary dark:hover:text-on-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          className={`font-label-mono text-[10px] uppercase hover:text-primary dark:hover:text-on-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer ${isMenuHidden ? 'opacity-0 pointer-events-none select-none' : ''}`}
         >
           Prev
         </button>
-        <span className="font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">
+        <span className={`font-label-mono text-[10px] text-secondary dark:text-secondary-fixed ${isMenuHidden ? 'opacity-0 pointer-events-none select-none' : ''}`}>
           {String(currentPage).padStart(2, '0')} / {String(totalPages).padStart(2, '0')}
         </span>
         <button 
-          disabled={currentPage === totalPages}
+          disabled={currentPage === totalPages || isMenuHidden}
           onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-          className="font-label-mono text-[10px] uppercase hover:text-primary dark:hover:text-on-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          className={`font-label-mono text-[10px] uppercase hover:text-primary dark:hover:text-on-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer ${isMenuHidden ? 'opacity-0 pointer-events-none select-none' : ''}`}
         >
           Next
         </button>
