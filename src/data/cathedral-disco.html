@@ -199,17 +199,17 @@ void main(){
   float hue = fract(t*0.04 + field*0.18 + cellId.x*0.06 + cellId.y*0.04
               + 0.12*pulseEnergy + 0.2*clickRipple);
   float sat = clamp(0.65 + 0.3*sin(t*0.5+field*2.0) + 0.25*pulseEnergy, 0.0, 1.0);
-  float val = clamp(0.25 + depth*0.55 + edge*0.6 + pulseEnergy*0.35 + clickRipple*0.5, 0.0, 1.6);
+  float val = clamp(0.12 + depth*0.35 + edge*0.45 + pulseEnergy*0.25 + clickRipple*0.35, 0.0, 0.85);
 
   vec3 col = hsv2rgb(vec3(hue, sat, val));
 
   vec3 spectral = hsv2rgb(vec3(fract(hue+0.5), 1.0, edge));
-  col += spectral * edge * 0.35 * (0.5+0.5*pulseEnergy);
+  col += spectral * edge * 0.20 * (0.5+0.5*pulseEnergy);
 
   float bloomCore = smoothstep(0.9, 1.4, val);
-  col += vec3(1.0, 0.9, 1.0) * bloomCore * 0.5;
+  col += vec3(0.8, 0.7, 0.8) * bloomCore * 0.25;
 
-  col *= mix(0.35, 1.0, smoothstep(-0.4, 0.6, field));
+  col *= mix(0.25, 0.90, smoothstep(-0.4, 0.6, field));
 
   vec2 pixUv = gl_FragCoord.xy;
   float pixSize = mix(3.0, 6.0, 0.5+0.5*sin(t*0.2));
@@ -219,8 +219,8 @@ void main(){
   float vig = smoothstep(1.3, 0.2, length(uv));
   col *= vig;
 
-  col = col / (1.0+col*0.4);
-  col = pow(col, vec3(0.85));
+  col = col / (1.0+col*0.85);
+  col = pow(col, vec3(1.02));
 
   gl_FragColor = vec4(col, 1.0);
 }
