@@ -60,6 +60,13 @@ export const BinauralViewer: React.FC<BinauralViewerProps> = ({ code }) => {
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
               href="/notes/binaural-protocol"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  localStorage.setItem('obys_archive_menu_hidden', 'false');
+                  sessionStorage.removeItem('binaural_app_menu_interacted');
+                  window.dispatchEvent(new Event('archive-menu-toggle'));
+                }
+              }}
               className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary"
               title="Back to Binaural Protocol Overview"
             >
