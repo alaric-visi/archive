@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>24-Cell</title>
 <style>
-  html, body { margin:0; padding:0; overflow:hidden; background:#05030a; height:100%; width:100%; cursor: crosshair; }
+  html, body { margin:0; padding:0; overflow:hidden; background:#000904; height:100%; width:100%; cursor: crosshair; }
   canvas { display:block; width:100vw; height:100vh; }
 </style>
 </head>
@@ -323,8 +323,8 @@ void main(){
     totalDist += dist * 0.92;
   }
 
-  vec3 bgA = vec3(0.035,0.015,0.028);
-  vec3 bgB = vec3(0.008,0.01,0.035);
+  vec3 bgA = vec3(0.01, 0.035, 0.015);
+  vec3 bgB = vec3(0.005, 0.02, 0.01);
   float bgGrad = 0.5 + 0.5*rd.y;
   vec3 bg = mix(bgA, bgB, bgGrad);
 
@@ -379,17 +379,33 @@ float hash21(vec2 p){
 
 void main(){
   vec2 uv = vUv*0.5+0.5;
-  vec3 col = texture(uTex, uv).rgb;
+  vec3 rawCol = texture(uTex, uv).rgb;
 
-  col = col / (1.0 + col*0.4);
+  rawCol = rawCol / (1.0 + rawCol*0.4);
   float vig = 1.0 - 0.25*dot(vUv,vUv);
-  col *= vig;
-  col = pow(col, vec3(0.85,0.88,0.92));
+  rawCol *= vig;
 
-  float grain = (hash21(uv*uRes.xy*0.5 + uTime*60.0) - 0.5) * 0.02;
-  col += grain;
+  // Retroscopic Green CRT Phosphor overlay & grading
+  float lum = dot(rawCol, vec3(0.299, 0.587, 0.114));
+  vec3 phosphor = vec3(0.15, 1.0, 0.45);
+  vec3 phosphor_dim = vec3(0.015, 0.08, 0.035);
+  vec3 col = phosphor_dim + phosphor * pow(lum, 0.82) * 1.6;
+  col += phosphor * pow(lum, 2.5) * 0.45;
 
-  fragColor = vec4(clamp(col,0.0,1.5), 1.0);
+  // CRT scanline pattern
+  float scan = sin(uv.y * uRes.y * 3.14159265) * 0.5 + 0.5;
+  col *= mix(0.72, 1.0, scan);
+
+  // Vertical beam sweep
+  float sweepY = fract(uTime * 0.12);
+  float beam = smoothstep(0.03, 0.0, abs(uv.y - sweepY));
+  col += phosphor * beam * 0.2;
+
+  // Analog phosphor grain
+  float grain = (hash21(uv*uRes.xy*0.5 + uTime*60.0) - 0.5) * 0.035;
+  col += grain * (phosphor + 0.5);
+
+  fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
 function compile(type, src){
