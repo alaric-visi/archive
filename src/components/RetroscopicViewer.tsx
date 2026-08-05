@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import rawGalaxyHtml from '../data/retroscopic-galaxy.html?raw';
 import rawOceanHtml from '../data/retroscopic-ocean.html?raw';
 import rawSlimeHtml from '../data/retroscopic-slime.html?raw';
+import rawCell24Html from '../data/retroscopic-24-cell.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -18,6 +19,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
     galaxy: rawGalaxyHtml,
     ocean: rawOceanHtml,
     slime: rawSlimeHtml,
+    '24-cell': rawCell24Html,
   };
   const activeCode = code || retroscopicMap[item] || rawGalaxyHtml;
 
