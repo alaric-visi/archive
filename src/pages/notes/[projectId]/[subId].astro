@@ -37,6 +37,7 @@ import rawDiscoHtml from '../../../data/cathedral-disco.html?raw';
 import rawHyperionHtml from '../../../data/cathedral-hyperion.html?raw';
 import rawLatentHtml from '../../../data/cathedral-latent.html?raw';
 import rawRetroscopicGalaxyHtml from '../../../data/retroscopic-galaxy.html?raw';
+import rawRetroscopicOceanHtml from '../../../data/retroscopic-ocean.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -81,6 +82,7 @@ const binauralCodeRegistry: Record<string, string> = {
 
 const retroscopicCodeRegistry: Record<string, string> = {
   galaxy: rawRetroscopicGalaxyHtml,
+  ocean: rawRetroscopicOceanHtml,
 };
 
 export function getStaticPaths() {
@@ -119,7 +121,7 @@ export function getStaticPaths() {
     props: { type: 'binaural', item: 'app' }
   }];
 
-  const retroscopicItems = ['galaxy'];
+  const retroscopicItems = ['galaxy', 'ocean'];
   const retroscopicPaths = retroscopicItems.map((item) => ({
     params: {
       projectId: 'retroscopic',
