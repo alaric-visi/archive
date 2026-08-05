@@ -5,6 +5,7 @@ import { CritterViewer } from '../../../components/CritterViewer';
 import { VantaViewer } from '../../../components/VantaViewer';
 import { CathedralViewer } from '../../../components/CathedralViewer';
 import { BinauralViewer } from '../../../components/BinauralViewer';
+import { RetroscopicViewer } from '../../../components/RetroscopicViewer';
 
 import rawBinauralProtocolHtml from '../../../data/binaural-protocol.html?raw';
 import rawLocustHtml from '../../../data/locust.html?raw';
@@ -35,6 +36,7 @@ import rawGlassHtml from '../../../data/cathedral-glass.html?raw';
 import rawDiscoHtml from '../../../data/cathedral-disco.html?raw';
 import rawHyperionHtml from '../../../data/cathedral-hyperion.html?raw';
 import rawLatentHtml from '../../../data/cathedral-latent.html?raw';
+import rawRetroscopicGalaxyHtml from '../../../data/retroscopic-galaxy.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -77,6 +79,10 @@ const binauralCodeRegistry: Record<string, string> = {
   app: rawBinauralProtocolHtml,
 };
 
+const retroscopicCodeRegistry: Record<string, string> = {
+  galaxy: rawRetroscopicGalaxyHtml,
+};
+
 export function getStaticPaths() {
   const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper', 'tardigrade', 'diatoms'];
   const critterPaths = critters.map((critter) => ({
@@ -113,16 +119,25 @@ export function getStaticPaths() {
     props: { type: 'binaural', item: 'app' }
   }];
 
-  return [...critterPaths, ...vantaPaths, ...cathedralPaths, ...binauralPaths];
+  const retroscopicItems = ['galaxy'];
+  const retroscopicPaths = retroscopicItems.map((item) => ({
+    params: {
+      projectId: 'retroscopic',
+      subId: item,
+    },
+    props: { type: 'retroscopic', item }
+  }));
+
+  return [...critterPaths, ...vantaPaths, ...cathedralPaths, ...binauralPaths, ...retroscopicPaths];
 }
 
 const { projectId, subId } = Astro.params;
-const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural'; item: string };
-const code = type === 'vanta' ? (vantaCodeRegistry[item] || '') : type === 'cathedral' ? (cathedralCodeRegistry[item] || '') : type === 'binaural' ? (binauralCodeRegistry[item] || '') : (critterCodeRegistry[item] || '');
-const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
-const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
-const isDarkShaderPage = type === 'vanta' || type === 'cathedral';
-const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'binaural';
+const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic'; item: string };
+const code = type === 'vanta' ? (vantaCodeRegistry[item] || '') : type === 'cathedral' ? (cathedralCodeRegistry[item] || '') : type === 'binaural' ? (binauralCodeRegistry[item] || '') : type === 'retroscopic' ? (retroscopicCodeRegistry[item] || '') : (critterCodeRegistry[item] || '');
+const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
+const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
+const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'retroscopic';
+const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic';
 ---
 
 <Layout 
@@ -141,13 +156,15 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
         <CathedralViewer client:only="react" item={item} code={code} />
       ) : type === 'binaural' ? (
         <BinauralViewer client:only="react" code={code} />
+      ) : type === 'retroscopic' ? (
+        <RetroscopicViewer client:only="react" item={item} code={code} />
       ) : (
         <CritterViewer client:only="react" critter={item} />
       )}
 
       <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
       <div aria-hidden="true" style="display: none !important;">
-        <h2>{item.toUpperCase()} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
+        <h2>{item.toUpperCase()} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
         <pre><code class="language-html">{code}</code></pre>
       </div>
     </section>
