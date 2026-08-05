@@ -54,33 +54,52 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
                 Copy
               </button>
             )}
-            <button
-              onClick={() => setViewMode(viewMode === 'animation' ? 'code' : 'animation')}
-              className={`border px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer ${
-                viewMode === 'code'
-                  ? 'bg-black text-white border-white'
-                  : 'bg-white text-black border-white hover:bg-black hover:text-white hover:border-black'
-              }`}
+            <button 
+              onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
+              className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
             >
-              {viewMode === 'animation' ? 'View Code' : 'Animation'}
+              {viewMode === 'animation' ? 'View Code' : 'Hide Code'}
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Code View Modal / Overlay */}
-        {viewMode === 'code' && (
-          <div className="pointer-events-auto bg-[#1e1e1e] border border-white/20 p-6 shadow-2xl overflow-y-auto max-h-[75vh] mt-4 z-50 text-xs text-on-primary">
+      {/* Code View Overlay */}
+      {viewMode === 'code' && (
+        <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-transparent overflow-hidden">
+          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
             <SyntaxHighlighter
               language="html"
               style={vscDarkPlus}
-              customStyle={{ background: 'transparent', margin: 0, padding: 0, fontSize: '11px' }}
               showLineNumbers={true}
+              wrapLines={true}
+              wrapLongLines={true}
+              customStyle={{
+                backgroundColor: 'transparent',
+                background: 'transparent',
+                padding: '1rem',
+                margin: 0,
+                border: 'none',
+                boxShadow: 'none',
+                overflowX: 'hidden',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+                overflowWrap: 'anywhere',
+              }}
+              codeTagProps={{
+                style: {
+                  fontFamily: 'inherit',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
+                }
+              }}
             >
               {activeCode}
             </SyntaxHighlighter>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 };
