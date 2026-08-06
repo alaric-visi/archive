@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import rawRockfallHtml from '../data/games/rockfall.html?raw';
+import rawSpeakAndMathHtml from '../data/games/speak-and-math.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -38,6 +39,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
 
   const gamesMap: Record<string, string> = {
     rockfall: rawRockfallHtml,
+    'speak-and-math': rawSpeakAndMathHtml,
   };
   const activeCode = code || gamesMap[item] || rawRockfallHtml;
 
