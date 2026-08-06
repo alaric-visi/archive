@@ -7,7 +7,8 @@
 <title>Space Invaders</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;width:100%;overflow:hidden;background:#04010a}
+  html,body{height:100%;width:100%;overflow:hidden;background:#04010a; transition: background 0.3s;}
+  body.light-mode { background:#e1e6ed; }
   body{
     touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;
     -webkit-tap-highlight-color:transparent;
@@ -20,9 +21,15 @@
     position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.5;
     background:repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 1px,transparent 1px 3px);
   }
+  body.light-mode #scan {
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.3) 0 1px,transparent 1px 3px);
+  }
   #vig{
     position:fixed;inset:0;z-index:6;pointer-events:none;
     background:radial-gradient(ellipse 75% 75% at 50% 50%,transparent 40%,rgba(2,0,8,.82) 100%);
+  }
+  body.light-mode #vig {
+    background:radial-gradient(ellipse 75% 75% at 50% 50%,transparent 40%,rgba(255,255,255,.5) 100%);
   }
   .fx-off{display:none!important}
 
@@ -41,9 +48,15 @@
     display:flex;align-items:center;justify-content:center;
     backdrop-filter:blur(6px);transition:border-color .15s,color .15s,transform .08s;
   }
+  body.light-mode .btn {
+    background:rgba(255,255,255,.55);border:1px solid rgba(0,85,255,.28);
+    color:#0055ff;
+  }
   .btn:hover{border-color:rgba(120,240,255,.7);color:#d8fbff}
+  body.light-mode .btn:hover{border-color:rgba(0,85,255,.7);color:#0033cc}
   .btn:active{transform:scale(.93)}
   .btn.dim{color:#4a5f6b;border-color:rgba(120,240,255,.12)}
+  body.light-mode .btn.dim{color:#8899a6;border-color:rgba(0,85,255,.12)}
   @media (max-width:600px){.btn{width:38px;height:38px}}
 </style>
 </head>
@@ -77,12 +90,36 @@ const randi = (a,b) => Math.floor(rand(a,b));
 const pick  = a => a[randi(0,a.length)];
 
 /* ---------- palette -------------------------------------------------- */
-const C = {
+const C_DARK = {
   bg0:'#0a0320', bg1:'#02010a',
   ink:'#8ef6ff', hot:'#ff2e88', acid:'#a8ff36', amber:'#ffb020',
   violet:'#9d5cff', white:'#ffffff', dim:'#4a5f6b'
 };
-const SURGE = ['#ff2e88','#a8ff36','#8ef6ff','#ffb020','#9d5cff'];
+const C_LIGHT = {
+  bg0:'#f4f7fa', bg1:'#e6ebf0',
+  ink:'#0066cc', hot:'#cc0044', acid:'#228800', amber:'#cc6600',
+  violet:'#6a0dad', white:'#000000', dim:'#8b9bb4'
+};
+let C = C_DARK;
+let SURGE = ['#ff2e88','#a8ff36','#8ef6ff','#ffb020','#9d5cff'];
+
+function isDarkMode() {
+  try { return window.parent.document.documentElement.classList.contains('dark'); }
+  catch(e) { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; }
+}
+let lastDark = null;
+function applyTheme() {
+  const dark = isDarkMode();
+  if (dark === lastDark) return;
+  lastDark = dark;
+  C = dark ? C_DARK : C_LIGHT;
+  SURGE = dark 
+    ? ['#ff2e88','#a8ff36','#8ef6ff','#ffb020','#9d5cff']
+    : ['#cc0044','#228800','#0066cc','#cc6600','#6a0dad'];
+  document.body.classList.toggle('light-mode', !dark);
+  bunkers.forEach(b => b.dirty = true);
+}
+setInterval(applyTheme, 300);
 
 /* ---------- pixel sprites -------------------------------------------- */
 let _sid = 0;
