@@ -47,6 +47,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
       <iframe
         ref={iframeRef}
         srcDoc={activeCode}
+        allow="fullscreen; autoplay; gamepad"
         className={`fixed top-0 bottom-0 right-0 ${
           isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
         } h-full border-none z-0 pointer-events-auto bg-[#000000] transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
@@ -88,6 +89,20 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
                 Copy
               </button>
             )}
+            <button 
+              onClick={() => {
+                if (iframeRef.current) {
+                  if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
+                    iframeRef.current.requestFullscreen?.() || (iframeRef.current as any).webkitRequestFullscreen?.();
+                  } else {
+                    document.exitFullscreen?.() || (document as any).webkitExitFullscreen?.();
+                  }
+                }
+              }}
+              className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
+            >
+              Fullscreen
+            </button>
             <button 
               onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
               className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"

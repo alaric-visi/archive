@@ -84,9 +84,12 @@
   .hud .go b{color:var(--phosphor);animation:pulse 1s infinite}
   @keyframes pulse{50%{opacity:.4}}
   .controls{
-    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
     padding:14px 0px 0px;color:var(--text-secondary);font-size:11px;
     font-family:'JetBrains Mono',monospace;letter-spacing:0.12em;text-transform:uppercase;
+  }
+  .controls-btns{
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;
   }
   button{
     background:#000000;color:var(--text-color);
@@ -103,6 +106,11 @@
   .pad button{width:56px;height:56px;font-size:20px;border-radius:0px;box-shadow:none}
   @media (pointer:coarse){ .pad{display:flex} }
   @media (prefers-reduced-motion:reduce){ .scanlines{display:none} }
+
+  /* Fullscreen Mode Styling */
+  body.in-fullscreen { padding: 16px 20px !important; justify-content: center !important; }
+  body.in-fullscreen .cabinet { max-width: 1060px !important; box-shadow: none !important; border: none !important; margin: auto !important; }
+  body.in-fullscreen canvas { max-height: calc(100vh - 160px) !important; }
 </style>
 </head>
 <body>
@@ -121,13 +129,14 @@
     <div class="glow"></div>
   </div>
   <div class="controls">
-    <span id="hint">Arrows / WASD move · M for survey map · reach the quota, then escape through the portal</span>
-    <span>
+    <span id="hint">Arrows / WASD move · M for survey map · F for fullscreen</span>
+    <span class="controls-btns">
       <button id="btnMap">Map (M)</button>
       <button id="btnPause">Pause (P)</button>
       <button id="btnRestart">Restart (R)</button>
       <button id="btnSound">SFX: On</button>
       <button id="btnMusic">Music: On</button>
+      <button id="btnFullscreen">Fullscreen (F)</button>
     </span>
   </div>
   <div class="pad" id="pad">
@@ -1266,11 +1275,12 @@ function startGame(){
   loadLevel(0); state="play"; flash(LEVELS[0].intro,160);
 }
 addEventListener("keydown",e=>{
-  if(state==="title"){ startGame(); return; }
+  if(state==="title" && e.key !== "f" && e.key !== "F"){ startGame(); return; }
   const d=KEYMAP[e.key];
   if(d){ held[d]=true; lastMove=0; e.preventDefault(); }
   if(e.key==="p"||e.key==="P") togglePause();
   if(e.key==="m"||e.key==="M"){ if(state==="play") mapView=!mapView; }
+  if(e.key==="f"||e.key==="F"){ toggleFullscreen(); }
   if(e.key==="r"||e.key==="R"){
     if(state==="gameover"||state==="won") startGame();
     else if(state==="play"||state==="paused"){ loadLevel(level); state="play"; flash("RESTARTED"); }
@@ -1283,6 +1293,28 @@ function togglePause(){
   if(state==="play"){ state="paused"; }
   else if(state==="paused"){ state="play"; }
 }
+function toggleFullscreen(){
+  const isFull = document.fullscreenElement || document.webkitFullscreenElement || window.innerHeight >= window.screen.height - 10;
+  if(!isFull){
+    const elem = document.documentElement;
+    if(elem.requestFullscreen) elem.requestFullscreen().catch(err=>console.log(err));
+    else if(elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+  } else {
+    if(document.exitFullscreen) document.exitFullscreen();
+    else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+}
+function updateFullscreenState(){
+  const isFull = !!(document.fullscreenElement || document.webkitFullscreenElement || window.innerHeight >= window.screen.height - 10);
+  document.body.classList.toggle("in-fullscreen", isFull);
+  const btn = document.getElementById("btnFullscreen");
+  if(btn) btn.textContent = isFull ? "Exit Full (F)" : "Fullscreen (F)";
+}
+document.addEventListener("fullscreenchange", updateFullscreenState);
+document.addEventListener("webkitfullscreenchange", updateFullscreenState);
+window.addEventListener("resize", updateFullscreenState);
+document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
 document.getElementById("btnPause").onclick=togglePause;
 document.getElementById("btnMap").onclick=()=>{ if(state==="play") mapView=!mapView; };
 document.getElementById("btnRestart").onclick=()=>{
