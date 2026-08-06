@@ -11,6 +11,7 @@ import { GamesViewer } from '../../../components/GamesViewer';
 import rawBinauralProtocolHtml from '../../../data/binaural-protocol.html?raw';
 import rawRockfallHtml from '../../../data/games/rockfall.html?raw';
 import rawSpeakAndMathHtml from '../../../data/games/speak-and-math.html?raw';
+import rawSpaceInvadersHtml from '../../../data/games/space-invaders.html?raw';
 import rawLocustHtml from '../../../data/locust.html?raw';
 import rawButterflyHtml from '../../../data/butterfly.html?raw';
 import rawCockroachHtml from '../../../data/cockroach.html?raw';
@@ -93,8 +94,9 @@ const retroscopicCodeRegistry: Record<string, string> = {
 };
 
 const gamesCodeRegistry: Record<string, string> = {
-  rockfall: rawRockfallHtml,
+  'rockfall': rawRockfallHtml,
   'speak-and-math': rawSpeakAndMathHtml,
+  'space-invaders': rawSpaceInvadersHtml,
 };
 
 export function getStaticPaths() {
@@ -142,7 +144,7 @@ export function getStaticPaths() {
     props: { type: 'retroscopic', item }
   }));
 
-  const gameItems = ['rockfall', 'speak-and-math'];
+  const gameItems = ['rockfall', 'speak-and-math', 'space-invaders'];
   const gamesPaths = gameItems.map((item) => ({
     params: {
       projectId: 'games',
