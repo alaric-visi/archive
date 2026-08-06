@@ -40,7 +40,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
   );
 
   useEffect(() => {
-    const handleSync = () => {
+    const handlePageLoad = () => {
       if (typeof window !== 'undefined') {
         const path = window.location.pathname;
         const isBinauralIntro = forceVisible || (path.includes('binaural-protocol') && !path.includes('/app')) || (currentSlug === 'binaural-protocol' && !defaultHidden);
@@ -67,12 +67,21 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
       }
     };
 
-    handleSync();
-    window.addEventListener('astro:page-load', handleSync);
-    window.addEventListener('archive-menu-toggle', handleSync);
+    const handleToggleEvent = () => {
+      if (typeof window !== 'undefined') {
+        const stored = localStorage.getItem('obys_archive_menu_hidden');
+        if (stored !== null) {
+          setIsMenuHidden(stored === 'true');
+        }
+      }
+    };
+
+    handlePageLoad();
+    window.addEventListener('astro:page-load', handlePageLoad);
+    window.addEventListener('archive-menu-toggle', handleToggleEvent);
     return () => {
-      window.removeEventListener('astro:page-load', handleSync);
-      window.removeEventListener('archive-menu-toggle', handleSync);
+      window.removeEventListener('astro:page-load', handlePageLoad);
+      window.removeEventListener('archive-menu-toggle', handleToggleEvent);
     };
   }, [currentSlug, defaultHidden, forceVisible]);
 
