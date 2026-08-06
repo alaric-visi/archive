@@ -63,7 +63,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
         allow="fullscreen; autoplay; gamepad"
         className={`fixed top-0 bottom-0 right-0 ${
           isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-        } h-full border-none z-0 pointer-events-auto ${(item === 'speak-and-math' || item === 'apache' || item === 'space-invaders') ? 'bg-transparent' : 'bg-[#000000]'} transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
+        } h-full border-none z-0 pointer-events-auto ${item === 'speak-and-math' ? 'bg-transparent' : 'bg-[#000000]'} transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
         title={`Games ${item.toUpperCase()}`}
       />
 
