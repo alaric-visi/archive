@@ -66,7 +66,7 @@
             --amber-bright: #ff9900;
             --rust-red: #b32400;
             --dust: #d5b991;
-            background: var(--ink);
+            background-color: var(--ink);
         }
         #gameContainer {
             position: relative;
@@ -146,6 +146,9 @@
             flex: 1; min-width: 0; min-height: 0;
             background: #000;
             touch-action: none; display: block;
+        }
+        body.light-mode #gameCanvas {
+            background: #87ceeb;
         }
         #message {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
