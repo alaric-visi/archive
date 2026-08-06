@@ -29,6 +29,13 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
       }
     };
 
+    // Force menu to hide when a game loads
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('obys_archive_menu_hidden', 'true');
+      sessionStorage.removeItem('binaural_app_menu_interacted');
+      window.dispatchEvent(new Event('archive-menu-toggle'));
+    }
+
     handleSync();
     window.addEventListener('archive-menu-toggle', handleSync);
     window.addEventListener('astro:page-load', handleSync);
