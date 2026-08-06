@@ -52,7 +52,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
         allow="fullscreen; autoplay; gamepad"
         className={`fixed top-0 bottom-0 right-0 ${
           isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-        } h-full border-none z-0 pointer-events-auto bg-[#000000] transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
+        } h-full border-none z-0 pointer-events-auto ${item === 'speak-and-math' ? 'bg-transparent' : 'bg-[#000000]'} transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
         title={`Games ${item.toUpperCase()}`}
       />
 
@@ -70,14 +70,14 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
                   window.dispatchEvent(new Event('archive-menu-toggle'));
                 }
               }}
-              className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-white text-black border-white hover:bg-black hover:text-white hover:border-black"
+              className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary"
               title="Back to Games"
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </a>
-            <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-white text-black border-white">
+            <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-transparent text-primary border-primary dark:text-on-primary dark:border-on-primary">
               {item.toUpperCase()}
             </h2>
           </div>
@@ -86,7 +86,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
             {viewMode === 'code' && (
               <button 
                 onClick={() => navigator.clipboard.writeText(activeCode)}
-                className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
+                className="bg-transparent text-primary border border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
               >
                 Copy
               </button>
@@ -101,7 +101,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
                   }
                 }
               }}
-              className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
+              className="bg-transparent text-primary border border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
             >
               Fullscreen
             </button>
