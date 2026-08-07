@@ -46,7 +46,8 @@ import rawLatentHtml from '../../../data/cathedral-latent.html?raw';
 import rawRetroscopicGalaxyHtml from '../../../data/retroscopic-galaxy.html?raw';
 import rawRetroscopicOceanHtml from '../../../data/retroscopic-ocean.html?raw';
 import rawRetroscopicSlimeHtml from '../../../data/retroscopic-slime.html?raw';
-import rawRetroscopicCell24Html from '../../../data/retroscopic-24-cell.html?raw';
+import rawRetroscopic24CellHtml from '../../../data/retroscopic-24-cell.html?raw';
+import rawRetroscopicUnicornHtml from '../../../data/retroscopic-unicorn.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -90,10 +91,11 @@ const binauralCodeRegistry: Record<string, string> = {
 };
 
 const retroscopicCodeRegistry: Record<string, string> = {
-  galaxy: rawRetroscopicGalaxyHtml,
-  ocean: rawRetroscopicOceanHtml,
-  slime: rawRetroscopicSlimeHtml,
-  '24-cell': rawRetroscopicCell24Html,
+  'galaxy': rawRetroscopicGalaxyHtml,
+  'ocean': rawRetroscopicOceanHtml,
+  'slime': rawRetroscopicSlimeHtml,
+  '24-cell': rawRetroscopic24CellHtml,
+  'unicorn': rawRetroscopicUnicornHtml,
 };
 
 const gamesCodeRegistry: Record<string, string> = {
@@ -141,7 +143,7 @@ export function getStaticPaths() {
     props: { type: 'binaural', item: 'app' }
   }];
 
-  const retroscopicItems = ['galaxy', 'ocean', 'slime', '24-cell'];
+  const retroscopicItems = ['galaxy', 'ocean', 'slime', '24-cell', 'unicorn'];
   const retroscopicPaths = retroscopicItems.map((item) => ({
     params: {
       projectId: 'retroscopic',
