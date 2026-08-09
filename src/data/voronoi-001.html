@@ -348,6 +348,8 @@
 
             const pixelStep = 2;
             const pointSkip = Math.max(1, Math.floor(points.length / 40));
+            const isLightMode = document.body.classList.contains('light-mode');
+            const alpha = isLightMode ? 40 : 255;
 
             for (let y = 0; y < renderHeight; y += pixelStep) {
                 for (let x = 0; x < renderWidth; x += pixelStep) {
@@ -374,13 +376,13 @@
                         data[i] = gradientColor.r;
                         data[i + 1] = gradientColor.g;
                         data[i + 2] = gradientColor.b;
-                        data[i + 3] = 255;
+                        data[i + 3] = alpha;
                     } else {
                         const bgColor = getBackgroundColor(x, y, renderWidth, renderHeight, time);
                         data[i] = bgColor.r;
                         data[i + 1] = bgColor.g;
                         data[i + 2] = bgColor.b;
-                        data[i + 3] = 255;
+                        data[i + 3] = alpha;
                     }
 
                     if (pixelStep > 1) {
