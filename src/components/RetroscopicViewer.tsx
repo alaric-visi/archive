@@ -25,7 +25,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
     slime: rawRetroscopicSlimeHtml,
     '24-cell': rawRetroscopic24CellHtml,
     'unicorn': rawRetroscopicUnicornHtml,
-    'polyp': rawRetroscopicPolypHtml,
+    'polyp': rawPolypHtml,
     'oneiric-1': rawOneiric1Html,
     'oneiric-2': rawOneiric2Html,
   };
@@ -42,7 +42,8 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
       />
 
       {/* OBYS Navigation Bar Overlay inside Right Section */}
-      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between p-8 pt-10 dark text-on-primary">
+      {!item.startsWith('oneiric') && (
+        <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between p-8 pt-10 dark text-on-primary">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
@@ -76,7 +77,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
             </button>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
