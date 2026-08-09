@@ -51,6 +51,7 @@ import rawRetroscopic24CellHtml from '../../../data/retroscopic-24-cell.html?raw
 import rawRetroscopicUnicornHtml from '../../../data/retroscopic-unicorn.html?raw';
 import rawRetroscopicPolypHtml from '../../../data/retroscopic-polyp.html?raw';
 import rawVoronoi001Html from '../../../data/voronoi-001.html?raw';
+import rawVoronoi002Html from '../../../data/voronoi-002.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -113,6 +114,7 @@ const gamesCodeRegistry: Record<string, string> = {
 
 const voronoiCodeRegistry: Record<string, string> = {
   '001': rawVoronoi001Html,
+  '002': rawVoronoi002Html,
 };
 
 export function getStaticPaths() {
@@ -169,7 +171,7 @@ export function getStaticPaths() {
     props: { type: 'games', item }
   }));
 
-  const voronoiItems = ['001'];
+  const voronoiItems = ['001', '002'];
   const voronoiPaths = voronoiItems.map((item) => ({
     params: {
       projectId: 'voronoi',
