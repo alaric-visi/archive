@@ -74,6 +74,8 @@ scene.fog = new THREE.FogExp2(0x000000, 0.018);
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
 camera.position.set(0, 4, 14);
 camera.lookAt(0, 0, 0);
+camera.zoom = 3;
+camera.updateProjectionMatrix();
 
 const vertShader = `
   precision highp float;
