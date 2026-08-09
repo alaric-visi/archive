@@ -112,9 +112,9 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
             {isMenuHidden ? '[ + SHOW MENU ]' : '[ - HIDE MENU ]'}
           </button>
         </div>
-        <div className={`absolute left-0 bottom-0 w-screen h-[1px] bg-primary/20 dark:bg-outline-variant pointer-events-none z-0 transition-opacity duration-200 ${isMenuHidden ? 'opacity-0' : 'opacity-100'}`} />
+        <div className={`absolute left-0 bottom-0 w-screen h-[1px] bg-primary/20 dark:bg-outline-variant pointer-events-none z-0 transition-opacity duration-200 opacity-100`} />
       </div>
-      <div className={`flex flex-col transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      <div className={`flex flex-col transition-opacity duration-200 ${isMenuHidden ? 'pointer-events-none' : ''}`}>
         {displayedProjects.map((project, idx) => {
           const isFourth = (idx + 1) % 4 === 0;
           const slug = 'slug' in project ? project.slug : `${project.number}-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -146,7 +146,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
       </div>
       
       {/* Pagination Nav */}
-      <div className={`flex justify-between items-center px-8 py-4 border-b border-primary/20 dark:border-outline-variant transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none border-transparent' : 'opacity-100'}`}>
+      <div className={`flex justify-between items-center px-8 py-4 border-b border-primary/20 dark:border-outline-variant transition-opacity duration-200 ${isMenuHidden ? 'pointer-events-none' : ''}`}>
         <button 
           disabled={currentPage === 1 || isMenuHidden}
           onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
