@@ -68,7 +68,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
           ref={iframeRef}
           srcDoc={activeCode}
           allow="fullscreen; autoplay; gamepad"
-          className={`w-full h-full border-none pointer-events-auto ${(item === 'speak-and-math' || item === 'apache' || item === 'space-invaders') ? 'bg-transparent' : 'bg-[#000000]'}`}
+          className={`w-full h-full border-none pointer-events-auto ${(item === 'speak-and-math' || item === 'apache' || item === 'space-invaders' || item === 'molly-roger') ? 'bg-transparent' : 'bg-[#000000]'}`}
           title={`Games ${item.toUpperCase()}`}
         />
       </div>

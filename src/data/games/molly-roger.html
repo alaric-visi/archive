@@ -1004,6 +1004,130 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #3A86FF;
         }
+
+        /* ---------- Light Mode Overrides ---------- */
+        body.light-mode {
+            background-color: #f5f5f5;
+            background-image: radial-gradient(rgba(138,109,255,0.15) 1px, transparent 1px);
+            color: #1a1a2e;
+        }
+        body.light-mode header,
+        body.light-mode .status-bar,
+        body.light-mode .breadcrumb-container,
+        body.light-mode .controls,
+        body.light-mode footer,
+        body.light-mode .scene-content,
+        body.light-mode .illustration-panel {
+            background: #ffffff;
+            color: #1a1a2e;
+            border-color: rgba(138, 109, 255, 0.2);
+        }
+        body.light-mode .scene-content::before {
+            background: radial-gradient(ellipse at top, rgba(138, 109, 255, 0.1), transparent 70%);
+        }
+        body.light-mode .illustration-panel::after {
+            background-image: radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1.2px);
+            mix-blend-mode: screen;
+            opacity: 0.7;
+        }
+        body.light-mode .illustration-vignette {
+            background: linear-gradient(to top, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 45%, rgba(255,255,255,0) 75%);
+        }
+        body.light-mode .illustration-location-chip {
+            background: rgba(255,255,255,0.85);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+        body.light-mode .illustration-portrait svg {
+            filter: drop-shadow(0 0 10px rgba(138, 109, 255, 0.3));
+        }
+        body.light-mode .scene-text {
+            background: #ffffff;
+            color: #1a1a2e;
+            border-color: rgba(138, 109, 255, 0.3);
+            box-shadow: 0 15px 30px -15px rgba(138, 109, 255, 0.15);
+        }
+        body.light-mode h1, 
+        body.light-mode .header-link {
+            color: #1a1a2e;
+        }
+        body.light-mode h1 {
+            text-shadow: none;
+        }
+        body.light-mode .breadcrumb-item {
+            color: #5A6B82;
+        }
+        body.light-mode .breadcrumb-item.current {
+            color: #1a1a2e;
+            background: rgba(138, 109, 255, 0.15);
+        }
+        body.light-mode .choice-btn {
+            background: #fdfdfd;
+            color: #1a1a2e;
+            border-color: rgba(138, 109, 255, 0.3);
+        }
+        body.light-mode .choice-btn:hover {
+            background: #f0f0f5;
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(138, 109, 255, 0.15);
+        }
+        body.light-mode .control-btn {
+            background: #f0f0f5;
+            color: #1a1a2e;
+            border-color: rgba(138, 109, 255, 0.2);
+        }
+        body.light-mode .control-btn:hover {
+            background: #ffffff;
+            border-color: var(--accent);
+        }
+        body.light-mode .overlay-content {
+            background: #ffffff;
+            border-color: rgba(138, 109, 255, 0.2);
+        }
+        body.light-mode .overlay-header {
+            background: #f5f5f5;
+            color: #1a1a2e;
+            border-color: rgba(138, 109, 255, 0.2);
+        }
+        body.light-mode .close-btn {
+            color: #1a1a2e;
+            border-color: rgba(138, 109, 255, 0.3);
+        }
+        body.light-mode .close-btn:hover {
+            background: rgba(138, 109, 255, 0.1);
+        }
+        body.light-mode .overlay-body {
+            color: #1a1a2e;
+        }
+        body.light-mode .terminal-glow {
+            background: #fafafa;
+            border: 1px solid rgba(138, 109, 255, 0.3);
+        }
+        body.light-mode .section h2,
+        body.light-mode .story-title,
+        body.light-mode .journey-step-label {
+            color: #1a1a2e;
+        }
+        body.light-mode .ending-summary {
+            background: #fafafa;
+            border-color: rgba(138, 109, 255, 0.3);
+            color: #1a1a2e;
+        }
+        body.light-mode .ending-summary-value {
+            color: #1a1a2e;
+        }
+        body.light-mode .act-transition {
+            background: rgba(255, 255, 255, 0.94);
+        }
+        body.light-mode .scanlines {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                rgba(0,0,0,0.02) 0px,
+                rgba(0,0,0,0.02) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+        }
     </style>
 </head>
 <body>
@@ -1337,6 +1461,36 @@
     </div>
 
     <script>
+        // ---------- THEME SYNC ----------
+        function syncTheme() {
+            try {
+                let isDark = true;
+                if (window.parent && window.parent.document) {
+                    isDark = window.parent.document.documentElement.classList.contains('dark');
+                } else {
+                    const theme = localStorage.getItem('theme');
+                    isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                }
+                
+                if (!isDark) {
+                    document.body.classList.add('light-mode');
+                } else {
+                    document.body.classList.remove('light-mode');
+                }
+            } catch (e) {
+                console.warn("Could not sync theme", e);
+            }
+        }
+        
+        syncTheme();
+        if (window.parent && window.parent.document) {
+            try {
+                const observer = new MutationObserver(syncTheme);
+                observer.observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ['class'] });
+            } catch(e) {}
+        }
+        window.addEventListener('storage', syncTheme);
+
         // ---------- GAME DATA ----------
         function graceEpilogueText(state) {
             if (state.relationships["Grace"] >= 50) {
