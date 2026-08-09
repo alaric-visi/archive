@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
 import rawVoronoi001Html from '../data/voronoi-001.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { useEffect } from 'react';
 
 export interface VoronoiViewerProps {
   item: string;
@@ -11,6 +12,21 @@ export interface VoronoiViewerProps {
 export const VoronoiViewer: React.FC<VoronoiViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const checkDark = () => document.documentElement.classList.contains('dark');
+      setIsDark(checkDark());
+
+      const observer = new MutationObserver(() => {
+        setIsDark(checkDark());
+      });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      
+      return () => observer.disconnect();
+    }
+  }, []);
 
   const voronoiMap: Record<string, string> = {
     '001': rawVoronoi001Html,
@@ -66,11 +82,11 @@ export const VoronoiViewer: React.FC<VoronoiViewerProps> = ({ item, code }) => {
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-black/90 overflow-hidden">
+        <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-transparent overflow-hidden">
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
             <SyntaxHighlighter
               language="html"
-              style={vscDarkPlus}
+              style={isDark ? vscDarkPlus : prism}
               showLineNumbers={true}
               wrapLines={true}
               wrapLongLines={true}
@@ -81,6 +97,7 @@ export const VoronoiViewer: React.FC<VoronoiViewerProps> = ({ item, code }) => {
                 margin: 0,
                 border: 'none',
                 boxShadow: 'none',
+                textShadow: isDark ? '0px 1px 3px rgba(0,0,0,0.9), 0px 2px 6px rgba(0,0,0,0.7)' : '0px 1px 3px rgba(255,255,255,0.9), 0px 2px 6px rgba(255,255,255,0.9)',
                 overflowX: 'hidden',
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
@@ -92,6 +109,7 @@ export const VoronoiViewer: React.FC<VoronoiViewerProps> = ({ item, code }) => {
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
                   overflowWrap: 'anywhere',
+                  textShadow: isDark ? '0px 1px 3px rgba(0,0,0,0.9), 0px 2px 6px rgba(0,0,0,0.7)' : '0px 1px 3px rgba(255,255,255,0.9), 0px 2px 6px rgba(255,255,255,0.9)',
                 }
               }}
             >
