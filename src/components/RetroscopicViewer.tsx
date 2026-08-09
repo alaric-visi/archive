@@ -77,8 +77,8 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
             </button>
           </div>
         </div>
+      </div>
       )}
-
       {/* Code View Overlay */}
       {viewMode === 'code' && (
         <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-transparent overflow-hidden">
