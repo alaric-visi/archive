@@ -5,6 +5,7 @@ import rawRetroscopicSlimeHtml from '../data/retroscopic-slime.html?raw';
 import rawRetroscopic24CellHtml from '../data/retroscopic-24-cell.html?raw';
 import rawRetroscopicUnicornHtml from '../data/retroscopic-unicorn.html?raw';
 import rawRetroscopicPolypHtml from '../data/retroscopic-polyp.html?raw';
+import rawOneiric1Html from '../data/retroscopic-oneiric-1.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -24,6 +25,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
     '24-cell': rawRetroscopic24CellHtml,
     'unicorn': rawRetroscopicUnicornHtml,
     'polyp': rawRetroscopicPolypHtml,
+    'oneiric-1': rawOneiric1Html,
   };
   const activeCode = code || retroscopicMap[item] || rawRetroscopicGalaxyHtml;
 
