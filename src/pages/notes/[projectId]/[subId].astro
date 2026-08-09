@@ -52,6 +52,7 @@ import rawRetroscopicUnicornHtml from '../../../data/retroscopic-unicorn.html?ra
 import rawRetroscopicPolypHtml from '../../../data/retroscopic-polyp.html?raw';
 import rawOneiric1Html from '../../../data/retroscopic-oneiric-1.html?raw';
 import rawOneiric2Html from '../../../data/retroscopic-oneiric-2.html?raw';
+import rawNodeHtml from '../../../data/retroscopic-node.html?raw';
 import rawVoronoi001Html from '../../../data/voronoi-001.html?raw';
 import rawVoronoi002Html from '../../../data/voronoi-002.html?raw';
 import rawVoronoi003Html from '../../../data/voronoi-003.html?raw';
@@ -108,6 +109,7 @@ const retroscopicCodeRegistry: Record<string, string> = {
   'polyp': rawRetroscopicPolypHtml,
   'oneiric-1': rawOneiric1Html,
   'oneiric-2': rawOneiric2Html,
+  'node': rawNodeHtml,
 };
 
 const gamesCodeRegistry: Record<string, string> = {
@@ -163,7 +165,7 @@ export function getStaticPaths() {
     props: { type: 'binaural', item: 'app' }
   }];
 
-  const retroscopicItems = ['galaxy', 'ocean', 'slime', '24-cell', 'unicorn', 'polyp', 'oneiric-1', 'oneiric-2'];
+  const retroscopicItems = ['galaxy', 'ocean', 'slime', '24-cell', 'unicorn', 'polyp', 'oneiric-1', 'oneiric-2', 'node'];
   const retroscopicPaths = retroscopicItems.map((item) => ({
     params: {
       projectId: 'retroscopic',
