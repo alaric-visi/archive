@@ -31,6 +31,7 @@
 
     #grid {
       position: relative;
+      transform: scale(3);
     }
 
     .p {
@@ -204,14 +205,14 @@
     var t   = (e % dur) / dur;
     var dir = (Math.floor(e / dur) % 2 === 0) ? 1 : -1;
     var pos = (dir === 1) ? easeInOutExpo(t) : 1 - easeInOutExpo(t);
-    return (pos * 2 - 1) * vw * 0.4 + Math.sin(e * 0.0007) * vw * 0.2;
+    return ((pos * 2 - 1) * vw * 0.4 + Math.sin(e * 0.0007) * vw * 0.2) / 3;
   }
   function autoY(e) {
     var dur = 2000;
     var t   = (e % dur) / dur;
     var dir = (Math.floor(e / dur) % 2 === 0) ? 1 : -1;
     var pos = (dir === 1) ? easeInOutQuad(t) : 1 - easeInOutQuad(t);
-    return (pos * 2 - 1) * vh * 0.4 + Math.cos(e * 0.00012) * vh * 0.2;
+    return ((pos * 2 - 1) * vh * 0.4 + Math.cos(e * 0.00012) * vh * 0.2) / 3;
   }
 
   function tick(now) {
@@ -251,8 +252,8 @@
     if (!ev) return;
     autoActive = false;
     clearTimeout(idleTimer);
-    curX = ev.pageX - vw;
-    curY = ev.pageY - vh;
+    curX = (ev.pageX - vw) / 3;
+    curY = (ev.pageY - vh) / 3;
     idleTimer = setTimeout(function () {
       autoActive = true;
       autoStart  = performance.now() - 200; /* slight offset to avoid jump */
