@@ -76,9 +76,9 @@ const gl = canvas.getContext('webgl2', { antialias:false, depth:false, stencil:f
 if (!gl) { document.body.innerHTML = '<div style="color:#fff;font-family:sans-serif;padding:40px;">WebGL2 is required for this piece.</div>'; }
 
 function resize(){
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-  const w = Math.floor(window.innerWidth * dpr);
-  const h = Math.floor(window.innerHeight * dpr);
+  const scale = 0.6; // Downscale to improve performance
+  const w = Math.floor(window.innerWidth * scale);
+  const h = Math.floor(window.innerHeight * scale);
   if (canvas.width !== w || canvas.height !== h) {
     canvas.width = w; canvas.height = h;
   }
@@ -273,14 +273,14 @@ float deLattice(vec3 p, float t){
   float base = sdBox(bp, vec3(2.6,1.3,2.6));
   base = smax(base, -sdBox(bp, vec3(2.2,2.6,1.0)), 0.5);
   base = smax(base, -sdBox(bp, vec3(1.0,2.6,2.2)), 0.5);
-  float noiseDetail = fbm(p*1.7 + t*0.02, 3) * 0.18 * (0.4+0.6*wake);
+  float noiseDetail = fbm(p*1.7 + t*0.02, 2) * 0.18 * (0.4+0.6*wake);
   base += noiseDetail;
 
   float result = smin(d, base, 1.1);
 
-  // microscopic ornamentation layer (very fine recursive bumps)
-  float fine = fbm(p*9.0 + t*0.1, 2) * 0.022;
-  result += fine;
+  // Microscopic ornamentation removed for performance in retro filter
+  // float fine = fbm(p*9.0 + t*0.1, 2) * 0.022;
+  // result += fine;
 
   // floating satellite fragments — biological/alien growths that bloom with wakefulness
   for(int k=0;k<2;k++){
@@ -318,24 +318,24 @@ vec3 calcNormal(vec3 p, float t){
 float softShadow(vec3 ro, vec3 rd, float t){
   float res = 1.0;
   float dist = 0.05;
-  for(int i=0;i<14;i++){
+  for(int i=0;i<8;i++){
     float h = deScene(ro + rd*dist, t);
     res = min(res, h*10.0/dist);
-    dist += clamp(h, 0.02, 0.4);
-    if (h < 0.001 || dist > 8.0) break;
+    dist += clamp(h, 0.03, 0.6);
+    if (h < 0.002 || dist > 6.0) break;
   }
   return clamp(res, 0.0, 1.0);
 }
 
 float ao(vec3 p, vec3 n, float t){
   float occ = 0.0; float sca = 1.0;
-  for(int i=0;i<3;i++){
-    float h = 0.04 + 0.13*float(i);
+  for(int i=0;i<2;i++){
+    float h = 0.04 + 0.15*float(i);
     float d = deScene(p + n*h, t);
     occ += (h-d)*sca;
     sca *= 0.62;
   }
-  return clamp(1.0 - 1.6*occ, 0.0, 1.0);
+  return clamp(1.0 - 2.0*occ, 0.0, 1.0);
 }
 
 // dreamy iridescent palette — color depends on phase + normal + wakefulness
@@ -379,13 +379,13 @@ void main(){
   vec3 pos = ro;
   float glowAccum = 0.0;
 
-  for(int i=0;i<90;i++){
+  for(int i=0;i<60;i++){
     pos = ro + rd*totalDist;
     dist = deScene(pos, t);
     glowAccum += exp(-abs(dist)*5.0) * 0.02;
-    if (dist < 0.0015){ hit = true; break; }
+    if (dist < 0.003){ hit = true; break; }
     if (totalDist > 40.0) break;
-    totalDist += dist * 0.85;
+    totalDist += dist * 0.9;
   }
 
   vec3 col = vec3(0.0);
@@ -428,8 +428,8 @@ void main(){
     lit += fres * vec3(1.0,0.95,1.1) * (0.6 + 0.4*uBloomState);
     lit *= occ;
 
-    // internal glow / emissive veins via fbm threshold
-    float vein = fbm(pos*3.5 + t*0.15, 3);
+    // internal glow / emissive veins via fbm threshold (simplified)
+    float vein = fbm(pos*3.5 + t*0.15, 2);
     float veinMask = smoothstep(0.55, 0.62, vein) * (0.5+0.5*uBloomState);
     lit += veinMask * dreamPalette(latticeColorPhase+2.0, uBloomState, 0.0) * 1.4;
 
