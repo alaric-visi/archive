@@ -7,6 +7,7 @@ import { CathedralViewer } from '../../../components/CathedralViewer';
 import { BinauralViewer } from '../../../components/BinauralViewer';
 import { RetroscopicViewer } from '../../../components/RetroscopicViewer';
 import { GamesViewer } from '../../../components/GamesViewer';
+import { VoronoiViewer } from '../../../components/VoronoiViewer';
 
 import rawBinauralProtocolHtml from '../../../data/binaural-protocol.html?raw';
 import rawRockfallHtml from '../../../data/games/rockfall.html?raw';
@@ -49,6 +50,7 @@ import rawRetroscopicSlimeHtml from '../../../data/retroscopic-slime.html?raw';
 import rawRetroscopic24CellHtml from '../../../data/retroscopic-24-cell.html?raw';
 import rawRetroscopicUnicornHtml from '../../../data/retroscopic-unicorn.html?raw';
 import rawRetroscopicPolypHtml from '../../../data/retroscopic-polyp.html?raw';
+import rawVoronoi001Html from '../../../data/voronoi-001.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -109,6 +111,10 @@ const gamesCodeRegistry: Record<string, string> = {
   'molly-roger': rawMollyRogerHtml,
 };
 
+const voronoiCodeRegistry: Record<string, string> = {
+  '001': rawVoronoi001Html,
+};
+
 export function getStaticPaths() {
   const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper', 'tardigrade', 'diatoms'];
   const critterPaths = critters.map((critter) => ({
@@ -163,16 +169,25 @@ export function getStaticPaths() {
     props: { type: 'games', item }
   }));
 
-  return [...critterPaths, ...vantaPaths, ...cathedralPaths, ...binauralPaths, ...retroscopicPaths, ...gamesPaths];
+  const voronoiItems = ['001'];
+  const voronoiPaths = voronoiItems.map((item) => ({
+    params: {
+      projectId: 'voronoi',
+      subId: item,
+    },
+    props: { type: 'voronoi', item }
+  }));
+
+  return [...critterPaths, ...vantaPaths, ...cathedralPaths, ...binauralPaths, ...retroscopicPaths, ...gamesPaths, ...voronoiPaths];
 }
 
 const { projectId, subId } = Astro.params;
-const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games'; item: string };
-const code = type === 'vanta' ? (vantaCodeRegistry[item] || '') : type === 'cathedral' ? (cathedralCodeRegistry[item] || '') : type === 'binaural' ? (binauralCodeRegistry[item] || '') : type === 'retroscopic' ? (retroscopicCodeRegistry[item] || '') : type === 'games' ? (gamesCodeRegistry[item] || '') : (critterCodeRegistry[item] || '');
-const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'games' ? `${item.toUpperCase()} | Games 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
-const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'games' ? `Interactive arcade exploration of ${item} engineered with retro aesthetics, dynamic sound synthesis, and real-time canvas rendering.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
-const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'retroscopic';
-const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games';
+const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games' | 'voronoi'; item: string };
+const code = type === 'vanta' ? (vantaCodeRegistry[item] || '') : type === 'cathedral' ? (cathedralCodeRegistry[item] || '') : type === 'binaural' ? (binauralCodeRegistry[item] || '') : type === 'retroscopic' ? (retroscopicCodeRegistry[item] || '') : type === 'games' ? (gamesCodeRegistry[item] || '') : type === 'voronoi' ? (voronoiCodeRegistry[item] || '') : (critterCodeRegistry[item] || '');
+const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'games' ? `${item.toUpperCase()} | Games 2026` : type === 'voronoi' ? `${item.toUpperCase()} | Voronoi 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
+const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'games' ? `Interactive arcade exploration of ${item} engineered with retro aesthetics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
+const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'retroscopic' || type === 'voronoi';
+const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games' || type === 'voronoi';
 ---
 
 <Layout 
@@ -195,13 +210,15 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
         <RetroscopicViewer client:only="react" item={item} code={code} />
       ) : type === 'games' ? (
         <GamesViewer client:only="react" item={item} code={code} />
+      ) : type === 'voronoi' ? (
+        <VoronoiViewer client:only="react" item={item} code={code} />
       ) : (
         <CritterViewer client:only="react" critter={item} />
       )}
 
       <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
       <div aria-hidden="true" style="display: none !important;">
-        <h2>{item.toUpperCase()} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
+        <h2>{item.toUpperCase()} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
         <pre><code class="language-html">{code}</code></pre>
       </div>
     </section>

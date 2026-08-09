@@ -22,7 +22,7 @@ export const navigationData = {
     { number: '04', title: 'Binaural Protocol v2.0', slug: 'binaural-protocol' },
     { number: '05', title: 'Retroscopic', slug: 'retroscopic' },
     { number: '06', title: 'Games', slug: 'games' },
-    { number: '07', title: 'Sisiomn United Kingdom / 2023' },
+    { number: '07', title: 'Voronoi', slug: 'voronoi' },
     { number: '08', title: 'Obys Logo Concept / 2026' },
     { number: '09', title: 'Supersame / 2020' },
     { number: '10', title: 'Black STN® / 2023' },
