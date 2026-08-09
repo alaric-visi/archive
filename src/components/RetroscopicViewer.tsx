@@ -15,6 +15,7 @@ import rawSilkyHtml from '../data/retroscopic-silky.html?raw';
 import rawButterflyHtml from '../data/retroscopic-butterfly.html?raw';
 import rawOcean2Html from '../data/retroscopic-ocean-2.html?raw';
 import rawIcosahedronHtml from '../data/retroscopic-icosahedron.html?raw';
+import rawLumaHtml from '../data/retroscopic-luma.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -44,6 +45,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
     'butterfly': rawButterflyHtml,
     'ocean-2': rawOcean2Html,
     'icosahedron': rawIcosahedronHtml,
+    'luma': rawLumaHtml,
   };
   const activeCode = code || retroscopicMap[item] || rawRetroscopicGalaxyHtml;
 
