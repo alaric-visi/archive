@@ -10,6 +10,7 @@ import rawOneiric2Html from '../data/retroscopic-oneiric-2.html?raw';
 import rawNodeHtml from '../data/retroscopic-node.html?raw';
 import rawTorusKnotHtml from '../data/retroscopic-torus-knot.html?raw';
 import rawGlslGridHtml from '../data/retroscopic-glsl-grid.html?raw';
+import rawLiquidCrystalHtml from '../data/retroscopic-liquid-crystal.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -34,6 +35,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
     'node': rawNodeHtml,
     'torus-knot': rawTorusKnotHtml,
     'glsl-grid': rawGlslGridHtml,
+    'liquid-crystal': rawLiquidCrystalHtml,
   };
   const activeCode = code || retroscopicMap[item] || rawRetroscopicGalaxyHtml;
 
