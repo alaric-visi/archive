@@ -286,7 +286,7 @@
             const data = imageData.data;
 
             const pixelStep = 1;
-            const alphaValue = isLightMode ? 76 : 255; // Approx 30% alpha in light mode
+            const alphaValue = isLightMode ? 38 : 100; // 15% alpha in light mode, ~40% in dark mode
 
             for (let y = 0; y < renderHeight; y += pixelStep) {
                 for (let x = 0; x < renderWidth; x += pixelStep) {
