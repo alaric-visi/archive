@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import rawVoronoi001Html from '../data/voronoi-001.html?raw';
 import rawVoronoi002Html from '../data/voronoi-002.html?raw';
 import rawVoronoi003Html from '../data/voronoi-003.html?raw';
+import rawVoronoi004Html from '../data/voronoi-004.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useEffect } from 'react';
@@ -34,6 +35,7 @@ export const VoronoiViewer: React.FC<VoronoiViewerProps> = ({ item, code }) => {
     '001': rawVoronoi001Html,
     '002': rawVoronoi002Html,
     '003': rawVoronoi003Html,
+    '004': rawVoronoi004Html,
   };
   const activeCode = code || voronoiMap[item] || rawVoronoi001Html;
 
