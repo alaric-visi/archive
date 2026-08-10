@@ -10,26 +10,7 @@ export interface ArchiveSidebarProps {
 
 export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark, defaultHidden, forceVisible }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [isMenuHidden, setIsMenuHidden] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const path = window.location.pathname;
-      const isBinauralIntro = forceVisible || (path.includes('binaural-protocol') && !path.includes('/app')) || (currentSlug === 'binaural-protocol' && !defaultHidden);
-      if (isBinauralIntro) {
-        localStorage.setItem('obys_archive_menu_hidden', 'false');
-        return false;
-      }
-      const isBinauralApp = defaultHidden || path.includes('binaural-protocol/app');
-      if (isBinauralApp) {
-        // For Binaural Protocol app page ONLY, default to hidden unless explicitly overridden in the current session
-        const sessionOverride = sessionStorage.getItem('binaural_app_menu_interacted');
-        if (!sessionOverride) {
-          return true;
-        }
-      }
-      return localStorage.getItem('obys_archive_menu_hidden') === 'true';
-    }
-    return forceVisible ? false : defaultHidden === true;
-  });
+  const [isMenuHidden, setIsMenuHidden] = useState(forceVisible ? false : defaultHidden === true);
 
   const itemsPerPage = 20;
   const totalPages = Math.ceil(navigationData.archiveProjects.length / itemsPerPage);
