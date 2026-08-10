@@ -65,6 +65,7 @@ import rawSwarmHtml from '../../../data/retroscopic-swarm.html?raw';
 import rawBrokenSolidHtml from '../../../data/retroscopic-broken-solid.html?raw';
 import rawHypersphereHtml from '../../../data/retroscopic-hypersphere.html?raw';
 import rawConstraintsHtml from '../../../data/retroscopic-constraints.html?raw';
+import rawPsychoKillerHtml from '../../../data/retroscopic-psycho-killer.html?raw';
 import rawVoronoi001Html from '../../../data/voronoi-001.html?raw';
 import rawVoronoi002Html from '../../../data/voronoi-002.html?raw';
 import rawVoronoi003Html from '../../../data/voronoi-003.html?raw';
@@ -134,6 +135,7 @@ const retroscopicCodeRegistry: Record<string, string> = {
   'broken-solid': rawBrokenSolidHtml,
   'hypersphere': rawHypersphereHtml,
   'constraints': rawConstraintsHtml,
+  'psycho-killer': rawPsychoKillerHtml,
 };
 
 const gamesCodeRegistry: Record<string, string> = {
@@ -189,7 +191,7 @@ export function getStaticPaths() {
     props: { type: 'binaural', item: 'app' }
   }];
 
-  const retroscopicItems = ['galaxy', 'ocean', 'slime', '24-cell', 'unicorn', 'polyp', 'oneiric-1', 'oneiric-2', 'node', 'torus-knot', 'glsl-grid', 'liquid-crystal', 'silky', 'butterfly', 'ocean-2', 'icosahedron', 'luma', 'swarm', 'broken-solid', 'hypersphere', 'constraints'];
+  const retroscopicItems = ['galaxy', 'ocean', 'slime', '24-cell', 'unicorn', 'polyp', 'oneiric-1', 'oneiric-2', 'node', 'torus-knot', 'glsl-grid', 'liquid-crystal', 'silky', 'butterfly', 'ocean-2', 'icosahedron', 'luma', 'swarm', 'broken-solid', 'hypersphere', 'constraints', 'psycho-killer'];
   const retroscopicPaths = retroscopicItems.map((item) => ({
     params: {
       projectId: 'retroscopic',
