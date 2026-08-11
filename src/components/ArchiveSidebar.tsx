@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { navigationData } from '../data/mockData';
+import { navigationData, submenuData } from '../data/mockData';
 
 export interface ArchiveSidebarProps {
   currentSlug?: string;
@@ -11,6 +11,13 @@ export interface ArchiveSidebarProps {
 export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark, defaultHidden, forceVisible }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isMenuHidden, setIsMenuHidden] = useState(forceVisible ? false : defaultHidden === true);
+  const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
+
+  const toggleProject = (slug: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setExpandedProjects(prev => ({ ...prev, [slug]: !prev[slug] }));
+  };
 
   const itemsPerPage = 20;
   const totalPages = Math.ceil(navigationData.archiveProjects.length / itemsPerPage);
@@ -99,25 +106,62 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
         {displayedProjects.map((project, idx) => {
           const isFourth = (idx + 1) % 4 === 0;
           const slug = 'slug' in project ? project.slug : `${project.number}-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+          const subcategory = submenuData.find(sub => sub.slug === slug);
+          const isExpanded = expandedProjects[slug];
           
           return (
             <div key={idx} className="relative">
-              <a 
-                href={`/notes/${slug}`}
-                tabIndex={isMenuHidden ? -1 : 0}
-                className={`flex justify-between items-center px-8 py-1.5 ${
-                  isFourth ? '' : 'border-b border-primary/20 dark:border-outline-variant'
+              <div className={`flex justify-between items-center px-8 py-1.5 ${
+                  isFourth && !subcategory ? '' : 'border-b border-primary/20 dark:border-outline-variant'
                 } ${
                   isMenuHidden ? 'pointer-events-none' : ''
                 } ${
                   forceDark 
                     ? 'hover:bg-black hover:text-white dark:hover:bg-black dark:hover:text-white' 
                     : 'hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
-                } transition-colors cursor-pointer group`}
+                } transition-colors group`}
               >
-                <span className={`font-label-mono text-[10px] transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 select-none pointer-events-none' : 'opacity-100'}`}>{project.number}</span>
-                <span className={`font-label-mono text-[10px] w-[70%] group-hover:translate-x-1 transition-transform transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 select-none pointer-events-none' : 'opacity-100'}`}>{project.title}</span>
-              </a>
+                <a 
+                  href={`/notes/${slug}`}
+                  tabIndex={isMenuHidden ? -1 : 0}
+                  className="flex-grow flex justify-between items-center cursor-pointer"
+                >
+                  <span className={`font-label-mono text-[10px] transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 select-none pointer-events-none' : 'opacity-100'}`}>{project.number}</span>
+                  <span className={`font-label-mono text-[10px] w-[70%] group-hover:translate-x-1 transition-transform transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 select-none pointer-events-none' : 'opacity-100'}`}>{project.title}</span>
+                </a>
+                
+                {subcategory && (
+                  <button 
+                    onClick={(e) => toggleProject(slug, e)}
+                    tabIndex={isMenuHidden ? -1 : 0}
+                    aria-label={isExpanded ? "Collapse project" : "Expand project"}
+                    className={`ml-4 font-label-mono text-[12px] font-bold cursor-pointer transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 select-none pointer-events-none' : 'opacity-100'} ${isExpanded ? 'text-primary dark:text-on-primary' : 'text-secondary dark:text-secondary-fixed group-hover:text-current'}`}
+                  >
+                    {isExpanded ? '[-]' : '[+]'}
+                  </button>
+                )}
+              </div>
+              
+              {/* Submenu Accordion */}
+              {subcategory && (
+                <div 
+                  className={`overflow-hidden transition-all duration-300 ${isExpanded ? 'max-h-[800px] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'max-h-0 opacity-0'}`}
+                >
+                  <div className="flex flex-col py-3 px-8 bg-black/[0.02] dark:bg-white/[0.02]">
+                    {subcategory.items.map(item => (
+                      <a 
+                        key={item.slug}
+                        href={`/notes/${slug}/${item.slug}`}
+                        tabIndex={isExpanded && !isMenuHidden ? 0 : -1}
+                        className={`font-label-mono text-[10px] py-2 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary hover:translate-x-1 transition-all duration-200 ${isMenuHidden ? 'pointer-events-none select-none' : ''}`}
+                      >
+                        <span className="opacity-40 mr-2">└</span> {item.name}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {isFourth && (
                 <div className="absolute left-0 bottom-0 w-screen h-[1px] bg-primary/20 dark:bg-outline-variant pointer-events-none z-0" />
               )}

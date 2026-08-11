@@ -77,3 +77,110 @@ export const navigationData = {
     { "number": "25", "title": "ThreeJS: Torus Knot", "slug": "torus-knot" }
   ]
 };
+
+export const submenuData = [
+  {
+    title: 'Critters',
+    slug: 'threejs-critters',
+    items: [
+      { name: 'Locust', slug: 'locust' },
+      { name: 'Butterfly', slug: 'butterfly' },
+      { name: 'Cockroach', slug: 'cockroach' },
+      { name: 'Spider', slug: 'spider' },
+      { name: 'Scorpion', slug: 'scorpion' },
+      { name: 'Dragon', slug: 'dragon' },
+      { name: 'Treehopper', slug: 'treehopper' },
+      { name: 'Tardigrade', slug: 'tardigrade' },
+      { name: 'Diatoms', slug: 'diatoms' }
+    ]
+  },
+  {
+    title: 'VantaJS',
+    slug: 'vantajs',
+    items: [
+      { name: 'Clouds', slug: 'clouds' },
+      { name: 'Waves', slug: 'waves' },
+      { name: 'Cells', slug: 'cells' },
+      { name: 'Rings', slug: 'rings' },
+      { name: 'Halo', slug: 'halo' },
+      { name: 'Globe', slug: 'globe' },
+      { name: 'Net', slug: 'net' },
+      { name: 'Dots', slug: 'dots' },
+      { name: 'Birds', slug: 'birds' },
+      { name: 'Trunk', slug: 'trunk' },
+      { name: 'Topology', slug: 'topology' }
+    ]
+  },
+  {
+    title: 'Cathedrals',
+    slug: 'cathedrals',
+    items: [
+      { name: 'Lattice', slug: 'lattice' },
+      { name: 'Lost', slug: 'lost' },
+      { name: 'Lucent', slug: 'lucent' },
+      { name: 'Lumen', slug: 'lumen' },
+      { name: 'Glass', slug: 'glass' },
+      { name: 'Disco', slug: 'disco' },
+      { name: 'Hyperion', slug: 'hyperion' },
+      { name: 'Latent', slug: 'latent' }
+    ]
+  },
+  {
+    title: 'Binaural',
+    slug: 'binaural-protocol',
+    items: [
+      { name: 'Protocol App', slug: 'app' }
+    ]
+  },
+  {
+    title: 'Retroscopic',
+    slug: 'retroscopic',
+    items: [
+      { name: 'Galaxy', slug: 'galaxy' },
+      { name: 'Ocean', slug: 'ocean' },
+      { name: 'Slime', slug: 'slime' },
+      { name: '24-Cell', slug: '24-cell' },
+      { name: 'Unicorn', slug: 'unicorn' },
+      { name: 'Polyp', slug: 'polyp' },
+      { name: 'Oneiric 1', slug: 'oneiric-1' },
+      { name: 'Oneiric 2', slug: 'oneiric-2' },
+      { name: 'Node', slug: 'node' },
+      { name: 'Torus Knot', slug: 'torus-knot' },
+      { name: 'GLSL Grid', slug: 'glsl-grid' },
+      { name: 'Liquid Crystal', slug: 'liquid-crystal' },
+      { name: 'Silky', slug: 'silky' },
+      { name: 'Butterfly', slug: 'butterfly' },
+      { name: 'Ocean 2', slug: 'ocean-2' },
+      { name: 'Icosahedron', slug: 'icosahedron' },
+      { name: 'Luma', slug: 'luma' },
+      { name: 'Swarm', slug: 'swarm' },
+      { name: 'Broken Solid', slug: 'broken-solid' },
+      { name: 'Hypersphere', slug: 'hypersphere' },
+      { name: 'Constraints', slug: 'constraints' },
+      { name: 'Psycho Killer', slug: 'psycho-killer' }
+    ]
+  },
+  {
+    title: 'Games',
+    slug: 'games',
+    items: [
+      { name: 'Rockfall', slug: 'rockfall' },
+      { name: 'Speak & Math', slug: 'speak-and-math' },
+      { name: 'Space Invaders', slug: 'space-invaders' },
+      { name: 'Apache', slug: 'apache' },
+      { name: 'Asteroids', slug: 'asteroids' },
+      { name: 'Molly Roger', slug: 'molly-roger' }
+    ]
+  },
+  {
+    title: 'Voronoi',
+    slug: 'voronoi',
+    items: [
+      { name: '001', slug: '001' },
+      { name: '002', slug: '002' },
+      { name: '003', slug: '003' },
+      { name: '004', slug: '004' },
+      { name: '005', slug: '005' }
+    ]
+  }
+];
