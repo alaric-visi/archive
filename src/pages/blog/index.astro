@@ -4,8 +4,15 @@ import fs from 'node:fs';
 
 // Fetch all markdown posts in this directory
 const posts = await Astro.glob('./*.md');
-// Sort posts by title alphabetically since there are no dates
+// Sort posts by explicit order if provided, then alphabetically by title
 const sortedPosts = posts.sort((a, b) => {
+  const orderA = a.frontmatter.order !== undefined ? a.frontmatter.order : 999;
+  const orderB = b.frontmatter.order !== undefined ? b.frontmatter.order : 999;
+  
+  if (orderA !== orderB) {
+    return orderA - orderB;
+  }
+  
   const titleA = a.frontmatter.title || '';
   const titleB = b.frontmatter.title || '';
   return titleA.localeCompare(titleB);
