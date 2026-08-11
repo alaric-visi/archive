@@ -11,7 +11,13 @@ export interface ArchiveSidebarProps {
 export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark, defaultHidden, forceVisible }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isMenuHidden, setIsMenuHidden] = useState(forceVisible ? false : defaultHidden === true);
-  const [expandedProject, setExpandedProject] = useState<string | null>(null);
+  const [expandedProject, setExpandedProject] = useState<string | null>(currentSlug || null);
+
+  useEffect(() => {
+    if (currentSlug) {
+      setExpandedProject(currentSlug);
+    }
+  }, [currentSlug]);
 
   const toggleProject = (slug: string, e: React.MouseEvent) => {
     e.preventDefault();
