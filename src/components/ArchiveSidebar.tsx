@@ -11,12 +11,12 @@ export interface ArchiveSidebarProps {
 export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark, defaultHidden, forceVisible }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isMenuHidden, setIsMenuHidden] = useState(forceVisible ? false : defaultHidden === true);
-  const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
+  const [expandedProject, setExpandedProject] = useState<string | null>(null);
 
   const toggleProject = (slug: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setExpandedProjects(prev => ({ ...prev, [slug]: !prev[slug] }));
+    setExpandedProject(prev => prev === slug ? null : slug);
   };
 
   const itemsPerPage = 20;
@@ -107,7 +107,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
           const isFourth = (idx + 1) % 4 === 0;
           const slug = 'slug' in project ? project.slug : `${project.number}-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
           const subcategory = submenuData.find(sub => sub.slug === slug);
-          const isExpanded = expandedProjects[slug];
+          const isExpanded = expandedProject === slug;
           
           return (
             <div key={idx} className="relative">
