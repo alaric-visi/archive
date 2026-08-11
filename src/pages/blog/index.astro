@@ -83,14 +83,14 @@ const sortedPosts = posts.sort((a, b) => {
               {post.frontmatter.image && (
                 <>
                   <img src={post.frontmatter.image} alt={post.frontmatter.title} class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 z-0" />
-                  <div class="absolute inset-0 bg-white/20 dark:bg-black/40 group-hover:bg-transparent transition-colors duration-300 z-0 pointer-events-none"></div>
+                  <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-300 z-0 pointer-events-none"></div>
                 </>
               )}
               
-              <div class={`relative z-10 font-label-mono text-xs uppercase tracking-widest ${post.frontmatter.image ? 'text-black/70 dark:text-white/80 mix-blend-overlay' : 'text-primary/50 dark:text-white/60'}`}>
+              <div class={`relative z-10 font-label-mono text-xs uppercase tracking-widest ${post.frontmatter.image ? 'text-white drop-shadow-md' : 'text-primary/50 dark:text-white/60'}`}>
                 ENTRY_{num}
               </div>
-              <div class={`relative z-10 font-display text-[80px] leading-[0.8] tracking-tighter opacity-20 dark:opacity-40 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 font-extrabold text-right ${post.frontmatter.image ? 'text-black dark:text-white mix-blend-overlay' : 'text-primary dark:text-white'}`}>
+              <div class={`relative z-10 font-display text-[80px] leading-[0.8] tracking-tighter opacity-40 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 font-extrabold text-right ${post.frontmatter.image ? 'text-white drop-shadow-lg' : 'text-primary dark:text-white opacity-20 dark:opacity-40'}`}>
                 {num}
               </div>
               
