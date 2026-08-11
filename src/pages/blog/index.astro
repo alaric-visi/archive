@@ -9,6 +9,9 @@ const sortedPosts = posts.sort((a, b) => {
   const titleB = b.frontmatter.title || '';
   return titleA.localeCompare(titleB);
 });
+
+// Dynamic spacer class to perfectly align the full-width carousel with the max-width container's padding
+const spacerClass = "shrink-0 w-[max(1.5rem,calc((100vw-1440px)/2+1.5rem))] md:w-[max(3rem,calc((100vw-1440px)/2+3rem))]";
 ---
 
 <Layout title="Blog | OBYS Archive" description="A collection of thoughts, tutorials, and technical deep dives.">
@@ -28,6 +31,7 @@ const sortedPosts = posts.sort((a, b) => {
       
       <!-- Scrollable Container -->
       <div id="blog-carousel" class="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide scroll-smooth">
+        <div class={spacerClass}></div>
         {sortedPosts.map((post, index) => {
           // Format index as 01, 02, etc.
           const num = (index + 1).toString().padStart(2, '0');
@@ -37,7 +41,7 @@ const sortedPosts = posts.sort((a, b) => {
           const fakeDate = `${month}.${day}.24`;
 
           return (
-            <a href={post.url} class="snap-start snap-always w-full sm:w-[50vw] lg:w-[25vw] flex-shrink-0 flex flex-col border-r border-primary/20 dark:border-outline-variant hover:bg-surface-container dark:hover:bg-inverse-surface/10 transition-colors duration-300">
+            <a href={post.url} class="snap-start snap-always w-[85vw] sm:w-[320px] lg:w-[360px] flex-shrink-0 flex flex-col border-l border-primary/20 dark:border-outline-variant hover:bg-surface-container dark:hover:bg-inverse-surface/10 transition-colors duration-300 mr-px">
               
               {/* "Image" Area - Typographic Placeholder */}
             <div class="w-full aspect-[4/5] bg-inverse-surface dark:bg-[#121212] relative overflow-hidden flex flex-col justify-between p-6">
@@ -68,6 +72,7 @@ const sortedPosts = posts.sort((a, b) => {
           </a>
         );
       })}
+        <div class={spacerClass}></div>
       </div>
       
       <!-- Navigation Controls (Desktop) -->
@@ -96,13 +101,15 @@ const sortedPosts = posts.sort((a, b) => {
     const nextBtn = document.getElementById('carousel-next');
 
     if (carousel && prevBtn && nextBtn) {
-      const scrollAmount = window.innerWidth >= 1024 ? window.innerWidth / 4 : window.innerWidth / 2;
-      
       prevBtn.addEventListener('click', () => {
+        const card = carousel.querySelector('a');
+        const scrollAmount = card ? card.offsetWidth : 300;
         carousel.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
       });
       
       nextBtn.addEventListener('click', () => {
+        const card = carousel.querySelector('a');
+        const scrollAmount = card ? card.offsetWidth : 300;
         carousel.scrollBy({ left: scrollAmount, behavior: 'smooth' });
       });
     }
