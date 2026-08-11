@@ -147,13 +147,13 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                 <div 
                   className={`overflow-hidden transition-all duration-300 ${isExpanded ? 'max-h-[800px] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'max-h-0 opacity-0'}`}
                 >
-                  <div className="flex flex-col py-3 px-8 bg-black/[0.02] dark:bg-white/[0.02]">
+                  <div className={`py-3 px-8 bg-black/[0.02] dark:bg-white/[0.02] ${slug === 'threejs-critters' ? 'columns-2 gap-4' : 'flex flex-col'}`}>
                     {subcategory.items.map(item => (
                       <a 
                         key={item.slug}
                         href={`/notes/${slug}/${item.slug}`}
                         tabIndex={isExpanded && !isMenuHidden ? 0 : -1}
-                        className={`font-label-mono text-[10px] py-2 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary hover:translate-x-1 transition-all duration-200 ${isMenuHidden ? 'pointer-events-none select-none' : ''}`}
+                        className={`font-label-mono text-[10px] py-2 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary hover:translate-x-1 transition-all duration-200 block break-inside-avoid ${isMenuHidden ? 'pointer-events-none select-none' : ''}`}
                       >
                         <span className="opacity-40 mr-2">└</span> {item.name}
                       </a>
