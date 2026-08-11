@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Rockfall
+title: "Rockfall"
 ---
 
 ## Rockfall

@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: ThreeJS: Bird Wireframe
+title: "ThreeJS: Bird Wireframe"
 ---
 
 ## ThreeJS: Bird Wireframe

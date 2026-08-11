@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Silky: A Cursor-Following Particle Grid
+title: "Silky: A Cursor-Following Particle Grid"
 ---
 
 ## Silky: A Cursor-Following Particle Grid

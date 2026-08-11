@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Mapping the Poincaré Disk: Hyperbolic Tiling
+title: "Mapping the Poincaré Disk: Hyperbolic Tiling"
 ---
 
 ## Mapping the Poincaré Disk: Hyperbolic Tiling

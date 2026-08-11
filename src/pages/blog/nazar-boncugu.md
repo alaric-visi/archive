@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Nazar Boncuğu
+title: "Nazar Boncuğu"
 ---
 
 ## Nazar Boncuğu

@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Binaural Protocol
+title: "Binaural Protocol"
 ---
 
 ## Binaural Protocol

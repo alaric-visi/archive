@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: ThreeJS: Torus Knot
+title: "ThreeJS: Torus Knot"
 ---
 
 ## ThreeJS: Torus Knot

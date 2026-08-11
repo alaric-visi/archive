@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: A Music Spectrum Analyser: Iwà Oru Eléṣè (Night Life Sinner)
+title: "A Music Spectrum Analyser: Iwà Oru Eléṣè (Night Life Sinner)"
 ---
 
 ## A Music Spectrum Analyser: Iwà Oru Eléṣè (Night Life Sinner)

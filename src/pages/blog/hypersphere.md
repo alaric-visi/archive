@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Projecting a Hypersphere in the Browser
+title: "Projecting a Hypersphere in the Browser"
 ---
 
 ## Projecting a Hypersphere in the Browser

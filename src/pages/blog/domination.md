@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Domination: Text Animation
+title: "Domination: Text Animation"
 ---
 
 ## Domination: Text Animation

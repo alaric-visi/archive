@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: ThreeJS Net
+title: "ThreeJS Net"
 ---
 
 ## ThreeJS Net

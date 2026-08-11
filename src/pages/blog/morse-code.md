@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Translating and Playing Morse Code in the Browser
+title: "Translating and Playing Morse Code in the Browser"
 ---
 
 ## Translating and Playing Morse Code in the Browser

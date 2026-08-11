@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Making a Swarm in ThreeJS
+title: "Making a Swarm in ThreeJS"
 ---
 
 ## Making a Swarm in ThreeJS

@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Creating Carrom in the Browser
+title: "Creating Carrom in the Browser"
 ---
 
 ## Creating Carrom in the Browser

@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Model I: The Dragonfly
+title: "Model I: The Dragonfly"
 ---
 
 When considering the implementation of 3D objects in the browser, many developers immediately gravitate towards importing pre-compiled `.gltf` or `.obj` files generated in external software like Blender. While this approach is standard and often necessary for high-fidelity assets, there remains immense creative potential in constructing complex, organic structures programmatically using purely primitive geometries.

@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Building a 3D Chess Engine in React
+title: "Building a 3D Chess Engine in React"
 ---
 
 ## Building a 3D Chess Engine in React

@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Architectural Breakdown
+title: "Architectural Breakdown"
 ---
 
 Generating intricate landscapes directly in the browser traditionally involves importing massive topographical displacement maps or heavily sub-divided object files. However, with raw mathematical computation mapping directly onto efficient Three.js buffers, we can generate dynamic, breathing terrains natively in pure JavaScript without external dependencies. 

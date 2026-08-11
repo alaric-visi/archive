@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Designing an Animated Fly in Pure CSS
+title: "Designing an Animated Fly in Pure CSS"
 ---
 
 ## Designing an Animated Fly in Pure CSS

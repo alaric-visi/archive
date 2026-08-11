@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Experimental Poetic Methods
+title: "Experimental Poetic Methods"
 ---
 
 ## Experimental Poetic Methods

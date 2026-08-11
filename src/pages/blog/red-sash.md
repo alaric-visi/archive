@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Architectural Breakdown
+title: "Architectural Breakdown"
 ---
 
 An audio-reactive visualiser and custom music player interface built natively using the HTML5 Canvas API and the Web Audio API. 

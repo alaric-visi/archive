@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Oh La La! Flashcards for Learning French
+title: "Oh La La! Flashcards for Learning French"
 ---
 
 ## Oh La La! Flashcards for Learning French

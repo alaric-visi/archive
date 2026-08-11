@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/BlogLayout.astro
-title: Simulating Higher Dimensions: The Calabi-Yau Manifold
+title: "Simulating Higher Dimensions: The Calabi-Yau Manifold"
 ---
 
 ## Simulating Higher Dimensions: The Calabi-Yau Manifold
