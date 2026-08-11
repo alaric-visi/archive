@@ -13,9 +13,9 @@ const sortedPosts = posts.sort((a, b) => {
 ---
 
 <Layout title="Blog | OBYS Archive" description="A collection of thoughts, tutorials, and technical deep dives.">
-  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col pt-[140px] px-6 md:px-12 overflow-hidden text-primary dark:text-on-primary">
+  <main class="min-h-screen w-full flex flex-col pt-[140px] overflow-x-hidden text-primary dark:text-on-primary">
     
-    <div class="mb-16">
+    <div class="mb-16 w-full max-w-container-max mx-auto px-6 md:px-12">
       <h1 class="font-display text-headline-lg-mobile md:text-[80px] uppercase leading-[0.9] tracking-tighter text-primary dark:text-on-primary font-extrabold">
         OBYS BLOG ARCHIVE
       </h1>
@@ -103,8 +103,10 @@ const sortedPosts = posts.sort((a, b) => {
     </div>
 
     <!-- Atmospheric element -->
-    <div class="mb-12 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
-      <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">INDEXING_COMPLETE_001.0</div>
+    <div class="w-full max-w-container-max mx-auto px-6 md:px-12">
+      <div class="mb-12 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
+        <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">INDEXING_COMPLETE_001.0</div>
+      </div>
     </div>
   </main>
 </Layout>
