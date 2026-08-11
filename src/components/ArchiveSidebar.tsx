@@ -159,7 +159,11 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                         key={item.slug}
                         href={`/notes/${slug}/${item.slug}`}
                         tabIndex={isExpanded && !isMenuHidden ? 0 : -1}
-                        className={`nav-hover font-label-mono text-[10px] py-2 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary transition-all duration-200 break-inside-avoid ${isMenuHidden ? 'pointer-events-none select-none' : ''}`}
+                        className={`font-label-mono text-[10px] px-2 -mx-2 py-1 text-secondary dark:text-secondary-fixed ${
+                          forceDark 
+                            ? 'hover:bg-black hover:text-white dark:hover:bg-black dark:hover:text-white' 
+                            : 'hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
+                        } transition-colors duration-200 block break-inside-avoid ${isMenuHidden ? 'pointer-events-none select-none' : ''}`}
                       >
                         <span className="opacity-40 mr-2">└</span> {item.name}
                       </a>
