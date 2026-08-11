@@ -1,9 +1,9 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "RECREATING THE SPEAK & MATH"
+title: "SPEAK AND MATH"
 order: 2
 image: "/images/speak-and-math.png"
-description: "A browser-based recreation of the classic 1980 learning toy, utilizing the Web Speech and Web Audio APIs."
+description: "A browser-based recreation of the classic 1980 learning toy, utilising the Web Speech and Web Audio APIs."
 ---
 
 # Recreating the 1980 Speak & Math
