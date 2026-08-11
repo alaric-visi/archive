@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogLayout.astro
 title: "Speak & Math"
 order: 2
+image: "/images/speak-and-math.png"
 ---
 
 ## Speak & Math
