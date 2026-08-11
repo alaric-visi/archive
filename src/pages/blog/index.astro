@@ -19,9 +19,25 @@ const sortedPosts = posts.sort((a, b) => {
       <h1 class="font-display text-headline-lg-mobile md:text-[80px] uppercase leading-[0.9] tracking-tighter text-primary dark:text-on-primary font-extrabold">
         OBYS BLOG ARCHIVE
       </h1>
-      <p class="font-body-lg text-body-lg mt-6 max-w-2xl text-primary/80 dark:text-on-primary/80">
-        A repository of thoughts, technical implementations, and architectural decisions behind our experiments.
-      </p>
+      <div class="flex flex-col md:flex-row md:justify-between md:items-end mt-6 gap-6 md:gap-0">
+        <p class="font-body-lg text-body-lg max-w-2xl text-primary/80 dark:text-on-primary/80">
+          A repository of thoughts, technical implementations, and architectural decisions behind our experiments.
+        </p>
+        
+        <!-- Navigation Controls -->
+        <div class="flex gap-4 items-center">
+          <button id="carousel-prev" class="group inline-flex items-center justify-center w-8 h-8 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-surface-container-lowest dark:bg-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]" aria-label="Previous">
+            <svg class="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="carousel-next" class="group inline-flex items-center justify-center w-8 h-8 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-surface-container-lowest dark:bg-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]" aria-label="Next">
+            <svg class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Carousel Layout -->
@@ -91,15 +107,6 @@ const sortedPosts = posts.sort((a, b) => {
       })}
       </div>
       
-      <!-- Navigation Controls (Desktop) -->
-      <div class="hidden md:flex absolute top-[50%] -translate-y-[50%] left-4 right-4 justify-between pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
-        <button id="carousel-prev" class="w-16 h-16 rounded-full bg-primary text-on-primary dark:bg-on-primary dark:text-primary flex items-center justify-center pointer-events-auto hover:scale-110 transition-transform duration-300 shadow-xl" aria-label="Previous">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        </button>
-        <button id="carousel-next" class="w-16 h-16 rounded-full bg-primary text-on-primary dark:bg-on-primary dark:text-primary flex items-center justify-center pointer-events-auto hover:scale-110 transition-transform duration-300 shadow-xl" aria-label="Next">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-      </div>
     </div>
 
     <!-- Atmospheric element -->
