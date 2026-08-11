@@ -72,8 +72,12 @@ const {
     @apply text-body-lg text-primary dark:text-on-primary leading-relaxed;
   }
   
-  /* H1 & H2 (since markdown titles use ##) */
-  .blog-content h1,
+  /* H1 */
+  .blog-content h1 {
+    @apply font-display text-headline-lg-mobile md:text-[80px] uppercase leading-[0.9] tracking-tighter mb-12 mt-16 text-primary dark:text-on-primary font-extrabold;
+  }
+
+  /* H2 (since some markdown titles use ##) */
   .blog-content h2 {
     @apply font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 mt-16 text-primary dark:text-on-primary font-extrabold;
   }
