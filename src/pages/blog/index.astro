@@ -60,19 +60,21 @@ const sortedPosts = posts.sort((a, b) => {
           const month = ((index * 3) % 12 + 1).toString().padStart(2, '0');
           const fakeDate = `${month}.${day}.24`;
           
-          // Extract description from the markdown file content
-          let description = "";
-          try {
-            const content = fs.readFileSync(post.file, 'utf-8');
-            const body = content.replace(/---[\s\S]*?---/, '');
-            const firstPara = body.split('\n').find(line => line.trim().length > 15 && !line.trim().startsWith('#') && !line.trim().startsWith('<'));
-            if (firstPara) {
-              description = firstPara.trim();
-              if (description.length > 120) {
-                description = description.substring(0, 117) + '...';
+          // Extract description from frontmatter or the markdown file content
+          let description = post.frontmatter.description || "";
+          if (!description) {
+            try {
+              const content = fs.readFileSync(post.file, 'utf-8');
+              const body = content.replace(/---[\s\S]*?---/, '');
+              const firstPara = body.split('\n').find(line => line.trim().length > 15 && !line.trim().startsWith('#') && !line.trim().startsWith('<'));
+              if (firstPara) {
+                description = firstPara.trim();
+                if (description.length > 120) {
+                  description = description.substring(0, 117) + '...';
+                }
               }
-            }
-          } catch (e) {}
+            } catch (e) {}
+          }
 
           return (
             <a href={post.url} class="snap-start snap-always w-[85vw] sm:w-[280px] lg:w-[320px] flex-shrink-0 flex flex-col border-r border-primary/20 dark:border-outline-variant hover:bg-surface-container dark:hover:bg-inverse-surface/10 transition-colors duration-300">

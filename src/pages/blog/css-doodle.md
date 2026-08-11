@@ -1,11 +1,12 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "CSS Doodle"
+title: "Generative 3D Typography with CSS Doodle"
 order: 1
 image: "/images/css-doodle-wiretap.png"
+description: "Learn how to use CSS Doodle's declarative grids to create generative 3D typographic art without Canvas or JS."
 ---
 
-# CSS Doodle
+# Generative 3D Typography with CSS Doodle
 
 [CSS-Doodle](https://css-doodle.com/) is a brilliantly simple yet immensely powerful web component configured strictly through CSS. It functions as a declarative drawing utility that can generate complex grid patterns, algorithmic art, and intricate typographical layouts without writing extensive Canvas boilerplate or dealing with heavy JavaScript graphics contexts.
 
