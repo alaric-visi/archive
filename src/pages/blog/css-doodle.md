@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogLayout.astro
 title: "CSS Doodle"
 order: 1
+image: "/images/css-doodle-wiretap.png"
 ---
 
 # CSS Doodle
