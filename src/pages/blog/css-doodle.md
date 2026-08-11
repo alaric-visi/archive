@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "Generative 3D Typography with CSS Doodle"
+title: "3D TYPE WITH CSS DOODLE"
 order: 1
 image: "/images/css-doodle-wiretap.png"
 description: "Learn how to use CSS Doodle's declarative grids to create generative 3D typographic art without Canvas or JS."
