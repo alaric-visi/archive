@@ -4,6 +4,8 @@ title: "CSS Doodle"
 order: 1
 ---
 
+# CSS Doodle
+
 [CSS-Doodle](https://css-doodle.com/) is a brilliantly simple yet immensely powerful web component configured strictly through CSS. It functions as a declarative drawing utility that can generate complex grid patterns, algorithmic art, and intricate typographical layouts without writing extensive Canvas boilerplate or dealing with heavy JavaScript graphics contexts.
 
 By injecting a single `<script>` into your document, you unlock the custom `<css-doodle>` tag. Within that tag, a uniquely extended CSS dialect allows you to orchestrate grids, randomized positioning, mathematical scaling, and conditional visual behaviors sequentially.
