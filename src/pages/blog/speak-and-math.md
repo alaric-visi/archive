@@ -1,11 +1,12 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "Speak & Math"
+title: "RECREATING THE SPEAK & MATH"
 order: 2
 image: "/images/speak-and-math.png"
+description: "A browser-based recreation of the classic 1980 learning toy, utilizing the Web Speech and Web Audio APIs."
 ---
 
-## Speak & Math
+# Recreating the 1980 Speak & Math
 
 The Texas Instruments Speak & Math launched in 1980. It was a chunky blue plastic learning toy with an orange carrying handle, a row of cream and coloured keys and a vacuum fluorescent display that glowed a cool teal-green. It spoke to children in a synthesised voice, posed arithmetic problems and told them whether they were right or wrong. It was genuinely clever for 1980 and genuinely delightful for the children who grew up with one.
 
