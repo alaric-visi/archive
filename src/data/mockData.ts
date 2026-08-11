@@ -1,6 +1,6 @@
 export const navigationData = {
   leftLinks: [
-    { id: 'space', label: 'Space', url: '#', active: false },
+    { id: 'blog', label: 'Blog', url: '/blog', active: false },
     { id: 'notes', label: 'Notes', url: '/notes', active: true }
   ],
   themeOptions: {
@@ -48,5 +48,32 @@ export const navigationData = {
     { number: '30', title: 'AI Modernism of Kharkiv / 2023' },
     { number: '31', title: 'Grids Version 3 / 2021' },
     { number: '32', title: 'Spring Summer / 2020' }
+  ],
+  blogPosts: [
+    { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
+    { "number": "02", "title": "Binaural Protocol", "slug": "binaural-protocol" },
+    { "number": "03", "title": "ThreeJS: Bird Wireframe", "slug": "bird-wireframe" },
+    { "number": "04", "title": "Simulating Higher Dimensions: The Calabi-Yau Manifold", "slug": "calabi-yau" },
+    { "number": "05", "title": "Creating Carrom in the Browser", "slug": "carrom" },
+    { "number": "06", "title": "Architectural Breakdown", "slug": "circular-terrain" },
+    { "number": "07", "title": "Conformal Map 4: The Droste Effect in WebGL", "slug": "conformal-map" },
+    { "number": "08", "title": "Live Demonstration", "slug": "css-doodle" },
+    { "number": "09", "title": "Designing an Animated Fly in Pure CSS", "slug": "css-fly" },
+    { "number": "10", "title": "Domination: Text Animation", "slug": "domination" },
+    { "number": "11", "title": "Experimental Poetic Methods", "slug": "experimental-poetic-methods" },
+    { "number": "12", "title": "Mapping the Poincaré Disk: Hyperbolic Tiling", "slug": "hyperbolic-tiling" },
+    { "number": "13", "title": "Projecting a Hypersphere in the Browser", "slug": "hypersphere" },
+    { "number": "14", "title": "A Music Spectrum Analyser: Iwà Oru Eléṣè (Night Life Sinner)", "slug": "iwa-oru-elese" },
+    { "number": "15", "title": "Model I: The Dragonfly", "slug": "mesh-insects" },
+    { "number": "16", "title": "Translating and Playing Morse Code in the Browser", "slug": "morse-code" },
+    { "number": "17", "title": "Nazar Boncuğu", "slug": "nazar-boncugu" },
+    { "number": "18", "title": "Oh La La! Flashcards for Learning French", "slug": "ooh-la-la-french-flashcards" },
+    { "number": "19", "title": "Architectural Breakdown", "slug": "red-sash" },
+    { "number": "20", "title": "Rockfall", "slug": "rockfall" },
+    { "number": "21", "title": "Silky: A Cursor-Following Particle Grid", "slug": "silky" },
+    { "number": "22", "title": "Speak & Math", "slug": "speak-and-math" },
+    { "number": "23", "title": "Making a Swarm in ThreeJS", "slug": "swarm" },
+    { "number": "24", "title": "ThreeJS Net", "slug": "threejs-net" },
+    { "number": "25", "title": "ThreeJS: Torus Knot", "slug": "torus-knot" }
   ]
 };

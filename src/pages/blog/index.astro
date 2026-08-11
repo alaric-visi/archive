@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { BlogSidebar } from '../../components/BlogSidebar';
+---
+
+<Layout title="Blog | OBYS Archive" description="A collection of thoughts, tutorials, and technical deep dives.">
+  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
+    <!-- 30% Left Side: Blog List -->
+    <BlogSidebar client:load forceVisible={true} />
+
+    <!-- 70% Right Side: Content -->
+    <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
+      <div class="max-w-4xl relative z-10">
+        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+          OBYS BLOG IS A REPOSITORY OF THOUGHTS AND TECHNICAL INSIGHTS
+        </h1>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16">
+          <div>
+            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+              Our blog explores technical implementations, design philosophies, and architectural decisions behind our experiments. It is a living record of our learnings and explorations.
+            </p>
+            <div class="mt-12">
+              <a href="/blog/3d-chess" class="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0 cursor-pointer">
+                Start Reading
+              </a>
+            </div>
+          </div>
+          <div class="border-l border-primary/20 dark:border-outline-variant pl-8 flex flex-col justify-end">
+            <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed mb-4">LATEST ENTRIES</span>
+            <p class="font-label-mono text-label-mono uppercase leading-tight text-primary dark:text-on-primary">
+              Discover articles on WebGL, 3D rendering, shader programming, and procedural design logic.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Atmospheric element -->
+      <div class="mt-32 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
+        <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">INDEXING_BLOG_001.0</div>
+      </div>
+    </section>
+  </main>
+</Layout>

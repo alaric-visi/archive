@@ -1,0 +1,73 @@
+---
+import '../index.css';
+import { ClientRouter } from 'astro:transitions';
+import { NavigationBar } from '../components/NavigationBar';
+import { BlogSidebar } from '../components/BlogSidebar';
+import { navigationData } from '../data/mockData';
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Blog | OBYS Archive",
+  description = "A collection of thoughts, tutorials, and technical deep dives."
+} = Astro.props;
+
+// Extract slug from URL or set manually if needed, to pass to BlogSidebar
+const pathname = new URL(Astro.request.url).pathname;
+const slugMatch = pathname.match(/\/blog\/([^/]+)/);
+const currentSlug = slugMatch ? slugMatch[1] : undefined;
+---
+
+<!doctype html>
+<html lang="en" class="transition-colors duration-300">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <ClientRouter />
+    <script is:inline>
+      function setDarkMode() {
+        const isDark = localStorage.getItem('theme') === 'dark' ||
+          (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+      setDarkMode();
+      document.addEventListener('astro:after-swap', setDarkMode);
+    </script>
+  </head>
+  <body class="bg-surface-container-lowest text-primary dark:bg-primary dark:text-on-primary min-h-[max(884px,100dvh)] transition-colors duration-300 antialiased font-sans">
+    <NavigationBar client:load transition:persist="navigation-bar" />
+    
+    <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
+      <!-- Left Side: Blog Sidebar -->
+      <BlogSidebar client:load currentSlug={currentSlug} forceVisible={true} />
+
+      <!-- Right Side: Content -->
+      <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative overflow-y-auto">
+        <div class="max-w-4xl relative z-10 prose dark:prose-invert prose-headings:font-display prose-headings:uppercase prose-headings:font-extrabold prose-p:font-body-lg prose-p:leading-relaxed max-w-none">
+          <slot />
+        </div>
+        
+        <!-- Atmospheric element -->
+        <div class="mt-32 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
+          <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">BLOG_ENTRY_READING</div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
