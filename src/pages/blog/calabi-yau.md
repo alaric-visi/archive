@@ -1,5 +1,5 @@
 ---
-layout: ../../../layouts/BlogLayout.astro
+layout: ../../layouts/BlogLayout.astro
 title: "Simulating Higher Dimensions: The Calabi-Yau Manifold"
 ---
 

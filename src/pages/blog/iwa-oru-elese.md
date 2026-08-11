@@ -1,5 +1,5 @@
 ---
-layout: ../../../layouts/BlogLayout.astro
+layout: ../../layouts/BlogLayout.astro
 title: "A Music Spectrum Analyser: Iwà Oru Eléṣè (Night Life Sinner)"
 ---
 

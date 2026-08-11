@@ -1,5 +1,5 @@
 ---
-layout: ../../../layouts/BlogLayout.astro
+layout: ../../layouts/BlogLayout.astro
 title: "Mapping the Poincaré Disk: Hyperbolic Tiling"
 ---
 
