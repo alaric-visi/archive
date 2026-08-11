@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/BlogLayout.astro
 title: "Speak & Math"
+order: 2
 ---
 
 ## Speak & Math
