@@ -1,43 +1,75 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { BlogSidebar } from '../../components/BlogSidebar';
+
+// Fetch all markdown posts in this directory
+const posts = await Astro.glob('./*.md');
+// Sort posts by title alphabetically since there are no dates
+const sortedPosts = posts.sort((a, b) => {
+  const titleA = a.frontmatter.title || '';
+  const titleB = b.frontmatter.title || '';
+  return titleA.localeCompare(titleB);
+});
 ---
 
 <Layout title="Blog | OBYS Archive" description="A collection of thoughts, tutorials, and technical deep dives.">
-  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
-    <!-- 30% Left Side: Blog List -->
-    <BlogSidebar client:load forceVisible={true} />
+  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col pt-[140px] px-6 md:px-12 overflow-hidden text-primary dark:text-on-primary">
+    
+    <div class="mb-16">
+      <h1 class="font-display text-headline-lg-mobile md:text-[80px] uppercase leading-[0.9] tracking-tighter text-primary dark:text-on-primary font-extrabold">
+        OBYS BLOG ARCHIVE
+      </h1>
+      <p class="font-body-lg text-body-lg mt-6 max-w-2xl text-primary/80 dark:text-on-primary/80">
+        A repository of thoughts, technical implementations, and architectural decisions behind our experiments.
+      </p>
+    </div>
 
-    <!-- 70% Right Side: Content -->
-    <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
-      <div class="max-w-4xl relative z-10">
-        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-          OBYS BLOG IS A REPOSITORY OF THOUGHTS AND TECHNICAL INSIGHTS
-        </h1>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mt-16">
-          <div>
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Our blog explores technical implementations, design philosophies, and architectural decisions behind our experiments. It is a living record of our learnings and explorations.
-            </p>
-            <div class="mt-12">
-              <a href="/blog/3d-chess" class="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0 cursor-pointer">
-                Start Reading
-              </a>
+    <!-- Grid Layout -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-primary/20 dark:border-outline-variant mb-24">
+      {sortedPosts.map((post, index) => {
+        // Format index as 01, 02, etc.
+        const num = (index + 1).toString().padStart(2, '0');
+        // Fake a date based on the index for aesthetic purposes (or use a static one)
+        const day = ((index * 7) % 28 + 1).toString().padStart(2, '0');
+        const month = ((index * 3) % 12 + 1).toString().padStart(2, '0');
+        const fakeDate = `${month}.${day}.24`;
+
+        return (
+          <a href={post.url} class="group flex flex-col border-r border-b border-primary/20 dark:border-outline-variant hover:bg-surface-container dark:hover:bg-inverse-surface/10 transition-colors duration-300">
+            
+            {/* "Image" Area - Typographic Placeholder */}
+            <div class="w-full aspect-[4/5] bg-inverse-surface dark:bg-[#121212] relative overflow-hidden flex flex-col justify-between p-6">
+              <div class="font-label-mono text-sm text-inverse-on-surface/50 dark:text-on-surface/50 uppercase tracking-widest">
+                ENTRY_{num}
+              </div>
+              <div class="font-display text-[120px] leading-[0.8] tracking-tighter text-inverse-on-surface dark:text-on-surface opacity-20 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 font-extrabold">
+                {num}
+              </div>
+              <div class="absolute inset-0 bg-primary/10 dark:bg-black/20 group-hover:bg-transparent transition-colors duration-300 pointer-events-none"></div>
             </div>
-          </div>
-          <div class="border-l border-primary/20 dark:border-outline-variant pl-8 flex flex-col justify-end">
-            <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed mb-4">LATEST ENTRIES</span>
-            <p class="font-label-mono text-label-mono uppercase leading-tight text-primary dark:text-on-primary">
-              Discover articles on WebGL, 3D rendering, shader programming, and procedural design logic.
-            </p>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Atmospheric element -->
-      <div class="mt-32 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
-        <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">INDEXING_BLOG_001.0</div>
-      </div>
-    </section>
+            
+            {/* Content Area */}
+            <div class="p-6 flex flex-col flex-grow bg-surface-container-lowest dark:bg-primary">
+              <h2 class="font-display text-2xl uppercase leading-tight tracking-tight mb-4 font-bold group-hover:text-primary dark:group-hover:text-on-primary">
+                {post.frontmatter.title}
+              </h2>
+              
+              <div class="mt-auto pt-6 flex flex-col gap-1">
+                <span class="font-label-mono text-sm text-secondary dark:text-secondary-fixed">
+                  {fakeDate}
+                </span>
+                <span class="font-label-mono text-xs uppercase text-primary/60 dark:text-on-primary/60">
+                  OBYS ARCHIVE
+                </span>
+              </div>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+
+    <!-- Atmospheric element -->
+    <div class="mb-12 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
+      <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">INDEXING_COMPLETE_001.0</div>
+    </div>
   </main>
 </Layout>
