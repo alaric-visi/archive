@@ -10,7 +10,7 @@ Learning vocabulary doesn't have to be a dull experience. To make the process of
 This project is built as a single HTML file without any external dependencies beyond fonts and icons. It combines 3D CSS transforms for the card flipping mechanics with a custom WebGL shader to create an ambient, interactive background.
 
 <div style="width: 100%; height: 750px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./ooh-la-la-french-flashcards.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/ooh-la-la-french-flashcards.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### Analysis and Code

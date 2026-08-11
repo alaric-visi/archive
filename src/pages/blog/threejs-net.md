@@ -10,7 +10,7 @@ We recently experimented with building a pure Three.js animation directly within
 Below is the live result of that experiment: a beautiful glowing neural network rotating in 3D space with dynamic light sources and a starry background.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./threejs-net-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/threejs-net-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### Detailed Analysis of the Architecture

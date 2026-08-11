@@ -8,7 +8,7 @@ title: "A Music Spectrum Analyser: Iwà Oru Eléṣè (Night Life Sinner)"
 Audio-reactive graphics allow us to see sound. By analysing frequencies and waveforms in real time, we can map musical data to visual properties. In this post, I will break down the mechanics behind *Iwà Oru Eléṣè*, an audio visualiser and custom music player interface built natively using the HTML5 Canvas API and the Web Audio API.
 
 <div style="width: 100%; height: 750px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./iwa-oru-elese.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/iwa-oru-elese.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### Audio Analysis with the Web Audio API

@@ -12,7 +12,7 @@ The entire effect is driven by GSAP, a small number of CSS custom properties, an
 Below is the live demonstration running directly in the browser.
 
 <div style="width: 100%; height: 400px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./domination-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/domination-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### The Grid Stacking Trick

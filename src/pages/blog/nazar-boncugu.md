@@ -14,7 +14,7 @@ Below you will find live demonstrations of all three variations followed by an i
 This first iteration features a sidebar control panel that allows you to toggle different elemental themes (Fire, Water, Celestial) and trigger animations like blinking and teardrop pulsing.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./nazar-boncugu-1.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/nazar-boncugu-1.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 The core of this design relies on absolute positioning and border radii to create perfect concentric circles. The different modes swap CSS classes on a parent container which dynamically updates the colours and `box-shadow` values using specific keyframe animations. 
@@ -589,7 +589,7 @@ For instance the glow effect is achieved by animating `box-shadow` spread and bl
 The second iteration focuses on a more ornamental design featuring intricate filigree rings and orbiting outer beads.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./nazar-boncugu-2.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/nazar-boncugu-2.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 Here we heavily utilise `repeating-conic-gradient` to generate the textured rings without needing any external images or SVGs. By animating the rotation of these pseudo-elements using `transform: rotate(...)` we give the eye a mystical mechanical feel.
@@ -924,7 +924,7 @@ body{
 The final iteration brings the amulet into the third dimension. It reacts to mouse movements by tilting and panning giving a parallax effect against a starry background.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./nazar-boncugu-3.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/nazar-boncugu-3.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 To achieve this we set `transform-style: preserve-3d` on the parent container. A small Javascript snippet listens to mouse movements over the stage and calculates the relative offset applying `rotateX` and `rotateY` transforms to the entire assembly.

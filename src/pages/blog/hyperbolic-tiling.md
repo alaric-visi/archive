@@ -12,7 +12,7 @@ The result is a drag-navigable, infinitely zoom-like field of mathematically pre
 Below is the live demonstration. You can drag to navigate the disk and use your scroll wheel to adjust the spin speed.
 
 <div style="width: 100%; height: 600px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./hyperbolic-tiling-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/hyperbolic-tiling-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### Constructing the Geometry

@@ -10,7 +10,7 @@ Constructing complex biological geometries typically requires importing pre-made
 I recently put together a wireframe interpretation of an ancient pterosaur using vanilla ThreeJS. The scene uses zero external assets and assembles the skeleton entirely out of basic geometric shapes dynamically rendered on a canvas.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./bird-wireframe-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/bird-wireframe-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### Constructing the Mesh

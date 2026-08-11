@@ -10,7 +10,7 @@ Visualising thousands of independent particles moving in unison is one of the mo
 I recently experimented with generating an interactive swarm background using ThreeJS. The result is a vibrant cursor-following particle system that requires shockingly little code to implement. You can test the interactive demonstration below (try clicking the canvas to cycle the colours).
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./swarm-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/swarm-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### How the Swarm Works

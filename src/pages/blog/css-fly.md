@@ -10,7 +10,7 @@ Building complex animations without relying on JavaScript or heavy graphic libra
 Below is the live demonstration of the pure CSS insect.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./css-fly-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/css-fly-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### The Construction Process

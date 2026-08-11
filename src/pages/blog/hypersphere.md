@@ -12,7 +12,7 @@ I recently experimented with projecting a four-dimensional hypersphere (or 3-sph
 You can interact with the live rendering in the frame below by moving your pointer to slightly tilt the lighting and rotation planes. 
 
 <div style="width: 100%; height: 600px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./hypersphere-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/hypersphere-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### The Mathematics of Four Dimensions

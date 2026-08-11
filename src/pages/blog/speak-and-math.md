@@ -10,7 +10,7 @@ The Texas Instruments Speak & Math launched in 1980. It was a chunky blue plasti
 This is a browser recreation of that device. It runs entirely in one HTML file, uses the Web Speech API to actually speak the questions aloud and synthesises its own sound effects through the Web Audio API. Turn your sound on before you press the ON key.
 
 <div style="width: 100%; height: 680px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); margin: 3rem 0;">
-    <iframe src="./speak-and-math.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/speak-and-math.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ## What was the Speak & Math?

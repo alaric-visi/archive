@@ -14,7 +14,7 @@ Today we can easily replicate these chance operations using code. I have built t
 The first tool is a direct digital translation of the Burroughs cut-up technique. It allows you to paste in any text and randomly shuffle it by words, phrases or lines. It also includes a fold-in technique which merges lines of text together.
 
 <div style="width: 100%; height: 750px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./the-cut-up-machine.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/the-cut-up-machine.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 In this implementation I focused on a tactile user experience. The interface provides visual feedback when the scissors cut the text. The logic relies on simple array shuffling algorithms combined with basic string splitting methods.
@@ -703,7 +703,7 @@ Below is the complete HTML, CSS and JavaScript used to run the Cut-Up Machine in
 The second tool takes a more algorithmic approach to text generation by using character n-grams and Markov chains. While the Cut-Up Machine simply rearranges existing text fragments the Text Mixer analyses the probability of characters or words following one another to generate entirely new sentences.
 
 <div style="width: 100%; height: 750px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./text-mixer.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/text-mixer.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 This tool also includes a cento mode. A cento is a poetic form composed entirely of lines from other poems. The algorithm shuffles full lines to create unexpected juxtapositions.

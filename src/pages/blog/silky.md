@@ -12,7 +12,7 @@ The effect is built entirely with vanilla JavaScript and CSS. No canvas, no libr
 Below is the live demonstration. Move your cursor across it to take control of the grid.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./silky-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/silky-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### Building the Grid

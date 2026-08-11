@@ -12,7 +12,7 @@ Binaural Protocol v2.0 is an interactive Web Audio synthesizer wrapped in a late
 Turn your headphones on and try the protocol below.
 
 <div style="width: 100%; height: 1550px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); margin: 3rem 0;">
-    <iframe src="./binaural-protocol.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/binaural-protocol.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ## What are Binaural Beats and Isochronic Pulses?

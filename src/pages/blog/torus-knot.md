@@ -10,7 +10,7 @@ We recently experimented with building a pure Three.js animation directly within
 Below is the live result of that experiment: a beautifully lit torus knot rotating in 3D space with a physical material responding to environment maps and multiple dynamic light sources.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./torus-knot-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/torus-knot-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### How It Works

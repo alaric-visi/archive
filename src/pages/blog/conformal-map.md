@@ -3,7 +3,7 @@ layout: ../../layouts/BlogLayout.astro
 title: "Conformal Map 4: The Droste Effect in WebGL"
 ---
 
-<iframe src="./conformal-map-demo.html" width="100%" height="600px" style="border:none; border-radius: 8px; margin-bottom: 2rem;"></iframe>
+<iframe src="/blog-demos/conformal-map-demo.html" width="100%" height="600px" style="border:none; border-radius: 8px; margin-bottom: 2rem;"></iframe>
 
 # Conformal Map 4: The Droste Effect in WebGL
 

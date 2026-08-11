@@ -10,7 +10,7 @@ Building raw text manipulation tools relies on fairly straightforward string ite
 I recently wrote a strictly vanilla JavaScript application that intercepts user text parses it into a comprehensive Morse code dictionary array and dynamically generates the exact audible telemetry using the Web Audio API. You can experiment with the interactive tool below. Enter a message and press the translate button to hear the output.
 
 <div style="width: 100%; height: 600px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./morse-code-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/morse-code-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### Orchestrating the Hardware Intercept

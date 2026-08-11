@@ -12,7 +12,7 @@ By injecting a single `<script>` into your document, you unlock the custom `<css
 Below is a live example illustrating a typographic 3D perspective effect rendered entirely through a 5x1 grid stack within CSS-doodle:
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
-  <iframe src="./css-doodle-demo.html" width="100%" height="100%" style="border:none;"></iframe>
+  <iframe src="/blog-demos/css-doodle-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
 ## Architectural Breakdown

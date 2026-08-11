@@ -10,7 +10,7 @@ I loved playing [Repton](https://en.wikipedia.org/wiki/Repton_(video_game)) on t
 Play it below. Arrow keys or WASD to move, M for the survey map, P to pause.
 
 <div style="width: 100%; height: 580px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); margin: 3rem 0;">
-    <iframe src="./rockfall.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/rockfall.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ## What is Repton?

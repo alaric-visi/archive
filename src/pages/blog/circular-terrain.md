@@ -8,7 +8,7 @@ Generating intricate landscapes directly in the browser traditionally involves i
 In this article, we will examine the data structures, wave mathematics, and dynamic vertex colouring pipelines required to render a fully animated circular mountain range.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
-  <iframe src="./circular-terrain-demo.html" width="100%" height="100%" style="border:none;"></iframe>
+  <iframe src="/blog-demos/circular-terrain-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
 ---

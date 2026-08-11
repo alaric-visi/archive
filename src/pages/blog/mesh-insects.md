@@ -14,7 +14,7 @@ In this article, we will examine how to build intricate, organically structured 
 Our first subject implements a slender, dragonfly-esque form. Notice the subtle rotation loops and the procedural background canvas supplementing the primary WebGL canvas structure.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
-  <iframe src="./mesh-insects-demo.html" width="100%" height="100%" style="border:none;"></iframe>
+  <iframe src="/blog-demos/mesh-insects-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
 ### Architectural Breakdown
@@ -435,7 +435,7 @@ If you wish to experiment with this programmatically generated dragonfly in your
 Our second implementation expands on these techniques to model a much broader arachnid. Spiders possess drastically different anatomies (cephalothorax and abdomen instead of a tripartite body), requiring an altered approach to procedural generation.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
-  <iframe src="./spider-demo.html" width="100%" height="100%" style="border:none;"></iframe>
+  <iframe src="/blog-demos/spider-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
 ### Constructing the Aracnid
@@ -806,7 +806,7 @@ If you wish to experiment with the arachnid model programmatically in your own l
 Our third model introduces articulated animation to a completely new body plan. The scorpion features segmented armor plating on the mesosoma, an imposing metasoma (the tail) culminating in a venom gland and stinger, alongside complex joint hierarchies for its signature claws (pedipalps).
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
-  <iframe src="./scorpion-demo.html" width="100%" height="100%" style="border:none;"></iframe>
+  <iframe src="/blog-demos/scorpion-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
 ### Segmented Carapace and Tail
@@ -1230,7 +1230,7 @@ If you wish to experiment with the scorpion model programmatically in your own l
 Our final addition brings to life a delicate, hovering mosquito. This model contrasts with the heavily armored creatures by focusing on thin, elongated structures: an extended proboscis, wispy antennae, and translucent, fast-beating wings with intricate venation.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
-  <iframe src="./mosquito-demo.html" width="100%" height="100%" style="border:none;"></iframe>
+  <iframe src="/blog-demos/mosquito-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
 ### Interactive Orbital Mechanics
@@ -1797,7 +1797,7 @@ If you wish to experiment with the mosquito model programmatically in your own l
 To conclude our exploration of procedurally generated insectoids, we approach the Bumble Bee. This model is thicker, softer, and more textured than its predecessors, pushing our primitive geometry architecture to accommodate organic bulk, body fuzz, and specialized anatomy like pollen baskets.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
-  <iframe src="./bumblebee-demo.html" width="100%" height="100%" style="border:none;"></iframe>
+  <iframe src="/blog-demos/bumblebee-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
 ### Algorithmic Fuzz and Texturing
@@ -2430,7 +2430,7 @@ If you wish to experiment with the bumble bee model programmatically in your own
 To cap off our collection of WebGL insects, we pivot from the earthy and armored towards something lighter: the Butterfly. Rather than focusing on heavy segments or high-frequency buzzing, this model centers on sweeping, graceful arcs and vividly painted, large-surface wings that flap in slow, elegant sine waves.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
-  <iframe src="./butterfly-demo.html" width="100%" height="100%" style="border:none;"></iframe>
+  <iframe src="/blog-demos/butterfly-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
 ### Generative Wing Profiles
@@ -2771,7 +2771,7 @@ If you wish to experiment with the butterfly model programmatically in your own 
 To conclude our exploration of procedurally generated insectoids, we approach the Locust. This model represents the synthesis of everything we've built: complex armored plating, delicate anatomical sub-structures like wing vein networks, and highly specialized limb geometry designed for jumping.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
-  <iframe src="./locust-demo.html" width="100%" height="100%" style="border:none;"></iframe>
+  <iframe src="/blog-demos/locust-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
 ### Procedural Vein Scaffolding

@@ -10,7 +10,7 @@ It is often incredibly difficult to wrap your head around mathematical concepts 
 Below is an interactive demonstration of projected mathematical spaces. You can use the buttons at the top to transition between five distinct manifold equations.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0;">
-    <iframe src="./calabi-yau-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe src="/blog-demos/calabi-yau-demo.html" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ### What is a Calabi-Yau Manifold?
@@ -384,3 +384,6 @@ If you want to experiment with creating your own structural manifolds the full r
     </script>
 </body>
 </html>
+
+
+```
