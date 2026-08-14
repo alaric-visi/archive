@@ -1,11 +1,11 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "RECREATING ROCKFALL"
+title: "THE MAKING OF ROCKFALL"
 description: "A personal tribute to the BBC Micro classic Repton. A complete browser game built entirely in a single HTML file with no external libraries, utilising vanilla JavaScript to draw every pixel at runtime."
 order: 3
 ---
 
-# RECREATING ROCKFALL
+# THE MAKING OF ROCKFALL
 
 I loved playing [Repton](https://en.wikipedia.org/wiki/Repton_(video_game)) on the BBC Micro when I was young. The puzzle of it — the ticking clock, the fragile diamonds, the things that hatched if you dropped a rock in the wrong place — stayed with me. Rockfall is a personal tribute to that era: a complete browser game built entirely in a single HTML file with no external libraries, no canvas frameworks and no images whatsoever. Every pixel is drawn at runtime in JavaScript.
 
