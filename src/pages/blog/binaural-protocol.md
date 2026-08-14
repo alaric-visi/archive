@@ -1,9 +1,11 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "Binaural Protocol"
+title: "Binaural Beats Protocol"
+description: "An interactive Web Audio synthesiser generating customisable binaural tones and isochronic pulses."
+order: 6
 ---
 
-## Binaural Protocol
+## Binaural Beats Protocol
 
 Binaural beats are an auditory illusion perceived when two pure sine waves of slightly different frequencies are presented separately to each ear through stereo headphones. When a 110 Hz tone plays in your left ear and a 115 Hz tone plays in your right ear, your brain perceives a rhythmic 5 Hz pulse: the mathematical difference between the two carrier signals.
 
