@@ -23,6 +23,8 @@ import { WaspAnimation } from './WaspAnimation';
 import rawWaspHtml from '../data/wasp.html?raw';
 import { HammerheadAnimation } from './HammerheadAnimation';
 import rawHammerheadHtml from '../data/hammerhead.html?raw';
+import { WeevilAnimation } from './WeevilAnimation';
+import rawWeevilHtml from '../data/weevil.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -43,6 +45,7 @@ const critterRegistry: Record<string, { title: string; component: React.FC; code
   bumblebee: { title: 'BUMBLEBEE', component: BumblebeeAnimation, code: rawBumblebeeHtml },
   wasp: { title: 'WASP', component: WaspAnimation, code: rawWaspHtml },
   hammerhead: { title: 'HAMMERHEAD WORM', component: HammerheadAnimation, code: rawHammerheadHtml },
+  weevil: { title: 'GIRAFFE WEEVIL', component: WeevilAnimation, code: rawWeevilHtml },
 };
 
 export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
