@@ -1,6 +1,8 @@
 ---
 layout: ../../layouts/BlogLayout.astro
 title: "Designing an Animated Fly in Pure CSS"
+description: "Constructing a realistic, hovering fly entirely in CSS, powered solely by HTML divs and CSS keyframes."
+order: 4
 ---
 
 ## Designing an Animated Fly in Pure CSS
