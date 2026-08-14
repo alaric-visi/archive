@@ -1,6 +1,8 @@
 ---
 layout: ../../layouts/BlogLayout.astro
 title: "Making a Swarm in ThreeJS"
+description: "An experiment in generating a vibrant, interactive cursor-following particle swarm using ThreeJS."
+order: 5
 ---
 
 ## Making a Swarm in ThreeJS
