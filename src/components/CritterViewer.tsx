@@ -17,6 +17,8 @@ import { TardigradeAnimation } from './TardigradeAnimation';
 import rawTardigradeHtml from '../data/tardigrade.html?raw';
 import { DiatomsAnimation } from './DiatomsAnimation';
 import rawDiatomsHtml from '../data/diatoms.html?raw';
+import { BumblebeeAnimation } from './BumblebeeAnimation';
+import rawBumblebeeHtml from '../data/bumblebee.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -34,6 +36,7 @@ const critterRegistry: Record<string, { title: string; component: React.FC; code
   treehopper: { title: 'TREEHOPPER', component: TreehopperAnimation, code: rawTreehopperHtml },
   tardigrade: { title: 'TARDIGRADE', component: TardigradeAnimation, code: rawTardigradeHtml },
   diatoms: { title: 'DIATOMS', component: DiatomsAnimation, code: rawDiatomsHtml },
+  bumblebee: { title: 'BUMBLEBEE', component: BumblebeeAnimation, code: rawBumblebeeHtml },
 };
 
 export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
