@@ -31,7 +31,7 @@ export const WaspAnimation: React.FC = () => {
     const iriMats: THREE.MeshStandardMaterial[] = [];
     let hueShift = 0;
 
-    const cam = { dist: 4.2, yaw: 0.5, pitch: 0.22, targetYaw: 0.5, targetPitch: 0.22, targetDist: 4.2, autoYaw: 0 };
+    const cam = { dist: 3.23, yaw: 0.5, pitch: 0.22, targetYaw: 0.5, targetPitch: 0.22, targetDist: 3.23, autoYaw: 0 };
     
     function updateSize() {
       if (!container) return;
