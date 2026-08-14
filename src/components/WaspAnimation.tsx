@@ -111,19 +111,28 @@ export const WaspAnimation: React.FC = () => {
 
     function makeAntenna(side: number) {
       const grp = new THREE.Group();
-      const mat = matte(0x120d08, { roughness: 0.5, metalness: 0.15 });
-      const A = new THREE.Vector3(side * 0.10, 0.16, 0.10);
-      const B = new THREE.Vector3(side * 0.16, 0.30, 0.34);
-      const scapeMesh = segmentBetween(new THREE.Vector3(0, 0, 0), A, 0.028, 0.02, mat, 8);
-      grp.add(scapeMesh);
+      const mat = matte(0x14100c, { roughness: 0.45, metalness: 0.2 });
+      grp.position.set(side * 0.045, 0.09, 0.10);
+      const A = new THREE.Vector3(side * 0.03, 0.06, 0.09);
+      grp.add(segmentBetween(new THREE.Vector3(0, 0, 0), A, 0.022, 0.016, mat, 8));
       const flagellum = new THREE.Group();
       flagellum.position.copy(A);
       grp.add(flagellum);
-      const tipMesh = segmentBetween(new THREE.Vector3(0, 0, 0), B.clone().sub(A), 0.018, 0.007, mat, 6);
-      flagellum.add(tipMesh);
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), mat);
-      knob.position.copy(B.clone().sub(A));
-      flagellum.add(knob);
+      const nSeg = 7;
+      let prev = new THREE.Vector3(0, 0, 0);
+      for (let i = 1; i <= nSeg; i++) {
+        const f = i / nSeg;
+        const next = new THREE.Vector3(
+          side * (0.04 + 0.10 * f),
+          0.05 - 0.28 * f * f,
+          0.12 + 0.42 * f
+        );
+        flagellum.add(segmentBetween(prev, next, 0.015 - f * 0.006, 0.013 - f * 0.006, mat, 6));
+        const joint = new THREE.Mesh(new THREE.SphereGeometry(0.014 - f * 0.006, 6, 6), mat);
+        joint.position.copy(next);
+        flagellum.add(joint);
+        prev = next.clone();
+      }
       antennaParts.push({ grp, flagellum, phase: side * 0.6 });
       return grp;
     }
@@ -239,8 +248,8 @@ export const WaspAnimation: React.FC = () => {
         const abdomen = 0.34 * Math.exp(-Math.pow((u - 0.64) / 0.16, 2));
         const taper = Math.max(0.02, 1 - Math.pow(Math.max(0, (u - 0.82) / 0.18), 1.8));
         const base = head * 0.85 + thorax + abdomen * taper;
-        const waistPinch = 1 - 0.82 * Math.exp(-Math.pow((u - 0.395) / 0.032, 2));
-        return Math.max(0.026, base * waistPinch);
+        const waistPinch = 1 - 0.62 * Math.exp(-Math.pow((u - 0.395) / 0.045, 2));
+        return Math.max(0.045, base * waistPinch);
       };
 
       const stripeColor = (u: number) => {
@@ -253,7 +262,8 @@ export const WaspAnimation: React.FC = () => {
         return 0x0b0906;
       };
 
-      const N = 13;
+      const N = 25;
+      const dz = span / (N - 1);
       for (let i = 0; i < N; i++) {
         const u = i / (N - 1);
         const z = zHead - u * span;
@@ -262,7 +272,7 @@ export const WaspAnimation: React.FC = () => {
         const mat = matte(col, { roughness: 0.32, metalness: 0.28 });
         const geo = new THREE.SphereGeometry(1, 24, 20);
         fuzz(geo, 0.015, 6);
-        const wide = rr * 1.0, tall = rr * 0.88, depth = Math.max(0.07, rr * 0.98);
+        const wide = rr * 1.0, tall = rr * 0.88, depth = Math.max(dz * 0.85, rr * 0.98);
         const seg = new THREE.Mesh(geo, mat);
         seg.scale.set(wide, tall, depth);
         seg.position.set(0, -0.015 * (1 - u) * 10 * 0.02, z);
@@ -270,34 +280,47 @@ export const WaspAnimation: React.FC = () => {
         abdomenSegs.push({ mesh: seg, base: new THREE.Vector3(wide, tall, depth), u, isFuzzy: false });
       }
 
+      const petioleMat = matte(0x0b0906, { roughness: 0.32, metalness: 0.28 });
+      const zWaistA = zHead - 0.33 * span, zWaistB = zHead - 0.47 * span;
+      body.add(segmentBetween(
+        new THREE.Vector3(0, -0.005, zWaistA),
+        new THREE.Vector3(0, -0.015, zWaistB),
+        radiusAt(0.33) * 0.75, radiusAt(0.47) * 0.8, petioleMat, 14));
+
       const zHeadFace = zHead + 0.02;
       const headGroup = new THREE.Group();
       headGroup.position.set(0, 0, zHeadFace);
       body.add(headGroup);
 
+      const headMat = matte(0x0b0906, { roughness: 0.32, metalness: 0.28 });
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 18), headMat);
+      headMesh.scale.set(0.16, 0.15, 0.16);
+      headMesh.position.set(0, 0.01, -0.02);
+      headGroup.add(headMesh);
+
       const eyeMat = matte(0x0c0a12, { roughness: 0.2, metalness: 0.4 });
       [-1, 1].forEach(sx => {
         const eye = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 14), eyeMat);
-        eye.scale.set(0.09, 0.13, 0.16);
-        eye.position.set(sx * 0.145, 0.03, -0.02);
+        eye.scale.set(0.07, 0.11, 0.13);
+        eye.position.set(sx * 0.115, 0.03, -0.01);
         eye.rotation.y = sx * 0.35;
         headGroup.add(eye);
-        const hi = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), matte(0x9fa6b0, { roughness: 0.15 }));
-        hi.position.set(sx * 0.19, 0.08, 0.06);
+        const hi = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), matte(0x9fa6b0, { roughness: 0.15 }));
+        hi.position.set(sx * 0.145, 0.075, 0.05);
         headGroup.add(hi);
       });
 
       const ocelliMat = matte(0x2a1c08, { roughness: 0.4 });
       for (let i = -1; i <= 1; i++) {
-        const o = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 6), ocelliMat);
-        o.position.set(i * 0.03, 0.16, 0.02);
+        const o = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 6), ocelliMat);
+        o.position.set(i * 0.028, 0.135, 0.035);
         headGroup.add(o);
       }
 
       const mandMat = matte(0x120c06, { roughness: 0.3, metalness: 0.3 });
       [-1, 1].forEach(sx => {
         const mand = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.09, 8), mandMat);
-        mand.position.set(sx * 0.05, -0.11, 0.15);
+        mand.position.set(sx * 0.045, -0.095, 0.125);
         mand.rotation.x = Math.PI / 2 - 0.55;
         mand.rotation.z = sx * 0.45;
         headGroup.add(mand);
@@ -307,16 +330,23 @@ export const WaspAnimation: React.FC = () => {
       headGroup.add(makeAntenna(1));
 
       const stingMat = matte(0x0e0a06, { roughness: 0.3, metalness: 0.3 });
-      const sting = segmentBetween(new THREE.Vector3(0, 0, zTail + 0.02), new THREE.Vector3(0, -0.02, zTail - 0.16), 0.018, 0.001, stingMat, 6);
+      const sting = segmentBetween(new THREE.Vector3(0, 0, zTail + 0.12), new THREE.Vector3(0, -0.02, zTail - 0.14), 0.02, 0.001, stingMat, 6);
       body.add(sting);
 
-      const wingBaseY = 0.26, wingBaseZ = zHead - 0.18 * span;
+      const wingBaseY = 0.22, wingBaseZ = zHead - 0.18 * span;
+      const tegulaMat = matte(0x3a2a10, { roughness: 0.35, metalness: 0.25 });
       [
         { front: true, x: 0.09, y: wingBaseY, z: wingBaseZ, len: 1.65, wide: 0.44, phase: 0 },
-        { front: false, x: 0.14, y: wingBaseY - 0.02, z: wingBaseZ - 0.14, len: 1.30, wide: 0.34, phase: 0.15 }
+        { front: false, x: 0.14, y: wingBaseY - 0.03, z: wingBaseZ - 0.14, len: 1.30, wide: 0.34, phase: 0.15 }
       ].forEach(w => {
         body.add(makeWing(-1, w));
         body.add(makeWing(1, w));
+        [-1, 1].forEach(sx => {
+          const teg = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), tegulaMat);
+          teg.scale.set(1, 0.7, 1.2);
+          teg.position.set(sx * w.x, w.y - 0.01, w.z);
+          body.add(teg);
+        });
       });
 
       const legDefs = [
@@ -342,7 +372,7 @@ export const WaspAnimation: React.FC = () => {
     function init() {
       scene = new THREE.Scene();
       scene.background = null;
-      scene.fog = new THREE.FogExp2(0x0b1220, 0.024);
+      scene.fog = new THREE.FogExp2(0x000000, 0.024);
 
       camera = new THREE.PerspectiveCamera(46, 1, 0.1, 1000);
       updateSize();
