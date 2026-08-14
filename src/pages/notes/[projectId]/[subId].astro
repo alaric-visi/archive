@@ -26,6 +26,7 @@ import rawTreehopperHtml from '../../../data/treehopper.html?raw';
 import rawTardigradeHtml from '../../../data/tardigrade.html?raw';
 import rawDiatomsHtml from '../../../data/diatoms.html?raw';
 import rawBumblebeeHtml from '../../../data/bumblebee.html?raw';
+import rawWaspHtml from '../../../data/wasp.html?raw';
 import rawCloudsHtml from '../../../data/vantajs-clouds.html?raw';
 import rawWavesHtml from '../../../data/vantajs-waves.html?raw';
 import rawCellsHtml from '../../../data/vantajs-cells.html?raw';
@@ -84,6 +85,7 @@ const critterCodeRegistry: Record<string, string> = {
   tardigrade: rawTardigradeHtml,
   diatoms: rawDiatomsHtml,
   bumblebee: rawBumblebeeHtml,
+  wasp: rawWaspHtml,
 };
 
 const vantaCodeRegistry: Record<string, string> = {
@@ -158,7 +160,7 @@ const voronoiCodeRegistry: Record<string, string> = {
 };
 
 export function getStaticPaths() {
-  const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper', 'tardigrade', 'diatoms', 'bumblebee'];
+  const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper', 'tardigrade', 'diatoms', 'bumblebee', 'wasp'];
   const critterPaths = critters.map((critter) => ({
     params: {
       projectId: 'threejs-critters',

@@ -67,7 +67,8 @@ export const submenuData = [
       { name: 'Treehopper', slug: 'treehopper' },
       { name: 'Tardigrade', slug: 'tardigrade' },
       { name: 'Diatoms', slug: 'diatoms' },
-      { name: 'Bumblebee', slug: 'bumblebee' }
+      { name: 'Bumblebee', slug: 'bumblebee' },
+      { name: 'Wasp', slug: 'wasp' }
     ]
   },
   {
