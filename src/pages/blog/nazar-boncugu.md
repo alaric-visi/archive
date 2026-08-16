@@ -1,9 +1,11 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "Nazar Boncuğu"
+title: "Nazar Boncuğu: The Evil Eye"
+description: "An exploration of three distinct pure CSS representations of the traditional evil eye amulet."
+order: 9
 ---
 
-## Nazar Boncuğu
+## Nazar Boncuğu: The Evil Eye
 
 We recently experimented with building three distinct pure CSS representations of a Nazar Boncuğu (the traditional evil eye amulet). 
 
