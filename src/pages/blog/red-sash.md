@@ -1,11 +1,11 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "An Audio-Reactive Geometric Visualiser: The Red Sash"
+title: "The Red Sash: Reactive Geometric Visualiser"
 description: "A custom audio-reactive, geometric visualiser built natively using the Canvas and Web Audio APIs."
 order: 19
 ---
 
-# An Audio-Reactive Geometric Visualiser: The Red Sash
+# The Red Sash: Reactive Geometric Visualiser
 
 An audio-reactive visualiser and custom music player interface built natively using the HTML5 Canvas API and the Web Audio API. 
 
