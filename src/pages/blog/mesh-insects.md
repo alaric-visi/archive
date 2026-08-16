@@ -5,6 +5,8 @@ description: "Constructing intricate, organic insect structures programmatically
 order: 16
 ---
 
+# Procedural Wireframe Insects in ThreeJS
+
 When considering the implementation of 3D objects in the browser, many developers immediately gravitate towards importing pre-compiled `.gltf` or `.obj` files generated in external software like Blender. While this approach is standard and often necessary for high-fidelity assets, there remains immense creative potential in constructing complex, organic structures programmatically using purely primitive geometries.
 
 In this article, we will examine how to build intricate, organically structured insects entirely from scratch using mathematical placement, `THREE.Group` nested hierarchies, and a basic selection of three-dimensional primitives directly within the browser natively.
