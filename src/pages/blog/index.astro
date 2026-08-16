@@ -77,7 +77,7 @@ const sortedPosts = posts.sort((a, b) => {
             <a href={post.url} class="snap-start snap-always w-[85vw] sm:w-[280px] lg:w-[320px] flex-shrink-0 flex flex-col border-r border-primary/20 dark:border-outline-variant hover:bg-surface-container dark:hover:bg-inverse-surface/10 transition-colors duration-300">
               
               {/* "Image" Area - Typographic Placeholder */}
-            <div class="w-full aspect-[3/2] bg-black/[0.04] dark:bg-[#121212] relative overflow-hidden flex flex-col justify-between p-5 border-b border-primary/20 dark:border-outline-variant group">
+            <div class="card-image-container w-full aspect-[3/2] bg-black/[0.04] dark:bg-[#121212] relative overflow-hidden flex flex-col justify-between p-5 border-b border-primary/20 dark:border-outline-variant group">
               <div class="relative z-10 font-label-mono text-xs uppercase tracking-widest text-primary/50 dark:text-white/60">
                 ENTRY_{num}
               </div>
@@ -126,8 +126,107 @@ const sortedPosts = posts.sort((a, b) => {
 </Layout>
 
 <script>
-  // Simple carousel navigation logic
+  import * as THREE from 'three';
+
+  // Three.js instances
+  let scene, camera, renderer, particles;
+  let isInitialized = false;
+  let animationFrameId;
+  const container = document.createElement('div');
+  container.className = 'absolute inset-0 z-0 opacity-0 transition-opacity duration-700 pointer-events-none mix-blend-overlay dark:mix-blend-lighten';
+
+  function initThreeJS() {
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.z = 4;
+
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Subtle particle field
+    const geometry = new THREE.BufferGeometry();
+    const particleCount = 200;
+    const posArray = new Float32Array(particleCount * 3);
+    for(let i = 0; i < particleCount * 3; i++) {
+      posArray[i] = (Math.random() - 0.5) * 10;
+    }
+    geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    
+    const isDark = document.documentElement.classList.contains('dark');
+    const color = isDark ? 0xffffff : 0x000000;
+    
+    const material = new THREE.PointsMaterial({
+      size: 0.03,
+      color: color,
+      transparent: true,
+      opacity: 0.6,
+      blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
+      depthWrite: false
+    });
+
+    particles = new THREE.Points(geometry, material);
+    scene.add(particles);
+
+    // Theme observer
+    const observer = new MutationObserver(() => {
+      const dark = document.documentElement.classList.contains('dark');
+      material.color.setHex(dark ? 0xffffff : 0x000000);
+      material.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+      container.className = `absolute inset-0 z-0 opacity-0 transition-opacity duration-700 pointer-events-none mix-blend-overlay ${dark ? 'mix-blend-lighten' : 'mix-blend-multiply'}`;
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    animate();
+  }
+
+  function handleMouseEnter(e) {
+    const target = e.currentTarget;
+    const width = target.offsetWidth;
+    const height = target.offsetHeight;
+    
+    renderer.setSize(width, height);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    target.insertBefore(container, target.firstChild);
+    
+    // Trigger reflow to ensure transition works
+    void container.offsetWidth;
+    container.style.opacity = '1';
+  }
+
+  function handleMouseLeave() {
+    container.style.opacity = '0';
+  }
+
+  function animate() {
+    animationFrameId = requestAnimationFrame(animate);
+    if (particles) {
+      particles.rotation.y += 0.0015;
+      particles.rotation.x += 0.0005;
+    }
+    // Only render if visible and attached
+    if (container.style.opacity !== '0' && container.parentElement) {
+      renderer.render(scene, camera);
+    }
+  }
+
+  // Lifecycle logic
   document.addEventListener('astro:page-load', () => {
+    const cards = document.querySelectorAll('.card-image-container');
+    if (cards.length === 0) return;
+
+    if (!isInitialized) {
+      initThreeJS();
+      isInitialized = true;
+    }
+    
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', handleMouseEnter);
+      card.addEventListener('mouseleave', handleMouseLeave);
+    });
+
     const carousel = document.getElementById('blog-carousel');
     const prevBtn = document.getElementById('carousel-prev');
     const nextBtn = document.getElementById('carousel-next');
