@@ -1,11 +1,13 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "Conformal Map 4: The Droste Effect in WebGL"
+title: "The Droste Effect in WebGL"
+description: "An exploration of conformal mapping to build an infinite recursion illusion using WebGL and GLSL."
+order: 11
 ---
 
 <iframe src="/blog-demos/conformal-map-demo.html" width="100%" height="600px" style="border:none; border-radius: 8px; margin-bottom: 2rem;"></iframe>
 
-# Conformal Map 4: The Droste Effect in WebGL
+# The Droste Effect in WebGL
 
 ## Introduction
 This experiment explores conformal mapping techniques—specifically building an intricate, infinite recursion illusion known as the Droste effect—by executing complex coordinate distortions entirely within GLSL fragment shaders. Using WebGL 2 via standard JavaScript, the architecture passes an initial procedurally-generated geometric scene (a rolling, sunburst-like horizon) through sequential log-polar transformations via a multi-pass frame buffer (FBO) render loop.
