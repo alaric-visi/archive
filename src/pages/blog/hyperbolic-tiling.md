@@ -1,9 +1,11 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "Mapping the Poincaré Disk: Hyperbolic Tiling"
+title: "The Poincaré Disk: Hyperbolic Tiling"
+description: "Visualising interactive, organically-styled hyperbolic tessellations natively on an HTML canvas."
+order: 12
 ---
 
-## Mapping the Poincaré Disk: Hyperbolic Tiling
+## The Poincaré Disk: Hyperbolic Tiling
 
 There's a unique beauty in visualizing spaces where the rules of classical Euclidean geometry bend. Hyperbolic space, specifically mapped onto the Poincaré disk model, allows infinite patterns to be compressed into a finite, observable circle. This experiment explores rendering interactive, organically-styled hyperbolic tessellations natively on an HTML canvas.
 
