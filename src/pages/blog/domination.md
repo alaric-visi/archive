@@ -1,6 +1,8 @@
 ---
 layout: ../../layouts/BlogLayout.astro
 title: "Domination: Text Animation"
+description: "Animating typography with genuine physical weight and character, using GSAP and CSS custom properties."
+order: 8
 ---
 
 ## Domination: Text Animation
