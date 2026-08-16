@@ -129,11 +129,12 @@ const sortedPosts = posts.sort((a, b) => {
   import * as THREE from 'three';
 
   // Three.js instances
-  let scene, camera, renderer, particles;
+  let scene, camera, renderer, particles, lines, group;
   let isInitialized = false;
   let animationFrameId;
   const container = document.createElement('div');
-  container.className = 'absolute inset-0 z-0 opacity-0 transition-opacity duration-700 pointer-events-none mix-blend-overlay dark:mix-blend-lighten';
+  // Removed mix-blend modes to ensure maximum visibility and striking contrast
+  container.className = 'absolute inset-0 z-0 opacity-0 transition-opacity duration-700 pointer-events-none';
 
   function initThreeJS() {
     scene = new THREE.Scene();
@@ -144,36 +145,63 @@ const sortedPosts = posts.sort((a, b) => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
-    // Subtle particle field
+    // Striking Neural Net / Galaxy Geometry
     const geometry = new THREE.BufferGeometry();
-    const particleCount = 200;
+    const particleCount = 150;
     const posArray = new Float32Array(particleCount * 3);
     for(let i = 0; i < particleCount * 3; i++) {
-      posArray[i] = (Math.random() - 0.5) * 10;
+      posArray[i] = (Math.random() - 0.5) * 8;
     }
     geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
     
+    // Connect close particles with lines to form a neural net
+    const lineIndices = [];
+    for(let i = 0; i < particleCount; i++) {
+      for(let j = i + 1; j < particleCount; j++) {
+        const dx = posArray[i*3] - posArray[j*3];
+        const dy = posArray[i*3+1] - posArray[j*3+1];
+        const dz = posArray[i*3+2] - posArray[j*3+2];
+        const distSq = dx*dx + dy*dy + dz*dz;
+        if(distSq < 2.0) { 
+          lineIndices.push(i, j);
+        }
+      }
+    }
+    geometry.setIndex(lineIndices);
+    
     const isDark = document.documentElement.classList.contains('dark');
+    // High contrast colors
     const color = isDark ? 0xffffff : 0x000000;
     
-    const material = new THREE.PointsMaterial({
-      size: 0.03,
+    const pMaterial = new THREE.PointsMaterial({
+      size: 0.06,
       color: color,
       transparent: true,
-      opacity: 0.6,
-      blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
+      opacity: 0.9,
       depthWrite: false
     });
 
-    particles = new THREE.Points(geometry, material);
-    scene.add(particles);
+    const lMaterial = new THREE.LineBasicMaterial({
+      color: color,
+      transparent: true,
+      opacity: 0.25,
+      depthWrite: false
+    });
+
+    particles = new THREE.Points(geometry, pMaterial);
+    lines = new THREE.LineSegments(geometry, lMaterial);
+    
+    group = new THREE.Group();
+    group.add(particles);
+    group.add(lines);
+    scene.add(group);
 
     // Theme observer
     const observer = new MutationObserver(() => {
       const dark = document.documentElement.classList.contains('dark');
-      material.color.setHex(dark ? 0xffffff : 0x000000);
-      material.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
-      container.className = `absolute inset-0 z-0 opacity-0 transition-opacity duration-700 pointer-events-none mix-blend-overlay ${dark ? 'mix-blend-lighten' : 'mix-blend-multiply'}`;
+      const newColor = dark ? 0xffffff : 0x000000;
+      pMaterial.color.setHex(newColor);
+      lMaterial.color.setHex(newColor);
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
@@ -202,9 +230,9 @@ const sortedPosts = posts.sort((a, b) => {
 
   function animate() {
     animationFrameId = requestAnimationFrame(animate);
-    if (particles) {
-      particles.rotation.y += 0.0015;
-      particles.rotation.x += 0.0005;
+    if (group) {
+      group.rotation.y += 0.002;
+      group.rotation.x += 0.001;
     }
     // Only render if visible and attached
     if (container.style.opacity !== '0' && container.parentElement) {
