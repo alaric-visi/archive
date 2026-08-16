@@ -1,11 +1,11 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "Web Audio API: Morse Code Synthesiser"
+title: "Web Audio API: Morse Code Translator"
 description: "A vanilla JavaScript application that translates text into Morse code and synthesises the audio."
 order: 23
 ---
 
-## Web Audio API: Morse Code Synthesiser
+## Web Audio API: Morse Code Translator
 
 Building raw text manipulation tools relies on fairly straightforward string iteration routines. However bridging those text manipulation loops into literal audio synthesis is a much more fascinating challenge. 
 
