@@ -1,9 +1,11 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "ThreeJS Net"
+title: "ThreeJS: Glowing Neural Network"
+description: "An animated, glowing neural network rotating in 3D space, built natively using Three.js."
+order: 20
 ---
 
-## ThreeJS Net
+## ThreeJS: Glowing Neural Network
 
 We recently experimented with building a pure Three.js animation directly within a single HTML file without bundlers or build steps.
 
