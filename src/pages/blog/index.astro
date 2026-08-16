@@ -77,7 +77,8 @@ const sortedPosts = posts.sort((a, b) => {
             <a href={post.url} class="snap-start snap-always w-[85vw] sm:w-[280px] lg:w-[320px] flex-shrink-0 flex flex-col border-r border-primary/20 dark:border-outline-variant hover:bg-surface-container dark:hover:bg-inverse-surface/10 transition-colors duration-300">
               
               {/* "Image" Area - Typographic Placeholder */}
-            <div class="card-image-container w-full aspect-[3/2] bg-black/[0.04] dark:bg-[#121212] relative overflow-hidden flex flex-col justify-between p-5 border-b border-primary/20 dark:border-outline-variant group">
+              {/* "Image" Area - Typographic Placeholder */}
+            <div class="card-image-container w-full aspect-[3/2] bg-black/[0.04] dark:bg-[#121212] relative overflow-hidden flex flex-col justify-between p-5 border-b border-primary/20 dark:border-outline-variant group" data-index={index}>
               <div class="relative z-10 font-label-mono text-xs uppercase tracking-widest text-primary/50 dark:text-white/60">
                 ENTRY_{num}
               </div>
@@ -132,6 +133,11 @@ const sortedPosts = posts.sort((a, b) => {
   let scene, camera, renderer, particles, lines, group;
   let isInitialized = false;
   let animationFrameId;
+  
+  // Animation state variables
+  let currentSpeedX = 0.001;
+  let currentSpeedY = 0.002;
+  
   const container = document.createElement('div');
   // Removed mix-blend modes to ensure maximum visibility and striking contrast
   container.className = 'absolute inset-0 z-0 opacity-0 transition-opacity duration-700 pointer-events-none';
@@ -213,6 +219,26 @@ const sortedPosts = posts.sort((a, b) => {
     const width = target.offsetWidth;
     const height = target.offsetHeight;
     
+    // Get unique index to alter the maths
+    const idx = parseInt(target.getAttribute('data-index') || '0', 10);
+    
+    // Randomise orientation so each card views a totally different part of the network
+    if (group) {
+      group.rotation.set(
+        idx * 1.5,
+        idx * 2.1,
+        idx * 0.5
+      );
+      
+      // Alter the rotation speed and direction mathematically based on the card index
+      currentSpeedX = 0.0005 + ((idx % 5) * 0.0002) * (idx % 2 === 0 ? 1 : -1);
+      currentSpeedY = 0.0010 + ((idx % 3) * 0.0004) * (idx % 3 === 0 ? 1 : -1);
+      
+      // Slightly alter scale to make it feel denser/sparser
+      const scaleVariation = 0.8 + ((idx % 4) * 0.1);
+      group.scale.set(scaleVariation, scaleVariation, scaleVariation);
+    }
+    
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -231,8 +257,8 @@ const sortedPosts = posts.sort((a, b) => {
   function animate() {
     animationFrameId = requestAnimationFrame(animate);
     if (group) {
-      group.rotation.y += 0.002;
-      group.rotation.x += 0.001;
+      group.rotation.y += currentSpeedY;
+      group.rotation.x += currentSpeedX;
     }
     // Only render if visible and attached
     if (container.style.opacity !== '0' && container.parentElement) {
