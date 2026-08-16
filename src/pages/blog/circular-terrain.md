@@ -1,7 +1,11 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "Architectural Breakdown"
+title: "ThreeJS: Animated Circular Terrain"
+description: "Generating an animated circular terrain natively using Three.js buffer geometries and wave mathematics."
+order: 18
 ---
+
+# ThreeJS: Animated Circular Terrain
 
 Generating intricate landscapes directly in the browser traditionally involves importing massive topographical displacement maps or heavily sub-divided object files. However, with raw mathematical computation mapping directly onto efficient Three.js buffers, we can generate dynamic, breathing terrains natively in pure JavaScript without external dependencies. 
 
