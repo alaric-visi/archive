@@ -1,6 +1,8 @@
 ---
 layout: ../../layouts/BlogLayout.astro
 title: "Oh La La! Flashcards for Learning French"
+description: "An interactive, animated flashcard application combining 3D CSS transforms and a custom WebGL shader."
+order: 13
 ---
 
 ## Oh La La! Flashcards for Learning French
