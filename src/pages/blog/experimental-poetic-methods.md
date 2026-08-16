@@ -1,6 +1,8 @@
 ---
 layout: ../../layouts/BlogLayout.astro
 title: "Experimental Poetic Methods"
+description: "A digital replication of the Burroughs cut-up technique, utilising code to rearrange text and uncover meaning."
+order: 7
 ---
 
 ## Experimental Poetic Methods
