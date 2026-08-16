@@ -1,9 +1,11 @@
 ---
 layout: ../../layouts/BlogLayout.astro
-title: "Translating and Playing Morse Code in the Browser"
+title: "Web Audio API: Morse Code Synthesiser"
+description: "A vanilla JavaScript application that translates text into Morse code and synthesises the audio."
+order: 23
 ---
 
-## Translating and Playing Morse Code in the Browser
+## Web Audio API: Morse Code Synthesiser
 
 Building raw text manipulation tools relies on fairly straightforward string iteration routines. However bridging those text manipulation loops into literal audio synthesis is a much more fascinating challenge. 
 
