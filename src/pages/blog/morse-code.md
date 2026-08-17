@@ -5,7 +5,8 @@ description: "A vanilla JavaScript application that translates text into Morse c
 order: 23
 ---
 
-## Web Audio API: Morse Code Translator
+# Web Audio API: Morse Code Translator
+
 
 Building raw text manipulation tools relies on fairly straightforward string iteration routines. However bridging those text manipulation loops into literal audio synthesis is a much more fascinating challenge. 
 

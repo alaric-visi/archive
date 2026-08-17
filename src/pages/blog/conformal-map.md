@@ -5,6 +5,8 @@ description: "An exploration of conformal mapping to build an infinite recursion
 order: 11
 ---
 
+# The Droste Effect in WebGL
+
 <iframe src="/blog-demos/conformal-map-demo.html" width="100%" height="600px" style="border:none; border-radius: 8px; margin-bottom: 2rem;"></iframe>
 
 # The Droste Effect in WebGL

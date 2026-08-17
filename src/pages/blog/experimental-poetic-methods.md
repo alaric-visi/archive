@@ -5,7 +5,8 @@ description: "A digital replication of the Burroughs cut-up technique, utilising
 order: 7
 ---
 
-## Experimental Poetic Methods
+# Experimental Poetic Methods
+
 
 In the 1950s and 1960s writers like William S. Burroughs and Brion Gysin popularised the cut-up technique. This is an experimental poetic method where a written text is cut up and rearranged to create a new text. It is a form of chance operation that aims to subvert logical structures of language and uncover hidden meanings. Tristan Tzara had also used similar techniques during the Dadaist movement.
 

@@ -5,7 +5,8 @@ description: "An interactive grid of glowing particles that follows the cursor, 
 order: 14
 ---
 
-## Silky: Cursor-Following Particle Grid
+# Silky: Cursor-Following Particle Grid
+
 
 There is a category of creative coding experiment where the goal is not to compute something useful, but to make something feel good. Silky falls squarely into that category. It is a 13 by 13 grid of glowing blue particles that follows the cursor with a delayed, rippling drag. When no input is detected the grid drifts autonomously across the screen in slow, eased arcs. Every six seconds the entire formation bursts outward from the centre in a radial pulse before settling back into its resting glow.
 

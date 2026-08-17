@@ -5,7 +5,8 @@ description: "A custom music player and audio visualiser built natively using th
 order: 10
 ---
 
-## Iwà Oru Eléṣè (Night Life Sinner)
+# Iwà Oru Eléṣè (Night Life Sinner)
+
 
 Audio-reactive graphics allow us to see sound. By analysing frequencies and waveforms in real time, we can map musical data to visual properties. In this post, I will break down the mechanics behind *Iwà Oru Eléṣè*, an audio visualiser and custom music player interface built natively using the HTML5 Canvas API and the Web Audio API.
 

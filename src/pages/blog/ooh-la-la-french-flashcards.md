@@ -5,7 +5,8 @@ description: "An interactive, animated flashcard application combining 3D CSS tr
 order: 13
 ---
 
-## Oh La La! Flashcards for Learning French
+# Oh La La! Flashcards for Learning French
+
 
 Learning vocabulary doesn't have to be a dull experience. To make the process of learning French expressions and slang a bit more engaging, I built "Ooh La La!" — a highly interactive, animated flashcard application.
 

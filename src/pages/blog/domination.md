@@ -5,7 +5,8 @@ description: "Animating typography with genuine physical weight and character, u
 order: 8
 ---
 
-## Domination: Text Animation
+# Domination: Text Animation
+
 
 There is a particular satisfaction in making typography feel alive. Not simply scrolling it into view or fading it up with a transition, but giving it genuine physical weight, drama, and character. This animation does exactly that. Three words cycle endlessly on a black stage: *Madness*, *Power*, and *Domination*. Each one enters with a deliberate mechanical sweep and exits with a violent rotational shove, whilst the final word in the sequence erupts into a chromatic glitch before the loop resets.
 

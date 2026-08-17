@@ -5,7 +5,8 @@ description: "An animated, metallic torus knot rotating in 3D space with environ
 order: 22
 ---
 
-## ThreeJS: Metallic Torus Knot
+# ThreeJS: Metallic Torus Knot
+
 
 We recently experimented with building a pure Three.js animation directly within a single HTML file—no bundlers, no build steps, just raw web technologies.
 

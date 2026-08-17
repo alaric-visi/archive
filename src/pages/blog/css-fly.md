@@ -5,7 +5,8 @@ description: "Constructing a realistic, hovering fly entirely in CSS, powered so
 order: 4
 ---
 
-## Designing an Animated Fly in Pure CSS
+# Designing an Animated Fly in Pure CSS
+
 
 Building complex animations without relying on JavaScript or heavy graphic libraries often feels like solving an intricate puzzle. I recently took on the challenge of constructing a realistic, hovering beetle entirely in CSS. The result is a seamless animation powered solely by HTML divs and CSS keyframes.
 

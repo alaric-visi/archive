@@ -5,7 +5,8 @@ description: "An interactive Web Audio synthesiser generating customisable binau
 order: 6
 ---
 
-## THE BINAURAL BEATS SYNTHESISER
+# THE BINAURAL BEATS SYNTHESISER
+
 
 Binaural beats are an auditory illusion perceived when two pure sine waves of slightly different frequencies are presented separately to each ear through stereo headphones. When a 110 Hz tone plays in your left ear and a 115 Hz tone plays in your right ear, your brain perceives a rhythmic 5 Hz pulse: the mathematical difference between the two carrier signals.
 

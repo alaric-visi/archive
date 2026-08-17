@@ -5,7 +5,8 @@ description: "An interactive visual interpretation of string theory's higher-dim
 order: 15
 ---
 
-## ThreeJS: The Calabi-Yau Manifold
+# ThreeJS: The Calabi-Yau Manifold
+
 
 It is often incredibly difficult to wrap your head around mathematical concepts that do not exist visibly in our three-dimensional world. I recently set myself a challenge to visually interpret and render a concept from string theory on an HTML canvas.
 

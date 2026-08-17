@@ -5,7 +5,8 @@ description: "An experiment in generating a vibrant, interactive cursor-followin
 order: 5
 ---
 
-## Making a Swarm in ThreeJS
+# Making a Swarm in ThreeJS
+
 
 Visualising thousands of independent particles moving in unison is one of the most compelling ways to bring a flat webpage to life. Writing custom WebGL shaders to handle massive particle counts can be daunting but modern abstraction libraries make the process incredibly streamlined.
 

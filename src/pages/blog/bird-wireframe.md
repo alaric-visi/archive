@@ -5,7 +5,8 @@ description: "Constructing a wireframe interpretation of an ancient pterosaur us
 order: 21
 ---
 
-## ThreeJS: Wireframe Pterosaur
+# ThreeJS: Wireframe Pterosaur
+
 
 Constructing complex biological geometries typically requires importing pre-made OBJ or glTF models from dedicated software like Blender. However there is a unique satisfaction in building organic shapes piece by piece using raw mathematical primitives directly in the browser.
 

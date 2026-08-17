@@ -5,7 +5,8 @@ description: "An interactive projection of a four-dimensional hypersphere onto a
 order: 17
 ---
 
-## ThreeJS: A Hypersphere in the Browser
+# ThreeJS: A Hypersphere in the Browser
+
 
 Visualising higher dimensions is notoriously difficult for the human brain. The highest spatial dimension we natively comprehend is the third however mathematics allows us to describe and project shapes existing in the fourth dimension and beyond.
 

@@ -5,7 +5,8 @@ description: "An exploration of three distinct pure CSS representations of the t
 order: 9
 ---
 
-## Nazar Boncuğu: The Turkish Evil Eye
+# Nazar Boncuğu: The Turkish Evil Eye
+
 
 We recently experimented with building three distinct pure CSS representations of a Nazar Boncuğu (the traditional evil eye amulet). 
 
