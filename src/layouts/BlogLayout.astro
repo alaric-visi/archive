@@ -53,12 +53,13 @@ const {
       
       <!-- Content Area -->
       <section class="w-full flex flex-col pb-12 md:pb-24 relative overflow-y-auto">
-        <div class="relative z-10 blog-content w-full">
+        <div class="relative z-10 blog-content w-full" id="blog-content">
           <slot />
         </div>
         
-        <div class="mt-16 mb-8 flex justify-start">
-          <a href="/blog" class="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
+        <div class="mt-8 mb-12 flex justify-start" id="back-button-container" style="display: none;">
+          <a href="/blog" class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+            <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
             BACK TO ARCHIVE
           </a>
         </div>
@@ -161,3 +162,17 @@ const {
     @apply border-b border-outline-variant/30 p-4;
   }
 </style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const h1 = document.querySelector('.blog-content h1');
+    const backBtnContainer = document.getElementById('back-button-container');
+    
+    if (h1 && backBtnContainer) {
+      // Make it visible
+      backBtnContainer.style.display = 'flex';
+      // Move it immediately after the h1
+      h1.insertAdjacentElement('afterend', backBtnContainer);
+    }
+  });
+</script>
