@@ -166,13 +166,20 @@ const {
 <script>
   document.addEventListener('astro:page-load', () => {
     const h1 = document.querySelector('.blog-content h1');
+    const blogContent = document.querySelector('.blog-content');
     const backBtnContainer = document.getElementById('back-button-container');
     
-    if (h1 && backBtnContainer) {
-      // Make it visible
+    if (backBtnContainer) {
+      // Always make it visible
       backBtnContainer.style.display = 'flex';
-      // Move it immediately after the h1
-      h1.insertAdjacentElement('afterend', backBtnContainer);
+      
+      if (h1) {
+        // Move it immediately after the h1 if it exists
+        h1.insertAdjacentElement('afterend', backBtnContainer);
+      } else if (blogContent) {
+        // Fallback: place it at the very top of the content
+        blogContent.prepend(backBtnContainer);
+      }
     }
   });
 </script>
