@@ -31,7 +31,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
   }, []);
 
   const handleLinkClick = (e: React.MouseEvent, url: string, id?: string) => {
-    if (id === 'notes' || id === 'brand' || id === 'sub-item') {
+    if (id === 'notes' || id === 'blog' || id === 'brand' || id === 'sub-item') {
       e.preventDefault();
       if (swipeState !== 'idle') return;
 
