@@ -10,7 +10,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
   const [timeString, setTimeString] = useState('');
   const [isDark, setIsDark] = useState(false);
   const [currentPath, setCurrentPath] = useState('');
-  const [swipeState, setSwipeState] = useState<'idle' | 'in' | 'out' | 'reset'>('idle');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     // Sync current path and theme on mount and after Astro view transitions
@@ -30,23 +30,105 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
     };
   }, []);
 
-  const handleLinkClick = (e: React.MouseEvent, url: string, id?: string) => {
+  const handleLinkClick = async (e: React.MouseEvent, url: string, id?: string) => {
     if (id === 'notes' || id === 'blog' || id === 'brand' || id === 'sub-item') {
       e.preventDefault();
-      if (swipeState !== 'idle') return;
-
-      setSwipeState('in');
-
-      setTimeout(() => {
+      if (busy) return;
+      
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) {
+        setBusy(true);
         navigate(url);
+        setBusy(false);
+        return;
+      }
+
+      setBusy(true);
+      
+      const swipe = document.getElementById('swipe');
+      const disp = document.getElementById('disp');
+      const turb = document.getElementById('turb');
+      const main = document.querySelector('main') || document.body;
+      
+      const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+
+      function buildBands() {
+        if (!swipe) return [];
+        swipe.innerHTML = '';
+        const n = 5 + ((Math.random() * 3) | 0), accent = (Math.random() * n) | 0;
+        let y = 0; const bands: HTMLElement[] = [];
+        for (let i = 0; i < n; i++) {
+          const h = i === n - 1 ? 100 - y : Math.min(100 - y, rnd(8, 28));
+          const b = document.createElement('div');
+          b.className = 'band' + (i === accent ? ' alt' : '');
+          b.style.top = y + '%'; b.style.height = h + '%';
+          swipe.appendChild(b); bands.push(b); y += h;
+        }
+        return bands;
+      }
+
+      function animateBands(bands: HTMLElement[], from: string, to: string, dur: number) {
+        return new Promise<void>(res => {
+          if (!bands.length) return res();
+          const order = bands.map((_, i) => i).sort(() => Math.random() - .5);
+          let done = 0;
+          bands.forEach((b, i) => {
+            const delay = (order.indexOf(i) / bands.length) * dur * .45;
+            b.animate(
+              [{ transform: `translateX(${from})` },
+               { transform: `translateX(${rnd(-3, 3)}%)`, offset: .5 },
+               { transform: `translateX(${to})` }],
+              { duration: dur * .55, delay, easing: 'steps(6, end)', fill: 'forwards' }
+            ).onfinish = () => { if (++done === bands.length) res(); };
+          });
+        });
+      }
+
+      function rampWarp(toScale: number, ms: number) {
+        return new Promise<void>(res => {
+          if (!disp || !turb) return res();
+          const start = performance.now();
+          const s0 = +(disp.getAttribute('scale') || '0');
+          (function step(t) {
+            const p = Math.min(1, (t - start) / ms);
+            disp.setAttribute('scale', ((s0 + (toScale - s0) * p) * rnd(.7, 1.1)).toFixed(1));
+            if (Math.random() < .2) turb.setAttribute('seed', String((Math.random() * 50) | 0));
+            p < 1 ? requestAnimationFrame(step) : res();
+          })(start);
+        });
+      }
+
+      main.classList.add('chroma');
+      const bands = buildBands();
+      if (swipe) swipe.classList.add('on');
+      
+      await Promise.all([rampWarp(24, 380), animateBands(bands, '-102%', '0%', 640)]);
+
+      navigate(url);
+      
+      await new Promise<void>(r => {
+        const afterSwap = () => {
+          document.removeEventListener('astro:after-swap', afterSwap);
+          r();
+        };
+        document.addEventListener('astro:after-swap', afterSwap);
         setTimeout(() => {
-          setSwipeState('out');
-          setTimeout(() => {
-            setSwipeState('reset');
-            setTimeout(() => setSwipeState('idle'), 30);
-          }, 460);
-        }, 50);
-      }, 450);
+          document.removeEventListener('astro:after-swap', afterSwap);
+          r();
+        }, 1000);
+      });
+
+      const newMain = document.querySelector('main') || document.body;
+      newMain.classList.add('chroma');
+
+      await new Promise(r => setTimeout(r, rnd(60, 120)));
+      await Promise.all([animateBands(bands, '0%', '102%', 640), rampWarp(0, 500)]);
+
+      if (swipe) swipe.classList.remove('on');
+      newMain.classList.remove('chroma');
+      if (disp) disp.setAttribute('scale', '0');
+      
+      setBusy(false);
     }
   };
 
@@ -84,18 +166,8 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
 
   return (
     <>
-      {/* Full Page Vertical Black/White Swipe Overlay */}
-      <div 
-        className={`fixed inset-0 w-full h-full z-[99999] bg-black dark:bg-white pointer-events-none border-t border-b border-neutral-700/40 dark:border-neutral-300/40 shadow-2xl ${
-          swipeState === 'in'
-            ? 'transform translate-y-0 transition-transform duration-[450ms] ease-[cubic-bezier(0.65,0,0.35,1)] pointer-events-auto'
-            : swipeState === 'out'
-            ? 'transform -translate-y-full transition-transform duration-[450ms] ease-[cubic-bezier(0.65,0,0.35,1)] pointer-events-auto'
-            : swipeState === 'reset'
-            ? 'transform translate-y-full transition-none'
-            : 'transform translate-y-full transition-none'
-        }`}
-      />
+      {/* Glitch Swipe Overlay */}
+      <div id="swipe" aria-hidden="true"></div>
       <nav 
         className={`fixed top-0 left-0 w-full z-50 flex justify-between items-start px-edge-margin-mobile md:px-edge-margin-desktop py-6 bg-surface-container-lowest dark:bg-primary border-b border-primary dark:border-outline-variant transition-colors duration-300 ${className}`}
       >
