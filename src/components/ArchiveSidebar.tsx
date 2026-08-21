@@ -151,7 +151,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
               {/* Submenu Accordion */}
               {subcategory && (
                 <div 
-                  className={`overflow-hidden transition-all duration-300 ${isExpanded ? 'max-h-[800px] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'max-h-0 opacity-0'}`}
+                  className={`overflow-hidden transition-all duration-300 ${isExpanded && !isMenuHidden ? 'max-h-[800px] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'max-h-0 opacity-0'}`}
                 >
                   <div className={`py-3 px-8 bg-black/[0.02] dark:bg-white/[0.02] ${slug === 'retroscopic' ? 'columns-3 gap-4' : ['threejs-critters', 'vantajs', 'cathedrals', 'games', 'voronoi'].includes(slug) ? 'columns-2 gap-4' : 'flex flex-col'}`}>
                     {subcategory.items.map(item => (
