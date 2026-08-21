@@ -40,11 +40,11 @@
 /* ---------------------------------------------------- */
 /* OBYS RETROSCOPIC CLEAN SWIPE (VIEW TRANSITION)       */
 /* ---------------------------------------------------- */
-::view-transition-old(root) {
+html:not(.disable-swipe)::view-transition-old(root) {
   animation: 0.5s cubic-bezier(0.4, 0, 0.2, 1) both clean-slide-out;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
+html:not(.disable-swipe)::view-transition-new(root) {
   animation: 0.5s cubic-bezier(0.4, 0, 0.2, 1) both clean-slide-in;
   mix-blend-mode: normal;
 }
