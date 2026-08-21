@@ -123,7 +123,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                   isMenuHidden ? 'pointer-events-none' : ''
                 } ${
                   forceDark 
-                    ? 'hover:bg-black hover:text-white dark:hover:bg-black dark:hover:text-white' 
+                    ? 'hover:bg-white hover:text-black dark:hover:bg-white dark:hover:text-black' 
                     : 'hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
                 } transition-colors group`}
               >
@@ -161,7 +161,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                         tabIndex={isExpanded && !isMenuHidden ? 0 : -1}
                         className={`font-label-mono text-[10px] px-2 -mx-2 py-1 text-secondary dark:text-secondary-fixed ${
                           forceDark 
-                            ? 'hover:bg-black hover:text-white dark:hover:bg-black dark:hover:text-white' 
+                            ? 'hover:bg-white hover:text-black dark:hover:bg-white dark:hover:text-black' 
                             : 'hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
                         } transition-colors duration-200 block break-inside-avoid ${isMenuHidden ? 'pointer-events-none select-none' : ''}`}
                       >
