@@ -49,6 +49,11 @@ html:not(.disable-swipe)::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
+html.disable-swipe::view-transition-old(root),
+html.disable-swipe::view-transition-new(root) {
+  animation: none !important;
+}
+
 @keyframes clean-slide-out {
   0% { transform: translateX(0); opacity: 1; }
   100% { transform: translateX(-20%); opacity: 0; }

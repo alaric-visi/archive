@@ -54,6 +54,13 @@ const {
           document.documentElement.classList.remove('disable-swipe');
         }
       });
+
+      document.addEventListener('astro:before-swap', (event) => {
+        // Carry over the disable-swipe class to the new document so the incoming animation is also disabled
+        if (document.documentElement.classList.contains('disable-swipe')) {
+          event.newDocument.documentElement.classList.add('disable-swipe');
+        }
+      });
     </script>
   </head>
   <body class="bg-surface-container-lowest text-primary dark:bg-primary dark:text-on-primary min-h-[max(884px,100dvh)] transition-colors duration-300 antialiased font-sans">
