@@ -22,7 +22,8 @@ export const navigationData = {
     { number: '04', title: 'Binaural Protocol v2.0', slug: 'binaural-protocol' },
     { number: '05', title: 'Retroscopic', slug: 'retroscopic' },
     { number: '06', title: 'Games', slug: 'games' },
-    { number: '07', title: 'Voronoi', slug: 'voronoi' }
+    { number: '07', title: 'Voronoi', slug: 'voronoi' },
+    { number: '08', title: 'Terrain', slug: 'terrain' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -160,6 +161,13 @@ export const submenuData = [
       { name: '003', slug: '003' },
       { name: '004', slug: '004' },
       { name: '005', slug: '005' }
+    ]
+  },
+  {
+    title: 'Terrain',
+    slug: 'terrain',
+    items: [
+      { name: 'Simple Polygon', slug: 'simple-polygon' }
     ]
   }
 ];
