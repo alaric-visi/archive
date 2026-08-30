@@ -96,7 +96,7 @@ export const TerrainViewer: React.FC<TerrainViewerProps> = ({ item, code }) => {
                 margin: 0,
                 border: 'none',
                 boxShadow: 'none',
-                textShadow: isDark ? '0px 1px 3px rgba(0,0,0,0.9), 0px 2px 6px rgba(0,0,0,0.7)' : '0px 1px 3px rgba(255,255,255,0.9), 0px 2px 6px rgba(255,255,255,0.9)',
+                textShadow: 'none',
                 overflowX: 'hidden',
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
@@ -108,7 +108,7 @@ export const TerrainViewer: React.FC<TerrainViewerProps> = ({ item, code }) => {
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
                   overflowWrap: 'anywhere',
-                  textShadow: isDark ? '0px 1px 3px rgba(0,0,0,0.9), 0px 2px 6px rgba(0,0,0,0.7)' : '0px 1px 3px rgba(255,255,255,0.9), 0px 2px 6px rgba(255,255,255,0.9)',
+                  textShadow: 'none',
                 }
               }}
             >
