@@ -90,17 +90,17 @@ export const TerrainViewer: React.FC<TerrainViewerProps> = ({ item, code }) => {
               wrapLines={true}
               wrapLongLines={true}
               customStyle={{
-                backgroundColor: isDark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(255, 255, 255, 0.7)',
-                padding: '2rem',
+                backgroundColor: 'transparent',
+                background: 'transparent',
+                padding: '1rem',
                 margin: 0,
                 border: 'none',
                 boxShadow: 'none',
-                borderRadius: '8px',
+                textShadow: isDark ? '0px 1px 3px rgba(0,0,0,0.9), 0px 2px 6px rgba(0,0,0,0.7)' : '0px 1px 3px rgba(255,255,255,0.9), 0px 2px 6px rgba(255,255,255,0.9)',
                 overflowX: 'hidden',
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
                 overflowWrap: 'anywhere',
-                backdropFilter: 'blur(8px)',
               }}
               codeTagProps={{
                 style: {
@@ -108,6 +108,7 @@ export const TerrainViewer: React.FC<TerrainViewerProps> = ({ item, code }) => {
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
                   overflowWrap: 'anywhere',
+                  textShadow: isDark ? '0px 1px 3px rgba(0,0,0,0.9), 0px 2px 6px rgba(0,0,0,0.7)' : '0px 1px 3px rgba(255,255,255,0.9), 0px 2px 6px rgba(255,255,255,0.9)',
                 }
               }}
             >
