@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import rawTerrainSimplePolygonHtml from '../data/terrain-simple-polygon.html?raw';
+import rawTerrainCircularHtml from '../data/terrain-circular.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -29,6 +30,7 @@ export const TerrainViewer: React.FC<TerrainViewerProps> = ({ item, code }) => {
 
   const terrainMap: Record<string, string> = {
     'simple-polygon': rawTerrainSimplePolygonHtml,
+    'circular': rawTerrainCircularHtml,
   };
   const activeCode = code || terrainMap[item] || rawTerrainSimplePolygonHtml;
 
