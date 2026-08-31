@@ -78,7 +78,7 @@ import rawVoronoi004Html from '../../../data/voronoi-004.html?raw';
 import rawVoronoi005Html from '../../../data/voronoi-005.html?raw';
 import rawTerrainSimplePolygonHtml from '../../../data/terrain-simple-polygon.html?raw';
 import rawTerrainCircularHtml from '../../../data/terrain-circular.html?raw';
-import rawTerrainFlyoverHtml from '../../../data/terrain-flyover.html?raw';
+import rawTerrainSimpleFlyoverHtml from '../../../data/terrain-simple-flyover.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -170,7 +170,7 @@ const voronoiCodeRegistry: Record<string, string> = {
 const terrainCodeRegistry: Record<string, string> = {
   'simple-polygon': rawTerrainSimplePolygonHtml,
   'circular': rawTerrainCircularHtml,
-  'flyover': rawTerrainFlyoverHtml,
+  'simple-flyover': rawTerrainSimpleFlyoverHtml,
 };
 
 export function getStaticPaths() {
@@ -236,7 +236,7 @@ export function getStaticPaths() {
     props: { type: 'voronoi', item }
   }));
 
-  const terrainItems = ['simple-polygon', 'circular', 'flyover'];
+  const terrainItems = ['simple-polygon', 'circular', 'simple-flyover'];
   const terrainPaths = terrainItems.map((item) => ({
     params: {
       projectId: 'terrain',

@@ -169,7 +169,7 @@ export const submenuData = [
     items: [
       { name: 'Simple Polygon', slug: 'simple-polygon' },
       { name: 'Circular', slug: 'circular' },
-      { name: 'Flyover', slug: 'flyover' }
+      { name: 'Simple Flyover', slug: 'simple-flyover' }
     ]
   }
 ];
