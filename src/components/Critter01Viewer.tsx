@@ -55,7 +55,7 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
         <iframe
           ref={iframeRef}
           srcDoc={activeCode}
-          className="w-full h-full border-none bg-transparent"
+          className="fixed inset-0 w-full h-full border-none bg-transparent pointer-events-auto z-0"
           title={`Critter Models 01 ${item.toUpperCase().replace('-', ' ')} WebGL`}
         />
       ) : (
