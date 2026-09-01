@@ -109,10 +109,14 @@
 
         function updateCamera() {
             const w = window.innerWidth;
-            if (w < 480)      { camera.position.set(0, 4.0, 5.0); camera.fov = 58; }
-            else if (w < 768) { camera.position.set(0, 3.6, 4.5); camera.fov = 54; }
-            else              { camera.position.set(0, 3.2, 4.0); camera.fov = 50; }
-            camera.lookAt(0, 0, 0);
+            let offsetX = 0;
+            if (w >= 768) offsetX = -0.8; // Shift camera left to center spider in the right panel
+
+            if (w < 480)      { camera.position.set(0, 3.0, 3.8); camera.fov = 55; }
+            else if (w < 768) { camera.position.set(0, 2.6, 3.2); camera.fov = 50; }
+            else              { camera.position.set(offsetX, 2.0, 2.6); camera.fov = 45; }
+            
+            camera.lookAt(offsetX, 0, 0);
             camera.updateProjectionMatrix();
         }
 
