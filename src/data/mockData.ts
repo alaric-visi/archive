@@ -23,7 +23,8 @@ export const navigationData = {
     { number: '05', title: 'Retroscopic', slug: 'retroscopic' },
     { number: '06', title: 'Games', slug: 'games' },
     { number: '07', title: 'Voronoi', slug: 'voronoi' },
-    { number: '08', title: 'Terrain', slug: 'terrain' }
+    { number: '08', title: 'Terrain', slug: 'terrain' },
+    { number: '09', title: 'Critter Models 01', slug: 'critter-models-01' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -174,6 +175,13 @@ export const submenuData = [
       { name: 'Infinite Flyover 02', slug: 'infinite-flyover-02' },
       { name: 'Hexagonal Plane', slug: 'hexagonal-plane' },
       { name: 'Mountain Ridges', slug: 'mountain-ridges' }
+    ]
+  },
+  {
+    title: 'Critter Models 01',
+    slug: 'critter-models-01',
+    items: [
+      { name: 'Wireframe Spider', slug: 'wireframe-spider' }
     ]
   }
 ];
