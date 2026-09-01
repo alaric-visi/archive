@@ -58,7 +58,7 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
       <div className="absolute top-10 left-8 right-8 z-[100] flex justify-between items-center pointer-events-none">
         <div className="flex items-center gap-3 pointer-events-auto">
           <a
-            href="/notes/threejs-critters"
+            href="/notes/critter-models-02"
             className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
             title="Back to Critter Models"
           >

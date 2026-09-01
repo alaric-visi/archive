@@ -16,7 +16,7 @@ export const navigationData = {
     url: '#'
   },
   archiveProjects: [
-    { number: '01', title: 'ThreeJS: Critter Models 2026', slug: 'threejs-critters' },
+    { number: '01', title: 'Critter Models 02', slug: 'critter-models-02' },
     { number: '02', title: 'VantaJS Shaders', slug: 'vantajs' },
     { number: '03', title: 'Cathedrals', slug: 'cathedrals' },
     { number: '04', title: 'Binaural Protocol v2.0', slug: 'binaural-protocol' },
@@ -56,8 +56,8 @@ export const navigationData = {
 
 export const submenuData = [
   {
-    title: 'Critters',
-    slug: 'threejs-critters',
+    title: 'Critter Models 02',
+    slug: 'critter-models-02',
     items: [
       { name: 'Locust', slug: 'locust' },
       { name: 'Butterfly', slug: 'butterfly' },
