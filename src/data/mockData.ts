@@ -181,7 +181,8 @@ export const submenuData = [
     title: 'Critter Models 01',
     slug: 'critter-models-01',
     items: [
-      { name: 'Wireframe Spider', slug: 'wireframe-spider' }
+      { name: 'Wireframe Spider', slug: 'wireframe-spider' },
+      { name: 'Wireframe Fly', slug: 'wireframe-fly' }
     ]
   }
 ];
