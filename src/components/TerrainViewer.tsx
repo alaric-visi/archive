@@ -5,6 +5,7 @@ import rawTerrainSimpleFlyoverHtml from '../data/terrain-simple-flyover.html?raw
 import rawTerrainInfiniteFlyover01Html from '../data/terrain-infinite-flyover-01.html?raw';
 import rawTerrainInfiniteFlyover02Html from '../data/terrain-infinite-flyover-02.html?raw';
 import rawTerrainHexagonalPlaneHtml from '../data/terrain-hexagonal-plane.html?raw';
+import rawTerrainMountainRidgesHtml from '../data/terrain-mountain-ridges.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -39,6 +40,7 @@ export const TerrainViewer: React.FC<TerrainViewerProps> = ({ item, code }) => {
     'infinite-flyover-01': rawTerrainInfiniteFlyover01Html,
     'infinite-flyover-02': rawTerrainInfiniteFlyover02Html,
     'hexagonal-plane': rawTerrainHexagonalPlaneHtml,
+    'mountain-ridges': rawTerrainMountainRidgesHtml,
   };
   const activeCode = code || terrainMap[item] || rawTerrainSimplePolygonHtml;
 

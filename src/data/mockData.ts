@@ -172,7 +172,8 @@ export const submenuData = [
       { name: 'Simple Flyover', slug: 'simple-flyover' },
       { name: 'Infinite Flyover 01', slug: 'infinite-flyover-01' },
       { name: 'Infinite Flyover 02', slug: 'infinite-flyover-02' },
-      { name: 'Hexagonal Plane', slug: 'hexagonal-plane' }
+      { name: 'Hexagonal Plane', slug: 'hexagonal-plane' },
+      { name: 'Mountain Ridges', slug: 'mountain-ridges' }
     ]
   }
 ];
