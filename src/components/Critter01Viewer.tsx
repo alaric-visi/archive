@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import rawCritter01WireframeSpiderHtml from '../data/critter01-wireframe-spider.html?raw';
 import rawCritter01WireframeFlyHtml from '../data/critter01-wireframe-fly.html?raw';
+import rawCritter01WireframeScorpionHtml from '../data/critter01-wireframe-scorpion.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -16,6 +17,7 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
   const map: Record<string, string> = {
     'wireframe-spider': rawCritter01WireframeSpiderHtml,
     'wireframe-fly': rawCritter01WireframeFlyHtml,
+    'wireframe-scorpion': rawCritter01WireframeScorpionHtml,
   };
   const activeCode = code || map[item] || rawCritter01WireframeSpiderHtml;
 
