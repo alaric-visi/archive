@@ -44,17 +44,18 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
           return;
         }
 
-        const isBinauralApp = defaultHidden || path.includes('binaural-protocol/app');
-        const sessionOverride = sessionStorage.getItem('binaural_app_menu_interacted');
+        const isApp = defaultHidden || path.includes('/app') || path.includes('/explorer');
+        const sessionKey = currentSlug === 'gutindex' ? 'gutindex_app_menu_interacted' : 'binaural_app_menu_interacted';
+        const sessionOverride = sessionStorage.getItem(sessionKey);
         
-        if (isBinauralApp && !sessionOverride) {
+        if (isApp && !sessionOverride) {
           setIsMenuHidden(true);
           localStorage.setItem('obys_archive_menu_hidden', 'true');
         } else {
           const stored = localStorage.getItem('obys_archive_menu_hidden');
           if (stored !== null) {
             setIsMenuHidden(stored === 'true');
-          } else if (isBinauralApp) {
+          } else if (isApp) {
             setIsMenuHidden(true);
           }
         }
@@ -83,9 +84,10 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
     const nextState = !isMenuHidden;
     setIsMenuHidden(nextState);
     if (typeof window !== 'undefined') {
-      const isBinauralApp = defaultHidden || window.location.pathname.includes('binaural-protocol/app');
-      if (isBinauralApp) {
-        sessionStorage.setItem('binaural_app_menu_interacted', 'true');
+      const isApp = defaultHidden || window.location.pathname.includes('/app') || window.location.pathname.includes('/explorer');
+      if (isApp) {
+        const sessionKey = currentSlug === 'gutindex' ? 'gutindex_app_menu_interacted' : 'binaural_app_menu_interacted';
+        sessionStorage.setItem(sessionKey, 'true');
       }
       localStorage.setItem('obys_archive_menu_hidden', nextState ? 'true' : 'false');
       window.dispatchEvent(new Event('archive-menu-toggle'));
