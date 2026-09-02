@@ -367,7 +367,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
       ) : type === 'critter-01' ? (
         <Critter01Viewer client:only="react" item={item} code={code} />
       ) : type === 'gutindex' ? (
-        <GutindexViewer client:only="react" code={code} />
+        <GutindexViewer client:only="react" />
       ) : (
         <CritterViewer client:only="react" critter={item} />
       )}
