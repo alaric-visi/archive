@@ -44,9 +44,9 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
     <>
       <iframe
         srcDoc={activeCode}
-        className={`fixed top-0 bottom-0 right-0 ${
+        className={`fixed top-[135px] bottom-0 right-0 ${
           isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-        } h-full border-none z-0 pointer-events-auto bg-surface-container-lowest dark:bg-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
+        } border-none z-0 pointer-events-auto bg-surface-container-lowest dark:bg-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
         allow="autoplay; fullscreen"
         title="Gutendex Explorer"
       />
