@@ -44,7 +44,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
           return;
         }
 
-        const isApp = defaultHidden || path.includes('/app') || path.includes('/explorer');
+        const isApp = defaultHidden || path.includes('/app');
         const sessionKey = currentSlug === 'gutindex' ? 'gutindex_app_menu_interacted' : 'binaural_app_menu_interacted';
         const sessionOverride = sessionStorage.getItem(sessionKey);
         
@@ -84,7 +84,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
     const nextState = !isMenuHidden;
     setIsMenuHidden(nextState);
     if (typeof window !== 'undefined') {
-      const isApp = defaultHidden || window.location.pathname.includes('/app') || window.location.pathname.includes('/explorer');
+      const isApp = defaultHidden || window.location.pathname.includes('/app');
       if (isApp) {
         const sessionKey = currentSlug === 'gutindex' ? 'gutindex_app_menu_interacted' : 'binaural_app_menu_interacted';
         sessionStorage.setItem(sessionKey, 'true');
