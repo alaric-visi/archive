@@ -33,15 +33,16 @@ const isGamesProject = projectId === 'games';
 const isVoronoiProject = projectId === 'voronoi';
 const isTerrainProject = projectId === 'terrain';
 const isCritter01Project = projectId === 'critter-models-01';
+const isGutindexProject = projectId === 'gutindex';
 ---
 
 <Layout 
   title={`${project.title} | OBYS Archive`} 
-  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : isVantaProject ? "Interactive procedural GPU background shaders and reactive dynamic atmospheres with real-time WebGL canvas controls." : isCathedralsProject ? "Architectural WebGL procedural geometry shaders and intricate volumetric light fields engineered with real-time reactive kinematics." : isBinauralProject ? "An acoustic binaural translation engine and psychoacoustic frequency synthesiser. Engineered with real-time waveform oscilloscopes, sleep timer auto-fade protocols, isochronic speaker modes, and an integrated 16-step programmable rhythm drum synthesiser." : isRetroscopicProject ? "Real-time procedural CRT analog visualization shaders and retroscope frequency explorations. Engineered with authentic phosphor bloom and scanline oscillations." : isGamesProject ? "Original interactive retro arcade games and algorithmic puzzle challenges engineered with custom audio synthesis and high-performance canvas pixel rendering." : isVoronoiProject ? "Real-time procedural WebGL Voronoi gradient flow fields engineered with custom algorithmic shaders and interactive gradient blending." : isTerrainProject ? "Real-time procedural WebGL Terrain generation and exploration." : isCritter01Project ? "Real-time wireframe WebGL procedural 3D model exploration of Critter Models 01." : `Project archive entry ${project.number}: ${project.title}`}
+  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : isVantaProject ? "Interactive procedural GPU background shaders and reactive dynamic atmospheres with real-time WebGL canvas controls." : isCathedralsProject ? "Architectural WebGL procedural geometry shaders and intricate volumetric light fields engineered with real-time reactive kinematics." : isBinauralProject ? "An acoustic binaural translation engine and psychoacoustic frequency synthesiser. Engineered with real-time waveform oscilloscopes, sleep timer auto-fade protocols, isochronic speaker modes, and an integrated 16-step programmable rhythm drum synthesiser." : isRetroscopicProject ? "Real-time procedural CRT analog visualization shaders and retroscope frequency explorations. Engineered with authentic phosphor bloom and scanline oscillations." : isGamesProject ? "Original interactive retro arcade games and algorithmic puzzle challenges engineered with custom audio synthesis and high-performance canvas pixel rendering." : isVoronoiProject ? "Real-time procedural WebGL Voronoi gradient flow fields engineered with custom algorithmic shaders and interactive gradient blending." : isTerrainProject ? "Real-time procedural WebGL Terrain generation and exploration." : isCritter01Project ? "Real-time wireframe WebGL procedural 3D model exploration of Critter Models 01." : isGutindexProject ? "Interactive explorer for Project Gutenberg. Search, filter, and read free eBooks directly in the browser." : `Project archive entry ${project.number}: ${project.title}`}
 >
   <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load currentSlug={projectId} forceVisible={isBinauralProject || isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project} />
+    <ArchiveSidebar client:load currentSlug={projectId} forceVisible={isBinauralProject || isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isGutindexProject} />
 
     <!-- 70% Right Side: Content -->
     <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
@@ -266,6 +267,30 @@ const isCritter01Project = projectId === 'critter-models-01';
                   {item.toUpperCase().replace('-', ' ')}
                 </a>
               ))}
+            </div>
+          </div>
+        </div>
+      ) : isGutindexProject ? (
+        <div class="max-w-4xl relative z-10">
+          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
+            Project Ref // {project.number}
+          </span>
+          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+            GUTINDEX EXPLORER
+          </h1>
+          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
+            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+              An interactive explorer for Project Gutenberg. Search, filter, and read over 70,000 free eBooks directly in the browser with customisable typography, dark mode support, and an immersive reading experience.
+            </p>
+            <div class="mt-10 flex flex-wrap gap-3.5">
+              <a 
+                href="/notes/gutindex/explorer" 
+                onclick="localStorage.setItem('obys_archive_menu_hidden', 'true'); sessionStorage.removeItem('gutindex_app_menu_interacted'); window.dispatchEvent(new Event('archive-menu-toggle'));"
+                class="group relative inline-flex items-center gap-2.5 px-6 py-3 text-[12px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
+                LAUNCH EXPLORER
+              </a>
             </div>
           </div>
         </div>
