@@ -24,7 +24,8 @@ export const navigationData = {
     { number: '06', title: 'Games', slug: 'games' },
     { number: '07', title: 'Voronoi', slug: 'voronoi' },
     { number: '08', title: 'Terrain', slug: 'terrain' },
-    { number: '09', title: 'Critter Models 01', slug: 'critter-models-01' }
+    { number: '09', title: 'Critter Models 01', slug: 'critter-models-01' },
+    { number: '10', title: 'Gutindex', slug: 'gutindex' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -188,6 +189,13 @@ export const submenuData = [
       { name: 'Wireframe Bee', slug: 'wireframe-bee' },
       { name: 'Wireframe Butterfly', slug: 'wireframe-butterfly' },
       { name: 'Wireframe Locust', slug: 'wireframe-locust' }
+    ]
+  },
+  {
+    title: 'Gutindex',
+    slug: 'gutindex',
+    items: [
+      { name: 'Explorer', slug: 'explorer' }
     ]
   }
 ];
