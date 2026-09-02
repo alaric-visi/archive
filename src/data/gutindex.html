@@ -1579,9 +1579,31 @@
                 `;
             } else {
                 // Process text for better display (limit for performance)
-                let processedText = text
-                    .replace(/\r\n/g, '\n') // Normalize line endings
-                    .replace(/(?<!\n)\n(?!\n)/g, ' ') // Unwrap single newlines to join paragraphs
+                let rawText = text.replace(/\r\n/g, '\n');
+                let lines = rawText.split('\n');
+                let processedLines = [];
+                
+                for (let i = 0; i < lines.length; i++) {
+                    let line = lines[i];
+                    // If this line and the next line are not empty
+                    if (i < lines.length - 1 && line.trim().length > 0 && lines[i+1].trim().length > 0) {
+                        // If it's a long line (likely wrapped) or ends with a hyphen
+                        const endsWithHyphen = line.trim().endsWith('-') && !line.trim().endsWith('--');
+                        if (line.length > 50 || endsWithHyphen) {
+                            if (endsWithHyphen) {
+                                // Remove hyphen and merge
+                                lines[i+1] = line.substring(0, line.lastIndexOf('-')) + lines[i+1].trimStart();
+                            } else {
+                                // Merge with space
+                                lines[i+1] = line + ' ' + lines[i+1].trimStart();
+                            }
+                            continue; // Skip pushing this line, it's merged into next
+                        }
+                    }
+                    processedLines.push(line);
+                }
+                
+                let processedText = processedLines.join('\n')
                     .replace(/\n{3,}/g, '\n\n') // Limit multiple newlines
                     .substring(0, 50000); // Limit for performance
 
