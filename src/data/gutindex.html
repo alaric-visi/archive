@@ -668,7 +668,7 @@
             margin-top: 8px;
         }
 
-        .dark-reader-btn:hover, .text-reader-btn:hover {
+        .text-reader-btn:hover {
             background: var(--bg-dark);
             border-color: var(--text-white);
         }
@@ -914,13 +914,13 @@
 
             <div class="panel-section" style="margin-top: 24px;">
                 <div class="panel-title">
-                    <i class="fas fa-info-circle"></i> DARK MODE READER
+                    <i class="fas fa-info-circle"></i> IN-APP READER
                 </div>
                 <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5;">
-                    <p><strong>FORCED DARK MODE:</strong> All books available in dark mode</p>
-                    <p style="margin-top: 8px;"><strong>IN-BROWSER READER:</strong> Full dark theme with adjustable text
+                    <p><strong>SEAMLESS READING:</strong> Read books directly in the app</p>
+                    <p style="margin-top: 8px;"><strong>THEME SUPPORT:</strong> Respects your current light/dark theme preference
                     </p>
-                    <p style="margin-top: 8px; color: var(--accent-secondary);">Click "READ IN DARK MODE" for any book
+                    <p style="margin-top: 8px; color: var(--accent-secondary);">Click "READ IN APP" for any book
                     </p>
                 </div>
             </div>
@@ -1049,7 +1049,7 @@
     <div class="reader-modal" id="reader-modal">
         <div class="reader-content">
             <div class="reader-header">
-                <div class="reader-title" id="reader-title">Dark Mode Reader</div>
+                <div class="reader-title" id="reader-title">In-App Reader</div>
                 <div class="reader-controls">
                     <button id="close-reader" class="btn" style="padding: 6px 12px; font-size: 11px;">
                         <i class="fas fa-times"></i> CLOSE
@@ -1355,8 +1355,8 @@
             return null;
         }
 
-        // Load and display book in dark mode reader - UPDATED TO WORK WITH CORS
-        async function loadBookInDarkMode(bookId) {
+        // Load and display book in in-app reader - UPDATED TO WORK WITH CORS
+        async function loadBookInApp(bookId) {
             // Find the book in currentBooks
             const book = currentBooks.find(b => b.id === bookId);
             if (!book) {
@@ -1372,7 +1372,7 @@
             }
 
             // Set reader title
-            readerTitle.textContent = `Dark Mode Reader: ${book.title}`;
+            readerTitle.textContent = `In-App Reader: ${book.title}`;
 
             // Show loading in reader
             readerBody.innerHTML = `
@@ -1390,8 +1390,8 @@
                 // Try multiple approaches to get the content
                 const content = await getBookContentWithFallbacks(textUrl, book);
 
-                // Display in dark mode reader
-                displayTextInDarkMode(content, book.title, textUrl);
+                // Display in reader
+                displayTextInApp(content, book.title, textUrl);
 
             } catch (error) {
                 console.error('Error loading book:', error);
@@ -1400,7 +1400,7 @@
                 readerBody.innerHTML = `
                     <div style="text-align: center; padding: 40px; color: var(--text-light);">
                         <div style="max-width: 800px; margin: 0 auto;">
-                            <h2 style="color: #ffffff; margin-bottom: 20px;">${book.title}</h2>
+                            <h2 style="color: var(--text-white); margin-bottom: 20px;">${book.title}</h2>
                             <div style="background-color: var(--bg-card); padding: 25px; border-radius: var(--radius-md); margin: 20px 0; text-align: left;">
                                 <h4 style="color: var(--accent-secondary); margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
                                     <i class="fas fa-book"></i> BOOK INFORMATION
@@ -1547,8 +1547,8 @@
             return sample;
         }
 
-        // Display text in dark mode reader
-        function displayTextInDarkMode(text, title, textUrl = '') {
+        // Display text in in-app reader
+        function displayTextInApp(text, title, textUrl = '') {
             // Check if this is a sample (contains our marker)
             const isSample = text.includes('FULL BOOK AVAILABLE AT:');
 
@@ -1558,14 +1558,14 @@
                 // Format the sample differently
                 formattedText = `
                     <div style="max-width: 800px; margin: 0 auto;">
-                        <h1 style="color: #ffffff; font-family: 'Inter', sans-serif; margin-bottom: 20px; text-align: center;">${title}</h1>
-                        <div style="margin-bottom: 40px; color: #a0a0a0; font-size: 12px; font-style: italic; text-align: center;">
+                        <h1 style="color: var(--text-white); font-family: 'Inter', sans-serif; margin-bottom: 20px; text-align: center;">${title}</h1>
+                        <div style="margin-bottom: 40px; color: var(--text-muted); font-size: 12px; font-style: italic; text-align: center;">
                             Book Preview • Project Gutenberg
                         </div>
-                        <div style="white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; line-height: 1.8; color: #e0e0e0; text-align: left; background-color: var(--bg-card); padding: 25px; border-radius: var(--radius-md);">
+                        <div style="white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; line-height: 1.8; color: var(--text-light); text-align: left; background-color: var(--bg-card); padding: 25px; border-radius: var(--radius-md);">
                             ${text}
                         </div>
-                        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #333; color: #888; font-size: 11px; text-align: center;">
+                        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 11px; text-align: center;">
                             <p>Complete book available at Project Gutenberg.</p>
                             ${textUrl ? `<p><a href="${textUrl}" target="_blank" style="color: var(--accent-primary);">Open full text version</a></p>` : ''}
                         </div>
@@ -1580,14 +1580,14 @@
 
                 formattedText = `
                     <div style="max-width: 800px; margin: 0 auto;">
-                        <h1 style="color: #ffffff; font-family: 'Inter', sans-serif; margin-bottom: 20px; text-align: center;">${title}</h1>
-                        <div style="margin-bottom: 40px; color: #a0a0a0; font-size: 12px; font-style: italic; text-align: center;">
-                            Displayed in forced dark mode • Project Gutenberg
+                        <h1 style="color: var(--text-white); font-family: 'Inter', sans-serif; margin-bottom: 20px; text-align: center;">${title}</h1>
+                        <div style="margin-bottom: 40px; color: var(--text-muted); font-size: 12px; font-style: italic; text-align: center;">
+                            In-Browser Reader • Project Gutenberg
                         </div>
-                        <div style="white-space: pre-wrap; font-family: 'Georgia', serif; line-height: 1.8; color: #e0e0e0; text-align: justify;">
+                        <div style="white-space: pre-wrap; font-family: 'Georgia', serif; line-height: 1.8; color: var(--text-light); text-align: justify;">
                             ${processedText}
                         </div>
-                        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #333; color: #888; font-size: 11px; text-align: center;">
+                        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 11px; text-align: center;">
                             <p>Preview of book content. Full book available at Project Gutenberg.</p>
                             ${textUrl ? `<p><a href="${textUrl}" target="_blank" style="color: var(--accent-primary);">Continue reading full version</a></p>` : ''}
                         </div>
@@ -1821,12 +1821,12 @@
 
                 <div class="modal-section">
                     <div class="modal-section-title">
-                        <i class="fas fa-book-reader"></i> FORCED DARK MODE READING
+                        <i class="fas fa-book-reader"></i> IN-APP READER
                     </div>
 
                     <div class="format-buttons">
-                        <button onclick="loadBookInDarkMode(${book.id})" class="dark-reader-btn">
-                            <i class="fas fa-moon"></i> READ IN DARK MODE
+                        <button onclick="loadBookInApp(${book.id})" class="app-reader-btn">
+                            <i class="fas fa-book-open"></i> READ IN APP
                         </button>
                         <a href="https://www.gutenberg.org/ebooks/${book.id}" target="_blank" class="text-reader-btn">
                             <i class="fas fa-external-link-alt"></i> VIEW ON GUTENBERG
