@@ -186,7 +186,8 @@ export const submenuData = [
       { name: 'Wireframe Scorpion', slug: 'wireframe-scorpion' },
       { name: 'Wireframe Mosquito', slug: 'wireframe-mosquito' },
       { name: 'Wireframe Bee', slug: 'wireframe-bee' },
-      { name: 'Wireframe Butterfly', slug: 'wireframe-butterfly' }
+      { name: 'Wireframe Butterfly', slug: 'wireframe-butterfly' },
+      { name: 'Wireframe Locust', slug: 'wireframe-locust' }
     ]
   }
 ];
