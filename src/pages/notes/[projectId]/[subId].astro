@@ -87,6 +87,7 @@ import rawTerrainMountainRidgesHtml from '../../../data/terrain-mountain-ridges.
 import rawCritter01WireframeSpiderHtml from '../../../data/critter01-wireframe-spider.html?raw';
 import rawCritter01WireframeFlyHtml from '../../../data/critter01-wireframe-fly.html?raw';
 import rawCritter01WireframeScorpionHtml from '../../../data/critter01-wireframe-scorpion.html?raw';
+import rawCritter01WireframeMosquitoHtml from '../../../data/critter01-wireframe-mosquito.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -189,6 +190,7 @@ const critter01CodeRegistry: Record<string, string> = {
   'wireframe-spider': rawCritter01WireframeSpiderHtml,
   'wireframe-fly': rawCritter01WireframeFlyHtml,
   'wireframe-scorpion': rawCritter01WireframeScorpionHtml,
+  'wireframe-mosquito': rawCritter01WireframeMosquitoHtml,
 };
 
 export function getStaticPaths() {
@@ -263,7 +265,7 @@ export function getStaticPaths() {
     props: { type: 'terrain', item }
   }));
 
-  const critter01Items = ['wireframe-spider', 'wireframe-fly', 'wireframe-scorpion'];
+  const critter01Items = ['wireframe-spider', 'wireframe-fly', 'wireframe-scorpion', 'wireframe-mosquito'];
   const critter01Paths = critter01Items.map((item) => ({
     params: {
       projectId: 'critter-models-01',
