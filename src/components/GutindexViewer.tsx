@@ -6,26 +6,18 @@ export interface GutindexViewerProps {
 }
 
 export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
-  const [isMenuHidden, setIsMenuHidden] = useState(true);
+  const [isMenuHidden, setIsMenuHidden] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const sessionOverride = sessionStorage.getItem('gutindex_app_menu_interacted');
-      if (sessionOverride) {
-        setIsMenuHidden(localStorage.getItem('obys_archive_menu_hidden') === 'true');
-      }
+      setIsMenuHidden(localStorage.getItem('obys_archive_menu_hidden') === 'true');
     }
   }, []);
 
   useEffect(() => {
     const handleSync = () => {
       if (typeof window !== 'undefined') {
-        const sessionOverride = sessionStorage.getItem('gutindex_app_menu_interacted');
-        if (!sessionOverride) {
-          setIsMenuHidden(true);
-        } else {
-          setIsMenuHidden(localStorage.getItem('obys_archive_menu_hidden') === 'true');
-        }
+        setIsMenuHidden(localStorage.getItem('obys_archive_menu_hidden') === 'true');
       }
     };
 
