@@ -30,8 +30,8 @@ function htmlFormatterIntegration() {
                 max_preserve_newlines: 1,
                 indent_inner_html: true,
                 wrap_attributes: 'auto',
-                unformatted: ['pre', 'code', 'textarea', 'script', 'style', 'span', 'a', 'strong', 'em', 'b', 'i', 'u'],
-                content_unformatted: ['pre', 'code', 'textarea'],
+                unformatted: ['astro-island', 'pre', 'code', 'textarea', 'script', 'style', 'span', 'a', 'strong', 'em', 'b', 'i', 'u'],
+                content_unformatted: ['astro-island', 'pre', 'code', 'textarea'],
                 extra_liners: ['head', 'body', '/html', 'main', 'header', 'nav', 'footer', 'aside', 'section', 'article', 'div'],
               });
               await fs.writeFile(fullPath, formattedHtml, 'utf-8');
@@ -53,6 +53,5 @@ export default defineConfig({
     tailwind({
       applyBaseStyles: false,
     }),
-    htmlFormatterIntegration(),
   ],
 });
