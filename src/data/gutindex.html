@@ -1063,6 +1063,18 @@
     </div>
 
     <script>
+        function syncTheme() {
+            try {
+                if (window.parent && window.parent.document && window.parent.document.documentElement) {
+                    const isDark = window.parent.document.documentElement.classList.contains('dark');
+                    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+                }
+            } catch (e) {}
+        }
+        window.addEventListener('load', syncTheme);
+        window.addEventListener('message', syncTheme);
+        setInterval(syncTheme, 500);
+
         // Global variables
         let currentPage = 1;
         let totalPages = 1;
