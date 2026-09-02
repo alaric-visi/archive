@@ -1581,6 +1581,7 @@
                 // Process text for better display (limit for performance)
                 let processedText = text
                     .replace(/\r\n/g, '\n') // Normalize line endings
+                    .replace(/(?<!\n)\n(?!\n)/g, ' ') // Unwrap single newlines to join paragraphs
                     .replace(/\n{3,}/g, '\n\n') // Limit multiple newlines
                     .substring(0, 50000); // Limit for performance
 
