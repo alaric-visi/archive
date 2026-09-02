@@ -492,14 +492,30 @@
         /* Torus Knot Loader */
         .torus-loader {
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 40px;
+            padding: 80px 40px;
             width: 100%;
+            grid-column: 1 / -1;
+            min-height: 50vh;
             transition: opacity .4s ease;
         }
         .torus-loader.is-out { opacity: 0; }
         .torus-loader canvas { width: 100px; height: 100px; display: block; margin: 0 auto; }
+        .torus-loader .loading-text {
+            margin-top: 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
 
         /* Modal */
         .modal {
@@ -1056,6 +1072,11 @@
             
             const cv = document.createElement('canvas');
             wrap.appendChild(cv);
+            
+            const text = document.createElement('p');
+            text.className = 'loading-text';
+            text.textContent = 'LOADING...';
+            wrap.appendChild(text);
             
             // Clear container and append
             containerElement.innerHTML = '';
