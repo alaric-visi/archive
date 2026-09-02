@@ -4,6 +4,7 @@ import rawCritter01WireframeFlyHtml from '../data/critter01-wireframe-fly.html?r
 import rawCritter01WireframeScorpionHtml from '../data/critter01-wireframe-scorpion.html?raw';
 import rawCritter01WireframeMosquitoHtml from '../data/critter01-wireframe-mosquito.html?raw';
 import rawCritter01WireframeBeeHtml from '../data/critter01-wireframe-bee.html?raw';
+import rawCritter01WireframeButterflyHtml from '../data/critter01-wireframe-butterfly.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -22,6 +23,7 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
     'wireframe-scorpion': rawCritter01WireframeScorpionHtml,
     'wireframe-mosquito': rawCritter01WireframeMosquitoHtml,
     'wireframe-bee': rawCritter01WireframeBeeHtml,
+    'wireframe-butterfly': rawCritter01WireframeButterflyHtml,
   };
   const activeCode = code || map[item] || rawCritter01WireframeSpiderHtml;
 
