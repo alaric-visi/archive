@@ -1495,10 +1495,10 @@
 
             // Method 2: Try with a CORS proxy
             try {
-                // Try multiple CORS proxies
+                // Try our custom Netlify serverless proxy first, then public fallbacks
                 const proxies = [
+                    `/api/proxy?url=${encodeURIComponent(textUrl)}`,
                     `https://api.allorigins.win/raw?url=${encodeURIComponent(textUrl)}`,
-                    `https://corsproxy.io/?${encodeURIComponent(textUrl)}`,
                     `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(textUrl)}`
                 ];
 
