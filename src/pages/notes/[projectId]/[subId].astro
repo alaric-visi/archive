@@ -346,7 +346,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
 >
   <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'gutindex' || type === 'games'} forceVisible={type === 'voronoi' || type === 'terrain'} />
+    <ArchiveSidebar client:load currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games'} forceVisible={type === 'voronoi' || type === 'terrain'} />
 
     <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
     <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative min-h-[700px]">

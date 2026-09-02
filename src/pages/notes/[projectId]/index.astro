@@ -285,7 +285,7 @@ const isGutindexProject = projectId === 'gutindex';
             <div class="mt-10 flex flex-wrap gap-3.5">
               <a 
                 href="/notes/gutindex/explorer" 
-                onclick="localStorage.setItem('obys_archive_menu_hidden', 'true'); sessionStorage.removeItem('gutindex_app_menu_interacted'); window.dispatchEvent(new Event('archive-menu-toggle'));"
+                onclick="localStorage.setItem('obys_archive_menu_hidden', 'false'); sessionStorage.removeItem('gutindex_app_menu_interacted'); window.dispatchEvent(new Event('archive-menu-toggle'));"
                 class="group relative inline-flex items-center gap-2.5 px-6 py-3 text-[12px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
               >
                 <span class="w-1.5 h-1.5 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
