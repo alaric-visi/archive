@@ -490,22 +490,16 @@
         }
 
         /* Torus Knot Loader */
-        #ld {
-            position: fixed; inset: 0; z-index: 9999;
-            background: var(--bg-primary);
-            display: grid; place-items: center;
-            transition: opacity .6s ease, visibility .6s;
+        .torus-loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            width: 100%;
+            transition: opacity .4s ease;
         }
-        #ld[hidden] { display: none; }
-        #ld.is-out { opacity: 0; visibility: hidden; }
-        #ld canvas { width: min(64vmin, 360px); height: min(64vmin, 360px); display: block; }
-        #ld .pct {
-            position: absolute; left: 50%; bottom: 12%;
-            transform: translateX(-50%);
-            font: 500 13px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-            font-variant-numeric: tabular-nums;
-            color: var(--text-muted); letter-spacing: .02em;
-        }
+        .torus-loader.is-out { opacity: 0; }
+        .torus-loader canvas { width: 100px; height: 100px; display: block; margin: 0 auto; }
 
         /* Modal */
         .modal {
@@ -837,12 +831,6 @@
 </head>
 
 <body>
-    <!-- Torus Knot Loader -->
-    <div id="ld" role="status" aria-live="polite" aria-label="Loading" hidden>
-        <canvas id="ld-canvas"></canvas>
-        <div class="pct" id="ld-pct">0%</div>
-    </div>
-
     <!-- Main Layout -->
     <div class="main-layout">
         <!-- Left Panel - Filters -->
@@ -1059,12 +1047,21 @@
     </div>
 
     <script>
-        // Torus Loader API
-        (function () {
-            const wrap  = document.getElementById('ld');
-            const cv    = document.getElementById('ld-canvas');
-            const pctEl = document.getElementById('ld-pct');
-            const ctx   = cv.getContext('2d');
+        // Torus Loader Factory
+        window.startTorusLoader = function(containerElement) {
+            const wrap = document.createElement('div');
+            wrap.className = 'torus-loader';
+            wrap.setAttribute('role', 'status');
+            wrap.setAttribute('aria-label', 'Loading');
+            
+            const cv = document.createElement('canvas');
+            wrap.appendChild(cv);
+            
+            // Clear container and append
+            containerElement.innerHTML = '';
+            containerElement.appendChild(wrap);
+
+            const ctx = cv.getContext('2d');
             const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             const P = 3, Q = 2, R = 1.0, r = 0.42, N = 900;
@@ -1082,7 +1079,7 @@
             function resize() {
                 dpr = Math.min(devicePixelRatio || 1, 2);
                 size = cv.clientWidth;
-                if (size === 0) size = Math.min(window.innerWidth, 360);
+                if (size === 0) size = 100;
                 cv.width = cv.height = Math.round(size * dpr);
             }
 
@@ -1107,8 +1104,8 @@
                 ctx.clearRect(0, 0, w, w);
                 ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
-                const css   = getComputedStyle(document.documentElement);
-                const INK   = css.getPropertyValue('--accent-primary').trim() || '#4a1a26';
+                const css = getComputedStyle(document.documentElement);
+                const INK = css.getPropertyValue('--accent-primary').trim() || '#4a1a26';
                 const GHOST = css.getPropertyValue('--border-color').trim() || 'rgba(255, 255, 255, 0.10)';
 
                 ctx.strokeStyle = GHOST; ctx.lineWidth = 1.5 * dpr;
@@ -1137,41 +1134,29 @@
                     ctx.beginPath(); ctx.arc(x, y, (2.5 + 3 * depth) * dpr, 0, Math.PI * 2); ctx.fill();
                 }
 
-                pctEl.textContent = Math.round(shown * 100) + '%';
-
                 if (finished && shown > 0.995) { finish(); return; }
                 raf = requestAnimationFrame(draw);
             }
 
             function finish() {
                 cancelAnimationFrame(raf); raf = null;
-                pctEl.textContent = '100%';
                 wrap.classList.add('is-out');
-                wrap.addEventListener('transitionend', () => { wrap.hidden = true; }, { once: true });
+                setTimeout(() => {
+                    if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+                }, 400); // Wait for transition
             }
 
-            function start() {
-                target = 0; shown = 0; finished = false;
-                wrap.hidden = false; wrap.classList.remove('is-out');
-                resize();
-                if (!raf) raf = requestAnimationFrame(draw);
-            }
+            resize();
+            raf = requestAnimationFrame(draw);
+            autoInterval = setInterval(() => { if (target < 0.9) target += (0.9 - target) * 0.12; }, 200);
 
-            window.TorusLoader = {
-                set(v) { target = Math.max(target, Math.min(1, v)); },
-                done() { 
+            return {
+                done: () => {
                     clearInterval(autoInterval);
-                    target = 1; finished = true; 
-                },
-                restart() {
-                    clearInterval(autoInterval);
-                    start();
-                    autoInterval = setInterval(() => { if (target < 0.9) target += (0.9 - target) * 0.12; }, 200);
+                    target = 1; finished = true;
                 }
             };
-
-            addEventListener('resize', resize);
-        })();
+        };
 
         function syncTheme() {
             try {
@@ -1486,13 +1471,12 @@
             // Set reader title
             readerTitle.textContent = `In-App Reader: ${book.title}`;
 
-            // Show loading overlay
-            if (window.TorusLoader) window.TorusLoader.restart();
+            // Show loading in reader modal
+            let loader = window.startTorusLoader(readerBody);
             
             // Show reader modal
             readerModal.style.display = 'block';
             document.body.style.overflow = 'hidden';
-            readerBody.innerHTML = ''; // Clear previous content
 
             try {
                 // Try multiple approaches to get the content
@@ -1581,7 +1565,7 @@
                     </div>
                 `;
             } finally {
-                if (window.TorusLoader) setTimeout(() => window.TorusLoader.done(), 300);
+                if (loader) setTimeout(() => loader.done(), 300);
             }
         }
 
@@ -1751,9 +1735,8 @@
 
         // Load books from API
         async function loadBooks(page) {
-            // Show loading overlay
-            if (window.TorusLoader) window.TorusLoader.restart();
-            booksGrid.innerHTML = '';
+            // Show loading in grid
+            let loader = window.startTorusLoader(booksGrid);
 
             // Build query parameters
             let params = new URLSearchParams();
@@ -1795,7 +1778,7 @@
                     </div>
                 `;
             } finally {
-                if (window.TorusLoader) setTimeout(() => window.TorusLoader.done(), 300);
+                if (loader) setTimeout(() => loader.done(), 300);
             }
         }
 
