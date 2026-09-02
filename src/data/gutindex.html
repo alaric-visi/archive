@@ -489,32 +489,22 @@
             cursor: not-allowed;
         }
 
-        /* Loading */
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 40px;
-            color: var(--text-muted);
+        /* Torus Knot Loader */
+        #ld {
+            position: fixed; inset: 0; z-index: 9999;
+            background: var(--bg-primary);
+            display: grid; place-items: center;
+            transition: opacity .6s ease, visibility .6s;
         }
-
-        .spinner {
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-top: 2px solid var(--accent-primary);
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 12px;
-        }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
+        #ld[hidden] { display: none; }
+        #ld.is-out { opacity: 0; visibility: hidden; }
+        #ld canvas { width: min(64vmin, 360px); height: min(64vmin, 360px); display: block; }
+        #ld .pct {
+            position: absolute; left: 50%; bottom: 12%;
+            transform: translateX(-50%);
+            font: 500 13px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-muted); letter-spacing: .02em;
         }
 
         /* Modal */
@@ -847,6 +837,12 @@
 </head>
 
 <body>
+    <!-- Torus Knot Loader -->
+    <div id="ld" role="status" aria-live="polite" aria-label="Loading" hidden>
+        <canvas id="ld-canvas"></canvas>
+        <div class="pct" id="ld-pct">0%</div>
+    </div>
+
     <!-- Main Layout -->
     <div class="main-layout">
         <!-- Left Panel - Filters -->
@@ -1012,13 +1008,7 @@
                 </div>
             </div>
 
-            <!-- Loading -->
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                <p>QUERYING GUTENDEX API...</p>
-            </div>
-
-            <!-- Books Grid -->
+            <!-- Content Grid -->
             <div class="books-grid" id="books-grid">
                 <!-- Book cards will be dynamically inserted here -->
             </div>
@@ -1069,6 +1059,120 @@
     </div>
 
     <script>
+        // Torus Loader API
+        (function () {
+            const wrap  = document.getElementById('ld');
+            const cv    = document.getElementById('ld-canvas');
+            const pctEl = document.getElementById('ld-pct');
+            const ctx   = cv.getContext('2d');
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            const P = 3, Q = 2, R = 1.0, r = 0.42, N = 900;
+            const pts = [];
+            for (let i = 0; i <= N; i++) {
+                const t = (i / N) * Math.PI * 2;
+                const cq = Math.cos(Q * t), sq = Math.sin(Q * t);
+                const rad = R + r * cq;
+                pts.push([rad * Math.cos(P * t), rad * Math.sin(P * t), r * sq]);
+            }
+
+            let target = 0, shown = 0, rotY = 0.6, rotX = -0.5, raf = null, size = 0, dpr = 1, finished = false;
+            let autoInterval;
+
+            function resize() {
+                dpr = Math.min(devicePixelRatio || 1, 2);
+                size = cv.clientWidth;
+                if (size === 0) size = Math.min(window.innerWidth, 360);
+                cv.width = cv.height = Math.round(size * dpr);
+            }
+
+            function project(p) {
+                let [x, y, z] = p;
+                let cx = Math.cos(rotY), sx = Math.sin(rotY);
+                [x, z] = [x * cx + z * sx, -x * sx + z * cx];
+                cx = Math.cos(rotX); sx = Math.sin(rotX);
+                [y, z] = [y * cx - z * sx, y * sx + z * cx];
+                const d = 4, s = d / (d - z);
+                const half = size * dpr / 2, scale = half * 0.62;
+                return [half + x * s * scale, half - y * s * scale, z];
+            }
+
+            function draw(ts) {
+                const dt = 1 / 60;
+                if (!reduced) { rotY += 0.35 * dt; rotX = -0.5 + Math.sin(ts * 0.0004) * 0.25; }
+                shown += (target - shown) * (reduced ? 1 : 0.06);
+
+                const proj = pts.map(project);
+                const w = cv.width;
+                ctx.clearRect(0, 0, w, w);
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+                const css   = getComputedStyle(document.documentElement);
+                const INK   = css.getPropertyValue('--accent-primary').trim() || '#4a1a26';
+                const GHOST = css.getPropertyValue('--border-color').trim() || 'rgba(255, 255, 255, 0.10)';
+
+                ctx.strokeStyle = GHOST; ctx.lineWidth = 1.5 * dpr;
+                ctx.beginPath();
+                proj.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+                ctx.stroke();
+
+                const count = Math.floor(shown * N);
+                const segs = [];
+                for (let i = 0; i < count; i++) segs.push(i);
+                segs.sort((a, b) => proj[a][2] - proj[b][2]);
+                for (const i of segs) {
+                    const a = proj[i], b = proj[i + 1];
+                    const depth = (a[2] + r + R) / (2 * (r + R));
+                    ctx.strokeStyle = INK;
+                    ctx.globalAlpha = 0.35 + 0.65 * depth;
+                    ctx.lineWidth = (1.2 + 3.2 * depth) * dpr;
+                    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+
+                if (count > 0 && count < N) {
+                    const [x, y, z] = proj[count];
+                    const depth = (z + r + R) / (2 * (r + R));
+                    ctx.fillStyle = INK;
+                    ctx.beginPath(); ctx.arc(x, y, (2.5 + 3 * depth) * dpr, 0, Math.PI * 2); ctx.fill();
+                }
+
+                pctEl.textContent = Math.round(shown * 100) + '%';
+
+                if (finished && shown > 0.995) { finish(); return; }
+                raf = requestAnimationFrame(draw);
+            }
+
+            function finish() {
+                cancelAnimationFrame(raf); raf = null;
+                pctEl.textContent = '100%';
+                wrap.classList.add('is-out');
+                wrap.addEventListener('transitionend', () => { wrap.hidden = true; }, { once: true });
+            }
+
+            function start() {
+                target = 0; shown = 0; finished = false;
+                wrap.hidden = false; wrap.classList.remove('is-out');
+                resize();
+                if (!raf) raf = requestAnimationFrame(draw);
+            }
+
+            window.TorusLoader = {
+                set(v) { target = Math.max(target, Math.min(1, v)); },
+                done() { 
+                    clearInterval(autoInterval);
+                    target = 1; finished = true; 
+                },
+                restart() {
+                    clearInterval(autoInterval);
+                    start();
+                    autoInterval = setInterval(() => { if (target < 0.9) target += (0.9 - target) * 0.12; }, 200);
+                }
+            };
+
+            addEventListener('resize', resize);
+        })();
+
         function syncTheme() {
             try {
                 if (window.parent && window.parent.document && window.parent.document.documentElement) {
@@ -1170,6 +1274,7 @@
 
             closeReaderBtn.addEventListener('click', () => {
                 readerModal.style.display = 'none';
+                document.body.style.overflow = '';
                 readerBody.innerHTML = '';
             });
 
@@ -1179,6 +1284,7 @@
                 }
                 if (e.target === readerModal) {
                     readerModal.style.display = 'none';
+                    document.body.style.overflow = '';
                     readerBody.innerHTML = '';
                 }
             });
@@ -1380,17 +1486,13 @@
             // Set reader title
             readerTitle.textContent = `In-App Reader: ${book.title}`;
 
-            // Show loading in reader
-            readerBody.innerHTML = `
-                <div style="text-align: center; padding: 40px; color: var(--text-muted);">
-                    <div class="spinner"></div>
-                    <p>LOADING BOOK CONTENT...</p>
-                    <p style="font-size: 11px; margin-top: 10px;">Fetching book content... this could take a while.</p>
-                </div>
-            `;
-
+            // Show loading overlay
+            if (window.TorusLoader) window.TorusLoader.restart();
+            
             // Show reader modal
             readerModal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            readerBody.innerHTML = ''; // Clear previous content
 
             try {
                 // Try multiple approaches to get the content
@@ -1478,6 +1580,8 @@
                         </div>
                     </div>
                 `;
+            } finally {
+                if (window.TorusLoader) setTimeout(() => window.TorusLoader.done(), 300);
             }
         }
 
@@ -1647,8 +1751,8 @@
 
         // Load books from API
         async function loadBooks(page) {
-            // Show loading spinner
-            loadingEl.style.display = 'block';
+            // Show loading overlay
+            if (window.TorusLoader) window.TorusLoader.restart();
             booksGrid.innerHTML = '';
 
             // Build query parameters
@@ -1678,12 +1782,8 @@
                 updateStats();
                 renderBooks();
 
-                // Hide loading spinner
-                loadingEl.style.display = 'none';
-
             } catch (error) {
                 console.error('Error fetching books:', error);
-                loadingEl.style.display = 'none';
                 booksGrid.innerHTML = `
                     <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--accent-danger);">
                         <i class="fas fa-exclamation-triangle" style="font-size: 32px; margin-bottom: 12px;"></i>
@@ -1694,6 +1794,8 @@
                         </button>
                     </div>
                 `;
+            } finally {
+                if (window.TorusLoader) setTimeout(() => window.TorusLoader.done(), 300);
             }
         }
 
