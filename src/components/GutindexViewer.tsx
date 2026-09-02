@@ -52,7 +52,7 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
       />
 
       <div className={`fixed top-0 pt-[135px] bottom-0 right-0 ${
-        isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
+        isMenuHidden ? 'opacity-0 pointer-events-none left-0 w-full' : 'opacity-100 left-0 md:left-[30%] w-full md:w-[70%]'
       } z-[100] pointer-events-none flex flex-col justify-between px-8 md:px-12 pb-8 text-primary dark:text-on-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}>
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
