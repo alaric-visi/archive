@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import rawChromatophores01Html from '../data/chromatophores-01.html?raw';
+import rawChromatophores02Html from '../data/chromatophores-02.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useEffect } from 'react';
@@ -30,6 +31,7 @@ export const ChromatophoresViewer: React.FC<ChromatophoresViewerProps> = ({ item
 
   const chromatophoresMap: Record<string, string> = {
     '01': rawChromatophores01Html,
+    '02': rawChromatophores02Html,
   };
   const activeCode = code || chromatophoresMap[item] || rawChromatophores01Html;
 

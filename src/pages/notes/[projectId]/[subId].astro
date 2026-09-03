@@ -250,13 +250,14 @@ export function getStaticPaths() {
     props: { type: 'gutindex', item: 'explorer' }
   }];
 
-  const chromatophoresPaths = [{
+  const chromatophoresItems = ['01', '02'];
+  const chromatophoresPaths = chromatophoresItems.map((item) => ({
     params: {
       projectId: 'chromatophores',
-      subId: '01',
+      subId: item,
     },
-    props: { type: 'chromatophores', item: '01' }
-  }];
+    props: { type: 'chromatophores', item }
+  }));
 
   const retroscopicItems = ['galaxy', 'ocean', 'slime', '24-cell', 'unicorn', 'polyp', 'oneiric-1', 'oneiric-2', 'node', 'torus-knot', 'glsl-grid', 'liquid-crystal', 'silky', 'butterfly', 'ocean-2', 'icosahedron', 'luma', 'swarm', 'broken-solid', 'hypersphere', 'constraints', 'psycho-killer'];
   const retroscopicPaths = retroscopicItems.map((item) => ({
