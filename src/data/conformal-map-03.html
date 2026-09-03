@@ -83,7 +83,7 @@
       vec2 uv = vUv;
 
       float skew = 0.35;
-      uv.x += uv.y * skew;
+      uv.x += (uv.y - 0.5) * skew;
 
       float t = uTime * 0.35;
 
@@ -147,7 +147,7 @@
       vec2 uv = vUv;
 
       float skew = 0.35;
-      uv.x += uv.y * skew;
+      uv.x += (uv.y - 0.5) * skew;
 
       vec2 p = (uv * 2.0 - 1.0) * vec2(uAspect, 1.0);
       float r = length(p);
