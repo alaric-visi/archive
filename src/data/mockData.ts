@@ -214,7 +214,8 @@ export const submenuData = [
     title: 'Conformal Map',
     slug: 'conformal-map',
     items: [
-      { name: '01', slug: '01' }
+      { name: '01', slug: '01' },
+      { name: '02', slug: '02' }
     ]
   }
 ];
