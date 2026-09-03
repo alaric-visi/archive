@@ -45,10 +45,6 @@
     uniform float uIsDark;
     #define PI 3.14159265359
 
-    vec3 colorA = mix(vec3(0.9, 0.92, 0.95), vec3(0.25, 0.10, 0.30), uIsDark);   // purple / light
-    vec3 colorB = mix(vec3(0.8, 0.85, 0.9), vec3(1.0, 0.90, 0.40), uIsDark);    // gold / light
-    vec3 outlineCol = mix(vec3(0.1, 0.1, 0.1), vec3(0.0, 0.0, 0.0), uIsDark);  // black
-
     float turtleSDF(vec2 p, float s, float rot) {
       float c = cos(-rot), si = sin(-rot);
       p = vec2(c*p.x - si*p.y, si*p.x + c*p.y);
@@ -74,6 +70,10 @@
     }
 
     void main() {
+      vec3 colorA = mix(vec3(0.9, 0.92, 0.95), vec3(0.25, 0.10, 0.30), uIsDark);
+      vec3 colorB = mix(vec3(0.8, 0.85, 0.9), vec3(1.0, 0.90, 0.40), uIsDark);
+      vec3 outlineCol = mix(vec3(0.1, 0.1, 0.1), vec3(0.0, 0.0, 0.0), uIsDark);
+      
       vec2 uv = vUv;
       float t = uTime * 0.15;
 
