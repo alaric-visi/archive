@@ -204,7 +204,8 @@ export const submenuData = [
     slug: 'chromatophores',
     items: [
       { name: '01', slug: '01' },
-      { name: '02', slug: '02' }
+      { name: '02', slug: '02' },
+      { name: '03', slug: '03' }
     ]
   }
 ];
