@@ -12,7 +12,7 @@ export const BlogSidebar: React.FC<BlogSidebarProps> = ({ currentSlug, forceDark
   const [currentPage, setCurrentPage] = useState(1);
   const [isMenuHidden, setIsMenuHidden] = useState(forceVisible ? false : defaultHidden === true);
 
-  const itemsPerPage = 20;
+  const itemsPerPage = 10;
   const totalPages = Math.ceil(navigationData.blogPosts.length / itemsPerPage);
   
   const displayedProjects = navigationData.blogPosts.slice(

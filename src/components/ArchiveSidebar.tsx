@@ -25,7 +25,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
     setExpandedProject(prev => prev === slug ? null : slug);
   };
 
-  const itemsPerPage = 20;
+  const itemsPerPage = 10;
   const totalPages = Math.ceil(navigationData.archiveProjects.length / itemsPerPage);
   
   const displayedProjects = navigationData.archiveProjects.slice(
