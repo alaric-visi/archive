@@ -9,7 +9,22 @@ export interface ArchiveSidebarProps {
 }
 
 export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark, defaultHidden, forceVisible }) => {
-  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+  
+  const initialPage = React.useMemo(() => {
+    if (currentSlug) {
+      const projIndex = navigationData.archiveProjects.findIndex(p => {
+        const slug = 'slug' in p ? p.slug : `${p.number}-${p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+        return slug === currentSlug;
+      });
+      if (projIndex >= 0) {
+        return Math.floor(projIndex / itemsPerPage) + 1;
+      }
+    }
+    return 1;
+  }, [currentSlug]);
+
+  const [currentPage, setCurrentPage] = useState(initialPage);
   const [isMenuHidden, setIsMenuHidden] = useState(forceVisible ? false : defaultHidden === true);
   const [expandedProject, setExpandedProject] = useState<string | null>(currentSlug || null);
 
@@ -25,7 +40,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
     setExpandedProject(prev => prev === slug ? null : slug);
   };
 
-  const itemsPerPage = 10;
+
   const totalPages = Math.ceil(navigationData.archiveProjects.length / itemsPerPage);
   
   const displayedProjects = navigationData.archiveProjects.slice(
@@ -155,7 +170,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                 <div 
                   className={`overflow-hidden transition-all duration-300 ${isExpanded && !isMenuHidden ? 'max-h-[800px] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'max-h-0 opacity-0'}`}
                 >
-                  <div className={`py-3 px-8 bg-black/[0.02] dark:bg-white/[0.02] ${slug === 'retroscopic' ? 'columns-3 gap-4' : ['critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'games', 'voronoi', 'terrain', 'chromatophores'].includes(slug) ? 'columns-2 gap-4' : 'flex flex-col'}`}>
+                  <div className={`py-3 px-8 bg-black/[0.02] dark:bg-white/[0.02] ${slug === 'retroscopic' ? 'columns-3 gap-4' : ['critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'games', 'voronoi', 'terrain', 'chromatophores'].includes(slug) ? 'grid grid-cols-2 gap-4' : 'flex flex-col'}`}>
                     {subcategory.items.map(item => (
                       <a 
                         key={item.slug}
