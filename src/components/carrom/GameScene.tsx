@@ -188,9 +188,8 @@ const CameraController = ({ currentPlayer }: { currentPlayer: 1 | 2 }) => {
         // Smoothly interpolate to target angle
         currentAngle.current = MathUtils.lerp(currentAngle.current, targetAngle.current, 0.05);
 
-        // Calculate camera position on a circular path
-        const radius = 7.5; // Distance from center
-        const height = 6;
+        const radius = 5.5; // Distance from center
+        const height = 4.4;
         const x = Math.sin(currentAngle.current) * radius * 0.6;
         const z = Math.cos(currentAngle.current) * radius * 0.6;
 
@@ -682,7 +681,7 @@ const GameContent = ({ gameState, setGameState, onPowerChange, sounds, boardThem
 
     return (
         <>
-            <PerspectiveCamera makeDefault position={[0, 6, 4.5]} fov={45} />
+            <PerspectiveCamera makeDefault position={[0, 4.4, 3.3]} fov={45} />
             <CameraController currentPlayer={gameState.currentPlayer} />
             <OrbitControls
                 ref={orbitControlsRef}
