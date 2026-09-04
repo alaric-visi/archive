@@ -153,7 +153,8 @@ export const submenuData = [
       { name: 'Space Invaders', slug: 'space-invaders' },
       { name: 'Apache', slug: 'apache' },
       { name: 'Asteroids', slug: 'asteroids' },
-      { name: 'Molly Roger', slug: 'molly-roger' }
+      { name: 'Molly Roger', slug: 'molly-roger' },
+      { name: 'Carrom', slug: 'carrom' }
     ]
   },
   {
