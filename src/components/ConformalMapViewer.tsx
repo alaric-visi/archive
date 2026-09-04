@@ -52,7 +52,7 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
         ref={iframeRef}
         srcDoc={activeCode}
         className="fixed inset-0 w-full h-full border-none z-0 pointer-events-auto bg-transparent"
-        title={`Conformal Map ${item.toUpperCase()} WebGL`}
+        title={`Conformal Maps ${item.toUpperCase()} WebGL`}
       />
 
       {/* OBYS Navigation Bar Overlay inside Right Section */}
@@ -60,9 +60,9 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
-              href="/notes/conformal-map"
+              href="/notes/conformal-maps"
               className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-transparent text-primary dark:text-on-primary border-primary dark:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary"
-              title="Back to Conformal Map"
+              title="Back to Conformal Maps"
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />

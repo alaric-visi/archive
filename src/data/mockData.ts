@@ -27,7 +27,7 @@ export const navigationData = {
     { number: '09', title: 'Critter Models 01', slug: 'critter-models-01' },
     { number: '10', title: 'Gutindex', slug: 'gutindex' },
     { number: '11', title: 'Chromatophores', slug: 'chromatophores' },
-    { number: '12', title: 'Conformal Map', slug: 'conformal-map' }
+    { number: '12', title: 'Conformal Maps', slug: 'conformal-maps' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -36,7 +36,7 @@ export const navigationData = {
     { "number": "04", "title": "Simulating Higher Dimensions: The Calabi-Yau Manifold", "slug": "calabi-yau" },
     { "number": "05", "title": "Creating Carrom in the Browser", "slug": "carrom" },
     { "number": "06", "title": "Architectural Breakdown", "slug": "circular-terrain" },
-    { "number": "07", "title": "Conformal Map 4: The Droste Effect in WebGL", "slug": "conformal-map" },
+    { "number": "07", "title": "Conformal Maps 4: The Droste Effect in WebGL", "slug": "conformal-maps" },
     { "number": "08", "title": "Live Demonstration", "slug": "css-doodle" },
     { "number": "09", "title": "Designing an Animated Fly in Pure CSS", "slug": "css-fly" },
     { "number": "10", "title": "Domination: Text Animation", "slug": "domination" },
@@ -211,8 +211,8 @@ export const submenuData = [
     ]
   },
   {
-    title: 'Conformal Map',
-    slug: 'conformal-map',
+    title: 'Conformal Maps',
+    slug: 'conformal-maps',
     items: [
       { name: '01', slug: '01' },
       { name: '02', slug: '02' },
