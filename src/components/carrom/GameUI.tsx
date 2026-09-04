@@ -1,5 +1,5 @@
 import { GameState } from './types';
-import { Button } from '@/components/ui/button';
+
 
 interface GameUIProps {
     gameState: GameState;
@@ -107,9 +107,9 @@ export const GameUI = ({ gameState, onPlacementDone, onNewGame, power = 0, isAim
                     {gamePhase === 'placement' && (
                         <div className="flex flex-col items-center gap-2">
                             <p className="text-muted-foreground">Player {currentPlayer}'s turn - Drag striker left/right to position</p>
-                            <Button onClick={onPlacementDone} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                            <button onClick={onPlacementDone} className="px-4 py-2 rounded-md font-medium transition-colors bg-primary hover:bg-primary/90 text-primary-foreground">
                                 Ready to Shoot
-                            </Button>
+                            </button>
                         </div>
                     )}
                     {gamePhase === 'aiming' && (
@@ -129,9 +129,9 @@ export const GameUI = ({ gameState, onPlacementDone, onNewGame, power = 0, isAim
                     <div className="bg-card rounded-2xl p-8 shadow-2xl border border-border text-center">
                         <h2 className="text-4xl font-bold text-primary mb-4">🎉 Player {winner} Wins! 🎉</h2>
                         <p className="text-muted-foreground mb-6">Final Score: {player1Score} - {player2Score}</p>
-                        <Button onClick={onNewGame} size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
+                        <button onClick={onNewGame} className="px-8 py-3 rounded-md font-medium transition-colors bg-accent hover:bg-accent/90 text-accent-foreground text-lg">
                             Play Again
-                        </Button>
+                        </button>
                     </div>
                 </div>
             )}

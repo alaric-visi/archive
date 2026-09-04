@@ -5,7 +5,7 @@ import { Vector3, Mesh, MathUtils } from 'three';
 import { CarromBoard } from './CarromBoard';
 import { GameState, CoinState, CoinType, COIN_RADIUS, STRIKER_RADIUS, BOARD_SIZE, POCKET_RADIUS, FRICTION } from './types';
 import { BoardThemeName } from './boardThemes';
-import { useGameSounds } from '@/hooks/carrom/useGameSounds';
+import { useGameSounds } from '../../hooks/carrom/useGameSounds';
 
 const getCoinColor = (coinType: CoinType, theme: BoardThemeName): string => {
     if (coinType === 'white') return '#f5f0e6';
