@@ -218,7 +218,8 @@ export const submenuData = [
       { name: '02', slug: '02' },
       { name: '03', slug: '03' },
       { name: '04', slug: '04' },
-      { name: '05', slug: '05' }
+      { name: '05', slug: '05' },
+      { name: '06', slug: '06' }
     ]
   }
 ];
