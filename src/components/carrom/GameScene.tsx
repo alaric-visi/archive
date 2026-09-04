@@ -195,7 +195,7 @@ const CameraController = ({ currentPlayer }: { currentPlayer: 1 | 2 }) => {
         const z = Math.cos(currentAngle.current) * radius * 0.6;
 
         camera.position.set(x, height, z);
-        camera.lookAt(0, 0, 0);
+        camera.lookAt(0, -0.8, 0);
     });
 
     return null;
@@ -686,6 +686,7 @@ const GameContent = ({ gameState, setGameState, onPowerChange, sounds, boardThem
             <CameraController currentPlayer={gameState.currentPlayer} />
             <OrbitControls
                 ref={orbitControlsRef}
+                target={[0, -0.8, 0]}
                 enablePan={false}
                 minDistance={5}
                 maxDistance={15}
