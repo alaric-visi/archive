@@ -28,6 +28,27 @@ export const EchoLogixViewer: React.FC<EchoLogixViewerProps> = ({ item, code }) 
     return () => window.removeEventListener('archive-menu-toggle', handleToggleEvent);
   }, []);
 
+  // Sync theme changes to the iframe
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const checkDark = () => document.documentElement.classList.contains('dark');
+      
+      const syncTheme = () => {
+        if (iframeRef.current && iframeRef.current.contentWindow) {
+          iframeRef.current.contentWindow.postMessage({ type: 'THEME_CHANGE', isDark: checkDark() }, '*');
+        }
+      };
+
+      // Initial sync after a short delay to ensure iframe is loaded
+      setTimeout(syncTheme, 100);
+
+      const observer = new MutationObserver(() => syncTheme());
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      
+      return () => observer.disconnect();
+    }
+  }, []);
+
   const echologixMap: Record<string, string> = {
     'video-deck': rawEchoLogixVideoDeckHtml,
   };
