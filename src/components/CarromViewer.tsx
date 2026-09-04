@@ -175,7 +175,7 @@ export const CarromViewer: React.FC = () => {
 
       {/* The Game Canvas */}
       <div className="flex-1 relative w-full h-full min-h-0 bg-transparent overflow-hidden">
-          <div className="absolute inset-0 -translate-y-[10%]">
+          <div className="absolute inset-0">
               <GameScene
                   gameState={gameState}
                   setGameState={setGameState}
