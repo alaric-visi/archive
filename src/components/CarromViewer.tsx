@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Palette, RefreshCcw } from 'lucide-react';
 import { GameScene } from './carrom/GameScene';
 import { initialCoins } from './carrom/gameUtils';
-import { GameUI } from './carrom/GameUI';
 import { GameState } from './carrom/types';
 import { BoardThemeName, boardThemes } from './carrom/boardThemes';
 
@@ -98,63 +97,21 @@ export const CarromViewer: React.FC = () => {
       });
   }, []);
 
+  const buttonClass = "px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary";
+
   return (
-    <>
-      <div 
-        ref={containerRef}
-        className={`fixed top-0 bottom-0 right-0 ${
-          isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-        } z-0 bg-[#000000] pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col`}
-      >
-        <div 
-          className="absolute top-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 bg-black/50 backdrop-blur-md border border-white/20 rounded-xl p-2 px-4 pointer-events-auto transition-all duration-300"
-          style={{ marginTop: isFullscreen ? 0 : 140 }}
-        >
-          <span className="text-[10px] font-label-mono text-white/50 uppercase tracking-wider">Controls</span>
-          <div className="h-4 w-px bg-white/20" />
-          <button
-              onClick={handleNewGame}
-              className="flex items-center gap-2 text-[10px] font-label-mono text-white hover:text-white/80 transition-colors uppercase px-2 py-1 cursor-pointer"
-          >
-              <RefreshCcw className="w-3 h-3" />
-              New Game
-          </button>
-          
-          <div className="h-4 w-px bg-white/20 hidden sm:block" />
-          <span className="text-[10px] font-label-mono text-white/50 uppercase tracking-wider hidden sm:block">Theme</span>
-          <button
-              onClick={cycleTheme}
-              className="hidden sm:flex items-center gap-2 text-[10px] font-label-mono text-white hover:text-white/80 transition-colors uppercase px-2 py-1 cursor-pointer"
-          >
-              <Palette className="w-3 h-3" />
-              <span>{boardThemes[boardTheme].name}</span>
-          </button>
-        </div>
-
-        <div className="relative w-full h-full">
-            <GameScene
-                gameState={gameState}
-                setGameState={setGameState}
-                onPowerChange={handlePowerChange}
-                boardTheme={boardTheme}
-            />
-
-            <GameUI
-                gameState={gameState}
-                onPlacementDone={handlePlacementDone}
-                onNewGame={handleNewGame}
-                power={power}
-                isAiming={isAiming}
-                isFullscreen={isFullscreen}
-            />
-        </div>
-      </div>
-
-      <div className={`fixed top-0 pt-[135px] bottom-0 right-0 ${
+    <div 
+      ref={containerRef}
+      className={`fixed top-0 bottom-0 right-0 ${
         isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-      } z-[100] pointer-events-none flex flex-col justify-between px-8 md:px-12 pb-8 text-on-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}>
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-3 pointer-events-auto">
+      } z-0 bg-[#000000] pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col`}
+    >
+      {/* Top Header */}
+      <div 
+        className="flex-none flex items-center justify-between px-8 md:px-12 py-4 border-b border-primary/20 text-primary dark:text-on-primary transition-all duration-300"
+        style={{ paddingTop: isFullscreen ? 16 : 140 }}
+      >
+        <div className="flex items-center gap-3">
             <a
               href="/notes/games"
               onClick={() => {
@@ -173,11 +130,17 @@ export const CarromViewer: React.FC = () => {
             <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-transparent text-primary border-primary dark:text-on-primary dark:border-on-primary">
               CARROM
             </h2>
-          </div>
-
-          <div className="flex gap-4 pointer-events-auto">
-            <button 
-              onClick={() => {
+        </div>
+        
+        <div className="flex gap-4">
+           <button onClick={handleNewGame} className={buttonClass}>
+             New Game
+           </button>
+           <button onClick={cycleTheme} className={buttonClass}>
+             Theme: {boardThemes[boardTheme].name}
+           </button>
+           <button 
+             onClick={() => {
                 if (containerRef.current) {
                   if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
                     containerRef.current.requestFullscreen?.() || (containerRef.current as any).webkitRequestFullscreen?.();
@@ -185,14 +148,111 @@ export const CarromViewer: React.FC = () => {
                     document.exitFullscreen?.() || (document as any).webkitExitFullscreen?.();
                   }
                 }
-              }}
-              className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary"
-            >
-              Fullscreen
-            </button>
-          </div>
+             }} 
+             className={buttonClass}
+           >
+             Fullscreen
+           </button>
         </div>
       </div>
-    </>
+
+      {/* Middle: GameUI Top (Scores) */}
+      <div className="flex-none px-8 py-3 flex justify-center items-center border-b border-primary/20 bg-black/50 backdrop-blur-sm">
+        <div className="flex items-center gap-12 font-label-mono uppercase tracking-wider text-[10px] text-primary dark:text-on-primary">
+            {/* Player 1 */}
+            <div className={`flex items-center gap-4 transition-all ${gameState.currentPlayer === 1 ? 'opacity-100 font-bold scale-110' : 'opacity-50'}`}>
+                <div className={`w-3 h-3 rounded-full ${gameState.player1Color === 'white' ? 'bg-[#f5f0e6]' : gameState.player1Color === 'black' ? 'bg-[#1a1a1a] border border-white/20' : 'bg-gray-500'}`} />
+                <span>Player 1: {gameState.player1Score}</span>
+            </div>
+            
+            <div className="w-px h-6 bg-primary/20" />
+
+            {/* Player 2 */}
+            <div className={`flex items-center gap-4 transition-all ${gameState.currentPlayer === 2 ? 'opacity-100 font-bold scale-110' : 'opacity-50'}`}>
+                <span>Player 2: {gameState.player2Score}</span>
+                <div className={`w-3 h-3 rounded-full ${gameState.player1Color === 'white' ? 'bg-[#1a1a1a] border border-white/20' : gameState.player1Color === 'black' ? 'bg-[#f5f0e6]' : 'bg-gray-500'}`} />
+            </div>
+        </div>
+      </div>
+
+      {/* The Game Canvas */}
+      <div className="flex-1 relative w-full h-full min-h-0 bg-[#0a0a0a]">
+          <GameScene
+              gameState={gameState}
+              setGameState={setGameState}
+              onPowerChange={handlePowerChange}
+              boardTheme={boardTheme}
+          />
+          
+          {/* Winner Screen */}
+          {gameState.winner && (
+            <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
+               <div className="text-center font-label-mono text-primary dark:text-on-primary border border-primary p-8 shadow-[8px_8px_0px_0px_rgba(255,255,255,0.1)] bg-black">
+                  <h2 className="text-2xl font-bold uppercase tracking-widest mb-4">Player {gameState.winner} Wins!</h2>
+                  <p className="mb-6 uppercase text-[10px]">Final Score: {gameState.player1Score} - {gameState.player2Score}</p>
+                  <button onClick={handleNewGame} className={buttonClass}>
+                      Play Again
+                  </button>
+               </div>
+            </div>
+          )}
+      </div>
+
+      {/* Bottom Bar: Instructions, Power, Messages */}
+      <div className="flex-none px-8 py-4 border-t border-primary/20 bg-black/90 text-primary dark:text-on-primary font-label-mono uppercase tracking-wider text-[10px] min-h-[64px] flex items-center justify-between">
+         
+         <div className="flex-1 flex items-center">
+            {/* Phase Instructions */}
+            {gameState.gamePhase === 'placement' && (
+                <div className="flex items-center gap-4">
+                    <p className="opacity-70">Player {gameState.currentPlayer}'s turn - Drag striker</p>
+                    <button onClick={handlePlacementDone} className={buttonClass}>
+                        Ready to Shoot
+                    </button>
+                </div>
+            )}
+            {gameState.gamePhase === 'aiming' && (
+                <p className="opacity-90 font-bold">{isAiming ? 'Release to shoot!' : 'Drag back from striker to aim'}</p>
+            )}
+            {(gameState.gamePhase === 'shooting' || gameState.gamePhase === 'waiting') && (
+                <p className="animate-pulse opacity-70">Waiting for pieces to stop...</p>
+            )}
+         </div>
+
+         {/* Center: Messages & Queen Cover */}
+         <div className="flex-1 flex justify-center text-center">
+            {gameState.lastMessage && gameState.gamePhase === 'placement' && (
+                <p className={`px-4 py-1 border ${gameState.lastMessage.includes('Foul') || gameState.lastMessage.includes('Failed') ? 'border-red-500 text-red-500 bg-red-500/10' : 'border-green-500 text-green-500 bg-green-500/10'}`}>
+                    {gameState.lastMessage}
+                </p>
+            )}
+            {gameState.pendingQueenCover && !gameState.queenCovered && gameState.gamePhase === 'placement' && (
+                <p className="px-4 py-1 border border-yellow-500 text-yellow-500 bg-yellow-500/10 animate-pulse ml-2">
+                    Queen needs covering!
+                </p>
+            )}
+         </div>
+
+         {/* Right: Power Meter */}
+         <div className="flex-1 flex justify-end items-center gap-4">
+             {isAiming && gameState.gamePhase === 'aiming' ? (
+                <>
+                    <span className="opacity-80">Power: {Math.round(power * 100)}%</span>
+                    <div className="w-32 h-2 border border-primary/50 relative overflow-hidden">
+                       <div 
+                         className="absolute top-0 bottom-0 left-0 transition-all duration-75" 
+                         style={{ 
+                            width: `${power * 100}%`,
+                            backgroundColor: power < 0.3 ? '#22c55e' : power < 0.6 ? '#eab308' : power < 0.85 ? '#f97316' : '#ef4444'
+                         }} 
+                       />
+                    </div>
+                </>
+             ) : (
+                <span className="opacity-30">Waiting...</span>
+             )}
+         </div>
+      </div>
+    </div>
   );
 };
