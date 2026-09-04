@@ -197,10 +197,10 @@ export const CarromViewer: React.FC = () => {
       </div>
 
       {/* Bottom Bar: Instructions, Power, Messages */}
-      <div className="flex-none px-8 py-4 border-t border-primary/20 bg-black/90 text-primary dark:text-on-primary font-label-mono uppercase tracking-wider text-[10px] min-h-[64px] flex items-center justify-between">
+      <div className="flex-none relative px-8 py-4 border-t border-primary/20 bg-black/90 text-primary dark:text-on-primary font-label-mono uppercase tracking-wider text-[10px] min-h-[64px] flex items-center justify-center">
          
-         <div className="flex-1 flex items-center">
-            {/* Phase Instructions */}
+         {/* Center: Messages & Instructions */}
+         <div className="flex flex-wrap justify-center items-center text-center gap-4">
             {gameState.gamePhase === 'placement' && (
                 <p className="opacity-90 font-bold">
                     {isAiming ? 'Release to shoot!' : `Player ${gameState.currentPlayer}'s turn - Drag sideways to place, back to aim`}
@@ -209,24 +209,21 @@ export const CarromViewer: React.FC = () => {
             {(gameState.gamePhase === 'shooting' || gameState.gamePhase === 'waiting') && (
                 <p className="animate-pulse opacity-70">Waiting for pieces to stop...</p>
             )}
-         </div>
-
-         {/* Center: Messages & Queen Cover */}
-         <div className="flex-1 flex justify-center text-center">
+            
             {gameState.lastMessage && gameState.gamePhase === 'placement' && (
                 <p className={`px-4 py-1 border ${gameState.lastMessage.includes('Foul') || gameState.lastMessage.includes('Failed') ? 'border-red-500 text-red-500 bg-red-500/10' : 'border-green-500 text-green-500 bg-green-500/10'}`}>
                     {gameState.lastMessage}
                 </p>
             )}
             {gameState.pendingQueenCover && !gameState.queenCovered && gameState.gamePhase === 'placement' && (
-                <p className="px-4 py-1 border border-yellow-500 text-yellow-500 bg-yellow-500/10 animate-pulse ml-2">
+                <p className="px-4 py-1 border border-yellow-500 text-yellow-500 bg-yellow-500/10 animate-pulse">
                     Queen needs covering!
                 </p>
             )}
          </div>
 
          {/* Right: Power Meter */}
-         <div className="flex-1 flex justify-end items-center gap-4">
+         <div className="absolute right-8 top-0 bottom-0 flex justify-end items-center gap-4">
              {isAiming && gameState.gamePhase === 'aiming' ? (
                 <>
                     <span className="opacity-80">Power: {Math.round(power * 100)}%</span>
