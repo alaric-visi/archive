@@ -265,16 +265,11 @@
             vec3 deepShadow   = vec3(0.02, 0.01, 0.08);
 
             if (uIsDark < 0.5) {
+                // Only invert the dark backgrounds and shadows to light!
                 deepCosmos   = vec3(1.0) - deepCosmos;
                 midnight     = vec3(1.0) - midnight;
-                tealOcean    = vec3(1.0) - tealOcean;
-                emerald      = vec3(1.0) - emerald;
-                coralFlame   = vec3(1.0) - coralFlame;
-                goldenAmber  = vec3(1.0) - goldenAmber;
-                softLavender = vec3(1.0) - softLavender;
-                hotMagenta   = vec3(1.0) - hotMagenta;
-                iceWhite     = vec3(1.0) - iceWhite;
                 deepShadow   = vec3(1.0) - deepShadow;
+                // Keep the vibrant colors exactly as they are
             }
 
             vec2 uv = vUv;
@@ -387,7 +382,6 @@
 
             if (r < 0.006) {
                 vec3 centerCol = vec3(1.0, 0.85, 0.5);
-                if (uIsDark < 0.5) centerCol = vec3(1.0) - centerCol;
                 fragColor = vec4(centerCol, 1.0);
                 return;
             }
@@ -433,7 +427,6 @@
             float depthTint = fract(recursionDepth * 0.15 + uTime * 0.08);
 
             vec3 warmShift = vec3(0.15, 0.05, -0.05) * depthTint;
-            if (uIsDark < 0.5) warmShift = -warmShift;
             sampled.rgb += warmShift;
 
             float depthFade = clamp(1.5 - r * 0.4, 0.6, 1.2);
