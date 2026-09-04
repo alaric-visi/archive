@@ -14,6 +14,7 @@ import { Critter01Viewer } from '../../../components/Critter01Viewer';
 import { GutindexViewer } from '../../../components/GutindexViewer';
 import { ChromatophoresViewer } from '../../../components/ChromatophoresViewer';
 import { ConformalMapViewer } from '../../../components/ConformalMapViewer';
+import { EchoLogixViewer } from '../../../components/EchoLogixViewer';
 
 import rawBinauralProtocolHtml from '../../../data/binaural-protocol.html?raw';
 import rawGutindexHtml from '../../../data/gutindex.html?raw';
@@ -96,6 +97,7 @@ import rawCritter01WireframeMosquitoHtml from '../../../data/critter01-wireframe
 import rawCritter01WireframeBeeHtml from '../../../data/critter01-wireframe-bee.html?raw';
 import rawCritter01WireframeButterflyHtml from '../../../data/critter01-wireframe-butterfly.html?raw';
 import rawCritter01WireframeLocustHtml from '../../../data/critter01-wireframe-locust.html?raw';
+import rawEchoLogixVideoDeckHtml from '../../../data/echologix-video-deck.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -208,6 +210,10 @@ const critter01CodeRegistry: Record<string, string> = {
   'wireframe-locust': rawCritter01WireframeLocustHtml,
 };
 
+const echologixCodeRegistry: Record<string, string> = {
+  'video-deck': rawEchoLogixVideoDeckHtml,
+};
+
 export function getStaticPaths() {
   const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper', 'tardigrade', 'diatoms', 'bumblebee', 'wasp', 'hammerhead', 'weevil'];
   const critterPaths = critters.map((critter) => ({
@@ -315,6 +321,15 @@ export function getStaticPaths() {
     props: { type: 'critter-01', item }
   }));
 
+  const echologixItems = ['video-deck'];
+  const echologixPaths = echologixItems.map((item) => ({
+    params: {
+      projectId: 'echo-logix',
+      subId: item,
+    },
+    props: { type: 'echologix', item }
+  }));
+
   return [
     ...critterPaths,
     ...vantaPaths,
@@ -327,14 +342,15 @@ export function getStaticPaths() {
     ...gutindexPaths,
     ...chromatophoresPaths,
     ...conformalMapPaths,
+    ...echologixPaths,
     { params: { projectId: 'binaural-protocol', subId: 'app' }, props: { type: 'binaural', item: 'app' } }
   ];
 }
 
 const { projectId, subId } = Astro.params;
-const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games' | 'voronoi' | 'terrain' | 'critter-01' | 'gutindex' | 'chromatophores' | 'conformal-maps'; item: string };
-const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'gutindex' ? 'GUTINDEX EXPLORER | OBYS Archive' : type === 'chromatophores' ? 'CHROMATOPHORES 01 | OBYS Archive' : type === 'conformal-maps' ? 'CONFORMAL MAPS | OBYS Archive' : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'games' ? `${item.toUpperCase()} | Games 2026` : type === 'voronoi' ? `${item.toUpperCase()} | Voronoi 2026` : type === 'terrain' ? `${item.toUpperCase().replace('-', ' ')} | Terrain 2026` : type === 'critter-01' ? `${item.toUpperCase().replace('-', ' ')} | Critter Models 01 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
-const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'gutindex' ? 'An interactive explorer for Project Gutenberg. Search, filter, and read over 70,000 free eBooks directly in the browser.' : type === 'chromatophores' ? 'Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.' : type === 'conformal-maps' ? 'Real-time interactive WebGL conformal mapping and geometry projection.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'games' ? `Interactive arcade exploration of ${item} engineered with retro aesthetics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` : type === 'terrain' ? `Real-time procedural WebGL Terrain generation and exploration of ${item.replace('-', ' ')}.` : type === 'critter-01' ? `Real-time wireframe WebGL procedural 3D model exploration of ${item.replace('-', ' ')}.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
+const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games' | 'voronoi' | 'terrain' | 'critter-01' | 'gutindex' | 'chromatophores' | 'conformal-maps' | 'echologix'; item: string };
+const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'gutindex' ? 'GUTINDEX EXPLORER | OBYS Archive' : type === 'chromatophores' ? 'CHROMATOPHORES 01 | OBYS Archive' : type === 'conformal-maps' ? 'CONFORMAL MAPS | OBYS Archive' : type === 'echologix' ? `ECHO LOGIX | OBYS Archive` : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'games' ? `${item.toUpperCase()} | Games 2026` : type === 'voronoi' ? `${item.toUpperCase()} | Voronoi 2026` : type === 'terrain' ? `${item.toUpperCase().replace('-', ' ')} | Terrain 2026` : type === 'critter-01' ? `${item.toUpperCase().replace('-', ' ')} | Critter Models 01 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
+const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'gutindex' ? 'An interactive explorer for Project Gutenberg. Search, filter, and read over 70,000 free eBooks directly in the browser.' : type === 'chromatophores' ? 'Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.' : type === 'conformal-maps' ? 'Real-time interactive WebGL conformal mapping and geometry projection.' : type === 'echologix' ? 'Echo Logix Video Deck.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'games' ? `Interactive arcade exploration of ${item} engineered with retro aesthetics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` : type === 'terrain' ? `Real-time procedural WebGL Terrain generation and exploration of ${item.replace('-', ' ')}.` : type === 'critter-01' ? `Real-time wireframe WebGL procedural 3D model exploration of ${item.replace('-', ' ')}.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
 
 let code = '';
 if (type === 'vanta') {
@@ -355,12 +371,14 @@ if (type === 'vanta') {
   code = critter01CodeRegistry[item];
 } else if (type === 'gutindex') {
   code = gutindexCodeRegistry[item];
+} else if (type === 'echologix') {
+  code = echologixCodeRegistry[item];
 } else if (type === 'critter') {
   code = critterCodeRegistry[item];
 }
 
 const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'retroscopic';
-const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games' || type === 'voronoi' || type === 'terrain' || type === 'gutindex' || type === 'conformal-maps';
+const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games' || type === 'voronoi' || type === 'terrain' || type === 'gutindex' || type === 'conformal-maps' || type === 'echologix';
 ---
 
 <Layout 
@@ -395,13 +413,15 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
         <ChromatophoresViewer client:only="react" item={item} />
       ) : type === 'conformal-maps' ? (
         <ConformalMapViewer client:only="react" item={item} />
+      ) : type === 'echologix' ? (
+        <EchoLogixViewer client:only="react" item={item} code={code} />
       ) : (
         <CritterViewer client:only="react" critter={item} />
       )}
 
       <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
       <div aria-hidden="true" style="display: none !important;">
-        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
+        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : type === 'echologix' ? 'ECHO LOGIX VIDEO DECK' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
         <pre><code class="language-html">{code}</code></pre>
       </div>
     </section>

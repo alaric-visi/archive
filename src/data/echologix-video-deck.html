@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EchoLogix — Video Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hull-lo:#7d8fa4;
+  --hull-hi:#eaf1f8;
+  --void:#04080f;
+  --glass:#0b1d33;
+  --signal:#3fb4ff;
+  --signal-hot:#8ff2ff;
+  --signal-deep:#0a5ea8;
+  --ink:#12222f;
+  --ink-soft:#5d7186;
+  --lcd:#a5f0ff;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 16px;
+  font:14px/1.5 Verdana,Tahoma,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 700px at 50% -10%, #2a4f75 0%, #101d2c 45%, #060b12 100%);
+}
+
+/* ---------- chassis ---------- */
+.deck{
+  width:100%;
+  max-width:1180px;
+  border-radius:20px;
+  padding:3px;
+  background:linear-gradient(180deg,#ffffff 0%,var(--hull-hi) 8%,#c3d0de 48%,#8fa1b4 52%,#dde7f1 92%,#ffffff 100%);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.9) inset,
+    0 30px 60px -20px rgba(0,0,0,.85),
+    0 0 0 1px rgba(4,10,18,.6);
+}
+.deck-inner{
+  border-radius:17px;
+  overflow:hidden;
+  background:linear-gradient(180deg,#16283c,#0a1420 60%,#070d16);
+  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;
+}
+
+/* ---------- head ---------- */
+.deck-head{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:12px 18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 52%,rgba(0,0,0,.28));
+  border-bottom:1px solid rgba(0,0,0,.55);
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset;
+}
+.wordmark{
+  font-family:Michroma,Verdana,sans-serif;
+  font-size:15px;
+  letter-spacing:.14em;
+  color:#eaf6ff;
+  text-shadow:0 0 14px rgba(63,180,255,.75),0 1px 0 rgba(0,0,0,.7);
+}
+.lamp{
+  width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,#d8fbff,var(--signal) 55%,#06416f);
+  box-shadow:0 0 10px var(--signal),0 0 22px rgba(63,180,255,.55);
+  flex:none;
+}
+.now{
+  margin-left:auto;
+  display:flex;align-items:baseline;gap:9px;
+  min-width:0;
+}
+.now small{color:#7f9ab3;font-size:11px}
+.now strong{
+  font-weight:400;color:#dff1ff;font-size:13px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chip{
+  flex:none;
+  font-family:"Share Tech Mono",monospace;
+  font-size:11px;letter-spacing:.12em;
+  color:#bfe9ff;
+  padding:3px 9px;border-radius:5px;
+  background:linear-gradient(180deg,rgba(63,180,255,.35),rgba(10,94,168,.25));
+  box-shadow:0 0 0 1px rgba(143,242,255,.4) inset,0 0 12px rgba(63,180,255,.25);
+}
+
+/* ---------- body grid ---------- */
+.deck-body{display:grid;grid-template-columns:minmax(0,1fr) 268px}
+
+/* ---------- screen ---------- */
+.stage{min-width:0;background:#05090f;display:flex;flex-direction:column}
+.bezel{
+  position:relative;
+  padding:10px;
+  background:linear-gradient(180deg,#22344a,#0e1926);
+  box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 -1px 0 rgba(0,0,0,.6) inset;
+}
+.screen{
+  position:relative;
+  border-radius:10px;
+  overflow:hidden;
+  background:#000;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.9),
+    0 0 0 2px rgba(255,255,255,.08),
+    0 0 46px rgba(24,120,200,.28);
+}
+video{display:block;width:100%;height:auto;max-height:min(70vh,660px);background:#000}
+
+.gloss{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(103deg,transparent 38%,rgba(190,235,255,.16) 46%,rgba(255,255,255,.05) 50%,transparent 58%);
+  transform:translateX(-30%);
+  opacity:0;
+}
+.deck.armed .gloss{animation:sweep 1.5s cubic-bezier(.22,.7,.3,1) .25s both}
+@keyframes sweep{
+  0%{opacity:0;transform:translateX(-60%)}
+  35%{opacity:1}
+  100%{opacity:0;transform:translateX(65%)}
+}
+.vignette{
+  position:absolute;inset:0;pointer-events:none;
+  box-shadow:0 0 90px rgba(0,0,0,.75) inset;
+}
+
+.big-play{
+  position:absolute;inset:0;margin:auto;
+  width:86px;height:86px;border:0;border-radius:50%;
+  cursor:pointer;
+  display:grid;place-items:center;
+  color:#062a45;
+  background:linear-gradient(180deg,#dff6ff,#63c6ff 46%,#1179c9 54%,#0a4f8e);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.7) inset,
+    0 10px 26px rgba(0,0,0,.6),
+    0 0 40px rgba(63,180,255,.55);
+  transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .22s ease;
+}
+.big-play::before{
+  content:"";position:absolute;left:6px;right:6px;top:5px;height:44%;
+  border-radius:999px 999px 46% 46%/999px 999px 26% 26%;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.05));
+}
+.big-play svg{width:34px;height:34px;position:relative;margin-left:5px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.5))}
+.big-play:hover{transform:scale(1.06)}
+.big-play:active{transform:scale(.96)}
+.deck.playing .big-play{opacity:0;transform:scale(1.5);pointer-events:none}
+
+.spinner{
+  position:absolute;inset:0;margin:auto;
+  width:52px;height:52px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.14);
+  border-top-color:var(--signal-hot);
+  animation:spin .85s linear infinite;
+  display:none;
+}
+.deck.buffering .spinner{display:block}
+.deck.buffering .big-play{opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{
+  position:absolute;left:50%;bottom:16px;
+  transform:translate(-50%,14px);
+  padding:8px 16px;border-radius:999px;
+  font-family:"Share Tech Mono",monospace;font-size:13px;
+  color:#d8f6ff;
+  background:rgba(6,20,34,.82);
+  box-shadow:0 0 0 1px rgba(143,242,255,.35) inset,0 0 22px rgba(0,0,0,.6);
+  backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- console ---------- */
+.console{
+  padding:14px 18px 16px;
+  background:linear-gradient(180deg,#f4f9ff,#d5e1ee 46%,#b6c6d8 54%,#e6eef7);
+  border-top:1px solid rgba(0,0,0,.6);
+  box-shadow:0 1px 0 rgba(255,255,255,.85) inset;
+}
+
+.rail{
+  position:relative;height:14px;cursor:pointer;
+  display:flex;align-items:center;
+  touch-action:none;
+}
+.rail-groove{
+  position:relative;width:100%;height:9px;border-radius:99px;overflow:hidden;
+  background:linear-gradient(180deg,#8fa2b5,#c9d6e3);
+  box-shadow:0 2px 4px rgba(0,0,0,.45) inset,0 1px 0 rgba(255,255,255,.8);
+}
+.buffered{position:absolute;inset:0 auto 0 0;width:0;background:rgba(255,255,255,.55)}
+.played{
+  position:absolute;inset:0 auto 0 0;width:0;
+  background:linear-gradient(180deg,var(--signal-hot),var(--signal) 45%,var(--signal-deep));
+  box-shadow:0 0 12px rgba(63,180,255,.8);
+}
+.played::after{
+  content:"";position:absolute;inset:1px 1px 55% 1px;border-radius:99px;
+  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0));
+}
+.knob{
+  position:absolute;top:50%;left:0;
+  width:16px;height:16px;border-radius:50%;
+  transform:translate(-50%,-50%) scale(.5);
+  background:linear-gradient(180deg,#fff,#c2d2e2 55%,#8ea3b8);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.5),0 0 14px rgba(63,180,255,.7);
+  opacity:0;transition:opacity .18s ease,transform .18s cubic-bezier(.2,.8,.3,1);
+  pointer-events:none;
+}
+.rail:hover .knob,.rail.scrubbing .knob{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.scrub-tip{
+  position:absolute;bottom:22px;transform:translateX(-50%);
+  font-family:"Share Tech Mono",monospace;font-size:11px;
+  color:#eaf7ff;background:rgba(9,26,42,.92);
+  padding:3px 7px;border-radius:4px;
+  box-shadow:0 0 0 1px rgba(143,242,255,.35) inset;
+  opacity:0;transition:opacity .15s ease;pointer-events:none;white-space:nowrap;
+}
+.rail:hover .scrub-tip,.rail.scrubbing .scrub-tip{opacity:1}
+
+.controls{
+  margin-top:14px;
+  display:flex;align-items:center;gap:16px;
+}
+.transport{display:flex;align-items:center;gap:10px}
+
+button.key{
+  position:relative;
+  width:44px;height:44px;border:0;border-radius:50%;
+  cursor:pointer;display:grid;place-items:center;
+  color:#1b3550;
+  background:linear-gradient(180deg,#ffffff,#dbe6f2 48%,#a9bccf 52%,#e6eef7);
+  box-shadow:0 0 0 1px rgba(20,40,60,.45),0 2px 4px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.9) inset;
+  transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .16s ease,filter .16s ease;
+}
+button.key::before{
+  content:"";position:absolute;left:4px;right:4px;top:3px;height:42%;
+  border-radius:999px 999px 46% 46%/999px 999px 26% 26%;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.06));
+  pointer-events:none;
+}
+button.key svg{width:18px;height:18px;position:relative}
+button.key:hover{filter:brightness(1.06);box-shadow:0 0 0 1px rgba(20,40,60,.5),0 3px 8px rgba(0,0,0,.4),0 0 16px rgba(63,180,255,.5),0 1px 0 rgba(255,255,255,.9) inset}
+button.key:active{transform:translateY(1px) scale(.96);box-shadow:0 0 0 1px rgba(20,40,60,.6),0 1px 2px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35) inset}
+button.key.primary{
+  width:54px;height:54px;color:#03293f;
+  background:linear-gradient(180deg,#e8f9ff,#6fcbff 46%,#1180cf 54%,#0a5390);
+  box-shadow:0 0 0 1px rgba(6,50,88,.7),0 3px 8px rgba(0,0,0,.5),0 0 22px rgba(63,180,255,.5),0 1px 0 rgba(255,255,255,.7) inset;
+}
+button.key.primary svg{width:22px;height:22px}
+button.key:focus-visible{outline:2px solid #0d6fbd;outline-offset:3px}
+
+/* readout */
+.readout{
+  flex:1;min-width:0;
+  display:flex;align-items:center;gap:14px;
+  padding:8px 14px;border-radius:9px;
+  background:linear-gradient(180deg,#03131f,#062338 60%,#03121d);
+  box-shadow:0 2px 5px rgba(0,0,0,.6) inset,0 1px 0 rgba(255,255,255,.75);
+}
+.time{
+  font-family:"Share Tech Mono",monospace;
+  font-size:17px;letter-spacing:.06em;color:var(--lcd);
+  text-shadow:0 0 12px rgba(120,230,255,.6);
+  white-space:nowrap;
+}
+.time .sep{opacity:.45;margin:0 5px}
+.time .total{color:#4e8ea6}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px;margin-left:auto}
+.eq i{
+  display:block;width:3px;height:4px;border-radius:1px;
+  background:linear-gradient(180deg,var(--signal-hot),var(--signal-deep));
+  opacity:.35;
+}
+.deck.playing .eq i{animation:bounce 1s ease-in-out infinite alternate;opacity:1}
+@keyframes bounce{from{height:3px}to{height:22px}}
+
+/* volume */
+.volume{display:flex;align-items:center;gap:10px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:96px;height:9px;border-radius:99px;background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:9px;border-radius:99px;
+  background:linear-gradient(90deg,var(--signal) var(--fill,100%),#9db0c3 var(--fill,100%));
+  box-shadow:0 2px 4px rgba(0,0,0,.45) inset,0 1px 0 rgba(255,255,255,.8);
+}
+input[type=range]::-moz-range-track{
+  height:9px;border-radius:99px;
+  background:linear-gradient(90deg,var(--signal) var(--fill,100%),#9db0c3 var(--fill,100%));
+  box-shadow:0 2px 4px rgba(0,0,0,.45) inset;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:16px;height:16px;border-radius:50%;margin-top:-4px;
+  background:linear-gradient(180deg,#fff,#c6d5e4 55%,#90a5ba);
+  box-shadow:0 0 0 1px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.5);
+  transition:box-shadow .15s ease;
+}
+input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border:0;border-radius:50%;
+  background:linear-gradient(180deg,#fff,#c6d5e4 55%,#90a5ba);
+  box-shadow:0 0 0 1px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.5);
+}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 1px rgba(0,0,0,.45),0 0 12px rgba(63,180,255,.9)}
+input[type=range]:focus-visible{outline:2px solid #0d6fbd;outline-offset:4px;border-radius:99px}
+
+/* ---------- playlist rack ---------- */
+.rack{
+  display:flex;flex-direction:column;min-width:0;
+  background:linear-gradient(180deg,#0d1c2b,#081522);
+  border-left:1px solid rgba(0,0,0,.7);
+  box-shadow:1px 0 0 rgba(255,255,255,.08) inset;
+}
+.rack-head{
+  padding:12px 16px;
+  font-size:12px;color:#8fa8bd;
+  border-bottom:1px solid rgba(0,0,0,.6);
+  box-shadow:0 1px 0 rgba(255,255,255,.07);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.rack-head span{font-family:"Share Tech Mono",monospace;color:#4f7d9b}
+.rack-list{overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;max-height:520px}
+.rack-list::-webkit-scrollbar{width:9px}
+.rack-list::-webkit-scrollbar-thumb{background:#2c4964;border-radius:99px;box-shadow:0 0 0 1px rgba(255,255,255,.1) inset}
+.rack-list::-webkit-scrollbar-track{background:rgba(0,0,0,.35)}
+
+.track{
+  display:flex;align-items:center;gap:11px;
+  padding:9px 11px;border-radius:8px;
+  border:0;width:100%;text-align:left;cursor:pointer;
+  color:#c3d8ea;font:13px/1.2 Verdana,Tahoma,sans-serif;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  box-shadow:0 0 0 1px rgba(255,255,255,.07) inset;
+  transition:background .18s ease,transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s ease;
+}
+.track:hover{background:linear-gradient(180deg,rgba(63,180,255,.22),rgba(63,180,255,.06));transform:translateX(3px)}
+.track:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.track .num{
+  flex:none;width:24px;height:24px;border-radius:6px;
+  display:grid;place-items:center;
+  font-family:"Share Tech Mono",monospace;font-size:12px;color:#123047;
+  background:linear-gradient(180deg,#f2f8ff,#b9c9da 52%,#dfe9f4);
+  box-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+.track.active{
+  color:#062232;
+  background:linear-gradient(180deg,#cdefff,#6ec9ff 48%,#1c8ad8 52%,#0e6bb0);
+  box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 0 20px rgba(63,180,255,.45);
+}
+.track.active .num{background:linear-gradient(180deg,#06375c,#02243d);color:#a9e6ff;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset}
+.track .bars{margin-left:auto;display:flex;gap:2px;align-items:flex-end;height:12px;opacity:0}
+.track .bars i{width:2px;height:4px;background:#083a5e;border-radius:1px}
+.track.active .bars{opacity:1}
+.deck.playing .track.active .bars i{animation:bounce-sm .7s ease-in-out infinite alternate}
+@keyframes bounce-sm{from{height:3px}to{height:12px}}
+
+/* ---------- foot ---------- */
+.deck-foot{
+  display:flex;flex-wrap:wrap;gap:8px 18px;
+  padding:10px 18px;
+  font-size:11px;color:#7d97ad;
+  background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.15));
+  border-top:1px solid rgba(255,255,255,.07);
+}
+kbd{
+  font-family:"Share Tech Mono",monospace;font-size:11px;color:#d3ecff;
+  padding:1px 6px;border-radius:4px;
+  background:linear-gradient(180deg,#2a4258,#16293b);
+  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 1px 2px rgba(0,0,0,.5);
+}
+
+/* ---------- fullscreen ---------- */
+.stage:fullscreen{background:#000;justify-content:center}
+.stage:fullscreen .bezel{padding:0;background:#000;box-shadow:none;flex:1;display:flex;align-items:center}
+.stage:fullscreen .screen{border-radius:0;box-shadow:none;width:100%}
+.stage:fullscreen video{max-height:calc(100vh - 92px);width:100%;object-fit:contain}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .deck-body{grid-template-columns:1fr}
+  .rack{border-left:0;border-top:1px solid rgba(0,0,0,.7)}
+  .rack-list{max-height:230px}
+}
+@media (max-width:620px){
+  body{padding:12px 8px}
+  .deck-head{padding:10px 12px;gap:10px}
+  .now small{display:none}
+  .bezel{padding:6px}
+  .console{padding:12px}
+  .controls{flex-wrap:wrap;gap:12px;justify-content:center}
+  .transport{order:2;width:100%;justify-content:center}
+  .readout{order:1;width:100%}
+  .volume{order:3}
+  .fs{order:4}
+  .big-play{width:68px;height:68px}
+  .big-play svg{width:28px;height:28px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .deck.buffering .spinner{border-top-color:var(--signal-hot)}
+}
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+ <div class="deck-inner">
+
+  <header class="deck-head">
+    <span class="lamp" aria-hidden="true"></span>
+    <span class="wordmark">EchoLogix</span>
+    <div class="now">
+      <small>Now playing</small>
+      <strong id="npTitle">Part 1</strong>
+    </div>
+    <span class="chip">MP4</span>
+  </header>
+
+  <div class="deck-body">
+    <section class="stage" id="stage">
+      <div class="bezel">
+        <div class="screen">
+          <video id="video" playsinline preload="metadata"></video>
+          <div class="vignette" aria-hidden="true"></div>
+          <div class="gloss" aria-hidden="true"></div>
+          <div class="spinner" id="spinner" aria-hidden="true"></div>
+          <button class="big-play" id="bigPlay" aria-label="Play"></button>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="console">
+        <div class="rail" id="rail" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="rail-groove">
+            <div class="buffered" id="buffered"></div>
+            <div class="played" id="played"></div>
+          </div>
+          <div class="knob" id="knob"></div>
+          <div class="scrub-tip" id="scrubTip">0:00</div>
+        </div>
+
+        <div class="controls">
+          <div class="transport">
+            <button class="key" id="prevBtn" aria-label="Previous video"></button>
+            <button class="key primary" id="playBtn" aria-label="Play"></button>
+            <button class="key" id="nextBtn" aria-label="Next video"></button>
+          </div>
+
+          <div class="readout">
+            <div class="time">
+              <span id="curTime">0:00</span><span class="sep">/</span><span class="total" id="durTime">0:00</span>
+            </div>
+            <div class="eq" id="eq" aria-hidden="true"></div>
+          </div>
+
+          <div class="volume">
+            <button class="key" id="muteBtn" aria-label="Mute"></button>
+            <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+          </div>
+
+          <button class="key fs" id="fsBtn" aria-label="Fullscreen"></button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="rack">
+      <div class="rack-head">Playlist <span id="rackCount"></span></div>
+      <div class="rack-list" id="rackList"></div>
+    </aside>
+  </div>
+
+  <footer class="deck-foot">
+    <span><kbd>Space</kbd> play or pause</span>
+    <span><kbd>←</kbd><kbd>→</kbd> skip 5 seconds</span>
+    <span><kbd>1</kbd>–<kbd>9</kbd> jump to a part</span>
+    <span><kbd>M</kbd> mute</span>
+    <span><kbd>F</kbd> fullscreen</span>
+  </footer>
+
+ </div>
+</div>
+
+<script>
+const BASE = "https://github.com/alaric-visi/experiments-notes/raw/refs/heads/main/2025/echologix/mp4/";
+const PLAYLIST = [
+  {title:"Part 1",   src:BASE+"echologix-part-1.mp4"},
+  {title:"Part 2",   src:BASE+"echologix-part-2.mp4"},
+  {title:"Part 3",   src:BASE+"echologix-part-3.mp4"},
+  {title:"Part 4",   src:BASE+"echologix-part-4.mp4"},
+  {title:"Part 5",   src:BASE+"echologix-part-5.mp4"},
+  {title:"Part 6",   src:BASE+"echologix-part-6.mp4"},
+  {title:"Part 7",   src:BASE+"echologix-part-7.mp4"},
+  {title:"Part 8",   src:BASE+"echologix-part-8.mp4"},
+  {title:"A Prayer", src:BASE+"echologix-prayer.mp4"}
+];
+
+const ICON = {
+  play:'<path d="M8 5.5v13l11-6.5z"/>',
+  pause:'<path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/>',
+  prev:'<path d="M6.5 6h2.4v12H6.5zM19.5 6.4v11.2L10.4 12z"/>',
+  next:'<path d="M4.5 6.4 13.6 12 4.5 17.6zM15.1 6h2.4v12h-2.4z"/>',
+  vol:'<path d="M4 9.5h3.3L12 5.4v13.2L7.3 14.5H4zM14.6 8.7a4.6 4.6 0 0 1 0 6.6l1.3 1.4a6.5 6.5 0 0 0 0-9.4zM17.3 5.8a8.5 8.5 0 0 1 0 12.4l1.3 1.4a10.4 10.4 0 0 0 0-15.2z"/>',
+  volLow:'<path d="M4 9.5h3.3L12 5.4v13.2L7.3 14.5H4zM14.6 8.7a4.6 4.6 0 0 1 0 6.6l1.3 1.4a6.5 6.5 0 0 0 0-9.4z"/>',
+  mute:'<path d="M4 9.5h3.3L12 5.4v13.2L7.3 14.5H4zM20.6 9.9 19.2 8.5 17 10.7l-2.2-2.2-1.4 1.4 2.2 2.2-2.2 2.2 1.4 1.4 2.2-2.2 2.2 2.2 1.4-1.4-2.2-2.2z"/>',
+  expand:'<path d="M4 4h6v2.2H6.2V10H4zm10 0h6v6h-2.2V6.2H14zM4 14h2.2v3.8H10V20H4zm13.8 0H20v6h-6v-2.2h3.8z"/>',
+  shrink:'<path d="M9.8 4H12v6H6V7.8h3.8zM12 14v6H9.8v-3.8H6V14zm2-10h2.2v3.8H20V10h-6zm0 10v-6h6v2.2h-3.8V20z"/>'
+};
+const svg = d => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+d+'</svg>';
+
+const deck = document.getElementById('deck');
+const stage = document.getElementById('stage');
+const video = document.getElementById('video');
+const bigPlay = document.getElementById('bigPlay');
+const playBtn = document.getElementById('playBtn');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const muteBtn = document.getElementById('muteBtn');
+const fsBtn = document.getElementById('fsBtn');
+const vol = document.getElementById('vol');
+const rail = document.getElementById('rail');
+const played = document.getElementById('played');
+const buffered = document.getElementById('buffered');
+const knob = document.getElementById('knob');
+const scrubTip = document.getElementById('scrubTip');
+const curTime = document.getElementById('curTime');
+const durTime = document.getElementById('durTime');
+const npTitle = document.getElementById('npTitle');
+const rackList = document.getElementById('rackList');
+const rackCount = document.getElementById('rackCount');
+const toast = document.getElementById('toast');
+const eq = document.getElementById('eq');
+
+let index = 0, scrubbing = false, toastTimer;
+
+/* build playlist + meters */
+PLAYLIST.forEach((item, i) => {
+  const b = document.createElement('button');
+  b.className = 'track' + (i === 0 ? ' active' : '');
+  b.dataset.i = i;
+  b.innerHTML = '<span class="num">'+(i+1)+'</span><span class="label">'+item.title+'</span>'+
+                '<span class="bars"><i></i><i></i><i></i></span>';
+  b.querySelectorAll('.bars i').forEach((bar,n)=>bar.style.animationDelay=(n*0.12)+'s');
+  b.addEventListener('click', () => load(i, true));
+  rackList.appendChild(b);
+});
+rackCount.textContent = PLAYLIST.length + ' videos';
+
+for (let i = 0; i < 14; i++) {
+  const bar = document.createElement('i');
+  bar.style.animationDelay = (i * 0.09).toFixed(2) + 's';
+  bar.style.animationDuration = (0.55 + (i % 5) * 0.16).toFixed(2) + 's';
+  eq.appendChild(bar);
+}
+
+/* icons */
+playBtn.innerHTML = svg(ICON.play);
+bigPlay.innerHTML = svg(ICON.play);
+prevBtn.innerHTML = svg(ICON.prev);
+nextBtn.innerHTML = svg(ICON.next);
+muteBtn.innerHTML = svg(ICON.vol);
+fsBtn.innerHTML = svg(ICON.expand);
+
+/* ---- playback ---- */
+function load(i, autoplay) {
+  if (i < 0) i = PLAYLIST.length - 1;
+  if (i >= PLAYLIST.length) i = 0;
+  index = i;
+
+  video.src = PLAYLIST[i].src;
+  npTitle.textContent = PLAYLIST[i].title;
+  document.title = PLAYLIST[i].title + ' — EchoLogix';
+  played.style.width = buffered.style.width = '0%';
+  knob.style.left = '0%';
+  curTime.textContent = durTime.textContent = '0:00';
+
+  rackList.querySelectorAll('.track').forEach(t =>
+    t.classList.toggle('active', +t.dataset.i === i));
+
+  if (autoplay) {
+    deck.classList.add('buffering');
+    video.play().catch(() => deck.classList.remove('buffering'));
+  }
+}
+
+function toggle() {
+  if (video.paused || video.ended) video.play().catch(()=>{});
+  else video.pause();
+}
+
+playBtn.addEventListener('click', toggle);
+bigPlay.addEventListener('click', toggle);
+video.addEventListener('click', toggle);
+prevBtn.addEventListener('click', () => load(index - 1, true));
+nextBtn.addEventListener('click', () => load(index + 1, true));
+
+video.addEventListener('play', () => {
+  deck.classList.add('playing');
+  playBtn.innerHTML = svg(ICON.pause);
+  playBtn.setAttribute('aria-label','Pause');
+});
+video.addEventListener('pause', () => {
+  deck.classList.remove('playing');
+  playBtn.innerHTML = svg(ICON.play);
+  playBtn.setAttribute('aria-label','Play');
+});
+video.addEventListener('waiting', () => deck.classList.add('buffering'));
+video.addEventListener('playing', () => deck.classList.remove('buffering'));
+video.addEventListener('canplay', () => deck.classList.remove('buffering'));
+video.addEventListener('ended', () => setTimeout(() => load(index + 1, true), 900));
+video.addEventListener('error', () => {
+  deck.classList.remove('buffering');
+  say("Can't load " + PLAYLIST[index].title);
+});
+
+/* ---- progress ---- */
+video.addEventListener('loadedmetadata', () => {
+  durTime.textContent = fmt(video.duration);
+});
+video.addEventListener('timeupdate', () => {
+  if (!scrubbing) paint();
+  curTime.textContent = fmt(video.currentTime);
+});
+video.addEventListener('progress', () => {
+  if (video.buffered.length && video.duration) {
+    const end = video.buffered.end(video.buffered.length - 1);
+    buffered.style.width = (end / video.duration * 100) + '%';
+  }
+});
+
+function paint() {
+  const pct = video.duration ? (video.currentTime / video.duration) * 100 : 0;
+  played.style.width = pct + '%';
+  knob.style.left = pct + '%';
+  rail.setAttribute('aria-valuenow', Math.round(pct));
+}
+
+function ratioFrom(e) {
+  const r = rail.getBoundingClientRect();
+  return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+}
+function seekTo(ratio) {
+  if (!video.duration) return;
+  video.currentTime = ratio * video.duration;
+  played.style.width = knob.style.left = (ratio * 100) + '%';
+}
+
+rail.addEventListener('pointerdown', e => {
+  scrubbing = true;
+  rail.classList.add('scrubbing');
+  rail.setPointerCapture(e.pointerId);
+  seekTo(ratioFrom(e));
+});
+rail.addEventListener('pointermove', e => {
+  const ratio = ratioFrom(e);
+  scrubTip.style.left = (ratio * 100) + '%';
+  scrubTip.textContent = fmt(ratio * (video.duration || 0));
+  if (scrubbing) seekTo(ratio);
+});
+rail.addEventListener('pointerup', () => { scrubbing = false; rail.classList.remove('scrubbing'); });
+rail.addEventListener('pointercancel', () => { scrubbing = false; rail.classList.remove('scrubbing'); });
+rail.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') { video.currentTime = Math.max(0, video.currentTime - 5); e.preventDefault(); }
+  if (e.key === 'ArrowRight') { video.currentTime = Math.min(video.duration || 0, video.currentTime + 5); e.preventDefault(); }
+});
+
+/* ---- audio ---- */
+function paintVolume() {
+  const v = video.muted ? 0 : video.volume;
+  vol.style.setProperty('--fill', (v * 100) + '%');
+  muteBtn.innerHTML = svg(v === 0 ? ICON.mute : v < 0.5 ? ICON.volLow : ICON.vol);
+  muteBtn.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');
+}
+muteBtn.addEventListener('click', () => {
+  video.muted = !video.muted;
+  say(video.muted ? 'Sound off' : 'Sound on');
+});
+vol.addEventListener('input', () => {
+  video.volume = +vol.value;
+  if (video.muted && +vol.value > 0) video.muted = false;
+  say('Volume ' + Math.round(vol.value * 100) + '%');
+});
+video.addEventListener('volumechange', () => {
+  if (!video.muted) vol.value = video.volume;
+  paintVolume();
+});
+
+/* ---- fullscreen ---- */
+fsBtn.addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage);
+});
+document.addEventListener('fullscreenchange', () => {
+  const on = !!document.fullscreenElement;
+  fsBtn.innerHTML = svg(on ? ICON.shrink : ICON.expand);
+  fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Fullscreen');
+});
+
+/* ---- toast ---- */
+function say(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+}
+
+/* ---- keyboard ---- */
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t.tagName === 'INPUT' || t.isContentEditable) return;
+  if (t === rail && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+
+  if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowLeft') {
+    if (e.ctrlKey || e.metaKey) load(index - 1, true);
+    else video.currentTime = Math.max(0, video.currentTime - 5);
+  }
+  else if (e.key === 'ArrowRight') {
+    if (e.ctrlKey || e.metaKey) load(index + 1, true);
+    else video.currentTime = Math.min(video.duration || 0, video.currentTime + 5);
+  }
+  else if (e.key === 'm' || e.key === 'M') { video.muted = !video.muted; say(video.muted ? 'Sound off' : 'Sound on'); }
+  else if (e.key === 'f' || e.key === 'F') fsBtn.click();
+  else if (/^[1-9]$/.test(e.key)) load(+e.key - 1, true);
+});
+
+/* ---- utils / init ---- */
+function fmt(s) {
+  if (!isFinite(s) || s < 0) return '0:00';
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+load(0, false);
+paintVolume();
+requestAnimationFrame(() => deck.classList.add('armed'));
+</script>
+</body>
+</html>
