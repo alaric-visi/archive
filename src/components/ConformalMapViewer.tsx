@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import rawConformalMap01Html from '../data/conformal-map-01.html?raw';
 import rawConformalMap02Html from '../data/conformal-map-02.html?raw';
 import rawConformalMap03Html from '../data/conformal-map-03.html?raw';
+import rawConformalMap04Html from '../data/conformal-map-04.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useEffect } from 'react';
@@ -34,6 +35,7 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
     '01': rawConformalMap01Html,
     '02': rawConformalMap02Html,
     '03': rawConformalMap03Html,
+    '04': rawConformalMap04Html,
   };
   const activeCode = code || conformalMapMap[item] || rawConformalMap01Html;
 
