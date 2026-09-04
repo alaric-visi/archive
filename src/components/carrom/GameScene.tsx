@@ -202,12 +202,11 @@ const CameraController = ({ currentPlayer }: { currentPlayer: 1 | 2 }) => {
 };
 
 const GameContent = ({ gameState, setGameState, onPowerChange, sounds, boardTheme }: GameSceneProps) => {
-    const [isDragging, setIsDragging] = useState(false);
-    const [dragStart, setDragStart] = useState<{ x: number; z: number } | null>(null);
+    const [dragMode, setDragMode] = useState<'none' | 'undecided' | 'positioning' | 'aiming'>('none');
+    const [dragStart, setDragStart] = useState<{ x: number; z: number; strikerX: number } | null>(null);
     const [aimDirection, setAimDirection] = useState<Vector3 | null>(null);
     const [pocketedThisTurn, setPocketedThisTurn] = useState<string[]>([]);
     const [queenPocketedThisTurn, setQueenPocketedThisTurn] = useState(false);
-    const [isPositioning, setIsPositioning] = useState(false);
     const objectsRef = useRef<PhysicsObject[]>(createInitialObjects(gameState.coins, gameState.currentPlayer));
     const orbitControlsRef = useRef<ElementRef<typeof OrbitControls>>(null);
     const lastPlayerRef = useRef(gameState.currentPlayer);
@@ -578,7 +577,7 @@ const GameContent = ({ gameState, setGameState, onPowerChange, sounds, boardThem
     const handlePointerDown = useCallback((event: ThreeEvent<PointerEvent>) => {
         event.stopPropagation();
         const striker = objectsRef.current.find(o => o.id === 'striker');
-        if (!striker) return;
+        if (!striker || gameState.gamePhase !== 'placement') return;
 
         const point = event.point;
         const dx = point.x - striker.position.x;
@@ -591,14 +590,8 @@ const GameContent = ({ gameState, setGameState, onPowerChange, sounds, boardThem
                 orbitControlsRef.current.enabled = false;
             }
 
-            if (gameState.gamePhase === 'placement') {
-                // Positioning mode - drag striker along baseline
-                setIsPositioning(true);
-            } else if (gameState.gamePhase === 'aiming') {
-                // Aiming mode - pull back to shoot
-                setIsDragging(true);
-                setDragStart({ x: striker.position.x, z: striker.position.z });
-            }
+            setDragMode('undecided');
+            setDragStart({ x: point.x, z: point.z, strikerX: striker.position.x });
         }
     }, [gameState.gamePhase]);
 
@@ -606,54 +599,57 @@ const GameContent = ({ gameState, setGameState, onPowerChange, sounds, boardThem
         event.stopPropagation();
         const point = event.point;
         const striker = objectsRef.current.find(o => o.id === 'striker');
+        if (!striker || !dragStart) return;
 
-        if (isPositioning && striker) {
-            // Move striker along baseline (horizontal only)
-            const maxX = 1.2; // Limit to baseline area
-            const newX = Math.max(-maxX, Math.min(maxX, point.x));
+        if (dragMode === 'undecided') {
+            const dx = point.x - dragStart.x;
+            const dz = point.z - dragStart.z;
+            if (Math.abs(dx) > 0.05 || Math.abs(dz) > 0.05) {
+                if (Math.abs(dx) > Math.abs(dz) * 1.5) {
+                    setDragMode('positioning');
+                } else {
+                    setDragMode('aiming');
+                    setDragStart({ x: striker.position.x, z: striker.position.z, strikerX: striker.position.x });
+                }
+            }
+        } else if (dragMode === 'positioning') {
+            const dx = point.x - dragStart.x;
+            const maxX = 1.2; 
+            const newX = Math.max(-maxX, Math.min(maxX, dragStart.strikerX + dx));
             striker.position.x = newX;
             forceUpdate(n => n + 1);
-        } else if (isDragging && dragStart) {
-            // Aiming - calculate direction and power
+        } else if (dragMode === 'aiming') {
             const dx = dragStart.x - point.x;
             const dz = dragStart.z - point.z;
-            const MAX_DRAG_DISTANCE = 1.2; // Reduced from 3 for easier full power
+            const MAX_DRAG_DISTANCE = 1.2; 
             const power = Math.min(Math.sqrt(dx * dx + dz * dz), MAX_DRAG_DISTANCE);
             const angle = Math.atan2(dz, dx);
             setAimDirection(new Vector3(Math.cos(angle) * power, 0, Math.sin(angle) * power));
 
-            // Notify parent of power change (normalize to 0-1 range)
             onPowerChange?.(power / MAX_DRAG_DISTANCE, true);
         }
-    }, [isPositioning, isDragging, dragStart, onPowerChange]);
+    }, [dragMode, dragStart, onPowerChange]);
 
     const handlePointerUp = useCallback((event: ThreeEvent<PointerEvent>) => {
         if (orbitControlsRef.current) {
             orbitControlsRef.current.enabled = true;
         }
 
-        if (isPositioning) {
-            setIsPositioning(false);
-            onPowerChange?.(0, false);
-            return;
-        }
-
         // Only fire shot if we were actively dragging and have a valid aim direction
-        if (isDragging && dragStart && aimDirection) {
+        if (dragMode === 'aiming' && dragStart && aimDirection) {
             event.stopPropagation();
 
             const POWER_MULTIPLIER = 0.25;
             const MAX_POWER = 0.8;
             const power = Math.min(aimDirection.length() * POWER_MULTIPLIER, MAX_POWER);
 
-            // Only fire if there's meaningful power (prevents accidental taps)
+            // Only fire if there's meaningful power
             if (power > 0.05) {
                 const striker = objectsRef.current.find(o => o.id === 'striker');
                 if (striker) {
                     striker.velocity.x = aimDirection.x * POWER_MULTIPLIER;
                     striker.velocity.z = aimDirection.z * POWER_MULTIPLIER;
 
-                    // Play striker shot sound
                     sounds.playStrikerSound(power / 0.4);
 
                     setGameState(prev => ({ ...prev, gamePhase: 'shooting' }));
@@ -664,20 +660,18 @@ const GameContent = ({ gameState, setGameState, onPowerChange, sounds, boardThem
             }
         }
 
-        // Always reset state on pointer up
-        setIsDragging(false);
+        setDragMode('none');
         setDragStart(null);
         setAimDirection(null);
         onPowerChange?.(0, false);
-    }, [isPositioning, isDragging, dragStart, aimDirection, setGameState, sounds, onPowerChange]);
+    }, [dragMode, dragStart, aimDirection, setGameState, sounds, onPowerChange]);
 
     const handlePointerCancel = useCallback(() => {
         if (orbitControlsRef.current) {
             orbitControlsRef.current.enabled = true;
         }
 
-        setIsPositioning(false);
-        setIsDragging(false);
+        setDragMode('none');
         setDragStart(null);
         setAimDirection(null);
         onPowerChange?.(0, false);
@@ -731,7 +725,7 @@ const GameContent = ({ gameState, setGameState, onPowerChange, sounds, boardThem
             {striker && (
                 <PhysicsStriker
                     obj={striker}
-                    isDragging={isDragging}
+                    isDragging={dragMode === 'aiming'}
                     aimDirection={aimDirection}
                 />
             )}

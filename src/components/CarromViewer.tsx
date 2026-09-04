@@ -76,9 +76,7 @@ export const CarromViewer: React.FC = () => {
     };
   }, []);
 
-  const handlePlacementDone = useCallback(() => {
-      setGameState(prev => ({ ...prev, gamePhase: 'aiming' }));
-  }, []);
+
 
   const handleNewGame = useCallback(() => {
       setGameState(createInitialGameState());
@@ -204,15 +202,9 @@ export const CarromViewer: React.FC = () => {
          <div className="flex-1 flex items-center">
             {/* Phase Instructions */}
             {gameState.gamePhase === 'placement' && (
-                <div className="flex items-center gap-4">
-                    <p className="opacity-70">Player {gameState.currentPlayer}'s turn - Drag striker</p>
-                    <button onClick={handlePlacementDone} className={buttonClass}>
-                        Ready to Shoot
-                    </button>
-                </div>
-            )}
-            {gameState.gamePhase === 'aiming' && (
-                <p className="opacity-90 font-bold">{isAiming ? 'Release to shoot!' : 'Drag back from striker to aim'}</p>
+                <p className="opacity-90 font-bold">
+                    {isAiming ? 'Release to shoot!' : `Player ${gameState.currentPlayer}'s turn - Drag sideways to place, back to aim`}
+                </p>
             )}
             {(gameState.gamePhase === 'shooting' || gameState.gamePhase === 'waiting') && (
                 <p className="animate-pulse opacity-70">Waiting for pieces to stop...</p>
