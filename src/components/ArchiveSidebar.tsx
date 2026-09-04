@@ -60,12 +60,15 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
         }
 
         const isApp = defaultHidden || path.includes('/app');
-        const sessionKey = currentSlug === 'gutindex' ? 'gutindex_app_menu_interacted' : 'binaural_app_menu_interacted';
+        const sessionKey = currentSlug === 'gutindex' ? 'gutindex_app_menu_interacted' 
+                         : currentSlug === 'echologix' ? 'echologix_app_menu_interacted'
+                         : 'binaural_app_menu_interacted';
         const sessionOverride = sessionStorage.getItem(sessionKey);
         
         if (isApp && !sessionOverride) {
           setIsMenuHidden(true);
           localStorage.setItem('obys_archive_menu_hidden', 'true');
+          window.dispatchEvent(new Event('archive-menu-toggle'));
         } else {
           const stored = localStorage.getItem('obys_archive_menu_hidden');
           if (stored !== null) {
@@ -101,7 +104,9 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
     if (typeof window !== 'undefined') {
       const isApp = defaultHidden || window.location.pathname.includes('/app');
       if (isApp) {
-        const sessionKey = currentSlug === 'gutindex' ? 'gutindex_app_menu_interacted' : 'binaural_app_menu_interacted';
+        const sessionKey = currentSlug === 'gutindex' ? 'gutindex_app_menu_interacted' 
+                         : currentSlug === 'echologix' ? 'echologix_app_menu_interacted'
+                         : 'binaural_app_menu_interacted';
         sessionStorage.setItem(sessionKey, 'true');
       }
       localStorage.setItem('obys_archive_menu_hidden', nextState ? 'true' : 'false');
