@@ -53,6 +53,19 @@ html.dark {
   --accent-secondary: #848484;
 }
 
+html.light {
+  --bg-black: #ffffff;
+  --bg-darker: #f5f3f3;
+  --bg-dark: #f5f3f3;
+  --bg-card: transparent;
+  --border-color: rgba(0, 0, 0, 0.18);
+  --text-white: #000000;
+  --text-light: #5d5f5f;
+  --text-muted: #5d5f5f;
+  --accent-primary: #000000;
+  --accent-secondary: #5d5f5f;
+}
+
 *{margin:0;padding:0;box-sizing:border-box}
 
 body{
@@ -740,8 +753,10 @@ window.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'THEME_CHANGE') {
     if (event.data.isDark) {
       document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
     } else {
       document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
     }
   }
 });
