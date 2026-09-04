@@ -102,7 +102,7 @@ export const CarromViewer: React.FC = () => {
       ref={containerRef}
       className={`fixed top-0 bottom-0 right-0 ${
         isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-      } z-0 bg-[#000000] pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col`}
+      } z-0 bg-surface-container-lowest dark:bg-primary pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col`}
     >
       {/* Top Header */}
       <div 
@@ -155,7 +155,7 @@ export const CarromViewer: React.FC = () => {
       </div>
 
       {/* Middle: GameUI Top (Scores) */}
-      <div className="flex-none px-8 py-3 flex justify-center items-center border-b border-primary/20 bg-black/50 backdrop-blur-sm">
+      <div className="flex-none px-8 py-3 flex justify-center items-center border-b border-primary/20 bg-white/50 dark:bg-black/50 backdrop-blur-sm">
         <div className="flex items-center gap-12 font-label-mono uppercase tracking-wider text-[10px] text-primary dark:text-on-primary">
             {/* Player 1 */}
             <div className={`flex items-center gap-4 transition-all ${gameState.currentPlayer === 1 ? 'opacity-100 font-bold scale-110' : 'opacity-50'}`}>
@@ -174,18 +174,20 @@ export const CarromViewer: React.FC = () => {
       </div>
 
       {/* The Game Canvas */}
-      <div className="flex-1 relative w-full h-full min-h-0 bg-[#0a0a0a]">
-          <GameScene
-              gameState={gameState}
-              setGameState={setGameState}
-              onPowerChange={handlePowerChange}
-              boardTheme={boardTheme}
-          />
+      <div className="flex-1 relative w-full h-full min-h-0 bg-transparent overflow-hidden">
+          <div className="absolute inset-0 -translate-y-[10%]">
+              <GameScene
+                  gameState={gameState}
+                  setGameState={setGameState}
+                  onPowerChange={handlePowerChange}
+                  boardTheme={boardTheme}
+              />
+          </div>
           
           {/* Winner Screen */}
           {gameState.winner && (
-            <div className="absolute inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
-               <div className="text-center font-label-mono text-primary dark:text-on-primary border border-primary p-8 shadow-[8px_8px_0px_0px_rgba(255,255,255,0.1)] bg-black">
+            <div className="absolute inset-0 bg-white/80 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
+               <div className="text-center font-label-mono text-primary dark:text-on-primary border border-primary p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.1)] bg-white dark:bg-black">
                   <h2 className="text-2xl font-bold uppercase tracking-widest mb-4">Player {gameState.winner} Wins!</h2>
                   <p className="mb-6 uppercase text-[10px]">Final Score: {gameState.player1Score} - {gameState.player2Score}</p>
                   <button onClick={handleNewGame} className={buttonClass}>
@@ -197,7 +199,7 @@ export const CarromViewer: React.FC = () => {
       </div>
 
       {/* Bottom Bar: Instructions, Power, Messages */}
-      <div className="flex-none relative px-8 py-4 border-t border-primary/20 bg-black/90 text-primary dark:text-on-primary font-label-mono uppercase tracking-wider text-[10px] min-h-[64px] flex items-center justify-center">
+      <div className="flex-none relative px-8 py-4 border-t border-primary/20 bg-white/90 dark:bg-black/90 text-primary dark:text-on-primary font-label-mono uppercase tracking-wider text-[10px] min-h-[64px] flex items-center justify-center">
          
          {/* Center: Messages & Instructions */}
          <div className="flex flex-wrap justify-center items-center text-center gap-4">
