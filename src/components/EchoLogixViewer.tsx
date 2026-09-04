@@ -8,7 +8,7 @@ export interface EchoLogixViewerProps {
 
 export const EchoLogixViewer: React.FC<EchoLogixViewerProps> = ({ item, code }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [isMenuHidden, setIsMenuHidden] = useState(true);
+  const [isMenuHidden, setIsMenuHidden] = useState(false);
 
   useEffect(() => {
     const handleToggleEvent = () => {
