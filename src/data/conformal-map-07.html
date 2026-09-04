@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>conformal map</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    width: 100dvw;
+    height: 100dvh;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl', { alpha: true }) || canvas.getContext('experimental-webgl', { alpha: true });
+
+const checkDark = () => {
+  try {
+    return window.parent.document.documentElement.classList.contains('dark');
+  } catch(e) {
+    const theme = localStorage.getItem('theme');
+    return theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+};
+
+const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+
+function resize() {
+  const w = Math.max(1, Math.round(window.innerWidth  * DPR));
+  const h = Math.max(1, Math.round(window.innerHeight * DPR));
+  canvas.width = w;
+  canvas.height = h;
+  if (gl) gl.viewport(0, 0, w, h);
+}
+resize();
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
+
+const vs = `attribute vec2 a; void main(){ gl_Position=vec4(a,0,1); }`;
+
+const fs = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime,uZoom,uSpiral; uniform int uDepth; uniform float uIsDark;
+#define PI 3.14159265358979
+#define SCALE 2.2
+vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+vec2 cexp(vec2 z){return exp(z.x)*vec2(cos(z.y),sin(z.y));}
+vec2 clog(vec2 z){return vec2(log(length(z)),atan(z.y,z.x));}
+vec2 droste(vec2 z,float s,float r){return cexp(cmul(vec2(s,r),clog(z)));}
+float tile(vec2 p){
+  p=fract(p)-0.5; float d=1e9;
+  for(int k=0;k<6;k++){
+    float a=float(k)*PI/3.0;
+    vec2 q=vec2(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y);
+    float f=length(q-vec2(0.25,0.0))-0.22;
+    f=max(f,-length(q-vec2(0.38,0.0))+0.12); d=min(d,f);
+  }
+  vec2 h=vec2(p.x+p.y*0.577,p.y*1.1547);
+  vec2 hf=fract(h*1.5)-0.5;
+  float hex=max(abs(hf.x),abs(hf.x*0.5+hf.y*0.866));
+  return min(d,hex-0.45);
+}
+float scene(vec2 uv){
+  float v=0.0; vec2 z=uv;
+  for(int i=0;i<8;i++){
+    if(i>=uDepth) break;
+    if(length(z)<0.001) break;
+    z=droste(z,1.0,uSpiral+uTime*0.12)*uZoom;
+    float d=tile(z*0.5);
+    float w=exp(-float(i)*0.4)*smoothstep(0.05,-0.05,d);
+    v+=w*(0.5+0.5*sin(float(i)*1.3+uTime*0.3));
+  }
+  return v;
+}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-uRes*0.5)/min(uRes.x,uRes.y)*SCALE;
+  float px=SCALE/min(uRes.x,uRes.y);
+  float v=0.0;
+  v+=scene(uv+vec2(-0.25,-0.25)*px); v+=scene(uv+vec2(0.25,-0.25)*px);
+  v+=scene(uv+vec2(-0.25, 0.25)*px); v+=scene(uv+vec2(0.25, 0.25)*px);
+  v*=0.25;
+  float r=length(uv);
+  v*=smoothstep(0.008,0.16,r);
+  
+  vec3 ink=mix(vec3(0.05,0.05,0.07), vec3(0.96,0.96,0.94), uIsDark);
+  vec3 paper=mix(vec3(0.96,0.96,0.94), vec3(0.03,0.03,0.04), uIsDark);
+  vec3 mid=mix(vec3(0.55,0.45,0.40), vec3(0.45,0.55,0.60), uIsDark);
+  
+  vec3 col=mix(paper,ink,smoothstep(0.0,1.0,v));
+  col=mix(col,mid,0.18*sin(v*PI));
+  col+=(fract(sin(dot(gl_FragCoord.xy,vec2(127.1,311.7)))*43758.5453)-0.5)*0.025;
+  col=mix(paper,col,smoothstep(0.0,0.10,r));
+  
+  float vig = smoothstep(1.7, 0.6, r);
+  gl_FragColor=vec4(clamp(col,0.0,1.0) * vig, vig);
+}`;
+
+function mkShader(type, src){
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+  return s;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, vs));
+gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const a = gl.getAttribLocation(prog, 'a');
+gl.enableVertexAttribArray(a);
+gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+
+const uResL    = gl.getUniformLocation(prog, 'uRes');
+const uTimeL   = gl.getUniformLocation(prog, 'uTime');
+const uZoomL   = gl.getUniformLocation(prog, 'uZoom');
+const uSpiralL = gl.getUniformLocation(prog, 'uSpiral');
+const uDepthL  = gl.getUniformLocation(prog, 'uDepth');
+const uIsDarkL = gl.getUniformLocation(prog, 'uIsDark');
+
+const DEPTH = 5;
+const t0 = performance.now();
+
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+function render(now){
+  const t = (now - t0) * 0.001;
+  const isDark = checkDark() ? 1.0 : 0.0;
+  
+  gl.clearColor(0,0,0,0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  
+  gl.uniform2f(uResL, canvas.width, canvas.height);
+  gl.uniform1f(uTimeL, t);
+  gl.uniform1f(uZoomL, 1.30 + 0.12 * Math.sin(t * 0.06));
+  gl.uniform1f(uSpiralL, 0.50 + 0.25 * Math.sin(t * 0.041));
+  gl.uniform1i(uDepthL, DEPTH);
+  gl.uniform1f(uIsDarkL, isDark);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
