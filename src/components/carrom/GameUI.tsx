@@ -7,9 +7,11 @@ interface GameUIProps {
     onNewGame: () => void;
     power?: number; // 0-1 range
     isAiming?: boolean;
+    isFullscreen?: boolean;
 }
 
-export const GameUI = ({ gameState, onPlacementDone, onNewGame, power = 0, isAiming = false }: GameUIProps) => {
+export const GameUI = ({ gameState, onPlacementDone, onNewGame, power = 0, isAiming = false, isFullscreen = false }: GameUIProps) => {
+    const topOffset = isFullscreen ? 0 : 140;
     const { currentPlayer, player1Score, player2Score, gamePhase, winner, player1Color, lastMessage, pendingQueenCover, queenCovered } = gameState;
 
     // Calculate power bar color based on strength
@@ -23,7 +25,7 @@ export const GameUI = ({ gameState, onPlacementDone, onNewGame, power = 0, isAim
     return (
         <div className="absolute inset-0 pointer-events-none">
             {/* Top Bar */}
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-auto">
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-auto transition-all duration-300" style={{ marginTop: topOffset }}>
                 <div className="bg-card/90 backdrop-blur-sm rounded-xl px-8 py-4 shadow-xl border border-border">
                     <div className="flex items-center gap-8">
                         {/* Player 1 */}
@@ -77,7 +79,7 @@ export const GameUI = ({ gameState, onPlacementDone, onNewGame, power = 0, isAim
 
             {/* Game Message Toast */}
             {lastMessage && gamePhase === 'placement' && (
-                <div className="absolute top-28 left-1/2 -translate-x-1/2 pointer-events-none animate-in fade-in slide-in-from-top-2 duration-300">
+                <div className="absolute top-28 left-1/2 -translate-x-1/2 pointer-events-none animate-in fade-in slide-in-from-top-2 transition-all duration-300" style={{ marginTop: topOffset }}>
                     <div className={`rounded-xl px-6 py-3 shadow-xl border ${lastMessage.includes('Foul') || lastMessage.includes('Failed')
                             ? 'bg-destructive/90 border-destructive text-destructive-foreground'
                             : lastMessage.includes('+') || lastMessage.includes('covered')
@@ -91,7 +93,7 @@ export const GameUI = ({ gameState, onPlacementDone, onNewGame, power = 0, isAim
 
             {/* Queen Cover Warning */}
             {pendingQueenCover && !queenCovered && gamePhase === 'placement' && (
-                <div className="absolute top-44 left-1/2 -translate-x-1/2 pointer-events-none">
+                <div className="absolute top-44 left-1/2 -translate-x-1/2 pointer-events-none transition-all duration-300" style={{ marginTop: topOffset }}>
                     <div className="bg-amber-500/90 rounded-xl px-4 py-2 shadow-xl border border-amber-400">
                         <p className="text-sm font-semibold text-white flex items-center gap-2">
                             <span className="w-3 h-3 rounded-full bg-red-600 animate-pulse"></span>

@@ -31,6 +31,19 @@ export const CarromViewer: React.FC = () => {
   const [power, setPower] = useState(0);
   const [isAiming, setIsAiming] = useState(false);
   const [boardTheme, setBoardTheme] = useState<BoardThemeName>('classic');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!(document.fullscreenElement || (document as any).webkitFullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   const [isMenuHidden, setIsMenuHidden] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -93,7 +106,10 @@ export const CarromViewer: React.FC = () => {
           isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
         } z-0 bg-[#000000] pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col`}
       >
-        <div className="absolute top-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 bg-black/50 backdrop-blur-md border border-white/20 rounded-xl p-2 px-4 pointer-events-auto">
+        <div 
+          className="absolute top-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 bg-black/50 backdrop-blur-md border border-white/20 rounded-xl p-2 px-4 pointer-events-auto transition-all duration-300"
+          style={{ marginTop: isFullscreen ? 0 : 140 }}
+        >
           <span className="text-[10px] font-label-mono text-white/50 uppercase tracking-wider">Controls</span>
           <div className="h-4 w-px bg-white/20" />
           <button
@@ -129,6 +145,7 @@ export const CarromViewer: React.FC = () => {
                 onNewGame={handleNewGame}
                 power={power}
                 isAiming={isAiming}
+                isFullscreen={isFullscreen}
             />
         </div>
       </div>
