@@ -148,7 +148,7 @@ export const ChessViewer: React.FC = () => {
               maxDistance={25}
               minPolarAngle={0.1}
               maxPolarAngle={Math.PI / 2.1}
-              target={[0, 0, 0]}
+              target={[0, -1.5, 0]}
             />
 
             {/* Lighting */}
