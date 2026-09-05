@@ -49,7 +49,7 @@ const isEchoLogixProject = projectId === 'echo-logix';
     <ArchiveSidebar client:load currentSlug={projectId} forceVisible={isBinauralProject || isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isGutindexProject || isChromatophoresProject || isConformalMapProject || isEchoLogixProject} darkWhenHidden={isEchoLogixProject} />
 
     <!-- 70% Right Side: Content -->
-    <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
+    <section class={`w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 ${isEchoLogixProject || isGutindexProject ? 'static' : 'relative'}`}>
       {isCrittersProject ? (
         <div class="max-w-4xl relative z-10">
           <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">

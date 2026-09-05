@@ -390,7 +390,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
     <ArchiveSidebar client:load currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'echologix'} forceVisible={type === 'voronoi' || type === 'terrain'} darkWhenHidden={type === 'echologix'} />
 
     <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
-    <section class={`w-full md:w-[70%] flex flex-col relative ${isFullScreenPage ? 'min-h-0' : 'px-12 md:px-24 pt-2 pb-12 md:pb-24 min-h-[700px]'}`}>
+    <section class={`w-full md:w-[70%] flex flex-col ${type === 'echologix' || type === 'gutindex' ? 'static' : 'relative'} ${isFullScreenPage ? 'min-h-0' : 'px-12 md:px-24 pt-2 pb-12 md:pb-24 min-h-[700px]'}`}>
       {type === 'vanta' ? (
         <VantaViewer client:only="react" shader={item} code={code} />
       ) : type === 'cathedral' ? (
