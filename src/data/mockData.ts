@@ -229,7 +229,15 @@ export const submenuData = [
     title: 'Echo Logix',
     slug: 'echo-logix',
     items: [
-      { name: 'Video Deck', slug: 'video-deck' }
+      { name: '01 Price of Sound', slug: 'price-of-sound' },
+      { name: '02 The Resonance Room', slug: 'the-resonance-room' },
+      { name: '03 Residuals', slug: 'residuals' },
+      { name: '04 Terms of Silence', slug: 'terms-of-silence' },
+      { name: '05 The Voice Vault', slug: 'the-voice-vault' },
+      { name: '06 The Echo Market', slug: 'the-echo-market' },
+      { name: '07 Fragments of Finn', slug: 'fragments-of-finn' },
+      { name: '08 Signal to Noise', slug: 'signal-to-noise' },
+      { name: '09 A Prayer', slug: 'a-prayer' }
     ]
   }
 ];

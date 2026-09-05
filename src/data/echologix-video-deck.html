@@ -750,6 +750,11 @@ function load(i, autoplay) {
 
   const videoBtn = Array.from(modeBtns).find(b => b.dataset.mode === 'video');
   if (videoBtn && currentMode !== 'video') videoBtn.click();
+  
+  const slugs = ['price-of-sound', 'the-resonance-room', 'residuals', 'terms-of-silence', 'the-voice-vault', 'the-echo-market', 'fragments-of-finn', 'signal-to-noise', 'a-prayer'];
+  if (window.parent) {
+    window.parent.postMessage({ type: 'URL_CHANGE', slug: slugs[i] }, '*');
+  }
 
   video.src = PLAYLIST[i].src;
   npTitle.textContent = PLAYLIST[i].title;

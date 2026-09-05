@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import rawEchoLogixVideoDeckHtml from '../data/echologix-video-deck.html?raw';
 
 export interface EchoLogixViewerProps {
@@ -49,10 +49,37 @@ export const EchoLogixViewer: React.FC<EchoLogixViewerProps> = ({ item, code }) 
     }
   }, []);
 
-  const echologixMap: Record<string, string> = {
-    'video-deck': rawEchoLogixVideoDeckHtml,
-  };
-  const activeCode = code || echologixMap[item] || rawEchoLogixVideoDeckHtml;
+  useEffect(() => {
+    const handleMessage = (e: MessageEvent) => {
+      if (e.data && e.data.type === 'URL_CHANGE') {
+        const newUrl = `/notes/echo-logix/${e.data.slug}`;
+        if (window.location.pathname !== newUrl) {
+          window.history.pushState({}, '', newUrl);
+        }
+      }
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  const storyIndex = [
+    'price-of-sound', 'the-resonance-room', 'residuals',
+    'terms-of-silence', 'the-voice-vault', 'the-echo-market',
+    'fragments-of-finn', 'signal-to-noise', 'a-prayer'
+  ].indexOf(item);
+
+  const activeCode = code || rawEchoLogixVideoDeckHtml;
+  
+  const srcDoc = useMemo(() => {
+    let html = activeCode;
+    const startIdx = Math.max(0, storyIndex);
+    html = html.replace('</body>', `<script>
+      if (typeof load === 'function') {
+        load(${startIdx}, false);
+      }
+    </script></body>`);
+    return html;
+  }, [activeCode, storyIndex]);
 
   return (
     <>
@@ -60,7 +87,7 @@ export const EchoLogixViewer: React.FC<EchoLogixViewerProps> = ({ item, code }) 
       <div className={`absolute top-[90px] right-0 transition-all duration-300 z-0 pointer-events-auto h-[calc(100vh-90px)] ${isMenuHidden ? 'w-full' : 'w-full md:w-[70%]'}`}>
         <iframe
           ref={iframeRef}
-          srcDoc={activeCode}
+          srcDoc={srcDoc}
           className="w-full h-full border-none bg-transparent"
           title={`Echo Logix ${item.toUpperCase()}`}
         />

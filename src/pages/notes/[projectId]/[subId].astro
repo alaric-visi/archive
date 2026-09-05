@@ -211,7 +211,15 @@ const critter01CodeRegistry: Record<string, string> = {
 };
 
 const echologixCodeRegistry: Record<string, string> = {
-  'video-deck': rawEchoLogixVideoDeckHtml,
+  'price-of-sound': rawEchoLogixVideoDeckHtml,
+  'the-resonance-room': rawEchoLogixVideoDeckHtml,
+  'residuals': rawEchoLogixVideoDeckHtml,
+  'terms-of-silence': rawEchoLogixVideoDeckHtml,
+  'the-voice-vault': rawEchoLogixVideoDeckHtml,
+  'the-echo-market': rawEchoLogixVideoDeckHtml,
+  'fragments-of-finn': rawEchoLogixVideoDeckHtml,
+  'signal-to-noise': rawEchoLogixVideoDeckHtml,
+  'a-prayer': rawEchoLogixVideoDeckHtml,
 };
 
 export function getStaticPaths() {
@@ -321,7 +329,11 @@ export function getStaticPaths() {
     props: { type: 'critter-01', item }
   }));
 
-  const echologixItems = ['video-deck'];
+  const echologixItems = [
+    'price-of-sound', 'the-resonance-room', 'residuals',
+    'terms-of-silence', 'the-voice-vault', 'the-echo-market',
+    'fragments-of-finn', 'signal-to-noise', 'a-prayer'
+  ];
   const echologixPaths = echologixItems.map((item) => ({
     params: {
       projectId: 'echo-logix',
