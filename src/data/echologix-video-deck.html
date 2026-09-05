@@ -169,6 +169,11 @@ body{
   background: var(--text-white);
   color: var(--bg-black);
 }
+.mode-btn.disabled {
+  text-decoration: line-through;
+  opacity: 0.3;
+  pointer-events: none;
+}
 .reader-stage {
   flex: 1;
   display: flex;
@@ -754,6 +759,15 @@ function load(i, autoplay) {
   curTime.textContent = durTime.textContent = '0:00';
   
   readerContent.innerHTML = '<h2>' + PLAYLIST[i].title + '</h2>' + (PLAYLIST[i].text || '');
+
+  const readBtn = Array.from(modeBtns).find(b => b.dataset.mode === 'text');
+  if (readBtn) {
+    if (PLAYLIST[i].title === "A Prayer" || !PLAYLIST[i].text || PLAYLIST[i].text.includes('No text available')) {
+      readBtn.classList.add('disabled');
+    } else {
+      readBtn.classList.remove('disabled');
+    }
+  }
 
   rackList.querySelectorAll('.track').forEach(t =>
     t.classList.toggle('active', +t.dataset.i === i));
