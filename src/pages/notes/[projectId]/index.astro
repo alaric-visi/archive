@@ -46,7 +46,7 @@ const isEchoLogixProject = projectId === 'echo-logix';
 >
   <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary">
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load currentSlug={projectId} forceVisible={isBinauralProject || isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isGutindexProject || isChromatophoresProject || isConformalMapProject || isEchoLogixProject} />
+    <ArchiveSidebar client:load currentSlug={projectId} forceVisible={isBinauralProject || isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isGutindexProject || isChromatophoresProject || isConformalMapProject || isEchoLogixProject} darkWhenHidden={isEchoLogixProject} />
 
     <!-- 70% Right Side: Content -->
     <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">

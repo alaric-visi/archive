@@ -6,9 +6,10 @@ export interface ArchiveSidebarProps {
   forceDark?: boolean;
   defaultHidden?: boolean;
   forceVisible?: boolean;
+  darkWhenHidden?: boolean;
 }
 
-export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark, defaultHidden, forceVisible }) => {
+export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark, defaultHidden, forceVisible, darkWhenHidden }) => {
   const itemsPerPage = 10;
   
   const initialPage = React.useMemo(() => {
@@ -115,7 +116,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
   };
 
   return (
-    <aside className={`w-full md:w-[30%] flex flex-col relative z-30 ${isMenuHidden ? 'pointer-events-none' : 'pointer-events-auto'} ${forceDark ? 'dark text-on-primary' : ''}`}>
+    <aside className={`w-full md:w-[30%] flex flex-col relative z-30 ${isMenuHidden ? 'pointer-events-none' : 'pointer-events-auto'} ${forceDark || (darkWhenHidden && isMenuHidden) ? 'dark text-on-primary' : ''}`}>
       <div className="px-8 pb-2 pt-2 flex justify-between items-center relative select-none">
         <span className={`font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>Number:</span>
         <div className="flex justify-between items-center w-[70%]">
