@@ -743,6 +743,9 @@ function load(i, autoplay) {
   if (i >= PLAYLIST.length) i = 0;
   index = i;
 
+  const videoBtn = Array.from(modeBtns).find(b => b.dataset.mode === 'video');
+  if (videoBtn && currentMode !== 'video') videoBtn.click();
+
   video.src = PLAYLIST[i].src;
   npTitle.textContent = PLAYLIST[i].title;
   document.title = PLAYLIST[i].title + ' — EchoLogix';
