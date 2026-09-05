@@ -36,14 +36,14 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
     <>
       <iframe
         srcDoc={activeCode}
-        className={`fixed top-[190px] right-0 ${
+        className={`absolute top-[190px] right-0 ${
           isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
         } h-[calc(100svh-190px)] border-none z-0 pointer-events-auto bg-surface-container-lowest dark:bg-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}
         allow="autoplay; fullscreen"
         title="Gutendex Explorer"
       />
 
-      <div className={`fixed top-0 pt-[135px] bottom-0 right-0 ${
+      <div className={`absolute top-0 pt-[135px] h-[100svh] right-0 ${
         isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
       } z-[100] pointer-events-none flex flex-col justify-between px-8 md:px-12 pb-8 text-primary dark:text-on-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}>
         <div className="flex justify-between items-center">
