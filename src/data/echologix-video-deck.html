@@ -442,23 +442,6 @@ input[type=range]:focus-visible{outline:2px solid var(--text-white);outline-offs
 .deck.playing .track.active .bars i{animation:bounce-sm .7s ease-in-out infinite alternate}
 @keyframes bounce-sm{from{height:3px}to{height:12px}}
 
-/* ---------- foot ---------- */
-.deck-foot{
-  display:flex;flex-wrap:wrap;gap:8px 18px;
-  padding:12px 18px;
-  font-size:11px;color: var(--text-muted);
-  background: var(--bg-dark);
-  border-top:1px solid var(--border-color);
-  font-family: 'Inter', sans-serif;
-}
-kbd{
-  font-family: 'JetBrains Mono', monospace; font-size:10px; color: var(--text-white);
-  padding:2px 6px;border-radius:0;
-  background: transparent;
-  border: 1px solid var(--border-color);
-  text-transform: uppercase;
-}
-
 /* ---------- fullscreen ---------- */
 .stage:fullscreen{background:#000;justify-content:center}
 .stage:fullscreen .bezel{padding:0;background:#000;flex:1;display:flex;align-items:center}
@@ -566,14 +549,6 @@ kbd{
       <div class="rack-list" id="rackList"></div>
     </aside>
   </div>
-
-  <footer class="deck-foot">
-    <span><kbd>Space</kbd> play or pause</span>
-    <span><kbd>←</kbd><kbd>→</kbd> skip 5 seconds</span>
-    <span><kbd>1</kbd>–<kbd>9</kbd> jump to a part</span>
-    <span><kbd>M</kbd> mute</span>
-    <span><kbd>F</kbd> fullscreen</span>
-  </footer>
 
  </div>
 </div>
