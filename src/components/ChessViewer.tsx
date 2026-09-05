@@ -139,7 +139,7 @@ export const ChessViewer: React.FC = () => {
             style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
             gl={{ antialias: true, alpha: true }}
           >
-            <PerspectiveCamera makeDefault position={[0, 10, 10]} fov={45} />
+            <PerspectiveCamera makeDefault position={[0, 7.7, 7.7]} fov={45} />
             <OrbitControls
               enablePan={true}
               enableZoom={true}
