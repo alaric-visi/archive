@@ -25,6 +25,7 @@ import rawSpaceInvadersHtml from '../../../data/games/space-invaders.html?raw';
 import rawApacheHtml from '../../../data/games/apache.html?raw';
 import rawAsteroidsHtml from '../../../data/games/asteroids.html?raw';
 import rawMollyRogerHtml from '../../../data/games/molly-roger.html?raw';
+import rawConnect4Html from '../../../data/games/connect-4.html?raw';
 import rawLocustHtml from '../../../data/locust.html?raw';
 import rawButterflyHtml from '../../../data/butterfly.html?raw';
 import rawCockroachHtml from '../../../data/cockroach.html?raw';
@@ -181,6 +182,7 @@ const gamesCodeRegistry: Record<string, string> = {
   'apache': rawApacheHtml,
   'asteroids': rawAsteroidsHtml,
   'molly-roger': rawMollyRogerHtml,
+  'connect-4': rawConnect4Html,
 };
 
 const voronoiCodeRegistry: Record<string, string> = {
@@ -294,7 +296,7 @@ export function getStaticPaths() {
     props: { type: 'retroscopic', item }
   }));
 
-  const gameItems = ['rockfall', 'speak-and-math', 'space-invaders', 'apache', 'asteroids', 'molly-roger', 'carrom', 'chess'];
+  const gameItems = ['rockfall', 'speak-and-math', 'space-invaders', 'apache', 'asteroids', 'molly-roger', 'carrom', 'chess', 'connect-4'];
   const gamesPaths = gameItems.map((item) => ({
     params: {
       projectId: 'games',

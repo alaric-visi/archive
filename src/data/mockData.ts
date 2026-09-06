@@ -156,7 +156,8 @@ export const submenuData = [
       { name: 'Asteroids', slug: 'asteroids' },
       { name: 'Molly Roger', slug: 'molly-roger' },
       { name: 'Carrom', slug: 'carrom' },
-      { name: 'Chess', slug: 'chess' }
+      { name: 'Chess', slug: 'chess' },
+      { name: 'Connect 4', slug: 'connect-4' }
     ]
   },
   {
