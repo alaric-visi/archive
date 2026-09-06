@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
+import { OrbitControls, PerspectiveCamera, Environment } from '@react-three/drei';
 import { ChessBoard3D } from './chess/ChessBoard3D';
 import { GamePanel } from './chess/GamePanel';
 import { useChessGame } from '../hooks/chess/useChessGame';
@@ -151,6 +151,7 @@ export const ChessViewer: React.FC = () => {
               target={[0, -1.5, 0]}
             />
 
+            <Environment preset="city" />
             {/* Lighting */}
             <ambientLight intensity={0.7} />
             <directionalLight
