@@ -1,9 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree, useFrame } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera, Environment } from '@react-three/drei';
+import * as THREE from 'three';
 import { ChessBoard3D } from './chess/ChessBoard3D';
 import { GamePanel } from './chess/GamePanel';
 import { useChessGame } from '../hooks/chess/useChessGame';
+
+function CameraController({ isMenuHidden }: { isMenuHidden: boolean }) {
+  const { camera } = useThree();
+  const targetFov = isMenuHidden ? 45 : 65;
+  
+  useFrame((_, delta) => {
+    const cam = camera as THREE.PerspectiveCamera;
+    if (Math.abs(cam.fov - targetFov) > 0.1) {
+      cam.fov = THREE.MathUtils.lerp(cam.fov, targetFov, delta * 6);
+      cam.updateProjectionMatrix();
+    }
+  });
+  
+  return null;
+}
 
 export const ChessViewer: React.FC = () => {
   const {
@@ -73,11 +89,13 @@ export const ChessViewer: React.FC = () => {
   return (
     <div 
       ref={containerRef}
-      className="fixed top-0 left-0 bottom-0 right-0 w-full z-0 bg-surface-container-lowest dark:bg-primary pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col"
+      className={`fixed top-0 bottom-0 right-0 ${
+        isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
+      } z-0 bg-surface-container-lowest dark:bg-primary pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col`}
     >
       {/* Top Header */}
       <div 
-        className={`flex-none flex items-center justify-between px-8 md:px-12 py-4 border-b border-primary/20 text-primary dark:text-on-primary transition-all duration-500 ${!isMenuHidden ? 'md:pl-[calc(30%+3rem)]' : ''}`}
+        className="flex-none flex items-center justify-between px-8 md:px-12 py-4 border-b border-primary/20 text-primary dark:text-on-primary transition-all duration-500"
         style={{ paddingTop: isFullscreen ? 16 : 140 }}
       >
         <div className="flex items-center gap-3">
@@ -138,6 +156,7 @@ export const ChessViewer: React.FC = () => {
             gl={{ antialias: true, alpha: true }}
           >
             <PerspectiveCamera makeDefault position={[0, 7.7, 7.7]} fov={45} />
+            <CameraController isMenuHidden={isMenuHidden} />
             <OrbitControls
               enablePan={true}
               enableZoom={true}
