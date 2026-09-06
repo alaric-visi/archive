@@ -73,13 +73,11 @@ export const ChessViewer: React.FC = () => {
   return (
     <div 
       ref={containerRef}
-      className={`fixed top-0 bottom-0 right-0 ${
-        isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-      } z-0 bg-surface-container-lowest dark:bg-primary pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col`}
+      className="fixed top-0 left-0 bottom-0 right-0 w-full z-0 bg-surface-container-lowest dark:bg-primary pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col"
     >
       {/* Top Header */}
       <div 
-        className="flex-none flex items-center justify-between px-8 md:px-12 py-4 border-b border-primary/20 text-primary dark:text-on-primary transition-all duration-300"
+        className={`flex-none flex items-center justify-between px-8 md:px-12 py-4 border-b border-primary/20 text-primary dark:text-on-primary transition-all duration-500 ${!isMenuHidden ? 'md:pl-[calc(30%+3rem)]' : ''}`}
         style={{ paddingTop: isFullscreen ? 16 : 140 }}
       >
         <div className="flex items-center gap-3">
