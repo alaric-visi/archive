@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Chess, Square, Color, PieceSymbol } from 'chess.js';
 import { ChessPiece3D } from './ChessPiece3D';
 import { ChessPieceSciFi3D } from './ChessPieceSciFi3D';
+import { ChessPieceFantasy3D } from './ChessPieceFantasy3D';
 
 interface ChessBoard3DProps {
   game: Chess;
@@ -12,7 +13,7 @@ interface ChessBoard3DProps {
   onSquareClick: (square: Square) => void;
   isPlayerTurn: boolean;
   playerColor: Color;
-  pieceSet: 'classic' | 'scifi';
+  pieceSet: 'classic' | 'scifi' | 'fantasy';
 }
 
 const SQUARE_SIZE = 1;
@@ -239,7 +240,10 @@ export function ChessBoard3D({
       
       {/* Render pieces with animation */}
       {trackedPieces.map((piece) => {
-        const PieceComponent = pieceSet === 'scifi' ? ChessPieceSciFi3D : ChessPiece3D;
+        let PieceComponent = ChessPiece3D;
+        if (pieceSet === 'scifi') PieceComponent = ChessPieceSciFi3D;
+        if (pieceSet === 'fantasy') PieceComponent = ChessPieceFantasy3D;
+        
         return (
           <PieceComponent
             key={piece.id}

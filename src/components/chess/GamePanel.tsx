@@ -17,8 +17,8 @@ interface GamePanelProps {
   isEngineReady: boolean;
   playerColor: Color;
   onPlayerColorChange: (color: Color) => void;
-  pieceSet: 'classic' | 'scifi';
-  onPieceSetChange: (set: 'classic' | 'scifi') => void;
+  pieceSet: 'classic' | 'scifi' | 'fantasy';
+  onPieceSetChange: (set: 'classic' | 'scifi' | 'fantasy') => void;
   className?: string;
 }
 
@@ -82,11 +82,12 @@ export const GamePanel = ({
           <label className="text-[10px] uppercase opacity-70">Piece Set</label>
           <select
             value={pieceSet}
-            onChange={(e) => onPieceSetChange(e.target.value as 'classic' | 'scifi')}
+            onChange={(e) => onPieceSetChange(e.target.value as 'classic' | 'scifi' | 'fantasy')}
             className={selectClass}
           >
             <option value="classic" className="dark:bg-black">Classic</option>
             <option value="scifi" className="dark:bg-black">Sci-Fi</option>
+            <option value="fantasy" className="dark:bg-black">Fantasy</option>
           </select>
         </div>
       </div>

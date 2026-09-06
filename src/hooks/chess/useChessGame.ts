@@ -237,7 +237,7 @@ export const useChessGame = () => {
     }
   }, [game, playerColor]);
 
-  const [pieceSet, setPieceSet] = useState<'classic' | 'scifi'>('classic');
+  const [pieceSet, setPieceSet] = useState<'classic' | 'scifi' | 'fantasy'>('classic');
 
   const isPlayerTurn = game.turn() === playerColor && !gameState.isThinking && !game.isGameOver();
 
