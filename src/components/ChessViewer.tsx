@@ -35,6 +35,8 @@ export const ChessViewer: React.FC = () => {
     isPlayerTurn,
     playerColor,
     setPlayerColor,
+    pieceSet,
+    setPieceSet,
   } = useChessGame();
 
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -194,6 +196,7 @@ export const ChessViewer: React.FC = () => {
               onSquareClick={handleSquareClick}
               isPlayerTurn={isPlayerTurn}
               playerColor={playerColor}
+              pieceSet={pieceSet}
             />
           </Canvas>
 
@@ -230,6 +233,8 @@ export const ChessViewer: React.FC = () => {
             isEngineReady={isEngineReady}
             playerColor={playerColor}
             onPlayerColorChange={setPlayerColor}
+            pieceSet={pieceSet}
+            onPieceSetChange={setPieceSet}
           />
         </div>
       </div>

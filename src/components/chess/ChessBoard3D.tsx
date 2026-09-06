@@ -2,6 +2,7 @@ import { useMemo, useRef, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { Chess, Square, Color, PieceSymbol } from 'chess.js';
 import { ChessPiece3D } from './ChessPiece3D';
+import { ChessPieceSciFi3D } from './ChessPieceSciFi3D';
 
 interface ChessBoard3DProps {
   game: Chess;
@@ -11,6 +12,7 @@ interface ChessBoard3DProps {
   onSquareClick: (square: Square) => void;
   isPlayerTurn: boolean;
   playerColor: Color;
+  pieceSet: 'classic' | 'scifi';
 }
 
 const SQUARE_SIZE = 1;
@@ -60,6 +62,7 @@ export function ChessBoard3D({
   onSquareClick,
   isPlayerTurn,
   playerColor,
+  pieceSet,
 }: ChessBoard3DProps) {
   const [trackedPieces, setTrackedPieces] = useState<TrackedPiece[]>([]);
   const lastFenRef = useRef<string>('');
@@ -236,14 +239,14 @@ export function ChessBoard3D({
       
       {/* Render pieces with animation */}
       {trackedPieces.map((piece) => {
-        const isSelected = selectedSquare === piece.square;
+        const PieceComponent = pieceSet === 'scifi' ? ChessPieceSciFi3D : ChessPiece3D;
         return (
-          <ChessPiece3D
+          <PieceComponent
             key={piece.id}
             type={piece.type}
             color={piece.color}
-            position={[piece.targetX, 0.02, piece.targetZ]}
-            isSelected={isSelected}
+            position={[piece.targetX, 0, piece.targetZ]}
+            isSelected={selectedSquare === piece.square}
             onClick={() => onSquareClick(piece.square)}
           />
         );
