@@ -50,7 +50,6 @@ export const navigationData = {
     { "number": "17", "title": "Nazar Boncuğu", "slug": "nazar-boncugu" },
     { "number": "18", "title": "Oh La La! Flashcards for Learning French", "slug": "ooh-la-la-french-flashcards" },
     { "number": "19", "title": "Architectural Breakdown", "slug": "red-sash" },
-    { "number": "20", "title": "Rockfall", "slug": "rockfall" },
     { "number": "21", "title": "Silky: A Cursor-Following Particle Grid", "slug": "silky" },
     { "number": "22", "title": "Speak & Math", "slug": "speak-and-math" },
     { "number": "23", "title": "Making a Swarm in ThreeJS", "slug": "swarm" },

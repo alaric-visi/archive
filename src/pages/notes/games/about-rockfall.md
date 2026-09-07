@@ -1,8 +1,11 @@
 ---
-layout: ../../layouts/BlogLayout.astro
-title: "Rockfall: Repton Based Browser Game"
+layout: ../../../layouts/NoteLayout.astro
+title: "ABOUT ROCKFALL"
+projectId: "games"
+subId: "about-rockfall"
+order: 1
+image: ""
 description: "A browser-based tribute to the classic BBC Micro puzzle game Repton, built entirely in vanilla JavaScript."
-order: 3
 ---
 
 # Rockfall: Repton Based Browser Game

@@ -110,6 +110,14 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
           </div>
 
           <div className="flex gap-4 pointer-events-auto">
+            {item === 'rockfall' && (
+              <a 
+                href="/notes/games/about-rockfall/"
+                className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary flex items-center justify-center"
+              >
+                About Rockfall
+              </a>
+            )}
             {viewMode === 'code' && (
               <button 
                 onClick={() => navigator.clipboard.writeText(activeCode)}
