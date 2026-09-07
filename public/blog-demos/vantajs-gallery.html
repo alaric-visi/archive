@@ -7,6 +7,51 @@
     <meta name="theme-color" content="#04120a" />
     <title>VantaJS: Gallery</title>
 
+    <script>
+        (function() {
+            var originalRAF = window.requestAnimationFrame;
+            var isPaused = false;
+            var isOffscreen = false;
+            var isParentScrolling = false;
+            var pendingCb = null;
+            
+            function updateState() {
+                var shouldPause = isOffscreen || isParentScrolling;
+                if (shouldPause === isPaused) return;
+                isPaused = shouldPause;
+                if (!isPaused && pendingCb) {
+                    var cb = pendingCb;
+                    pendingCb = null;
+                    originalRAF(cb);
+                }
+            }
+
+            window.requestAnimationFrame = function(cb) {
+                if (isPaused) {
+                    pendingCb = cb;
+                    return 0;
+                }
+                return originalRAF(cb);
+            };
+
+            window.addEventListener('message', function(e) {
+                if (e.data === 'scroll_start') { isParentScrolling = true; updateState(); }
+                if (e.data === 'scroll_end') { isParentScrolling = false; updateState(); }
+            });
+
+            document.addEventListener('DOMContentLoaded', function() {
+                if ('IntersectionObserver' in window) {
+                    var observer = new IntersectionObserver(function(entries) {
+                        isOffscreen = !entries[0].isIntersecting;
+                        updateState();
+                    }, { threshold: 0 });
+                    observer.observe(document.body);
+                }
+            });
+        })();
+    </script>
+
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.clouds.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.waves.min.js"></script>

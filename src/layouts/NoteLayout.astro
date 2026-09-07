@@ -67,12 +67,22 @@ const projectNumber = project ? project.number : '';
   const scrollContainers = [window, document.querySelector('section.overflow-y-auto')].filter(Boolean);
   let scrollTimeout;
   
+  function postToIframes(msg) {
+    document.querySelectorAll('iframe').forEach(iframe => {
+      if (iframe.contentWindow) iframe.contentWindow.postMessage(msg, '*');
+    });
+  }
+
   scrollContainers.forEach(container => {
     container.addEventListener('scroll', () => {
       document.body.classList.add('is-scrolling');
+      if (!scrollTimeout) postToIframes('scroll_start');
+      
       clearTimeout(scrollTimeout);
       scrollTimeout = setTimeout(() => {
         document.body.classList.remove('is-scrolling');
+        postToIframes('scroll_end');
+        scrollTimeout = null;
       }, 150);
     }, { passive: true });
   });
