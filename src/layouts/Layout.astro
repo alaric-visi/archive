@@ -61,6 +61,18 @@ const {
           event.newDocument.documentElement.classList.add('disable-swipe');
         }
       });
+
+      // Scroll performance optimization: disable pointer events on iframes during scroll to prevent heavy WebGL/Canvas hover calculations
+      let scrollTimeout;
+      window.addEventListener('scroll', () => {
+        if (!document.body.classList.contains('is-scrolling')) {
+          document.body.classList.add('is-scrolling');
+        }
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+          document.body.classList.remove('is-scrolling');
+        }, 150);
+      }, { passive: true, capture: true });
     </script>
     <style is:global>
       #swipe {
@@ -96,6 +108,10 @@ const {
       }
       @media (prefers-reduced-motion: reduce) {
         main.chroma { filter: none; }
+      }
+      
+      body.is-scrolling iframe {
+        pointer-events: none !important;
       }
     </style>
   </head>
