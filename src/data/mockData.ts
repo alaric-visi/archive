@@ -32,7 +32,6 @@ export const navigationData = {
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
-    { "number": "02", "title": "Binaural Protocol", "slug": "binaural-protocol" },
     { "number": "03", "title": "ThreeJS: Bird Wireframe", "slug": "bird-wireframe" },
     { "number": "04", "title": "Simulating Higher Dimensions: The Calabi-Yau Manifold", "slug": "calabi-yau" },
     { "number": "05", "title": "Creating Carrom in the Browser", "slug": "carrom" },
