@@ -63,7 +63,26 @@ const projectNumber = project ? project.number : '';
   </main>
 </Layout>
 
+<script>
+  const scrollContainers = [window, document.querySelector('section.overflow-y-auto')].filter(Boolean);
+  let scrollTimeout;
+  
+  scrollContainers.forEach(container => {
+    container.addEventListener('scroll', () => {
+      document.body.classList.add('is-scrolling');
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        document.body.classList.remove('is-scrolling');
+      }, 150);
+    }, { passive: true });
+  });
+</script>
+
 <style is:global>
+  body.is-scrolling iframe {
+    pointer-events: none !important;
+  }
+
   /* Blog Content Typography */
   .blog-content {
     @apply text-body-lg text-primary dark:text-on-primary leading-relaxed;
