@@ -152,7 +152,7 @@ const projectNumber = project ? project.number : '';
 
   /* Code Blocks */
   .blog-content pre {
-    @apply bg-inverse-surface dark:bg-[#121212] text-inverse-on-surface p-6 rounded-xl mb-8 overflow-x-auto text-sm font-mono border border-outline-variant/30 shadow-sm;
+    @apply bg-inverse-surface dark:bg-[#121212] text-inverse-on-surface p-6 rounded-xl mb-8 text-sm font-mono border border-outline-variant/30 shadow-sm whitespace-pre-wrap break-words;
   }
   
   .blog-content code {
@@ -160,7 +160,7 @@ const projectNumber = project ? project.number : '';
   }
   
   .blog-content pre code {
-    @apply bg-transparent p-0 text-inherit;
+    @apply bg-transparent p-0 text-inherit whitespace-pre-wrap break-words;
   }
 
   /* Images */

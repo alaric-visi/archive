@@ -8,8 +8,6 @@ image: ""
 description: "A browser-based tribute to the classic BBC Micro puzzle game Repton, built entirely in vanilla JavaScript."
 ---
 
-# Rockfall: Repton Based Browser Game
-
 I loved playing [Repton](https://en.wikipedia.org/wiki/Repton_(video_game)) on the BBC Micro when I was young. The puzzle of it — the ticking clock, the fragile diamonds, the things that hatched if you dropped a rock in the wrong place — stayed with me. Rockfall is a personal tribute to that era: a complete browser game built entirely in a single HTML file with no external libraries, no canvas frameworks and no images whatsoever. Every pixel is drawn at runtime in JavaScript.
 
 Play it below. Arrow keys or WASD to move, M for the survey map, P to pause.
