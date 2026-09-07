@@ -31,6 +31,15 @@ const projectNumber = project ? project.number : '';
     <!-- 70% Right Side: Content -->
     <section class="w-full md:w-[70%] flex flex-col relative pl-6 pr-edge-margin-mobile md:pl-12 md:pr-edge-margin-desktop pt-2 pb-12 md:pb-24 overflow-y-auto min-h-[700px]">
       <div class="w-full relative z-10">
+        {projectNumber && (
+          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
+            Project Ref // {projectNumber}
+          </span>
+        )}
+        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+          {title}
+        </h1>
+        
         <div class="flex items-center gap-3 mb-8">
           <a
             href={`/notes/${projectId}`}
@@ -42,18 +51,9 @@ const projectNumber = project ? project.number : '';
             </svg>
           </a>
           <span class="font-label-mono text-[10px] font-bold uppercase tracking-widest text-secondary dark:text-secondary-fixed">
-            BACK TO {project ? project.title.toUpperCase() : 'ARCHIVE'}
+            BACK
           </span>
         </div>
-        
-        {projectNumber && (
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {projectNumber}
-          </span>
-        )}
-        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-          {title}
-        </h1>
       </div>
       
       <div class="blog-content w-full relative z-10 border-t border-primary/20 dark:border-outline-variant pt-8">
