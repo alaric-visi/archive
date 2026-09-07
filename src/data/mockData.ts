@@ -55,7 +55,8 @@ export const navigationData = {
     { "number": "22", "title": "Speak & Math", "slug": "speak-and-math" },
     { "number": "23", "title": "Making a Swarm in ThreeJS", "slug": "swarm" },
     { "number": "24", "title": "ThreeJS Net", "slug": "threejs-net" },
-    { "number": "25", "title": "ThreeJS: Torus Knot", "slug": "torus-knot" }
+    { "number": "25", "title": "ThreeJS: Torus Knot", "slug": "torus-knot" },
+    { "number": "26", "title": "About VantaJS", "slug": "vantajs" }
   ]
 };
 

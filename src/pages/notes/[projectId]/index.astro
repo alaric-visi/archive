@@ -97,6 +97,12 @@ const isEchoLogixProject = projectId === 'echo-logix';
             <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
               Interactive procedural GPU background shaders and reactive dynamic atmospheres. These visualisations are imported directly from <a href="https://www.vantajs.com/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:opacity-70 transition-opacity">VantaJS</a>, tailored with customised algorithmic parameters and real-time retroscope visualisation controls.
             </p>
+            <div class="mt-6 border-b border-primary/20 dark:border-outline-variant pb-6 mb-6">
+              <a href="/blog/vantajs" class="inline-flex items-center gap-2 text-[11px] font-label-mono uppercase tracking-widest hover:opacity-70 transition-opacity text-primary dark:text-on-primary">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                Read our blog post about VantaJS
+              </a>
+            </div>
             <div class="mt-10 flex flex-wrap gap-3.5">
               {vantaShaders.map((shader) => (
                 <a 
