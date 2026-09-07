@@ -1,0 +1,121 @@
+---
+import Layout from './Layout.astro';
+import { ArchiveSidebar } from '../components/ArchiveSidebar';
+import '../index.css';
+
+export interface Props {
+  frontmatter: {
+    title?: string;
+    description?: string;
+    projectId?: string;
+    subId?: string;
+  };
+}
+
+const { frontmatter } = Astro.props;
+const { title = "Note", description = "", projectId, subId } = frontmatter;
+---
+
+<Layout title={title} description={description}>
+  <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-hidden text-primary dark:text-on-primary relative z-10`}>
+    <!-- 30% Left Side: Archive List -->
+    <ArchiveSidebar client:load currentSlug={projectId} forceVisible={true} />
+
+    <!-- 70% Right Side: Content -->
+    <section class="w-full md:w-[70%] flex flex-col relative px-6 md:px-12 lg:px-24 pt-2 pb-12 md:pb-24 overflow-y-auto min-h-[700px]">
+      <div class="blog-content w-full relative z-10 max-w-3xl mx-auto md:mx-0">
+        <slot />
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style is:global>
+  /* Blog Content Typography */
+  .blog-content {
+    @apply text-body-lg text-primary dark:text-on-primary leading-relaxed;
+  }
+  
+  /* H1 */
+  .blog-content h1 {
+    @apply font-display text-headline-lg-mobile md:text-[80px] uppercase leading-[0.9] tracking-tighter mb-12 mt-16 text-primary dark:text-on-primary font-extrabold;
+  }
+
+  /* H2 */
+  .blog-content h2 {
+    @apply font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 mt-16 text-primary dark:text-on-primary font-extrabold;
+  }
+  
+  .blog-content h1:first-child,
+  .blog-content h2:first-child {
+    @apply mt-0;
+  }
+
+  /* Other Headings */
+  .blog-content h3 {
+    @apply font-display text-headline-md uppercase leading-tight tracking-tight mb-8 mt-12 font-bold;
+  }
+  
+  .blog-content h4, .blog-content h5, .blog-content h6 {
+    @apply font-display text-2xl uppercase tracking-wide mb-6 mt-10 font-semibold text-primary/80 dark:text-on-primary/80;
+  }
+
+  /* Paragraphs with line breaks */
+  .blog-content p {
+    @apply mb-8 leading-relaxed font-body-lg;
+  }
+
+  /* Links */
+  .blog-content a {
+    @apply underline decoration-primary/30 dark:decoration-on-primary/30 underline-offset-4 hover:decoration-primary dark:hover:decoration-on-primary transition-colors;
+  }
+
+  /* Lists */
+  .blog-content ul {
+    @apply list-disc list-outside ml-6 mb-8;
+  }
+  
+  .blog-content ol {
+    @apply list-decimal list-outside ml-6 mb-8;
+  }
+  
+  .blog-content li {
+    @apply mb-3 leading-relaxed;
+  }
+
+  /* Blockquotes */
+  .blog-content blockquote {
+    @apply border-l-4 border-primary dark:border-on-primary pl-6 py-2 mb-8 italic text-primary/80 dark:text-on-primary/80;
+  }
+
+  /* Code Blocks */
+  .blog-content pre {
+    @apply bg-inverse-surface dark:bg-[#121212] text-inverse-on-surface dark:text-on-surface p-6 rounded-xl mb-8 overflow-x-auto text-sm font-mono border border-outline-variant/30 shadow-sm;
+  }
+  
+  .blog-content code {
+    @apply font-mono bg-surface-container-highest dark:bg-surface-container-high px-1.5 py-0.5 rounded text-sm text-primary dark:text-on-primary;
+  }
+  
+  .blog-content pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+
+  /* Images */
+  .blog-content img {
+    @apply rounded-2xl w-full h-auto mb-8 border border-outline-variant/20 shadow-sm;
+  }
+  
+  /* Tables */
+  .blog-content table {
+    @apply w-full mb-8 text-left border-collapse;
+  }
+  
+  .blog-content th {
+    @apply border-b-2 border-outline-variant/50 p-4 font-bold uppercase text-sm tracking-wide;
+  }
+  
+  .blog-content td {
+    @apply border-b border-outline-variant/30 p-4;
+  }
+</style>

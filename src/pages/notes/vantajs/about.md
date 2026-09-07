@@ -1,6 +1,8 @@
 ---
-layout: ../../../layouts/BlogLayout.astro
+layout: ../../../layouts/NoteLayout.astro
 title: "ABOUT VANTAJS"
+projectId: "vantajs"
+subId: "about"
 order: 1
 image: "/images/vantajs.png"
 description: "A deep dive into VantaJS, procedural GPU background shaders, and the Retroscope mode."
