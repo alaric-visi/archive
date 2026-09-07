@@ -94,7 +94,7 @@ export const submenuData = [
       { name: 'Birds', slug: 'birds' },
       { name: 'Trunk', slug: 'trunk' },
       { name: 'Topology', slug: 'topology' },
-      { name: 'About', slug: 'about' }
+      { name: 'About VantaJS', slug: 'about-vantajs' }
     ]
   },
   {
