@@ -31,6 +31,21 @@ const projectNumber = project ? project.number : '';
     <!-- 70% Right Side: Content -->
     <section class="w-full md:w-[70%] flex flex-col relative pl-6 pr-edge-margin-mobile md:pl-12 md:pr-edge-margin-desktop pt-2 pb-12 md:pb-24 overflow-y-auto min-h-[700px]">
       <div class="w-full relative z-10">
+        <div class="flex items-center gap-3 mb-8">
+          <a
+            href={`/notes/${projectId}`}
+            class="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-transparent text-primary dark:text-on-primary border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary"
+            title={`Back to ${project ? project.title : 'Archive'}`}
+          >
+            <svg class="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </a>
+          <span class="font-label-mono text-[10px] font-bold uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+            BACK TO {project ? project.title.toUpperCase() : 'ARCHIVE'}
+          </span>
+        </div>
+        
         {projectNumber && (
           <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
             Project Ref // {projectNumber}
