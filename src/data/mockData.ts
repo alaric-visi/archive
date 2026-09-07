@@ -45,7 +45,6 @@ export const navigationData = {
     { "number": "12", "title": "Mapping the Poincaré Disk: Hyperbolic Tiling", "slug": "hyperbolic-tiling" },
     { "number": "13", "title": "Projecting a Hypersphere in the Browser", "slug": "hypersphere" },
     { "number": "14", "title": "A Music Spectrum Analyser: Iwà Oru Eléṣè (Night Life Sinner)", "slug": "iwa-oru-elese" },
-    { "number": "15", "title": "Model I: The Dragonfly", "slug": "mesh-insects" },
     { "number": "16", "title": "Translating and Playing Morse Code in the Browser", "slug": "morse-code" },
     { "number": "17", "title": "Nazar Boncuğu", "slug": "nazar-boncugu" },
     { "number": "18", "title": "Oh La La! Flashcards for Learning French", "slug": "ooh-la-la-french-flashcards" },

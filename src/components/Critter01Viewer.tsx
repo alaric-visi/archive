@@ -47,6 +47,12 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
           </h2>
         </div>
         <div className="flex gap-4 pointer-events-auto">
+          <a 
+            href="/notes/critter-models-01/about-mesh-insects/"
+            className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer flex items-center justify-center"
+          >
+            About Mesh Insects
+          </a>
           {viewMode === 'code' && (
             <button 
               onClick={() => navigator.clipboard.writeText(activeCode)}

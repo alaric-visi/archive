@@ -1,11 +1,12 @@
 ---
-layout: ../../layouts/BlogLayout.astro
-title: "Procedural Wireframe Insects in ThreeJS"
+layout: ../../../layouts/NoteLayout.astro
+title: "ABOUT PROCEDURAL WIREFRAME INSECTS"
+projectId: "critter-models-01"
+subId: "about-mesh-insects"
+order: 1
+image: ""
 description: "Constructing intricate, organic insect structures programmatically using ThreeJS primitive geometries."
-order: 16
 ---
-
-# Procedural Wireframe Insects in ThreeJS
 
 When considering the implementation of 3D objects in the browser, many developers immediately gravitate towards importing pre-compiled `.gltf` or `.obj` files generated in external software like Blender. While this approach is standard and often necessary for high-fidelity assets, there remains immense creative potential in constructing complex, organic structures programmatically using purely primitive geometries.
 
