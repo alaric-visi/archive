@@ -918,11 +918,11 @@ const ColourPaletteApp = () => {
                     setHarmonyType(type);
                     generateFromColour(primaryColour, type);
                   }}
-                  className={\`px-4 py-3 text-sm font-medium rounded-lg border transition-all duration-300 capitalize
-                    \${harmonyType === type 
+                  className={`px-4 py-3 text-sm font-medium rounded-lg border transition-all duration-300 capitalize
+                    ${harmonyType === type 
                       ? 'bg-primary/10 dark:bg-on-primary/20 border-primary/40 dark:border-on-primary/50 text-primary dark:text-on-primary shadow-sm' 
                       : 'bg-surface-container-low dark:bg-neutral-900 border-primary/10 dark:border-on-primary/10 text-secondary hover:bg-primary/5 hover:border-primary/20 dark:hover:border-on-primary/30'
-                    }\`}
+                    }`}
                 >
                   {type}
                 </button>
