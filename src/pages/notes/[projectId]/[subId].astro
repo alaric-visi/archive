@@ -107,6 +107,7 @@ import rawToolsColormindHtml from '../../../data/tools-colormind.html?raw';
 import rawToolsHoroscopeHtml from '../../../data/tools-horoscope.html?raw';
 import rawToolsBinaryjazzHtml from '../../../data/tools-binaryjazz.html?raw';
 import rawToolsColourPaletteHtml from '../../../data/tools-colour-palette.html?raw';
+import rawToolsMorseCodeHtml from '../../../data/tools-morse-code.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -164,6 +165,7 @@ const toolsCodeRegistry: Record<string, string> = {
   horoscope: rawToolsHoroscopeHtml,
   binaryjazz: rawToolsBinaryjazzHtml,
   'colour-palette': rawToolsColourPaletteHtml,
+  'morse-code': rawToolsMorseCodeHtml,
 };
 
 const retroscopicCodeRegistry: Record<string, string> = {
@@ -361,7 +363,7 @@ export function getStaticPaths() {
     props: { type: 'echologix', item }
   }));
 
-  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette'];
+  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code'];
   const toolsPaths = toolsItems.map((item) => ({
     params: {
       projectId: 'tools',

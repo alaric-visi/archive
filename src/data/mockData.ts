@@ -248,7 +248,8 @@ export const submenuData = [
       { name: 'ColorMind', slug: 'colormind' },
       { name: 'Horoscope', slug: 'horoscope' },
       { name: 'Binary Jazz', slug: 'binaryjazz' },
-      { name: 'Colour Palette', slug: 'colour-palette' }
+      { name: 'Colour Palette', slug: 'colour-palette' },
+      { name: 'Morse Code', slug: 'morse-code' }
     ]
   }
 ];
