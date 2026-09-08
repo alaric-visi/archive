@@ -121,7 +121,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
       {viewMode === 'app' ? (
         item === 'robohash' && <RobohashApp />
       ) : (
-        <div className="w-full bg-surface-container-lowest dark:bg-surface-container overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">
+        <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">
           <div className="w-full overflow-x-auto font-label-mono text-[10px] p-4">
             <SyntaxHighlighter
               language="html"
