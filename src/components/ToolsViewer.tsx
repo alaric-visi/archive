@@ -637,9 +637,7 @@ const BinaryJazzApp = () => {
 
     try {
       const targetUrl = "https://binaryjazz.us/wp-json/genrenator/v1/genre/1/";
-      const apiUrl = "https://corsproxy.io/?" + encodeURIComponent(targetUrl);
-      
-      const res = await fetch(apiUrl);
+      const res = await fetch(targetUrl);
 
       if (!res.ok) {
         throw new Error(`API error: ${res.status}`);
