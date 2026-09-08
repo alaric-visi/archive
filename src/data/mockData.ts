@@ -28,7 +28,8 @@ export const navigationData = {
     { number: '10', title: 'Gutindex', slug: 'gutindex' },
     { number: '11', title: 'Chromatophores', slug: 'chromatophores' },
     { number: '12', title: 'Conformal Maps', slug: 'conformal-maps' },
-    { number: '13', title: 'Echo Logix', slug: 'echo-logix' }
+    { number: '13', title: 'Echo Logix', slug: 'echo-logix' },
+    { number: '14', title: 'Tools', slug: 'tools' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -236,6 +237,13 @@ export const submenuData = [
       { name: '07 Fragments of Finn', slug: 'fragments-of-finn' },
       { name: '08 Signal to Noise', slug: 'signal-to-noise' },
       { name: '09 A Prayer', slug: 'a-prayer' }
+    ]
+  },
+  {
+    title: 'Tools',
+    slug: 'tools',
+    items: [
+      { name: 'Robohash', slug: 'robohash' }
     ]
   }
 ];
