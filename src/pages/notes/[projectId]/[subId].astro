@@ -353,7 +353,7 @@ export function getStaticPaths() {
     props: { type: 'echologix', item }
   }));
 
-  const toolsItems = ['robohash'];
+  const toolsItems = ['robohash', 'prismjs'];
   const toolsPaths = toolsItems.map((item) => ({
     params: {
       projectId: 'tools',
