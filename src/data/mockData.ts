@@ -254,7 +254,8 @@ export const submenuData = [
       { name: 'HTML Entity Escaper', slug: 'html-entity-escaper' },
       { name: 'Phonetic Alphabet', slug: 'phonetic-alphabet' },
       { name: 'Semaphore', slug: 'semaphore' },
-      { name: 'Host IO', slug: 'host-io' }
+      { name: 'Host IO', slug: 'host-io' },
+      { name: 'CrUX API', slug: 'crux-api' }
     ]
   }
 ];
