@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import rawRobohashHtml from '../data/tools-robohash.html?raw';
 import rawPrismjsHtml from '../data/tools-prismjs.html?raw';
+import rawColormindHtml from '../data/tools-colormind.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -271,12 +272,169 @@ console.table(invoice);`}</code></pre>
   );
 };
 
+const ColorMindApp = () => {
+  const [colors, setColors] = useState<number[][]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notification, setNotification] = useState(false);
+  
+  const colorRoles = ["Primary", "Secondary", "Accent", "Background", "Text"];
+
+  const fetchPalette = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch("http://colormind.io/api/", {
+        method: "POST",
+        body: JSON.stringify({ model: "default" })
+      });
+      if (!response.ok) throw new Error("Failed to fetch color palette");
+      const data = await response.json();
+      setColors(data.result);
+    } catch (error) {
+      console.error("Error fetching palette:", error);
+      setColors([
+        [255, 105, 54],
+        [59, 29, 34],
+        [39, 22, 30],
+        [38, 14, 14],
+        [233, 233, 240]
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPalette();
+  }, []);
+
+  const generateRandomPalette = () => {
+    const randomPalette = [];
+    for (let i = 0; i < 5; i++) {
+      randomPalette.push([
+        Math.floor(Math.random() * 256),
+        Math.floor(Math.random() * 256),
+        Math.floor(Math.random() * 256)
+      ]);
+    }
+    setColors(randomPalette);
+  };
+
+  const rgbToHex = (r: number, g: number, b: number) => {
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+  };
+
+  const copyToClipboard = (hexColor: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(hexColor).then(() => {
+        setNotification(true);
+        setTimeout(() => setNotification(false), 2000);
+      }).catch(err => {
+        console.error("Clipboard API failed: ", err);
+      });
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = hexColor;
+      textarea.style.position = "fixed";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        setNotification(true);
+        setTimeout(() => setNotification(false), 2000);
+      } catch (ex) {
+        console.error("execCommand fallback failed", ex);
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+  };
+
+  return (
+    <div className="w-full mt-12 animate-fade-in text-left">
+      <header className="mb-10 text-left">
+        <p className="text-body-lg text-secondary dark:text-secondary-fixed max-w-2xl leading-relaxed mb-4">
+          Create random palettes with the ColorMind API. Click on any colour to copy its hex value.
+        </p>
+        <p className="text-body-lg text-secondary dark:text-secondary-fixed max-w-2xl leading-relaxed mb-4">
+          This tool generates harmonious color palettes using artificial intelligence. Each palette consists of five complementary colors suitable for design systems, UI projects, and branding.
+        </p>
+        <p className="text-body-lg text-secondary dark:text-secondary-fixed max-w-2xl leading-relaxed">
+          Click "Generate Palette" for AI-curated colors or "Random Colors" for completely random combinations.
+        </p>
+      </header>
+
+      <div className="flex flex-wrap gap-4 mb-10 p-6 bg-surface-container-low dark:bg-neutral-900 rounded-[20px] border border-primary/10 dark:border-on-primary/10 shadow-lg">
+        <button 
+          onClick={fetchPalette} 
+          disabled={loading}
+          className="flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-primary text-on-primary dark:bg-on-primary dark:text-primary font-medium font-body hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none min-w-[180px]"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 6V3L8 7L12 11V8C15.31 8 18 10.69 18 14C18 17.31 15.31 20 12 20C8.69 20 6 17.31 6 14H4C4 18.42 7.58 22 12 22C16.42 22 20 18.42 20 14C20 9.58 16.42 6 12 6Z" fill="currentColor" />
+          </svg>
+          Generate Palette
+        </button>
+        <button 
+          onClick={generateRandomPalette} 
+          disabled={loading}
+          className="flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-transparent text-primary dark:text-on-primary border border-primary dark:border-on-primary font-medium font-body hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none min-w-[180px]"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10.59 9.17L5.41 4L4 5.41L9.17 10.62L10.59 9.17ZM14.5 4L16.54 6.04L4 18.59L5.41 20L17.96 7.46L20 9.5V4H14.5ZM14.83 13.41L13.42 14.82L16.55 17.95L14.5 20H20V14.5L17.96 16.54L14.83 13.41Z" fill="currentColor" />
+          </svg>
+          Random Colors
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-4">
+          <div className="w-10 h-10 border-4 border-primary/20 dark:border-on-primary/20 border-t-primary dark:border-t-on-primary rounded-full animate-spin"></div>
+          <p className="text-secondary dark:text-secondary-fixed">Generating your palette...</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-12">
+          {colors.map((color, idx) => {
+            const hexColor = rgbToHex(color[0], color[1], color[2]);
+            return (
+              <div key={idx} className="bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-xl overflow-hidden shadow-lg hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+                <div 
+                  className="h-36 flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-95 transition-all"
+                  style={{ backgroundColor: hexColor }}
+                  onClick={() => copyToClipboard(hexColor)}
+                >
+                  <span className="bg-black/80 text-white px-4 py-2 rounded-md font-label-mono text-sm border border-white/10 shadow-sm">{hexColor}</span>
+                </div>
+                <div className="p-4">
+                  <div className="font-semibold text-primary dark:text-on-primary mb-1">{colorRoles[idx]}</div>
+                  <div className="text-sm text-secondary dark:text-secondary-fixed">RGB: {color[0]}, {color[1]}, {color[2]}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <footer className="mt-10 py-5 text-secondary dark:text-secondary-fixed text-sm border-t border-primary/10 dark:border-on-primary/10">
+        <p>Powered by the <a href="http://colormind.io/api-access/" target="_blank" rel="noreferrer" className="text-primary dark:text-on-primary border-b border-primary/30 dark:border-on-primary/30 hover:border-primary dark:hover:border-on-primary transition-colors">Colormind API</a></p>
+      </footer>
+
+      {notification && (
+        <div className="fixed bottom-6 right-6 bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-6 py-3 rounded-lg shadow-xl font-medium animate-fade-in z-50">
+          Color copied to clipboard!
+        </div>
+      )}
+    </div>
+  );
+};
+
+
 export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
 
   const map: Record<string, string> = {
     'robohash': rawRobohashHtml,
     'prismjs': rawPrismjsHtml,
+    'colormind': rawColormindHtml,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
@@ -319,6 +477,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
         <>
           {item === 'robohash' && <RobohashApp />}
           {item === 'prismjs' && <PrismJSApp />}
+          {item === 'colormind' && <ColorMindApp />}
         </>
       ) : (
         <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">
