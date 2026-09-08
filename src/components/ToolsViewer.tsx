@@ -6,6 +6,7 @@ import rawHoroscopeHtml from '../data/tools-horoscope.html?raw';
 import rawBinaryjazzHtml from '../data/tools-binaryjazz.html?raw';
 import rawColourPaletteHtml from '../data/tools-colour-palette.html?raw';
 import rawMorseCodeHtml from '../data/tools-morse-code.html?raw';
+import rawUrlExtractorHtml from '../data/tools-url-extractor.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -1211,6 +1212,430 @@ const MorseCodeApp = () => {
   );
 };
 
+const UrlExtractorApp = () => {
+  const [url, setUrl] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [status, setStatus] = useState('Ready. Enter a URL to begin.');
+  const [extractedUrls, setExtractedUrls] = useState<any[]>([]);
+  
+  const [filterText, setFilterText] = useState('');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [uniqueOnly, setUniqueOnly] = useState(true);
+  const [showBadges, setShowBadges] = useState(true);
+
+  const CORS_PROXIES = [
+      'https://api.allorigins.win/raw?url=',
+      'https://corsproxy.io/?',
+      'https://api.codetabs.com/v1/proxy?quest='
+  ];
+
+  const getUrlType = (urlStr: string, baseOrigin: string) => {
+      try {
+          const urlObj = new URL(urlStr);
+          const baseObj = new URL(baseOrigin);
+          const isInternal = urlObj.hostname === baseObj.hostname ||
+                            urlObj.hostname.endsWith('.' + baseObj.hostname) ||
+                            !urlObj.hostname.includes('.');
+          const pathname = urlObj.pathname.toLowerCase();
+          if (pathname.match(/\.(jpg|jpeg|png|gif|webp|svg|ico|bmp|tiff)$/)) {
+              return isInternal ? 'internal-image' : 'external-image';
+          }
+          if (pathname.match(/\.css$/)) {
+              return isInternal ? 'internal-css' : 'external-css';
+          }
+          if (pathname.match(/\.js$/)) {
+              return isInternal ? 'internal-js' : 'external-js';
+          }
+          if (pathname.match(/\.(pdf|doc|docx|xls|xlsx|ppt|pptx)$/)) {
+              return isInternal ? 'internal-doc' : 'external-doc';
+          }
+          return isInternal ? 'internal' : 'external';
+      } catch {
+          return 'external';
+      }
+  };
+
+  const cleanAndNormalizeUrl = (urlStr: string, base: URL) => {
+      if (urlStr.startsWith('data:') || urlStr.startsWith('#') || urlStr === '') {
+          return null;
+      }
+      urlStr = urlStr.split('#')[0];
+      try {
+          if (urlStr.startsWith('//')) {
+              urlStr = base.protocol + urlStr;
+          } else if (urlStr.startsWith('/')) {
+              urlStr = base.origin + urlStr;
+          } else if (!urlStr.startsWith('http')) {
+              urlStr = new URL(urlStr, base.origin).href;
+          }
+          const urlObj = new URL(urlStr);
+          const trackingParams = ['utm_', 'fbclid', 'gclid', 'msclkid', 'dclid', 'ref', 'source'];
+          urlObj.searchParams.forEach((value, key) => {
+              if (trackingParams.some(param => key.startsWith(param))) {
+                  urlObj.searchParams.delete(key);
+              }
+          });
+          let cleanUrl = urlObj.href;
+          if (cleanUrl.endsWith('/')) {
+              cleanUrl = cleanUrl.slice(0, -1);
+          }
+          return cleanUrl;
+      } catch {
+          return urlStr;
+      }
+  };
+
+  const extractUrlsFromHTML = (html: string, baseUrl: string) => {
+      const urls: any[] = [];
+      const base = new URL(baseUrl);
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+
+      const addUrl = (urlStr: string | null) => {
+          if (urlStr && urlStr.trim() && !urlStr.startsWith('javascript:') && !urlStr.startsWith('mailto:')) {
+              const cleanUrl = cleanAndNormalizeUrl(urlStr.trim(), base);
+              if (cleanUrl) {
+                  urls.push({
+                      url: cleanUrl,
+                      type: getUrlType(cleanUrl, base.origin),
+                      original: urlStr.trim()
+                  });
+              }
+          }
+      };
+
+      const urlAttributes = [
+          { selector: 'a[href]', attr: 'href' },
+          { selector: 'img[src]', attr: 'src' },
+          { selector: 'link[href]', attr: 'href' },
+          { selector: 'script[src]', attr: 'src' },
+          { selector: 'iframe[src]', attr: 'src' },
+          { selector: 'source[src]', attr: 'src' },
+          { selector: 'video[src]', attr: 'src' },
+          { selector: 'audio[src]', attr: 'src' },
+          { selector: 'embed[src]', attr: 'src' },
+          { selector: 'object[data]', attr: 'data' },
+          { selector: 'form[action]', attr: 'action' },
+          { selector: '*[data-src]', attr: 'data-src' },
+          { selector: '*[data-href]', attr: 'data-href' },
+          { selector: '*[data-url]', attr: 'data-url' }
+      ];
+
+      urlAttributes.forEach(({ selector, attr }) => {
+          const elements = doc.querySelectorAll(selector);
+          elements.forEach(element => {
+              addUrl(element.getAttribute(attr));
+          });
+      });
+      
+      const imgElements = doc.querySelectorAll('img[srcset]');
+      imgElements.forEach(element => {
+          const srcset = element.getAttribute('srcset');
+          if (srcset) {
+              srcset.split(',').forEach(part => {
+                  const src = part.trim().split(' ')[0];
+                  if (src) addUrl(src);
+              });
+          }
+      });
+
+      const metaElements = doc.querySelectorAll('meta[content]');
+      metaElements.forEach(el => {
+          const property = el.getAttribute('property');
+          const itemprop = el.getAttribute('itemprop');
+          if (property && ['og:image', 'og:url', 'og:video'].includes(property)) {
+              addUrl(el.getAttribute('content'));
+          }
+          if (itemprop && ['image', 'url'].includes(itemprop)) {
+              addUrl(el.getAttribute('content'));
+          }
+      });
+
+      const styleElements = doc.querySelectorAll('*[style*="url("]');
+      styleElements.forEach(el => {
+          const style = el.getAttribute('style');
+          if (style) {
+              const urlMatch = style.match(/url\(['"]?([^'")]+)['"]?\)/i);
+              if (urlMatch) addUrl(urlMatch[1]);
+          }
+      });
+
+      return urls;
+  };
+
+  const fetchWithTimeout = (urlStr: string, timeoutMs: number) => {
+      return Promise.race([
+          fetch(urlStr),
+          new Promise<Response>((_, reject) =>
+              setTimeout(() => reject(new Error('Request timeout')), timeoutMs)
+          )
+      ]);
+  };
+
+  const handleFetch = async () => {
+      if (!url.trim()) {
+          setError('Please enter a valid URL');
+          return;
+      }
+      
+      let fullUrl = url.trim();
+      try {
+          new URL(fullUrl.startsWith('http') ? fullUrl : `https://${fullUrl}`);
+      } catch {
+          setError('Please enter a valid URL (e.g., https://example.com)');
+          return;
+      }
+
+      fullUrl = fullUrl.startsWith('http') ? fullUrl : `https://${fullUrl}`;
+      
+      setIsLoading(true);
+      setError('');
+      setSuccess('');
+      setExtractedUrls([]);
+      setStatus(`Fetching ${new URL(fullUrl).hostname}...`);
+
+      try {
+          let html = null;
+          let lastError = null;
+
+          for (let i = 0; i < CORS_PROXIES.length; i++) {
+              const proxyUrl = CORS_PROXIES[i] + encodeURIComponent(fullUrl);
+              try {
+                  setStatus(`Trying proxy ${i + 1}/${CORS_PROXIES.length}...`);
+                  const response = await fetchWithTimeout(proxyUrl, 15000);
+                  if (!response.ok) {
+                      throw new Error(`HTTP ${response.status}`);
+                  }
+                  html = await response.text();
+                  break;
+              } catch (err: any) {
+                  lastError = err;
+                  console.warn(`Proxy ${i} failed:`, err);
+              }
+          }
+
+          if (!html) {
+              throw new Error(`All proxies failed. Last error: ${lastError?.message || 'Unknown error'}`);
+          }
+
+          setStatus('Extracting URLs from HTML...');
+          const urls = extractUrlsFromHTML(html, fullUrl);
+
+          if (urls.length === 0) {
+              throw new Error('No URLs found on this webpage');
+          }
+
+          setExtractedUrls(urls);
+          setSuccess(`Successfully extracted ${urls.length} URLs from ${new URL(fullUrl).hostname}`);
+          setStatus(`Complete!`);
+      } catch (err: any) {
+          console.error('Fetch error:', err);
+          setError(`Failed to fetch webpage: ${err.message}. Try a different URL or check your connection.`);
+          setStatus('Error');
+      } finally {
+          setIsLoading(false);
+      }
+  };
+
+  const getFilteredUrls = () => {
+      let filtered = [...extractedUrls];
+
+      if (filterText) {
+          const filterLower = filterText.toLowerCase();
+          filtered = filtered.filter(item =>
+              item.url.toLowerCase().includes(filterLower) ||
+              item.original.toLowerCase().includes(filterLower)
+          );
+      }
+
+      if (typeFilter !== 'all') {
+          filtered = filtered.filter(item => item.type.includes(typeFilter));
+      }
+
+      if (uniqueOnly) {
+          const seen = new Set();
+          filtered = filtered.filter(item => {
+              if (seen.has(item.url)) return false;
+              seen.add(item.url);
+              return true;
+          });
+      }
+
+      return filtered;
+  };
+
+  const handleCopy = () => {
+      const filtered = getFilteredUrls();
+      if (filtered.length === 0) {
+          setError('No URLs to copy.');
+          return;
+      }
+      const text = filtered.map(u => u.url).join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+          setSuccess(`Copied ${filtered.length} URLs to clipboard`);
+      }).catch(() => {
+          setError('Failed to copy to clipboard.');
+      });
+  };
+
+  const handleRemoveDupes = () => {
+      setUniqueOnly(true);
+      setSuccess('Duplicate filter applied.');
+  };
+
+  const handleClear = () => {
+      setUrl('');
+      setExtractedUrls([]);
+      setError('');
+      setSuccess('');
+      setStatus('Ready. Enter a URL to begin.');
+  };
+
+  const filteredUrls = getFilteredUrls();
+
+  const getBadgeStyle = (type: string) => {
+      if (type.includes('image')) return { bg: 'bg-[#7c2d12] dark:bg-[#7c2d12]', text: 'text-[#fed7aa] dark:text-[#fed7aa]', label: 'IMG' };
+      if (type.includes('css')) return { bg: 'bg-[#5b21b6] dark:bg-[#5b21b6]', text: 'text-[#ede9fe] dark:text-[#ede9fe]', label: 'CSS' };
+      if (type.includes('js')) return { bg: 'bg-[#92400e] dark:bg-[#92400e]', text: 'text-[#fef3c7] dark:text-[#fef3c7]', label: 'JS' };
+      if (type.includes('doc')) return { bg: 'bg-[#78350f] dark:bg-[#78350f]', text: 'text-[#fde68a] dark:text-[#fde68a]', label: 'EXT' };
+      if (type.includes('internal')) return { bg: 'bg-primary/20 dark:bg-on-primary/20', text: 'text-primary dark:text-on-primary', label: 'INT' };
+      return { bg: 'bg-[#78350f] dark:bg-[#78350f]', text: 'text-[#fde68a] dark:text-[#fde68a]', label: 'EXT' };
+  };
+
+  return (
+    <div className="w-full mt-12 animate-fade-in text-left">
+      <header className="mb-12">
+        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">URL Extractor</h2>
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
+          Fetch and extract all links, images, scripts and assets from any webpage.
+        </p>
+      </header>
+
+      <div className="flex flex-col gap-6 w-full">
+        <div className="flex gap-4 items-center flex-wrap md:flex-nowrap">
+            <input 
+              type="url"
+              placeholder="https://example.com"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleFetch()}
+              className="flex-1 w-full p-3 bg-transparent border border-primary/20 dark:border-on-primary/20 rounded-lg text-primary dark:text-on-primary focus:outline-none focus:border-primary transition-colors"
+            />
+            <button 
+              onClick={handleFetch}
+              disabled={isLoading}
+              className={`px-6 py-3 rounded-lg font-medium transition-all w-full md:w-auto ${isLoading ? 'bg-surface-container-low dark:bg-neutral-800 text-secondary cursor-not-allowed opacity-50' : 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary hover:shadow-lg'}`}
+            >
+              {isLoading ? 'Fetching...' : 'Fetch & Extract'}
+            </button>
+        </div>
+
+        {error && (
+            <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/30 text-red-500 text-sm">
+                {error}
+            </div>
+        )}
+        {success && (
+            <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/30 text-green-500 text-sm">
+                {success}
+            </div>
+        )}
+
+        {extractedUrls.length > 0 && (
+            <div className="flex flex-col gap-4 mt-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="p-4 rounded-lg bg-surface-container-low dark:bg-neutral-800 border border-primary/10 text-center">
+                        <div className="text-2xl font-bold text-primary dark:text-on-primary">{extractedUrls.length}</div>
+                        <div className="text-xs text-secondary uppercase tracking-wider mt-1">Total URLs</div>
+                    </div>
+                    <div className="p-4 rounded-lg bg-surface-container-low dark:bg-neutral-800 border border-primary/10 text-center">
+                        <div className="text-2xl font-bold text-primary dark:text-on-primary">{new Set(extractedUrls.map(u => u.url)).size}</div>
+                        <div className="text-xs text-secondary uppercase tracking-wider mt-1">Unique URLs</div>
+                    </div>
+                    <div className="p-4 rounded-lg bg-surface-container-low dark:bg-neutral-800 border border-primary/10 text-center">
+                        <div className="text-2xl font-bold text-primary dark:text-on-primary">{extractedUrls.filter(u => u.type.includes('internal')).length}</div>
+                        <div className="text-xs text-secondary uppercase tracking-wider mt-1">Internal</div>
+                    </div>
+                    <div className="p-4 rounded-lg bg-surface-container-low dark:bg-neutral-800 border border-primary/10 text-center">
+                        <div className="text-2xl font-bold text-primary dark:text-on-primary">{extractedUrls.filter(u => u.type.includes('external')).length}</div>
+                        <div className="text-xs text-secondary uppercase tracking-wider mt-1">External</div>
+                    </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 p-4 bg-surface-container-low dark:bg-neutral-800 rounded-lg border border-primary/10">
+                    <input 
+                      type="text"
+                      placeholder="Filter by keyword..."
+                      value={filterText}
+                      onChange={(e) => setFilterText(e.target.value)}
+                      className="px-3 py-2 text-sm bg-transparent border border-primary/20 dark:border-on-primary/20 rounded-md text-primary dark:text-on-primary focus:outline-none flex-1 min-w-[200px]"
+                    />
+                    <select 
+                      value={typeFilter}
+                      onChange={(e) => setTypeFilter(e.target.value)}
+                      className="px-3 py-2 text-sm bg-transparent border border-primary/20 dark:border-on-primary/20 rounded-md text-primary dark:text-on-primary focus:outline-none appearance-none"
+                    >
+                        <option value="all">All Types</option>
+                        <option value="internal">Internal Links</option>
+                        <option value="external">External Links</option>
+                        <option value="image">Images</option>
+                        <option value="css">CSS</option>
+                        <option value="js">JavaScript</option>
+                    </select>
+                    <label className="flex items-center gap-2 text-sm text-secondary cursor-pointer">
+                        <input type="checkbox" checked={uniqueOnly} onChange={(e) => setUniqueOnly(e.target.checked)} className="accent-primary" />
+                        Unique only
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-secondary cursor-pointer">
+                        <input type="checkbox" checked={showBadges} onChange={(e) => setShowBadges(e.target.checked)} className="accent-primary" />
+                        Show badges
+                    </label>
+                </div>
+
+                <div className="w-full bg-surface-container-low dark:bg-neutral-900 border border-primary/20 dark:border-on-primary/20 rounded-lg overflow-hidden flex flex-col">
+                    <div className="max-h-[500px] overflow-y-auto p-4 flex flex-col gap-2 font-mono text-[11px] md:text-xs">
+                        {filteredUrls.length === 0 ? (
+                            <div className="text-center text-secondary py-8">No URLs match the current filters.</div>
+                        ) : (
+                            filteredUrls.map((item, idx) => {
+                                const badge = getBadgeStyle(item.type);
+                                return (
+                                    <div key={idx} className="flex flex-wrap md:flex-nowrap items-center gap-3 p-2 rounded-md hover:bg-primary/5 dark:hover:bg-on-primary/10 break-all">
+                                        {showBadges && (
+                                            <span className={`px-2 py-0.5 rounded font-bold shrink-0 ${badge.bg} ${badge.text}`}>
+                                                {badge.label}
+                                            </span>
+                                        )}
+                                        <span className="text-primary dark:text-on-primary opacity-80">{item.url}</span>
+                                    </div>
+                                );
+                            })
+                        )}
+                    </div>
+                    <div className="flex flex-wrap gap-2 p-4 border-t border-primary/10">
+                        <button onClick={() => {
+                            const sorted = [...extractedUrls].sort((a, b) => a.url.localeCompare(b.url));
+                            setExtractedUrls(sorted);
+                        }} className="px-4 py-2 text-xs font-medium rounded-md bg-surface-container-high dark:bg-neutral-800 text-primary dark:text-on-primary hover:bg-primary/10">Sort A-Z</button>
+                        <button onClick={handleRemoveDupes} className="px-4 py-2 text-xs font-medium rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 hover:bg-amber-500/30">Remove Duplicates</button>
+                        <div className="flex-1"></div>
+                        <button onClick={handleClear} className="px-4 py-2 text-xs font-medium rounded-md bg-red-500/20 text-red-600 dark:text-red-400 hover:bg-red-500/30">Clear</button>
+                        <button onClick={handleCopy} className="px-4 py-2 text-xs font-medium rounded-md bg-primary text-on-primary dark:bg-on-primary dark:text-primary hover:opacity-90">Copy All</button>
+                    </div>
+                </div>
+            </div>
+        )}
+        
+        <div className="text-xs text-secondary mt-2">
+            Status: {status}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
 
@@ -1222,6 +1647,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
     'binaryjazz': rawBinaryjazzHtml,
     'colour-palette': rawColourPaletteHtml,
     'morse-code': rawMorseCodeHtml,
+    'url-extractor': rawUrlExtractorHtml,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
@@ -1269,6 +1695,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
           {item === 'binaryjazz' && <BinaryJazzApp />}
           {item === 'colour-palette' && <ColourPaletteApp />}
           {item === 'morse-code' && <MorseCodeApp />}
+          {item === 'url-extractor' && <UrlExtractorApp />}
         </>
       ) : (
         <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">

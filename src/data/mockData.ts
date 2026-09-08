@@ -249,7 +249,8 @@ export const submenuData = [
       { name: 'Horoscope', slug: 'horoscope' },
       { name: 'Binary Jazz', slug: 'binaryjazz' },
       { name: 'Colour Palette', slug: 'colour-palette' },
-      { name: 'Morse Code', slug: 'morse-code' }
+      { name: 'Morse Code', slug: 'morse-code' },
+      { name: 'URL Extractor', slug: 'url-extractor' }
     ]
   }
 ];
