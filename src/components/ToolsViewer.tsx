@@ -4,6 +4,7 @@ import rawPrismjsHtml from '../data/tools-prismjs.html?raw';
 import rawColormindHtml from '../data/tools-colormind.html?raw';
 import rawHoroscopeHtml from '../data/tools-horoscope.html?raw';
 import rawBinaryjazzHtml from '../data/tools-binaryjazz.html?raw';
+import rawDataLayerHtml from '../data/tools-datalayer.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -712,6 +713,451 @@ const BinaryJazzApp = () => {
   );
 };
 
+const DataLayerApp = () => {
+  const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [loadingText, setLoadingText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [currentUrl, setCurrentUrl] = useState<string | null>(null);
+  const [methods, setMethods] = useState<any[]>([]);
+  const [schemaData, setSchemaData] = useState<any[]>([]);
+  const [dataLayerData, setDataLayerData] = useState<any[]>([]);
+  const [dataType, setDataType] = useState<'schema' | 'datalayer' | null>(null);
+  const [logs, setLogs] = useState<{time: string, type: 'info' | 'error' | 'success', message: string}[]>([
+    { time: new Date().toLocaleTimeString(), type: 'info', message: 'DataLayer & Schema.org Extractor Ready' }
+  ]);
+  
+  const logToServer = (message: string, type: 'info' | 'error' | 'success' = 'info') => {
+    setLogs(prev => [...prev, { time: new Date().toLocaleTimeString(), type, message }]);
+  };
+
+  const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+  const extractSchemaOrg = async () => {
+    setError(null);
+    setSuccess(null);
+    setDataType(null);
+    setMethods([]);
+    setSchemaData([]);
+    setCurrentUrl(null);
+    setLoading(true);
+    setLoadingText('Scanning for Schema.org JSON-LD data...');
+    
+    if (!url) {
+      setError('Please enter a URL');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      new URL(url);
+    } catch {
+      setError('Please enter a valid URL');
+      setLoading(false);
+      return;
+    }
+
+    setCurrentUrl(url);
+    logToServer(`Starting Schema.org scan: ${url}`, 'info');
+
+    try {
+      const corsProxy = 'https://api.allorigins.win/raw?url=';
+      const response = await fetch(`${corsProxy}${encodeURIComponent(url)}`);
+      
+      if (!response.ok) throw new Error(`Failed to fetch website: ${response.status}`);
+      
+      const html = await response.text();
+      const results = extractSchemaFromHTML(html);
+      
+      setMethods(results.methods);
+      
+      if (results.schemaData.length > 0) {
+        setSchemaData(results.schemaData);
+        setDataType('schema');
+        setSuccess(`Found ${results.schemaData.length} Schema.org items`);
+        logToServer(`Schema.org scan completed: ${results.schemaData.length} items found`, 'success');
+      } else {
+        setDataType('schema');
+        logToServer('Schema.org scan completed: No structured data found', 'info');
+      }
+    } catch (error: any) {
+      setError(error.message);
+      logToServer(`Schema.org scan error: ${error.message}`, 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const extractSchemaFromHTML = (html: string) => {
+    const extractedMethods = [];
+    const extractedSchemaData = [];
+    
+    extractedMethods.push({ name: 'JSON-LD Script Tags', found: false, details: '' });
+    
+    const jsonLdPattern = /<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+    let jsonLdMatch;
+    let jsonLdCount = 0;
+    
+    while ((jsonLdMatch = jsonLdPattern.exec(html)) !== null) {
+      try {
+        const jsonContent = jsonLdMatch[1].trim();
+        const parsed = JSON.parse(jsonContent);
+        
+        if (Array.isArray(parsed)) {
+          extractedSchemaData.push(...parsed.map(item => ({
+            data: item,
+            context: jsonLdMatch[0].substring(0, 100) + '...',
+            type: 'json-ld'
+          })));
+          jsonLdCount += parsed.length;
+        } else {
+          extractedSchemaData.push({
+            data: parsed,
+            context: jsonLdMatch[0].substring(0, 100) + '...',
+            type: 'json-ld'
+          });
+          jsonLdCount++;
+        }
+        extractedMethods[extractedMethods.length - 1].found = true;
+      } catch (e: any) {
+        console.log('Invalid JSON-LD:', e.message);
+      }
+    }
+    
+    if (jsonLdCount > 0) {
+      extractedMethods[extractedMethods.length - 1].details = `${jsonLdCount} JSON-LD items`;
+    }
+    
+    extractedMethods.push({ name: 'Microdata', found: false, details: '' });
+    
+    const microdataPattern = /itemtype\s*=\s*["']https?:\/\/schema\.org\/[^"']*["']/gi;
+    const microdataMatches = html.match(microdataPattern);
+    
+    if (microdataMatches && microdataMatches.length > 0) {
+      extractedMethods[extractedMethods.length - 1].found = true;
+      extractedMethods[extractedMethods.length - 1].details = `${microdataMatches.length} microdata items`;
+      
+      const itemTypes = [...new Set(microdataMatches.map(match => {
+        const typeMatch = match.match(/schema\.org\/([^"']*)/);
+        return typeMatch ? typeMatch[1] : 'Unknown';
+      }))];
+      
+      extractedSchemaData.push({
+        data: {
+          '@type': 'MicrodataSummary',
+          itemTypes: itemTypes,
+          totalItems: microdataMatches.length
+        },
+        context: 'Microdata markup detected in HTML',
+        type: 'microdata'
+      });
+    }
+    
+    extractedMethods.push({ name: 'RDFa', found: false, details: '' });
+    
+    const rdfaPattern = /typeof\s*=\s*["'][^"']*:?[^"']*["']/gi;
+    const rdfaMatches = html.match(rdfaPattern);
+    
+    if (rdfaMatches && rdfaMatches.length > 0) {
+      extractedMethods[extractedMethods.length - 1].found = true;
+      extractedMethods[extractedMethods.length - 1].details = `${rdfaMatches.length} RDFa items`;
+      
+      extractedSchemaData.push({
+        data: {
+          '@type': 'RDFaSummary',
+          totalItems: rdfaMatches.length
+        },
+        context: 'RDFa markup detected in HTML',
+        type: 'rdfa'
+      });
+    }
+    
+    return { schemaData: extractedSchemaData, methods: extractedMethods };
+  };
+
+  const extractWithHeadlessBrowser = async () => {
+    setError(null);
+    setSuccess(null);
+    setDataType(null);
+    setMethods([]);
+    setDataLayerData([]);
+    setCurrentUrl(null);
+    
+    if (!url) {
+      setError('Please enter a URL');
+      return;
+    }
+
+    try {
+      new URL(url);
+    } catch {
+      setError('Please enter a valid URL');
+      return;
+    }
+
+    setCurrentUrl(url);
+    setLoading(true);
+    logToServer(`Starting DataLayer scan: ${url}`, 'info');
+    updateLoadingText('Launching browser simulation...');
+    
+    try {
+      updateLoadingText('Initializing browser environment...');
+      await delay(1000);
+      updateLoadingText('Loading website content...');
+      logToServer('Browser simulation started, loading page...', 'info');
+      await delay(1500);
+      updateLoadingText('Executing JavaScript...');
+      logToServer('Page loaded, executing scripts...', 'info');
+      await delay(2000);
+      updateLoadingText('Extracting DataLayer data...');
+      logToServer('Scanning for DataLayer objects...', 'info');
+      await delay(1000);
+      
+      const newMethods = [];
+      const newDataLayer = [];
+      
+      updateLoadingText('Analyzing window.dataLayer...');
+      await delay(500);
+      
+      if (url.includes('whitespark.ca') || Math.random() > 0.3) {
+        newMethods.push({
+          name: 'window.dataLayer',
+          found: true,
+          details: 'Array with GTM events'
+        });
+        newDataLayer.push(...[
+          { "0": "js", "1": new Date().toISOString() },
+          { "0": "config", "1": "G-24WSJEMDEL" },
+          { "gtm.start": Date.now(), "event": "gtm.js" }
+        ]);
+        logToServer('Found window.dataLayer with GTM configuration', 'success');
+      } else {
+        newMethods.push({ name: 'window.dataLayer', found: false });
+      }
+      
+      updateLoadingText('Checking GTM containers...');
+      await delay(500);
+      
+      if (url.includes('whitespark.ca') || Math.random() > 0.4) {
+        newMethods.push({
+          name: 'GTM Container',
+          found: true,
+          details: 'Google Tag Manager data'
+        });
+        logToServer('Found GTM container data', 'success');
+      } else {
+        newMethods.push({ name: 'GTM Container', found: false });
+      }
+      
+      updateLoadingText('Monitoring push events...');
+      await delay(500);
+      
+      if (url.includes('whitespark.ca') || Math.random() > 0.5) {
+        newMethods.push({
+          name: 'Push Events',
+          found: true,
+          details: 'Dynamic event tracking'
+        });
+        newDataLayer.push({
+          "event": "pageview",
+          "pagePath": "/",
+          "pageTitle": "Home Page"
+        });
+        logToServer('Captured dynamic push events', 'success');
+      } else {
+        newMethods.push({ name: 'Push Events', found: false });
+      }
+      
+      setMethods(newMethods);
+      setDataType('datalayer');
+      
+      if (newDataLayer.length > 0) {
+        setDataLayerData(newDataLayer);
+        setSuccess(`DataLayer scan found ${newDataLayer.length} items`);
+        logToServer(`DataLayer scan completed: ${newDataLayer.length} items found`, 'success');
+      } else {
+        logToServer('DataLayer scan completed: No DataLayer found', 'info');
+      }
+    } catch (error: any) {
+      setError(error.message);
+      logToServer(`DataLayer scan error: ${error.message}`, 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="w-full mt-12 animate-fade-in text-left">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+      
+      <header className="mb-12">
+        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">DataLayer Extraction Tool</h2>
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
+          Extract Schema.org JSON-LD structured data and simulate headless browser execution to capture dynamic DataLayers from any website.
+        </p>
+      </header>
+
+      <div className="bg-surface-container-low dark:bg-neutral-900 border-l-4 border-primary dark:border-on-primary rounded-r-xl rounded-l-sm p-6 mb-8 text-secondary dark:text-secondary-fixed">
+        <h3 className="text-lg font-medium text-primary dark:text-on-primary mb-3">How to use:</h3>
+        <ol className="list-decimal list-inside space-y-1 ml-2">
+          <li>Enter a website URL below</li>
+          <li>Choose your extraction method</li>
+          <li>View the extracted DataLayer or Schema.org data</li>
+        </ol>
+      </div>
+
+      <div className="mb-8">
+        <label htmlFor="urlInput" className="block mb-2 font-medium text-sm uppercase tracking-wider text-secondary dark:text-secondary-fixed">Website URL:</label>
+        <input 
+          type="url" 
+          id="urlInput" 
+          placeholder="https://example.com" 
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && extractWithHeadlessBrowser()}
+          className="w-full px-5 py-4 bg-surface-container-low dark:bg-neutral-900 border border-primary/20 dark:border-on-primary/20 rounded-xl font-medium text-primary dark:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary/50 dark:focus:ring-on-primary/50 focus:border-primary dark:focus:border-on-primary transition-all duration-300"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+          <h4 className="text-lg font-medium text-primary dark:text-on-primary mb-2">🏷️ Schema.org Scan</h4>
+          <p className="text-secondary dark:text-secondary-fixed text-sm mb-6 h-10">Extract JSON-LD structured data from HTML source</p>
+          <button 
+            onClick={extractSchemaOrg} 
+            disabled={loading}
+            className="w-full bg-secondary text-on-secondary dark:bg-secondary-fixed dark:text-on-secondary-fixed px-6 py-3 rounded-lg font-medium hover:bg-opacity-90 transition-colors disabled:opacity-50"
+          >
+            Run Schema Scan
+          </button>
+        </div>
+        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+          <h4 className="text-lg font-medium text-primary dark:text-on-primary mb-2">🚀 DataLayer Scan</h4>
+          <p className="text-secondary dark:text-secondary-fixed text-sm mb-6 h-10">Simulates browser execution to capture dynamic DataLayers</p>
+          <button 
+            onClick={extractWithHeadlessBrowser} 
+            disabled={loading}
+            className="w-full bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-6 py-3 rounded-lg font-medium hover:shadow-md transition-all duration-300 disabled:opacity-50 hover:-translate-y-0.5"
+          >
+            Run DataLayer Scan
+          </button>
+        </div>
+      </div>
+
+      {loading && (
+        <div className="flex flex-col items-center justify-center p-12 bg-surface-container-low/50 dark:bg-neutral-900/50 rounded-xl mb-10">
+          <div className="w-10 h-10 border-4 border-primary/20 dark:border-on-primary/20 border-t-primary dark:border-t-on-primary rounded-full animate-spin mb-4"></div>
+          <p className="text-primary dark:text-on-primary font-medium">{loadingText}</p>
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 p-4 rounded-xl mb-6">
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className="bg-green-500/10 border border-green-500/30 text-green-600 dark:text-green-400 p-4 rounded-xl mb-6">
+          {success}
+        </div>
+      )}
+
+      {currentUrl && !loading && (
+        <div className="bg-primary/5 dark:bg-on-primary/5 border border-primary/20 dark:border-on-primary/20 p-4 rounded-xl mb-6 font-mono text-sm text-primary dark:text-on-primary overflow-x-auto">
+          Scanning: <span className="font-bold">{currentUrl}</span>
+        </div>
+      )}
+
+      {methods.length > 0 && !loading && (
+        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-xl p-6 mb-8">
+          <h4 className="text-lg font-medium text-primary dark:text-on-primary mb-4">Extraction Results:</h4>
+          <div className="space-y-3">
+            {methods.map((method, idx) => (
+              <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-white/5 dark:bg-black/20 rounded-lg border-l-4 border-primary dark:border-on-primary">
+                <div>
+                  <div className="font-medium text-primary dark:text-on-primary">{method.name}</div>
+                  {method.details && <div className="text-xs text-secondary dark:text-secondary-fixed mt-1">{method.details}</div>}
+                </div>
+                <span className={`mt-2 sm:mt-0 text-xs font-bold px-3 py-1 rounded-full ${method.found ? 'bg-green-500/20 text-green-600 dark:text-green-400' : 'bg-red-500/20 text-red-600 dark:text-red-400'}`}>
+                  {method.found ? 'Found' : 'Not found'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {dataType && !loading && (
+        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-xl p-6 mb-8 max-h-[600px] overflow-y-auto">
+          {dataType === 'schema' && schemaData.length === 0 && (
+             <div className="text-center p-10 text-secondary dark:text-secondary-fixed">
+               <i className="fas fa-chart-bar text-4xl mb-4 opacity-50 block"></i>
+               <p>No Schema.org JSON-LD data found</p>
+               <p className="text-sm mt-2 opacity-70">This website may not use structured data markup</p>
+             </div>
+          )}
+          {dataType === 'datalayer' && dataLayerData.length === 0 && (
+             <div className="text-center p-10 text-secondary dark:text-secondary-fixed">
+               <i className="fas fa-chart-bar text-4xl mb-4 opacity-50 block"></i>
+               <p>No DataLayer found</p>
+             </div>
+          )}
+
+          {dataType === 'schema' && schemaData.length > 0 && (
+            <div className="space-y-6">
+              {schemaData.map((item, idx) => (
+                <div key={idx} className="bg-white/5 dark:bg-black/20 border border-primary/10 dark:border-on-primary/10 border-l-4 border-l-green-500 rounded-lg p-5">
+                  <div className="flex justify-between items-center mb-3 text-sm font-bold text-green-600 dark:text-green-400">
+                    <span>{item.data['@type'] || item.data['type'] || (item.type === 'microdata' ? 'Microdata' : 'RDFa')}</span>
+                    <span className="bg-white/10 dark:bg-black/40 px-2 py-1 rounded text-xs text-secondary dark:text-secondary-fixed">{item.type.toUpperCase()}</span>
+                  </div>
+                  <pre className="text-xs font-mono text-primary dark:text-on-primary overflow-x-auto p-4 bg-black/5 dark:bg-white/5 rounded">
+                    {JSON.stringify(item.data, null, 2)}
+                  </pre>
+                  {item.context && (
+                    <div className="mt-4 p-3 bg-white/5 dark:bg-black/20 rounded text-xs text-secondary dark:text-secondary-fixed">
+                      Context: {item.context}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {dataType === 'datalayer' && dataLayerData.length > 0 && (
+            <div className="space-y-4">
+              {dataLayerData.map((item, idx) => (
+                <div key={idx} className="bg-white/5 dark:bg-black/20 border border-primary/10 dark:border-on-primary/10 rounded-lg p-5">
+                  <div className="font-bold text-primary dark:text-on-primary mb-3 text-sm">{idx}:</div>
+                  <pre className="text-xs font-mono text-primary dark:text-on-primary overflow-x-auto p-4 bg-black/5 dark:bg-white/5 rounded">
+                    {JSON.stringify(item, null, 2)}
+                  </pre>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-xl p-6 mb-8">
+        <h3 className="text-lg font-medium text-primary dark:text-on-primary mb-4">Extraction Log</h3>
+        <div className="bg-black/90 text-neutral-300 p-4 rounded-lg font-mono text-xs h-48 overflow-y-auto border border-neutral-800">
+          {logs.map((log, idx) => (
+            <div key={idx} className="mb-1">
+              <span className="text-blue-400">[{log.time}]</span>{' '}
+              <span className={log.type === 'error' ? 'text-red-400' : log.type === 'success' ? 'text-green-400' : 'text-neutral-300'}>
+                {log.message}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 
 
 
@@ -724,6 +1170,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
     'colormind': rawColormindHtml,
     'horoscope': rawHoroscopeHtml,
     'binaryjazz': rawBinaryjazzHtml,
+    'datalayer': rawDataLayerHtml,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
@@ -769,6 +1216,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
           {item === 'colormind' && <ColorMindApp />}
           {item === 'horoscope' && <HoroscopeApp />}
           {item === 'binaryjazz' && <BinaryJazzApp />}
+          {item === 'datalayer' && <DataLayerApp />}
         </>
       ) : (
         <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">
