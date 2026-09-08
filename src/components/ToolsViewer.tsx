@@ -7,6 +7,7 @@ import rawBinaryjazzHtml from '../data/tools-binaryjazz.html?raw';
 import rawColourPaletteHtml from '../data/tools-colour-palette.html?raw';
 import rawMorseCodeHtml from '../data/tools-morse-code.html?raw';
 import rawUrlExtractorHtml from '../data/tools-url-extractor.html?raw';
+import rawHtmlEntityEscaperHtml from '../data/tools-html-entity-escaper.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -1636,6 +1637,75 @@ const UrlExtractorApp = () => {
   );
 };
 
+const HtmlEntityEscaperApp = () => {
+  const [input, setInput] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const escapeHtml = (text: string) => {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+
+  const output = escapeHtml(input);
+
+  const handleCopy = async () => {
+    if (output) {
+      try {
+        await navigator.clipboard.writeText(output);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      } catch (err) {
+        console.error('Failed to copy', err);
+      }
+    }
+  };
+
+  return (
+    <div className="w-full mt-12 animate-fade-in text-left">
+      <header className="mb-12">
+        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">HTML Entity Escaper</h2>
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
+          Escape HTML entities: &lt; &gt; &amp; &quot; &apos;
+        </p>
+      </header>
+
+      <div className="flex flex-col gap-6 w-full max-w-3xl">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="input" className="text-secondary dark:text-secondary-fixed font-medium text-sm">Input Text:</label>
+          <textarea 
+            id="input" 
+            placeholder="Paste your text here..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            className="w-full p-4 border border-primary/20 dark:border-on-primary/20 rounded-lg bg-transparent text-primary dark:text-on-primary min-h-[150px] font-mono text-sm focus:outline-none focus:border-primary transition-colors"
+          ></textarea>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <label htmlFor="output" className="text-secondary dark:text-secondary-fixed font-medium text-sm">Escaped Output:</label>
+          <textarea 
+            id="output" 
+            readOnly
+            value={output}
+            className="w-full p-4 border border-primary/20 dark:border-on-primary/20 rounded-lg bg-surface-container-low dark:bg-neutral-900 text-primary dark:text-on-primary min-h-[150px] font-mono text-sm focus:outline-none"
+          ></textarea>
+        </div>
+
+        <button 
+          onClick={handleCopy}
+          className={`w-full py-4 rounded-lg font-medium transition-all ${copied ? 'bg-green-500 text-white' : 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary hover:shadow-lg hover:-translate-y-0.5'}`}
+        >
+          {copied ? 'Copied!' : 'Copy to Clipboard'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
 
@@ -1648,6 +1718,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
     'colour-palette': rawColourPaletteHtml,
     'morse-code': rawMorseCodeHtml,
     'url-extractor': rawUrlExtractorHtml,
+    'html-entity-escaper': rawHtmlEntityEscaperHtml,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
@@ -1696,6 +1767,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
           {item === 'colour-palette' && <ColourPaletteApp />}
           {item === 'morse-code' && <MorseCodeApp />}
           {item === 'url-extractor' && <UrlExtractorApp />}
+          {item === 'html-entity-escaper' && <HtmlEntityEscaperApp />}
         </>
       ) : (
         <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">

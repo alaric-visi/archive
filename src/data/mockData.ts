@@ -250,7 +250,8 @@ export const submenuData = [
       { name: 'Binary Jazz', slug: 'binaryjazz' },
       { name: 'Colour Palette', slug: 'colour-palette' },
       { name: 'Morse Code', slug: 'morse-code' },
-      { name: 'URL Extractor', slug: 'url-extractor' }
+      { name: 'URL Extractor', slug: 'url-extractor' },
+      { name: 'HTML Entity Escaper', slug: 'html-entity-escaper' }
     ]
   }
 ];
