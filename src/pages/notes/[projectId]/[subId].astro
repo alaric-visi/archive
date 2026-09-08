@@ -7,6 +7,8 @@ import { CathedralViewer } from '../../../components/CathedralViewer';
 import { BinauralViewer } from '../../../components/BinauralViewer';
 import { RetroscopicViewer } from '../../../components/RetroscopicViewer';
 import { GamesViewer } from '../../../components/GamesViewer';
+import { CarromViewer } from '../../../components/CarromViewer';
+import { ChessViewer } from '../../../components/ChessViewer';
 import { VoronoiViewer } from '../../../components/VoronoiViewer';
 import { TerrainViewer } from '../../../components/TerrainViewer';
 import { Critter01Viewer } from '../../../components/Critter01Viewer';
@@ -310,7 +312,7 @@ export function getStaticPaths() {
     props: { type: 'retroscopic', item }
   }));
 
-  const gameItems = ['rockfall', 'speak-and-math', 'space-invaders', 'apache', 'asteroids', 'molly-roger', 'connect-4'];
+  const gameItems = ['rockfall', 'speak-and-math', 'space-invaders', 'apache', 'asteroids', 'molly-roger', 'carrom', 'chess', 'connect-4'];
   const gamesPaths = gameItems.map((item) => ({
     params: {
       projectId: 'games',
@@ -441,7 +443,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
       ) : type === 'retroscopic' ? (
         <RetroscopicViewer client:only="react" item={item} code={code} />
       ) : type === 'games' ? (
-        <GamesViewer client:only="react" item={item} code={code} />
+        item === 'carrom' ? <CarromViewer client:only="react" /> : item === 'chess' ? <ChessViewer client:only="react" /> : <GamesViewer client:only="react" item={item} code={code} />
       ) : type === 'voronoi' ? (
         <VoronoiViewer client:only="react" item={item} code={code} />
       ) : type === 'terrain' ? (
