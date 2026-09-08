@@ -462,8 +462,9 @@ const HoroscopeApp = () => {
 
     try {
       const targetUrl = `https://horoscope-app-api.vercel.app/api/v1/get-horoscope/daily?sign=${selectedZodiac.value}&day=today`;
+      const apiUrl = "https://corsproxy.io/?" + encodeURIComponent(targetUrl);
 
-      const response = await fetch(targetUrl);
+      const response = await fetch(apiUrl);
       if (!response.ok) throw new Error(`API returned ${response.status}: ${response.statusText}`);
 
       const data = await response.json();
