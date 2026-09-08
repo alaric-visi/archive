@@ -243,7 +243,8 @@ export const submenuData = [
     title: 'Tools',
     slug: 'tools',
     items: [
-      { name: 'Robohash', slug: 'robohash' }
+      { name: 'Robohash', slug: 'robohash' },
+      { name: 'PrismJS', slug: 'prismjs' }
     ]
   }
 ];
