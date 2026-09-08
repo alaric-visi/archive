@@ -251,7 +251,8 @@ export const submenuData = [
       { name: 'Colour Palette', slug: 'colour-palette' },
       { name: 'Morse Code', slug: 'morse-code' },
       { name: 'URL Extractor', slug: 'url-extractor' },
-      { name: 'HTML Entity Escaper', slug: 'html-entity-escaper' }
+      { name: 'HTML Entity Escaper', slug: 'html-entity-escaper' },
+      { name: 'Phonetic Alphabet', slug: 'phonetic-alphabet' }
     ]
   }
 ];

@@ -110,6 +110,7 @@ import rawToolsColourPaletteHtml from '../../../data/tools-colour-palette.html?r
 import rawToolsMorseCodeHtml from '../../../data/tools-morse-code.html?raw';
 import rawToolsUrlExtractorHtml from '../../../data/tools-url-extractor.html?raw';
 import rawToolsHtmlEntityEscaperHtml from '../../../data/tools-html-entity-escaper.html?raw';
+import rawToolsPhoneticAlphabetHtml from '../../../data/tools-phonetic-alphabet.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -170,6 +171,7 @@ const toolsCodeRegistry: Record<string, string> = {
   'morse-code': rawToolsMorseCodeHtml,
   'url-extractor': rawToolsUrlExtractorHtml,
   'html-entity-escaper': rawToolsHtmlEntityEscaperHtml,
+  'phonetic-alphabet': rawToolsPhoneticAlphabetHtml,
 };
 
 const retroscopicCodeRegistry: Record<string, string> = {
@@ -367,7 +369,7 @@ export function getStaticPaths() {
     props: { type: 'echologix', item }
   }));
 
-  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper'];
+  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet'];
   const toolsPaths = toolsItems.map((item) => ({
     params: {
       projectId: 'tools',

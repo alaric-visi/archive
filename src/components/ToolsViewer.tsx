@@ -8,6 +8,7 @@ import rawColourPaletteHtml from '../data/tools-colour-palette.html?raw';
 import rawMorseCodeHtml from '../data/tools-morse-code.html?raw';
 import rawUrlExtractorHtml from '../data/tools-url-extractor.html?raw';
 import rawHtmlEntityEscaperHtml from '../data/tools-html-entity-escaper.html?raw';
+import rawPhoneticAlphabetHtml from '../data/tools-phonetic-alphabet.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -1706,6 +1707,103 @@ const HtmlEntityEscaperApp = () => {
   );
 };
 
+const PhoneticAlphabetApp = () => {
+  const [text, setText] = useState('');
+
+  const ukPhonetic: Record<string, string> = {
+      'A': 'Apple', 'B': 'Bravo', 'C': 'Charlie', 'D': 'Delta',
+      'E': 'Echo', 'F': 'Freddie', 'G': 'Golf', 'H': 'Hotel',
+      'I': 'India', 'J': 'Juliette', 'K': 'Kilo', 'L': 'London',
+      'M': 'Monkey', 'N': 'November', 'O': 'Orange', 'P': 'Papa',
+      'Q': 'Queen', 'R': 'Robert', 'S': 'Sugar', 'T': 'Tommy',
+      'U': 'Uncle', 'V': 'Victor', 'W': 'Whiskey', 'X': 'X-Ray',
+      'Y': 'Yellow', 'Z': 'Zulu',
+      '0': 'Zero', '1': 'One', '2': 'Two', '3': 'Three',
+      '4': 'Four', '5': 'Five', '6': 'Six', '7': 'Seven',
+      '8': 'Eight', '9': 'Nine'
+  };
+
+  const renderPhonetic = () => {
+    if (!text.trim()) {
+      return <div className="text-secondary italic text-center py-10">Enter text above to see the phonetic conversion</div>;
+    }
+
+    const elements: JSX.Element[] = [];
+    let i = 0;
+    
+    for (const char of text.toUpperCase()) {
+      if (ukPhonetic[char]) {
+        elements.push(
+          <span key={i} className="inline-block mx-1 my-1">
+            <span className="font-bold text-primary dark:text-on-primary mr-1">{char}:</span>
+            <span className="text-secondary dark:text-secondary-fixed">{ukPhonetic[char]}</span>
+          </span>
+        );
+      } else if (char === ' ') {
+        elements.push(
+          <span key={i} className="inline-block mx-1 my-1">
+            <span className="text-secondary dark:text-secondary-fixed opacity-50">[space]</span>
+          </span>
+        );
+      } else if (char === '\n') {
+        elements.push(<br key={i} />);
+      } else {
+        elements.push(
+          <span key={i} className="inline-block mx-1 my-1">
+            <span className="text-secondary dark:text-secondary-fixed">{char}</span>
+          </span>
+        );
+      }
+      i++;
+    }
+    
+    return <div className="leading-relaxed">{elements}</div>;
+  };
+
+  return (
+    <div className="w-full mt-12 animate-fade-in text-left">
+      <header className="mb-12">
+        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">UK Phonetic Alphabet Converter</h2>
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
+          Convert text to the UK/NATO phonetic alphabet
+        </p>
+      </header>
+
+      <div className="flex flex-col gap-6 w-full">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="textInput" className="text-secondary dark:text-secondary-fixed font-medium text-sm">Enter your text:</label>
+          <textarea 
+            id="textInput" 
+            placeholder="Type or paste text here..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            className="w-full p-4 border border-primary/20 dark:border-on-primary/20 rounded-lg bg-transparent text-primary dark:text-on-primary min-h-[120px] text-base focus:outline-none focus:border-primary transition-colors"
+          ></textarea>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="text-secondary dark:text-secondary-fixed font-medium text-sm">Phonetic Output:</div>
+          <div className="w-full p-6 border border-primary/20 dark:border-on-primary/20 rounded-lg bg-surface-container-low dark:bg-neutral-900 min-h-[150px]">
+            {renderPhonetic()}
+          </div>
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-primary/10">
+          <div className="text-secondary dark:text-secondary-fixed font-medium text-sm mb-4 uppercase tracking-wider">Reference</div>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 text-sm">
+            {Object.entries(ukPhonetic).map(([char, word]) => (
+              <div key={char} className="text-secondary dark:text-secondary-fixed">
+                <span className="font-bold text-primary dark:text-on-primary mr-2">{char}</span>
+                {word}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
 
@@ -1719,6 +1817,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
     'morse-code': rawMorseCodeHtml,
     'url-extractor': rawUrlExtractorHtml,
     'html-entity-escaper': rawHtmlEntityEscaperHtml,
+    'phonetic-alphabet': rawPhoneticAlphabetHtml,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
@@ -1768,6 +1867,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
           {item === 'morse-code' && <MorseCodeApp />}
           {item === 'url-extractor' && <UrlExtractorApp />}
           {item === 'html-entity-escaper' && <HtmlEntityEscaperApp />}
+          {item === 'phonetic-alphabet' && <PhoneticAlphabetApp />}
         </>
       ) : (
         <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">
