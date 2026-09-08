@@ -3,6 +3,7 @@ import rawRobohashHtml from '../data/tools-robohash.html?raw';
 import rawPrismjsHtml from '../data/tools-prismjs.html?raw';
 import rawColormindHtml from '../data/tools-colormind.html?raw';
 import rawHoroscopeHtml from '../data/tools-horoscope.html?raw';
+import rawBinaryjazzHtml from '../data/tools-binaryjazz.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -622,6 +623,98 @@ const HoroscopeApp = () => {
   );
 };
 
+const BinaryJazzApp = () => {
+  const [genre, setGenre] = useState<string>("Click generate to get a random musical genre");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [status, setStatus] = useState<{text: string, type: 'info' | 'loading' | 'error'}>({
+    text: "Ready to generate",
+    type: "info"
+  });
+
+  const fetchGenre = async () => {
+    setLoading(true);
+    setStatus({ text: "Fetching genre from API...", type: "loading" });
+
+    try {
+      const targetUrl = "https://binaryjazz.us/wp-json/genrenator/v1/genre/1/";
+      const apiUrl = "https://corsproxy.io/?" + encodeURIComponent(targetUrl);
+      
+      const res = await fetch(apiUrl);
+
+      if (!res.ok) {
+        throw new Error(`API error: ${res.status}`);
+      }
+
+      const data = await res.json();
+      const newGenre = Array.isArray(data) ? data[0] : data;
+
+      setTimeout(() => {
+        setGenre(newGenre);
+        setStatus({ text: "Genre generated successfully", type: "info" });
+        setLoading(false);
+      }, 300);
+
+    } catch (err) {
+      console.error("Error fetching genre:", err);
+      setGenre("⚠️ Could not fetch genre. Please try again.");
+      setStatus({ text: "Failed to fetch genre", type: "error" });
+
+      setTimeout(() => {
+        setLoading(false);
+        setStatus({ text: "Ready to generate", type: "info" });
+      }, 2000);
+    }
+  };
+
+  return (
+    <div className="w-full mt-12 animate-fade-in text-left">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+      
+      <header className="mb-12">
+        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">Binary Jazz API</h2>
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
+          Generate random, totally-made-up musical genres from the Binary Jazz API with a single click.
+        </p>
+        <div className="flex flex-wrap gap-6">
+          <a href="https://binaryjazz.us/genrenator-api/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-primary dark:text-on-primary hover:opacity-80 transition-opacity font-medium border-b border-primary/30 dark:border-on-primary/30 hover:border-primary dark:hover:border-on-primary pb-1">
+            <i className="fas fa-external-link-alt text-sm"></i>
+            BinaryJazz API
+          </a>
+        </div>
+      </header>
+
+      <div className="bg-surface-container-low dark:bg-neutral-900 border-l-4 border-primary dark:border-on-primary rounded-r-xl rounded-l-sm p-8 md:p-12 mb-10 shadow-lg relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl group">
+        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-primary/5 dark:via-on-primary/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out"></div>
+        <span className="relative z-10 text-2xl md:text-3xl font-semibold text-primary dark:text-on-primary drop-shadow-sm leading-tight block">
+          {genre}
+        </span>
+      </div>
+
+      <div className="mb-12 max-w-3xl">
+        <button 
+          onClick={fetchGenre}
+          disabled={loading}
+          className="group relative inline-flex items-center justify-center gap-3 bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 rounded-xl font-medium tracking-wide transition-all duration-300 hover:shadow-xl hover:-translate-y-1 disabled:opacity-60 disabled:hover:shadow-none disabled:hover:translate-y-0 disabled:cursor-not-allowed overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-black/10 dark:bg-white/10 scale-x-0 origin-right group-hover:scale-x-100 group-hover:origin-left transition-transform duration-500 ease-out z-0"></div>
+          <i className={`fas fa-random relative z-10 transition-transform duration-300 ${loading ? 'animate-spin' : 'group-hover:rotate-90'}`}></i>
+          <span className="relative z-10">Generate Random Genre</span>
+        </button>
+
+        <div className="flex items-center gap-2 mt-6 text-sm font-medium text-secondary dark:text-secondary-fixed">
+          <span className={`w-2.5 h-2.5 rounded-full ${status.type === 'loading' ? 'bg-orange-500 animate-pulse' : status.type === 'error' ? 'bg-red-500' : 'bg-green-500 animate-[pulse_2s_infinite]'}`}></span>
+          <span>{status.text}</span>
+        </div>
+      </div>
+
+      <footer className="mt-10 py-6 text-secondary dark:text-secondary-fixed text-sm border-t border-primary/10 dark:border-on-primary/10">
+        <p>Built with the <a href="https://binaryjazz.us/genrenator-api/" target="_blank" rel="noopener noreferrer" className="text-primary dark:text-on-primary border-b border-primary/30 dark:border-on-primary/30 hover:border-primary dark:hover:border-on-primary transition-colors pb-0.5">BinaryJazz API</a></p>
+      </footer>
+    </div>
+  );
+};
+
+
 
 
 export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
@@ -632,6 +725,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
     'prismjs': rawPrismjsHtml,
     'colormind': rawColormindHtml,
     'horoscope': rawHoroscopeHtml,
+    'binaryjazz': rawBinaryjazzHtml,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
@@ -676,6 +770,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
           {item === 'prismjs' && <PrismJSApp />}
           {item === 'colormind' && <ColorMindApp />}
           {item === 'horoscope' && <HoroscopeApp />}
+          {item === 'binaryjazz' && <BinaryJazzApp />}
         </>
       ) : (
         <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">
