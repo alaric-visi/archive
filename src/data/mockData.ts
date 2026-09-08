@@ -253,7 +253,8 @@ export const submenuData = [
       { name: 'URL Extractor', slug: 'url-extractor' },
       { name: 'HTML Entity Escaper', slug: 'html-entity-escaper' },
       { name: 'Phonetic Alphabet', slug: 'phonetic-alphabet' },
-      { name: 'Semaphore', slug: 'semaphore' }
+      { name: 'Semaphore', slug: 'semaphore' },
+      { name: 'Host IO', slug: 'host-io' }
     ]
   }
 ];
