@@ -255,7 +255,8 @@ export const submenuData = [
       { name: 'Phonetic Alphabet', slug: 'phonetic-alphabet' },
       { name: 'Semaphore', slug: 'semaphore' },
       { name: 'Host IO', slug: 'host-io' },
-      { name: 'CrUX API', slug: 'crux-api' }
+      { name: 'CrUX API', slug: 'crux-api' },
+      { name: 'Logo Dev', slug: 'logo-dev' }
     ]
   }
 ];

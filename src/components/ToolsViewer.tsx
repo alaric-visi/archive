@@ -12,6 +12,7 @@ import rawPhoneticAlphabetHtml from '../data/tools-phonetic-alphabet.html?raw';
 import rawSemaphoreHtml from '../data/tools-semaphore.html?raw';
 import rawHostIoHtml from '../data/tools-host-io.html?raw';
 import rawCruxApiHtml from '../data/tools-crux-api.html?raw';
+import rawLogoDevHtml from '../data/tools-logo-dev.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -20,6 +21,7 @@ export interface ToolsViewerProps {
   code?: string;
   hostToken?: string;
   cruxApiToken?: string;
+  logoDevToken?: string;
 }
 
 const RobohashApp = () => {
@@ -2722,7 +2724,197 @@ const CruxApiApp = ({ cruxApiToken }: { cruxApiToken?: string }) => {
     );
 };
 
-export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken, cruxApiToken }) => {
+const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
+    const [query, setQuery] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [results, setResults] = useState<any[]>([]);
+    const [status, setStatus] = useState<{ text: string, color: string }>({ text: 'Ready', color: '#44ff44' });
+    const [error, setError] = useState<string | null>(null);
+    const [notification, setNotification] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
+
+    const showNotification = (message: string, type: 'success' | 'error' = 'success') => {
+        setNotification({ message, type });
+        setTimeout(() => setNotification(null), 2300);
+    };
+
+    const performSearch = async (searchQuery: string = query) => {
+        const cleanQuery = searchQuery.trim();
+        if (!cleanQuery) {
+            setError('Please enter a company name');
+            return;
+        }
+
+        setLoading(true);
+        setError(null);
+        setResults([]);
+        
+        try {
+            setStatus({ text: 'Searching...', color: '#44ff44' });
+
+            if (!logoDevToken) {
+                throw new Error('Logo Dev Secret is missing.');
+            }
+
+            const response = await fetch(`https://api.logo.dev/search?q=${encodeURIComponent(cleanQuery)}`, {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${logoDevToken}` }
+            });
+
+            if (response.status === 401) {
+                throw new Error('Authentication failed (401)');
+            }
+
+            if (!response.ok) {
+                throw new Error(`API returned ${response.status}`);
+            }
+
+            const data = await response.json();
+            setResults(data);
+            setStatus({ text: `Found ${data.length} results`, color: '#44ff44' });
+        } catch (error: any) {
+            console.error('Search error:', error);
+            setError(`Failed to fetch logos: ${error.message}`);
+            setStatus({ text: 'Error', color: '#ff4444' });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const copyToClipboard = async (text: string) => {
+        try {
+            await navigator.clipboard.writeText(text);
+            showNotification('Logo URL copied to clipboard!');
+        } catch (err) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showNotification('Logo URL copied to clipboard!');
+            } catch (e) {
+                showNotification('Failed to copy', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+    };
+
+    return (
+        <div className="w-full mt-12 animate-fade-in text-left font-sans bg-black text-white p-5 rounded-xl border border-neutral-800">
+            {notification && (
+                <div className={`fixed top-5 right-5 px-5 py-3 rounded-lg z-[1000] shadow-lg animate-fade-in ${notification.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
+                    {notification.message}
+                </div>
+            )}
+            <header className="text-center mb-10 pb-5 border-b border-neutral-800">
+                <h1 className="text-4xl mb-2 font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">Logo Search</h1>
+                <p className="text-gray-400 text-sm">Find and download professional logos instantly</p>
+                {!logoDevToken && (
+                    <span className="text-[10px] uppercase tracking-wider bg-red-500/10 text-red-500 px-2 py-1 rounded border border-red-500/20 mt-4 inline-block">Missing Token</span>
+                )}
+            </header>
+
+            <div className="bg-neutral-900 rounded-xl p-8 mb-8 border border-neutral-800">
+                <div className="flex flex-col sm:flex-row gap-2 mb-5">
+                    <input 
+                        type="text" 
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && performSearch()}
+                        placeholder="Search for a company (e.g., Google, Nike, Apple)..."
+                        className="flex-1 px-5 py-4 border-2 border-neutral-800 rounded-lg bg-black text-white text-base transition-colors focus:outline-none focus:border-gray-500"
+                    />
+                    <button 
+                        onClick={() => performSearch()}
+                        disabled={loading}
+                        className="px-8 py-4 bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-lg text-base font-semibold transition-all hover:-translate-y-0.5 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    >
+                        {loading ? 'Searching...' : 'Search'}
+                    </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2 mt-2">
+                    {['Google', 'Apple', 'Microsoft', 'Amazon', 'Nike', 'Stripe', 'Spotify'].map(company => (
+                        <button 
+                            key={company}
+                            onClick={() => { setQuery(company); performSearch(company); }}
+                            className="px-4 py-2 bg-neutral-800 rounded-full text-sm text-gray-300 transition-colors hover:bg-neutral-700"
+                        >
+                            {company}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="mt-5 p-4 bg-neutral-950 rounded-lg font-mono text-sm text-gray-400">
+                    <strong>Status:</strong> <span style={{ color: status.color }}>{status.text}</span>
+                </div>
+            </div>
+
+            <div>
+                {loading && (
+                    <div className="text-center py-10 text-gray-400">
+                        <div className="w-10 h-10 border-4 border-neutral-800 border-t-indigo-500 rounded-full animate-spin mx-auto mb-5"></div>
+                        <p>Searching for logos...</p>
+                    </div>
+                )}
+
+                {error && (
+                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-5 rounded-lg my-5 text-center">
+                        <h3 className="font-bold text-lg mb-2">Error</h3>
+                        <p>{error}</p>
+                    </div>
+                )}
+
+                {!loading && !error && results.length > 0 && (
+                    <>
+                        <div className="bg-green-500/10 border border-green-500/30 text-green-400 p-5 rounded-lg my-5 text-center">
+                            <h3 className="font-bold text-lg mb-1">✓ Found {results.length} logos</h3>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-5">
+                            {results.map((result, index) => {
+                                const { domain = '', name = 'Unknown', logo_url = '' } = result;
+                                return (
+                                    <div key={index} className="bg-neutral-900 rounded-xl p-5 text-center border border-neutral-800 transition-all hover:-translate-y-1 hover:border-neutral-600 flex flex-col items-center h-full">
+                                        <div className="w-[140px] h-[140px] mx-auto mb-4 flex items-center justify-center bg-black rounded-lg border border-neutral-800 overflow-hidden flex-shrink-0">
+                                            <img 
+                                                src={logo_url} 
+                                                alt={`${name} logo`} 
+                                                className="w-[130px] h-[130px] object-contain block"
+                                                onError={(e) => {
+                                                    (e.target as HTMLElement).parentElement!.innerHTML = '<div class="text-gray-500 text-xs">Logo not available</div>';
+                                                }}
+                                            />
+                                        </div>
+                                        <h3 className="text-lg mb-1 text-white leading-tight w-full truncate">{name}</h3>
+                                        <p className="text-indigo-400 text-sm mb-4 w-full truncate">{domain}</p>
+                                        <div className="flex gap-1 w-full mt-auto">
+                                            <button 
+                                                onClick={() => copyToClipboard(logo_url)}
+                                                className="flex-1 px-4 py-2 bg-neutral-800 text-gray-300 rounded-md text-sm transition-colors hover:bg-neutral-700"
+                                            >
+                                                Copy URL
+                                            </button>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </>
+                )}
+
+                {!loading && !error && results.length === 0 && query && status.text !== 'Ready' && (
+                    <div className="text-center text-gray-400 py-10 col-span-full">
+                        <h3 className="text-xl mb-2 text-white">No logos found</h3>
+                        <p>Try searching for a different company name</p>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken, cruxApiToken, logoDevToken }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
 
   const map: Record<string, string> = {
@@ -2739,6 +2931,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'semaphore': rawSemaphoreHtml,
     'host-io': rawHostIoHtml,
     'crux-api': rawCruxApiHtml,
+    'logo-dev': rawLogoDevHtml,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
@@ -2792,6 +2985,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
           {item === 'semaphore' && <SemaphoreApp />}
           {item === 'host-io' && <HostIoApp hostToken={hostToken} />}
           {item === 'crux-api' && <CruxApiApp cruxApiToken={cruxApiToken} />}
+          {item === 'logo-dev' && <LogoDevApp logoDevToken={logoDevToken} />}
         </>
       ) : (
         <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">

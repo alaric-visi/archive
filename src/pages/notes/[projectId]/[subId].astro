@@ -114,6 +114,7 @@ import rawToolsPhoneticAlphabetHtml from '../../../data/tools-phonetic-alphabet.
 import rawToolsSemaphoreHtml from '../../../data/tools-semaphore.html?raw';
 import rawToolsHostIoHtml from '../../../data/tools-host-io.html?raw';
 import rawToolsCruxApiHtml from '../../../data/tools-crux-api.html?raw';
+import rawToolsLogoDevHtml from '../../../data/tools-logo-dev.html?raw';
 
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
@@ -178,6 +179,7 @@ const toolsCodeRegistry: Record<string, string> = {
   'semaphore': rawToolsSemaphoreHtml,
   'host-io': rawToolsHostIoHtml,
   'crux-api': rawToolsCruxApiHtml,
+  'logo-dev': rawToolsLogoDevHtml,
 };
 
 const retroscopicCodeRegistry: Record<string, string> = {
@@ -375,7 +377,7 @@ export function getStaticPaths() {
     props: { type: 'echologix', item }
   }));
 
-  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'host-io', 'crux-api'];
+  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'host-io', 'crux-api', 'logo-dev'];
   const toolsPaths = toolsItems.map((item) => ({
     params: {
       projectId: 'tools',
@@ -408,6 +410,7 @@ const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 
 // Retrieve HOST_TOKEN from process.env (or import.meta.env for Vite)
 const hostToken = import.meta.env.HOST_TOKEN || process.env.HOST_TOKEN || '';
 const cruxApiToken = import.meta.env.CRUX_API || process.env.CRUX_API || '';
+const logoDevToken = import.meta.env.LOGO_DEV_SECRET || process.env.LOGO_DEV_SECRET || '';
 const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'gutindex' ? 'GUTINDEX EXPLORER | OBYS Archive' : type === 'chromatophores' ? 'CHROMATOPHORES 01 | OBYS Archive' : type === 'conformal-maps' ? 'CONFORMAL MAPS | OBYS Archive' : type === 'echologix' ? `ECHO LOGIX | OBYS Archive` : type === 'tools' ? `${item.toUpperCase().replace('-', ' ')} | Tools 2026` : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'games' ? `${item.toUpperCase()} | Games 2026` : type === 'voronoi' ? `${item.toUpperCase()} | Voronoi 2026` : type === 'terrain' ? `${item.toUpperCase().replace('-', ' ')} | Terrain 2026` : type === 'critter-01' ? `${item.toUpperCase().replace('-', ' ')} | Critter Models 01 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
 const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'gutindex' ? 'An interactive explorer for Project Gutenberg. Search, filter, and read over 70,000 free eBooks directly in the browser.' : type === 'chromatophores' ? 'Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.' : type === 'conformal-maps' ? 'Real-time interactive WebGL conformal mapping and geometry projection.' : type === 'echologix' ? 'Echo Logix Video Deck.' : type === 'tools' ? 'Interactive tools and utilities.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'games' ? `Interactive arcade exploration of ${item} engineered with retro aesthetics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` : type === 'terrain' ? `Real-time procedural WebGL Terrain generation and exploration of ${item.replace('-', ' ')}.` : type === 'critter-01' ? `Real-time wireframe WebGL procedural 3D model exploration of ${item.replace('-', ' ')}.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
 
@@ -477,7 +480,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
       ) : type === 'echologix' ? (
         <EchoLogixViewer client:only="react" item={item} code={code} />
       ) : type === 'tools' ? (
-        <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} />
+        <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
       ) : (
         <CritterViewer client:only="react" critter={item} />
       )}
