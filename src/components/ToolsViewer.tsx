@@ -127,7 +127,8 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
               language="html"
               style={vscDarkPlus}
               showLineNumbers={true}
-              wrapLines={false}
+              wrapLines={true}
+              wrapLongLines={true}
               customStyle={{
                 backgroundColor: 'transparent',
                 background: 'transparent',
@@ -135,6 +136,18 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
                 margin: 0,
                 border: 'none',
                 boxShadow: 'none',
+                overflowX: 'hidden',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+                overflowWrap: 'anywhere',
+              }}
+              codeTagProps={{
+                style: {
+                  fontFamily: 'inherit',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
+                }
               }}
             >
               {activeCode}
