@@ -245,7 +245,8 @@ export const submenuData = [
     items: [
       { name: 'Robohash', slug: 'robohash' },
       { name: 'PrismJS', slug: 'prismjs' },
-      { name: 'ColorMind', slug: 'colormind' }
+      { name: 'ColorMind', slug: 'colormind' },
+      { name: 'Horoscope', slug: 'horoscope' }
     ]
   }
 ];
