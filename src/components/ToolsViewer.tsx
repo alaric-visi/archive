@@ -188,7 +188,7 @@ const PrismJSApp = () => {
         </p>
       </header>
 
-      <div className="flex flex-col sm:flex-row justify-start items-start sm:items-center gap-6 mb-10 p-6 bg-surface-container-low dark:bg-surface-container-high rounded-[20px] border border-primary/10 dark:border-on-primary/10 shadow-lg">
+      <div className="flex flex-col sm:flex-row justify-start items-start sm:items-center gap-6 mb-10 p-6 bg-surface-container-low dark:bg-neutral-900 rounded-[20px] border border-primary/10 dark:border-on-primary/10 shadow-lg">
         <label htmlFor="bundle" className="text-primary dark:text-on-primary font-medium text-base whitespace-nowrap">
           🎨 Syntax theme
         </label>
