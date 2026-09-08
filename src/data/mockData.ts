@@ -247,8 +247,7 @@ export const submenuData = [
       { name: 'PrismJS', slug: 'prismjs' },
       { name: 'ColorMind', slug: 'colormind' },
       { name: 'Horoscope', slug: 'horoscope' },
-      { name: 'Binary Jazz', slug: 'binaryjazz' },
-      { name: 'DataLayer Extraction', slug: 'datalayer' }
+      { name: 'Binary Jazz', slug: 'binaryjazz' }
     ]
   }
 ];
