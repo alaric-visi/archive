@@ -160,25 +160,23 @@
         }
 
         /* Light Mode Overrides */
-        @media (prefers-color-scheme: light) {
-            body { background: #fbf9f9; color: #1b1c1c; }
-            .selector-row select { 
-                background: #ffffff; 
-                border: 1px solid #cfc4c5; 
-                color: #1b1c1c; 
-                background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23474747' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>"); 
-            }
-            .selector-row button { background: #000000; color: #ffffff; border: 1px solid #000000; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-            .selector-row button:hover { background: #303031; border-color: #303031; }
-            .param-field label { color: #474747; }
-            .param-field input { background: #ffffff; border: 1px solid #cfc4c5; color: #1b1c1c; }
-            .param-field input:disabled { background: #e4e2e2; color: #7e7576; }
-            .helper-note { color: #474747; }
-            .response-header { color: #4c4546; border-bottom: 1px solid #cfc4c5; }
-            .response-header .status { background: #e4e2e2; color: #1b1b1b; }
-            pre { background: #f5f3f3; color: #1b1c1c; border: 1px solid #cfc4c5; }
-            .loader { border: 3px solid #cfc4c5; border-top-color: #000000; }
+        html:not(.dark) body { background: #fbf9f9; color: #1b1c1c; }
+        html:not(.dark) .selector-row select { 
+            background: #ffffff; 
+            border: 1px solid #cfc4c5; 
+            color: #1b1c1c; 
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23474747' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>"); 
         }
+        html:not(.dark) .selector-row button { background: #000000; color: #ffffff; border: 1px solid #000000; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        html:not(.dark) .selector-row button:hover { background: #303031; border-color: #303031; }
+        html:not(.dark) .param-field label { color: #474747; }
+        html:not(.dark) .param-field input { background: #ffffff; border: 1px solid #cfc4c5; color: #1b1c1c; }
+        html:not(.dark) .param-field input:disabled { background: #e4e2e2; color: #7e7576; }
+        html:not(.dark) .helper-note { color: #474747; }
+        html:not(.dark) .response-header { color: #4c4546; border-bottom: 1px solid #cfc4c5; }
+        html:not(.dark) .response-header .status { background: #e4e2e2; color: #1b1b1b; }
+        html:not(.dark) pre { background: #f5f3f3; color: #1b1c1c; border: 1px solid #cfc4c5; }
+        html:not(.dark) .loader { border: 3px solid #cfc4c5; border-top-color: #000000; }
     </style>
 </head>
 <body>
@@ -204,6 +202,27 @@
 
 <script>
     (function() {
+        // Theme Sync with Parent Window
+        function syncTheme() {
+            try {
+                if (window.parent && window.parent.document) {
+                    const isDark = window.parent.document.documentElement.classList.contains('dark');
+                    if (isDark) {
+                        document.documentElement.classList.add('dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                    }
+                }
+            } catch (e) {}
+        }
+        syncTheme();
+        try {
+            if (window.parent && window.parent.document) {
+                const observer = new MutationObserver(syncTheme);
+                observer.observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ['class'] });
+            }
+        } catch (e) {}
+
         const PROXY_URL = '/.netlify/functions/proxy-request';
         const NOTE_ID = 'a8f3a403-ab5b-4bfc-86d5-04972aa75852';
         const API_BASE_URL = 'https://api.currencyfreaks.com/v2.0';
