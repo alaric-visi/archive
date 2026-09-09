@@ -113,6 +113,7 @@ import rawToolsHtmlEntityEscaperHtml from '../../../data/tools-html-entity-escap
 import rawToolsPhoneticAlphabetHtml from '../../../data/tools-phonetic-alphabet.html?raw';
 import rawToolsSemaphoreHtml from '../../../data/tools-semaphore.html?raw';
 import rawToolsCutUpMachineHtml from '../../../data/tools-cut-up-machine.html?raw';
+import rawToolsTextMixerHtml from '../../../data/tools-text-mixer.html?raw';
 import rawToolsHostIoHtml from '../../../data/tools-host-io.html?raw';
 import rawCurrencyFreaksHtml from '../../../data/tools-currency-freaks.html?raw';
 import rawToolsCruxApiHtml from '../../../data/tools-crux-api.html?raw';
@@ -182,6 +183,7 @@ const toolsCodeRegistry: Record<string, string> = {
   'phonetic-alphabet': rawToolsPhoneticAlphabetHtml,
   'semaphore': rawToolsSemaphoreHtml,
   'cut-up-machine': rawToolsCutUpMachineHtml,
+  'text-mixer': rawToolsTextMixerHtml,
   'host-io': rawToolsHostIoHtml,
   'currency-freaks': rawCurrencyFreaksHtml,
   'crux-api': rawToolsCruxApiHtml,
@@ -386,7 +388,7 @@ export function getStaticPaths() {
     props: { type: 'echologix', item }
   }));
 
-  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'color-api', 'web-speech-api', 'geo-db'];
+  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'color-api', 'web-speech-api', 'geo-db'];
   const toolsPaths = toolsItems.map((item) => ({
     params: {
       projectId: 'tools',
