@@ -65,7 +65,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
       <iframe
         ref={iframeRef}
         srcDoc={activeCode}
-        className="fixed inset-0 w-full h-full border-none z-0 pointer-events-auto bg-black"
+        className={`fixed inset-0 w-full h-full border-none z-0 pointer-events-auto bg-black transition-opacity duration-500 ${viewMode === 'code' ? 'opacity-20' : 'opacity-100'}`}
         title={`Retroscopic ${item.toUpperCase()} WebGL Shader`}
       />
 
