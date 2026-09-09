@@ -117,6 +117,7 @@ import rawToolsCruxApiHtml from '../../../data/tools-crux-api.html?raw';
 import rawToolsLogoDevHtml from '../../../data/tools-logo-dev.html?raw';
 import rawToolsColorApiHtml from '../../../data/tools-color-api.html?raw';
 import rawToolsWebSpeechApiHtml from '../../../data/tools-web-speech-api.html?raw';
+import rawToolsGeoDbHtml from '../../../data/tools-geo-db.html?raw';
 const critterCodeRegistry: Record<string, string> = {
   locust: rawLocustHtml,
   butterfly: rawButterflyHtml,
@@ -183,6 +184,7 @@ const toolsCodeRegistry: Record<string, string> = {
   'logo-dev': rawToolsLogoDevHtml,
   'color-api': rawToolsColorApiHtml,
   'web-speech-api': rawToolsWebSpeechApiHtml,
+  'geo-db': rawToolsGeoDbHtml,
 };
 
 const retroscopicCodeRegistry: Record<string, string> = {
@@ -380,7 +382,7 @@ export function getStaticPaths() {
     props: { type: 'echologix', item }
   }));
 
-  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'host-io', 'crux-api', 'logo-dev', 'color-api', 'web-speech-api'];
+  const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'host-io', 'crux-api', 'logo-dev', 'color-api', 'web-speech-api', 'geo-db'];
   const toolsPaths = toolsItems.map((item) => ({
     params: {
       projectId: 'tools',

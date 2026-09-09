@@ -15,6 +15,7 @@ import rawCruxApiHtml from '../data/tools-crux-api.html?raw';
 import rawLogoDevHtml from '../data/tools-logo-dev.html?raw';
 import rawColorApiHtml from '../data/tools-color-api.html?raw';
 import rawWebSpeechApiHtml from '../data/tools-web-speech-api.html?raw';
+import rawGeoDbHtml from '../data/tools-geo-db.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -2936,6 +2937,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'logo-dev': rawLogoDevHtml,
     'color-api': rawColorApiHtml,
     'web-speech-api': rawWebSpeechApiHtml,
+    'geo-db': rawGeoDbHtml,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
@@ -3007,6 +3009,16 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
                 className="w-full h-full border-0" 
                 allow="autoplay; clipboard-write; clipboard-read; speech-synthesis"
                 title="Web Speech API Tool"
+              />
+            </div>
+          )}
+          {item === 'geo-db' && (
+            <div className="w-full mt-12 animate-fade-in h-[900px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-black">
+              <iframe 
+                srcDoc={rawGeoDbHtml} 
+                className="w-full h-full border-0" 
+                allow="autoplay; clipboard-write; clipboard-read"
+                title="GEO DB Tool"
               />
             </div>
           )}

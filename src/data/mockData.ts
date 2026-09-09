@@ -258,7 +258,8 @@ export const submenuData = [
       { name: 'CrUX API', slug: 'crux-api' },
       { name: 'Logo Dev', slug: 'logo-dev' },
       { name: 'Color API', slug: 'color-api' },
-      { name: 'Web Speech API', slug: 'web-speech-api' }
+      { name: 'Web Speech API', slug: 'web-speech-api' },
+      { name: 'GEO DB', slug: 'geo-db' }
     ]
   }
 ];
