@@ -70,19 +70,19 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
       />
 
       {/* OBYS Navigation Bar Overlay inside Right Section */}
-      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between p-8 pt-10 dark text-on-primary">
+      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between p-8 pt-10 text-primary dark:text-on-primary">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
               href="/notes/retroscopic"
-              className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-white text-black border-white hover:bg-black hover:text-white hover:border-black"
+              className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-primary text-on-primary border-primary hover:bg-on-primary hover:text-primary dark:bg-on-primary dark:text-primary dark:border-on-primary dark:hover:bg-primary dark:hover:text-on-primary"
               title="Back to Retroscopic"
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </a>
-            <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-white text-black border-white">
+            <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary">
               {item.toUpperCase()}
             </h2>
           </div>
@@ -91,14 +91,14 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
             {viewMode === 'code' && (
               <button 
                 onClick={() => navigator.clipboard.writeText(activeCode)}
-                className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
+                className="bg-primary text-on-primary border-primary hover:bg-on-primary hover:text-primary dark:bg-on-primary dark:text-primary dark:border-on-primary dark:hover:bg-primary dark:hover:text-on-primary border px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
               >
                 Copy
               </button>
             )}
             <button 
               onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
-              className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
+              className="bg-primary text-on-primary border-primary hover:bg-on-primary hover:text-primary dark:bg-on-primary dark:text-primary dark:border-on-primary dark:hover:bg-primary dark:hover:text-on-primary border px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
             >
               {viewMode === 'animation' ? 'View Code' : 'Hide Code'}
             </button>
@@ -108,7 +108,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
       {/* Code View Overlay */}
       {viewMode === 'code' && (
         <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-transparent overflow-hidden">
-          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
+          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0">
             <SyntaxHighlighter
               language="html"
               style={vscDarkPlus}
