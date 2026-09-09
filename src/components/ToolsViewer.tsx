@@ -13,6 +13,7 @@ import rawSemaphoreHtml from '../data/tools-semaphore.html?raw';
 import rawHostIoHtml from '../data/tools-host-io.html?raw';
 import rawCruxApiHtml from '../data/tools-crux-api.html?raw';
 import rawLogoDevHtml from '../data/tools-logo-dev.html?raw';
+import rawColorApiHtml from '../data/tools-color-api.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -2932,6 +2933,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'host-io': rawHostIoHtml,
     'crux-api': rawCruxApiHtml,
     'logo-dev': rawLogoDevHtml,
+    'color-api': rawColorApiHtml,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
@@ -2986,6 +2988,16 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
           {item === 'host-io' && <HostIoApp hostToken={hostToken} />}
           {item === 'crux-api' && <CruxApiApp cruxApiToken={cruxApiToken} />}
           {item === 'logo-dev' && <LogoDevApp logoDevToken={logoDevToken} />}
+          {item === 'color-api' && (
+            <div className="w-full mt-12 animate-fade-in h-[800px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-black">
+              <iframe 
+                srcDoc={rawColorApiHtml} 
+                className="w-full h-full border-0" 
+                sandbox="allow-scripts allow-same-origin allow-popups"
+                title="Color API Tool"
+              />
+            </div>
+          )}
         </>
       ) : (
         <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">
