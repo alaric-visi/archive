@@ -257,7 +257,8 @@ export const submenuData = [
       { name: 'Host IO', slug: 'host-io' },
       { name: 'CrUX API', slug: 'crux-api' },
       { name: 'Logo Dev', slug: 'logo-dev' },
-      { name: 'Color API', slug: 'color-api' }
+      { name: 'Color API', slug: 'color-api' },
+      { name: 'Web Speech API', slug: 'web-speech-api' }
     ]
   }
 ];
