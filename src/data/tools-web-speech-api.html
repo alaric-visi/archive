@@ -35,18 +35,19 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+            overflow-y: auto;
         }
 
         .app-container {
             display: flex;
             flex-direction: column;
-            height: 100vh;
+            min-height: 100vh;
             max-width: 1400px;
             margin: 0 auto;
             width: 100%;
             padding: 24px;
             gap: 24px;
-            overflow: hidden;
+            overflow-y: auto;
         }
 
         .main-content {
@@ -55,8 +56,8 @@
             gap: 24px;
             flex: 1;
             min-height: 0;
-            overflow: hidden;
-            height: calc(100vh - 100px);
+            overflow-y: auto;
+            min-height: calc(100vh - 100px);
         }
 
         @media (max-width: 1024px) {
