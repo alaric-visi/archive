@@ -20,7 +20,12 @@ export default async (req: Request, context: Context) => {
     const body = await req.json();
     const { targetUrl, method = 'GET', options = {} } = body;
 
-    if (!targetUrl) {
+    let finalTargetUrl = targetUrl;
+    if (finalTargetUrl.includes('{{CURRENCY_FREAKS_API_KEY}}')) {
+      finalTargetUrl = finalTargetUrl.replace('{{CURRENCY_FREAKS_API_KEY}}', process.env.CURRENCY_FREAKS_API_KEY || '');
+    }
+
+    if (!finalTargetUrl) {
       return new Response('targetUrl is required', { status: 400 });
     }
 
@@ -41,7 +46,7 @@ export default async (req: Request, context: Context) => {
       fetchOptions.body = typeof body.body === 'string' ? body.body : JSON.stringify(body.body);
     }
 
-    const response = await fetch(targetUrl, fetchOptions);
+    const response = await fetch(finalTargetUrl, fetchOptions);
     const data = await response.text();
 
     return new Response(data, {

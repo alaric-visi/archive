@@ -10,6 +10,7 @@ import rawUrlExtractorHtml from '../data/tools-url-extractor.html?raw';
 import rawHtmlEntityEscaperHtml from '../data/tools-html-entity-escaper.html?raw';
 import rawPhoneticAlphabetHtml from '../data/tools-phonetic-alphabet.html?raw';
 import rawSemaphoreHtml from '../data/tools-semaphore.html?raw';
+import rawToolsCurrencyFreaksHtml from '../data/tools-currency-freaks.html?raw';
 import rawHostIoHtml from '../data/tools-host-io.html?raw';
 import rawCruxApiHtml from '../data/tools-crux-api.html?raw';
 import rawLogoDevHtml from '../data/tools-logo-dev.html?raw';
@@ -2932,6 +2933,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'html-entity-escaper': rawHtmlEntityEscaperHtml,
     'phonetic-alphabet': rawPhoneticAlphabetHtml,
     'semaphore': rawSemaphoreHtml,
+    'currency-freaks': rawToolsCurrencyFreaksHtml,
     'host-io': rawHostIoHtml,
     'crux-api': rawCruxApiHtml,
     'logo-dev': rawLogoDevHtml,
