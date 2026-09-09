@@ -158,6 +158,27 @@
             align-items: center;
             gap: 10px;
         }
+
+        /* Light Mode Overrides */
+        @media (prefers-color-scheme: light) {
+            body { background: #fbf9f9; color: #1b1c1c; }
+            .selector-row select { 
+                background: #ffffff; 
+                border: 1px solid #cfc4c5; 
+                color: #1b1c1c; 
+                background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23474747' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>"); 
+            }
+            .selector-row button { background: #000000; color: #ffffff; border: 1px solid #000000; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+            .selector-row button:hover { background: #303031; border-color: #303031; }
+            .param-field label { color: #474747; }
+            .param-field input { background: #ffffff; border: 1px solid #cfc4c5; color: #1b1c1c; }
+            .param-field input:disabled { background: #e4e2e2; color: #7e7576; }
+            .helper-note { color: #474747; }
+            .response-header { color: #4c4546; border-bottom: 1px solid #cfc4c5; }
+            .response-header .status { background: #e4e2e2; color: #1b1b1b; }
+            pre { background: #f5f3f3; color: #1b1c1c; border: 1px solid #cfc4c5; }
+            .loader { border: 3px solid #cfc4c5; border-top-color: #000000; }
+        }
     </style>
 </head>
 <body>
