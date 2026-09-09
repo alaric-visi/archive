@@ -2995,7 +2995,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
               <iframe 
                 srcDoc={rawColorApiHtml} 
                 className="w-full h-full border-0" 
-                sandbox="allow-scripts allow-same-origin allow-popups"
+                allow="autoplay; clipboard-write; clipboard-read; speech-synthesis"
                 title="Color API Tool"
               />
             </div>
@@ -3005,7 +3005,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
               <iframe 
                 srcDoc={rawWebSpeechApiHtml} 
                 className="w-full h-full border-0" 
-                sandbox="allow-scripts allow-same-origin allow-popups"
+                allow="autoplay; clipboard-write; clipboard-read; speech-synthesis"
                 title="Web Speech API Tool"
               />
             </div>
