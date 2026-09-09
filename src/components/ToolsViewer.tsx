@@ -10,6 +10,7 @@ import rawUrlExtractorHtml from '../data/tools-url-extractor.html?raw';
 import rawHtmlEntityEscaperHtml from '../data/tools-html-entity-escaper.html?raw';
 import rawPhoneticAlphabetHtml from '../data/tools-phonetic-alphabet.html?raw';
 import rawSemaphoreHtml from '../data/tools-semaphore.html?raw';
+import rawToolsCutUpMachineHtml from '../data/tools-cut-up-machine.html?raw';
 import rawToolsCurrencyFreaksHtml from '../data/tools-currency-freaks.html?raw';
 import rawHostIoHtml from '../data/tools-host-io.html?raw';
 import rawCruxApiHtml from '../data/tools-crux-api.html?raw';
@@ -2933,6 +2934,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'html-entity-escaper': rawHtmlEntityEscaperHtml,
     'phonetic-alphabet': rawPhoneticAlphabetHtml,
     'semaphore': rawSemaphoreHtml,
+    'cut-up-machine': rawToolsCutUpMachineHtml,
     'currency-freaks': rawToolsCurrencyFreaksHtml,
     'host-io': rawHostIoHtml,
     'crux-api': rawCruxApiHtml,
@@ -3031,6 +3033,16 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
                 className="w-full h-full border-0" 
                 allow="autoplay; clipboard-write; clipboard-read"
                 title="Currency Freaks Tool"
+              />
+            </div>
+          )}
+          {item === 'cut-up-machine' && (
+            <div className="w-full mt-12 animate-fade-in h-[900px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-black">
+              <iframe 
+                srcDoc={rawToolsCutUpMachineHtml} 
+                className="w-full h-full border-0" 
+                allow="autoplay; clipboard-write; clipboard-read"
+                title="Cut Up Machine"
               />
             </div>
           )}
