@@ -169,7 +169,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
       {/* Glitch Swipe Overlay */}
       <div id="swipe" aria-hidden="true"></div>
       <nav 
-        className={`fixed top-0 left-0 w-full z-50 flex justify-between items-start px-edge-margin-mobile md:px-edge-margin-desktop py-6 bg-surface-container-lowest dark:bg-primary border-b border-primary dark:border-outline-variant transition-colors duration-300 ${className}`}
+        className={`fixed top-0 left-0 w-full z-50 flex justify-between items-center px-edge-margin-mobile md:px-edge-margin-desktop py-6 bg-surface-container-lowest dark:bg-primary border-b border-primary dark:border-outline-variant transition-colors duration-300 ${className}`}
       >
         {/* Left Section: Brand Logo */}
         <div className="flex-shrink-0 md:flex-1 flex justify-start">
