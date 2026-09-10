@@ -171,10 +171,25 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
       <nav 
         className={`fixed top-0 left-0 w-full z-50 flex justify-between items-start px-edge-margin-mobile md:px-edge-margin-desktop py-6 bg-surface-container-lowest dark:bg-primary border-b border-primary dark:border-outline-variant transition-colors duration-300 ${className}`}
       >
-        
-        {/* Left Section: Navigation Links & Toggle */}
-        <div className="flex flex-col gap-1 md:flex-1">
-          <div className="flex items-center gap-1 font-nav-link text-nav-link">
+        {/* Left Section: Brand Logo */}
+        <div className="flex-shrink-0 md:flex-1 flex justify-start">
+          <a 
+            href={navigationData.brand.url} 
+            onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')}
+            className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text"
+            data-splitting
+          >
+            {navigationData.brand.name}
+          </a>
+        </div>
+
+        {/* Center Section */}
+        <div className="hidden md:flex md:flex-1 justify-center">
+        </div>
+
+        {/* Right Section: Navigation Links & Toggle */}
+        <div className="flex flex-col items-end gap-1 md:flex-1">
+          <div className="flex items-center gap-1 font-nav-link text-nav-link uppercase">
             {navigationData.leftLinks.map((link, index) => {
               const isActive = currentPath === link.url || (link.id === 'notes' && currentPath.startsWith('/notes'));
               return (
@@ -201,32 +216,10 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
           </div>
           <button 
             onClick={toggleTheme}
-            className="font-nav-link text-nav-link text-left text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer"
+            className="font-nav-link text-nav-link text-right text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer uppercase"
           >
             {isDark ? navigationData.themeOptions.dark : navigationData.themeOptions.light}
           </button>
-        </div>
-
-        {/* Center Section: Brand Logo */}
-        <div className="flex-shrink-0 md:flex-1 flex justify-center">
-          <a 
-            href={navigationData.brand.url} 
-            onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')}
-            className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text"
-            data-splitting
-          >
-            {navigationData.brand.name}
-          </a>
-        </div>
-
-        {/* Right Section: Time & Contact */}
-        <div className="flex flex-col items-end gap-1 md:flex-1">
-          <div className="font-nav-link text-nav-link text-secondary dark:text-secondary-fixed tabular-nums">
-            {timeString}
-          </div>
-          <a href={navigationData.contact.url} className="font-nav-link text-nav-link nav-hover text-secondary dark:text-secondary-fixed">
-            {navigationData.contact.label}
-          </a>
         </div>
       </nav>
     </>
