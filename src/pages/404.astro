@@ -3,71 +3,76 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="404 - Archive Not Found | OBYS Experiment Space" description="The requested archive entry or experiment sequence could not be located in our developmental database.">
-  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col justify-center items-center pt-[140px] px-8 text-center text-primary dark:text-on-primary container">
-    <h1 data-splitting class="font-display text-[120px] leading-none uppercase text-primary dark:text-on-primary font-extrabold mb-8 glitch-text">
-      404
-    </h1>
-    <p data-splitting class="font-body-lg text-primary dark:text-on-primary max-w-lg mb-12 glitch-text">
-      The page you are looking for has been moved, deleted, or possibly never existed.
-    </p>
-    <a 
-      href="/"
-      class="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0 inline-block"
-    >
-      Return Home
-    </a>
+  <main class="min-h-screen w-full flex flex-col justify-between container text-primary dark:text-on-primary relative z-10 overflow-hidden" id="error-container">
+    <section class="min-h-[90vh] flex flex-col justify-between w-full max-w-container-max mx-auto px-8 pt-[120px] md:pt-[140px] pb-12">
+      
+      <div class="flex justify-between text-secondary dark:text-secondary-fixed font-label-mono text-[14px] md:text-label-mono uppercase tracking-widest w-full">
+        <span>Error 404</span>
+        <span>Page not found</span>
+      </div>
+
+      <div class="flex-grow flex flex-col justify-center items-center w-full my-8">
+        <h1 class="font-display text-[clamp(6rem,28vw,22rem)] leading-[0.9] tracking-tighter uppercase text-primary dark:text-on-primary font-extrabold m-0 glitch-text" data-splitting>404</h1>
+      </div>
+
+      <div class="w-full flex flex-col md:flex-row md:justify-between md:items-end gap-8">
+        <p class="font-body-lg text-[clamp(1.25rem,2.6vw,1.75rem)] leading-[1.3] text-primary dark:text-on-primary max-w-[34ch] m-0 glitch-text" data-splitting>
+          The page you asked for isn't here. It may have moved, or the link was mistyped.
+        </p>
+        
+        <div>
+          <a 
+            href="/"
+            class="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0 inline-block whitespace-nowrap"
+          >
+            Return Home
+          </a>
+        </div>
+      </div>
+
+    </section>
   </main>
 
   <style is:global>
+    /* Glitch characters — --char-0..9 and --count come from the JS below.
+       A tiny driver toggles .is-glitching and picks which --char-N to show,
+       so it works in every browser (animating `content` does not). */
     .glitch-text .char {
       position: relative;
-    }
-    
-    .glitch-text .char::before,
-    .glitch-text .char::after {
-      content: attr(data-char);
-      position: absolute;
-      top: 0;
-      left: 0;
-      visibility: hidden;
-    }
-    
-    .glitch-text .char::after {
-      color: #ff003c;
-      animation: glitch-anim calc(var(--count, 1) * 1s) infinite steps(1);
-    }
-    
-    .glitch-text .char::before {
-      color: #00e5ff;
-      animation: glitch-anim-2 calc(var(--count, 1) * 1.5s) infinite steps(1);
-    }
-    
-    @keyframes glitch-anim {
-      0% { content: var(--char-0); visibility: visible; transform: translate(-2px, 1px); }
-      10% { content: var(--char-1); }
-      20% { content: var(--char-2); transform: translate(2px, -1px); }
-      30% { content: var(--char-3); }
-      40% { content: var(--char-4); transform: translate(-1px, -2px); }
-      50% { content: var(--char-5); }
-      60% { content: var(--char-6); transform: translate(1px, 2px); }
-      70% { content: var(--char-7); }
-      80% { content: var(--char-8); transform: translate(-2px, -1px); }
-      90% { content: var(--char-9); }
-      100% { visibility: hidden; }
+      display: inline-block;
     }
 
-    @keyframes glitch-anim-2 {
-      0% { content: var(--char-9); visibility: visible; transform: translate(2px, -1px); }
-      10% { content: var(--char-8); }
-      20% { content: var(--char-7); transform: translate(-2px, 1px); }
-      30% { content: var(--char-6); }
-      40% { content: var(--char-5); transform: translate(1px, 2px); }
-      50% { content: var(--char-4); }
-      60% { content: var(--char-3); transform: translate(-1px, -2px); }
-      70% { content: var(--char-2); }
-      80% { content: var(--char-1); transform: translate(2px, 1px); }
-      90% { content: var(--char-0); }
-      100% { visibility: hidden; }
+    .glitch-text .char::before,
+    .glitch-text .char::after {
+      content: var(--glyph, "");
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .glitch-text .char.is-glitching {
+      color: transparent;
+    }
+
+    .glitch-text .char.is-glitching::after {
+      opacity: 1;
+      color: inherit;
+    }
+
+    .glitch-text .char.is-glitching::before {
+      opacity: 0.85;
+      color: #00e5ff;
+      text-shadow: 0.06em 0 #ff003c;
+      transform: translate(-0.05em, -0.04em);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glitch-text .char { color: inherit !important; }
+      .glitch-text .char::before,
+      .glitch-text .char::after { opacity: 0 !important; }
     }
   </style>
 
@@ -75,11 +80,32 @@ import Layout from '../layouts/Layout.astro';
   <script src="https://unpkg.com/scroll-out/dist/scroll-out.min.js"></script>
   
   <script is:inline>
-    // Wait for the scripts to load
-    window.addEventListener('load', () => {
-      if (!window.Splitting || !window.ScrollOut) return;
+    window.addEventListener('load', function () {
+      // Fallbacks so the page still glitches if a CDN is blocked
+      if (typeof window.Splitting !== 'function') {
+        window.Splitting = function () {
+          return Array.from(document.querySelectorAll('[data-splitting]')).map(function (el) {
+            var text = el.textContent;
+            el.textContent = '';
+            el.classList.add('splitting');
+            var chars = Array.from(text).map(function (ch) {
+              var span = document.createElement('span');
+              span.className = 'char';
+              span.textContent = ch;
+              if (ch === ' ') span.style.whiteSpace = 'pre';
+              el.appendChild(span);
+              return span;
+            });
+            return { el: el, chars: chars };
+          });
+        };
+      }
+      if (typeof window.ScrollOut !== 'function') {
+        window.ScrollOut = function () {};
+      }
 
-      const results = window.Splitting();
+      const { Splitting } = window;
+      const results = Splitting();
       const glitches = '`¡™£¢∞§¶•ªº–≠åß∂ƒ©˙∆˚¬…æ≈ç√∫˜µ≤≥÷/?░▒▓<>/'.split('');
 
       for (let r = 0; r < results.length; r++) {
@@ -94,11 +120,29 @@ import Layout from '../layouts/Layout.astro';
           }
         }
       }
-
       window.ScrollOut({
-        scrollingElement: '.container',
-        targets: 'p, h1',
+        scrollingElement: '#error-container',
+        targets: 'p',
       });
+
+      // Driver: flip each character between its real glyph and one of its
+      // ten random --char-N symbols. --count sets how calm the character is.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        results.forEach(function (result) {
+          result.chars.forEach(function (char) {
+            if (char.textContent.trim() === '') return;
+            var count = parseFloat(char.style.getPropertyValue('--count')) || 3;
+            (function tick () {
+              var on = Math.random() < 0.4;
+              char.classList.toggle('is-glitching', on);
+              if (on) {
+                char.style.setProperty('--glyph', 'var(--char-' + Math.floor(Math.random() * 10) + ')');
+              }
+              setTimeout(tick, on ? 50 + Math.random() * 120 : 150 + Math.random() * count * 300);
+            })();
+          });
+        });
+      }
     });
   </script>
 </Layout>
