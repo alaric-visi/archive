@@ -244,7 +244,8 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
           </div>
         </div>
       </div>
-
+      )}
+        </>
       )}
 
       {/* Code View Overlay */}
