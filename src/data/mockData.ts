@@ -254,6 +254,7 @@ export const submenuData = [
       { name: 'URL Extractor', slug: 'url-extractor' },
       { name: 'Entity Escaper', slug: 'html-entity-escaper' },
       { name: 'Phonetic Alphabet', slug: 'phonetic-alphabet' },
+      { name: 'Toki Pona', slug: 'toki-pona' },
       { slug: 'semaphore', name: 'Semaphore' },
       { slug: 'cut-up-machine', name: 'Cut Up Machine' },
       { slug: 'text-mixer', name: 'Text Mixer' },

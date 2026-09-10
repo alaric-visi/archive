@@ -12,6 +12,7 @@ import rawPhoneticAlphabetHtml from '../data/tools-phonetic-alphabet.html?raw';
 import rawSemaphoreHtml from '../data/tools-semaphore.html?raw';
 import rawToolsCutUpMachineHtml from '../data/tools-cut-up-machine.html?raw';
 import rawToolsTextMixerHtml from '../data/tools-text-mixer.html?raw';
+import rawTokiPonaHtml from '../data/tools-toki-pona.html?raw';
 import rawToolsCurrencyFreaksHtml from '../data/tools-currency-freaks.html?raw';
 import rawHostIoHtml from '../data/tools-host-io.html?raw';
 import rawCruxApiHtml from '../data/tools-crux-api.html?raw';
@@ -2934,6 +2935,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'url-extractor': rawUrlExtractorHtml,
     'html-entity-escaper': rawHtmlEntityEscaperHtml,
     'phonetic-alphabet': rawPhoneticAlphabetHtml,
+    'toki-pona': rawTokiPonaHtml,
     'semaphore': rawSemaphoreHtml,
     'cut-up-machine': rawToolsCutUpMachineHtml,
     'text-mixer': rawToolsTextMixerHtml,
