@@ -6,6 +6,7 @@ import rawApacheHtml from '../data/games/apache.html?raw';
 import rawAsteroidsHtml from '../data/games/asteroids.html?raw';
 import rawMollyRogerHtml from '../data/games/molly-roger.html?raw';
 import rawConnect4Html from '../data/games/connect-4.html?raw';
+import rawAnagramsHtml from '../data/games/anagrams.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -57,6 +58,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
     'asteroids': rawAsteroidsHtml,
     'molly-roger': rawMollyRogerHtml,
     'connect-4': rawConnect4Html,
+    'anagrams': rawAnagramsHtml,
   };
   const activeCode = code || gamesMap[item] || rawRockfallHtml;
 
