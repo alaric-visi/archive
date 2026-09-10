@@ -212,7 +212,8 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
           <a 
             href={navigationData.brand.url} 
             onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')}
-            className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50"
+            className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text"
+            data-splitting
           >
             {navigationData.brand.name}
           </a>

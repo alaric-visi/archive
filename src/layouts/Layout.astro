@@ -113,7 +113,125 @@ const {
       body.is-scrolling iframe {
         pointer-events: none !important;
       }
+      
+      /* Glitch Text Effect */
+      .glitch-text .char {
+        position: relative;
+        display: inline-block;
+      }
+
+      .glitch-text .char::before,
+      .glitch-text .char::after {
+        content: var(--glyph, "");
+        position: absolute;
+        left: 0; top: 0;
+        width: 100%;
+        text-align: center;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .glitch-text .char.is-glitching {
+        color: transparent;
+      }
+
+      .glitch-text .char.is-glitching::after {
+        opacity: 1;
+        color: inherit;
+      }
+
+      .glitch-text .char.is-glitching::before {
+        opacity: 0.85;
+        color: #00e5ff;
+        text-shadow: 0.06em 0 #ff003c;
+        transform: translate(-0.05em, -0.04em);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .glitch-text .char { color: inherit !important; }
+        .glitch-text .char::before,
+        .glitch-text .char::after { opacity: 0 !important; }
+      }
     </style>
+    <script src="https://unpkg.com/splitting/dist/splitting.min.js"></script>
+    <script src="https://unpkg.com/scroll-out/dist/scroll-out.min.js"></script>
+    <script is:inline>
+      function initGlitch() {
+        if (typeof window.Splitting !== 'function') {
+          window.Splitting = function () {
+            return Array.from(document.querySelectorAll('[data-splitting]')).map(function (el) {
+              // Prevent splitting if already split
+              if (el.classList.contains('splitting')) return { el: el, chars: Array.from(el.querySelectorAll('.char')) };
+              var text = el.textContent;
+              el.textContent = '';
+              el.classList.add('splitting');
+              var chars = Array.from(text).map(function (ch) {
+                var span = document.createElement('span');
+                span.className = 'char';
+                span.textContent = ch;
+                if (ch === ' ') span.style.whiteSpace = 'pre';
+                el.appendChild(span);
+                return span;
+              });
+              return { el: el, chars: chars };
+            });
+          };
+        }
+        if (typeof window.ScrollOut !== 'function') {
+          window.ScrollOut = function () {};
+        }
+
+        const { Splitting } = window;
+        const results = Splitting();
+        const glitches = '`¡™£¢∞§¶•ªº–≠åß∂ƒ©˙∆˚¬…æ≈ç√∫˜µ≤≥÷/?░▒▓<>/'.split('');
+
+        // Clean up previous drivers before setting up new ones to avoid stacking on view transitions
+        if (window._glitchTickers) {
+          window._glitchTickers.forEach(clearTimeout);
+        }
+        window._glitchTickers = [];
+
+        for (let r = 0; r < results.length; r++) {
+          const chars = results[r].chars;
+          for (let c = 0; c < chars.length; c++) {
+            chars[c].style.setProperty('--count', Math.random() * 5 + 1);
+            for (let g = 0; g < 10; g++) {
+              chars[c].style.setProperty(
+                `--char-${g}`,
+                `"${glitches[Math.floor(Math.random() * glitches.length)]}"`
+              );
+            }
+          }
+        }
+        
+        window.ScrollOut({
+          scrollingElement: document.querySelector('#error-container') ? '#error-container' : window,
+          targets: '.glitch-text',
+        });
+
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          results.forEach(function (result) {
+            result.chars.forEach(function (char) {
+              if (char.textContent.trim() === '') return;
+              var count = parseFloat(char.style.getPropertyValue('--count')) || 3;
+              (function tick () {
+                var on = Math.random() < 0.4;
+                char.classList.toggle('is-glitching', on);
+                if (on) {
+                  char.style.setProperty('--glyph', 'var(--char-' + Math.floor(Math.random() * 10) + ')');
+                }
+                const tickerId = setTimeout(tick, on ? 50 + Math.random() * 120 : 150 + Math.random() * count * 300);
+                window._glitchTickers.push(tickerId);
+              })();
+            });
+          });
+        }
+      }
+      
+      // Initialize on load and on astro page swaps
+      window.addEventListener('load', initGlitch);
+      document.addEventListener('astro:page-load', initGlitch);
+    </script>
   </head>
   <body class="bg-surface-container-lowest text-primary dark:bg-primary dark:text-on-primary min-h-[max(884px,100dvh)] transition-colors duration-300 antialiased font-sans">
     <svg class="defs" aria-hidden="true" style="position:absolute;width:0;height:0" transition:persist="glitch-svg">

@@ -8,7 +8,7 @@ export const navigationData = {
     dark: 'Dark / Mode'
   },
   brand: {
-    name: 'OBYS',
+    name: 'NOTEBOOK',
     url: '/'
   },
   contact: {
