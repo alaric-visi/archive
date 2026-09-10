@@ -29,7 +29,7 @@ export const navigationData = {
     { number: '11', title: 'Chromatophores', slug: 'chromatophores' },
     { number: '12', title: 'Conformal Maps', slug: 'conformal-maps' },
     { number: '13', title: 'Echo Logix', slug: 'echo-logix' },
-    { number: '14', title: 'Tools', slug: 'tools' }
+    { number: '14', title: 'Apps 2026', slug: 'apps-2026' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
