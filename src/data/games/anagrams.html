@@ -11,11 +11,90 @@
       padding: 0;
     }
 
-    /* FULL SCREEN DARK THEME (white on black, no container) */
+    :root {
+      --bg-color: #000000;
+      --text-color: #f0f3f8;
+      --tile-bg: #11161f;
+      --tile-border: #2d3a4a;
+      --tile-hover-bg: #1f2a36;
+      --tile-hover-border: #4d7cb0;
+      --slot-bg: #0c0f15;
+      --slot-border: #3a4c62;
+      --slot-filled-bg: #111a24;
+      --slot-filled-border: #4c6a8a;
+      --slot-filled-hover-bg: #2a1c1c;
+      --slot-filled-hover-border: #e07a7a;
+      --msg-correct-bg: #102a1a;
+      --msg-correct-text: #9effb0;
+      --msg-wrong-bg: #2f1818;
+      --msg-wrong-text: #ffb0a8;
+      --pill-bg: #12161e;
+      --pill-border: #2b3543;
+      --pill-text: #cbdbe6;
+      --tag-bg: #172618;
+      --tag-border: #2d543a;
+      --tag-text: #b3f7c2;
+      --btn-bg: #12171f;
+      --btn-border: #2f4052;
+      --btn-text: #eef3fc;
+      --btn-hover-bg: #202a36;
+      --btn-hover-border: #5f7f9e;
+      --btn-primary-bg: #0f2b44;
+      --btn-primary-border: #2e628b;
+      --btn-primary-text: #cae3ff;
+      --btn-primary-hover-bg: #1a3f62;
+      --btn-primary-hover-border: #78b0e0;
+      --prog-bg: #181e26;
+      --hint-bg: #0f1a24;
+      --hint-border: #2c4968;
+      --hint-text: #bbd6ff;
+      --hr-border: #263340;
+    }
+    
+    html:not(.dark) {
+      --bg-color: #f5f7fa;
+      --text-color: #1a202c;
+      --tile-bg: #ffffff;
+      --tile-border: #e2e8f0;
+      --tile-hover-bg: #edf2f7;
+      --tile-hover-border: #3182ce;
+      --slot-bg: #e2e8f0;
+      --slot-border: #cbd5e0;
+      --slot-filled-bg: #ffffff;
+      --slot-filled-border: #a0aec0;
+      --slot-filled-hover-bg: #fff5f5;
+      --slot-filled-hover-border: #f56565;
+      --msg-correct-bg: #f0fff4;
+      --msg-correct-text: #2f855a;
+      --msg-wrong-bg: #fff5f5;
+      --msg-wrong-text: #c53030;
+      --pill-bg: #ffffff;
+      --pill-border: #e2e8f0;
+      --pill-text: #4a5568;
+      --tag-bg: #f0fff4;
+      --tag-border: #9ae6b4;
+      --tag-text: #2f855a;
+      --btn-bg: #ffffff;
+      --btn-border: #e2e8f0;
+      --btn-text: #2d3748;
+      --btn-hover-bg: #edf2f7;
+      --btn-hover-border: #cbd5e0;
+      --btn-primary-bg: #3182ce;
+      --btn-primary-border: #2b6cb0;
+      --btn-primary-text: #ffffff;
+      --btn-primary-hover-bg: #2b6cb0;
+      --btn-primary-hover-border: #2c5282;
+      --prog-bg: #e2e8f0;
+      --hint-bg: #ebf8ff;
+      --hint-border: #bee3f8;
+      --hint-text: #2b6cb0;
+      --hr-border: #e2e8f0;
+    }
+
     body {
-      background: #000000;
+      background: var(--bg-color);
       font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
-      color: #f0f3f8;
+      color: var(--text-color);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -39,16 +118,16 @@
       border-radius: 16px;
       font-size: 24px; font-weight: 600;
       cursor: pointer; user-select: none;
-      border: 1px solid #2d3a4a;
-      background: #11161f;
-      color: #f0f3f8;
+      border: 1px solid var(--tile-border);
+      background: var(--tile-bg);
+      color: var(--text-color);
       transition: transform 0.12s, background 0.1s, box-shadow 0.1s;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     }
     .letter-tile:hover {
-      background: #1f2a36;
+      background: var(--tile-hover-bg);
       transform: translateY(-2px);
-      border-color: #4d7cb0;
+      border-color: var(--tile-hover-border);
     }
     .letter-tile.used {
       opacity: 0.28;
@@ -63,20 +142,20 @@
       border-radius: 16px;
       font-size: 24px; font-weight: 600;
       cursor: pointer;
-      border: 1.5px dashed #3a4c62;
-      background: #0c0f15;
-      color: #eef2ff;
+      border: 1.5px dashed var(--slot-border);
+      background: var(--slot-bg);
+      color: var(--text-color);
       transition: all 0.12s;
     }
     .answer-slot.filled {
       border-style: solid;
-      border-color: #4c6a8a;
-      background: #111a24;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      border-color: var(--slot-filled-border);
+      background: var(--slot-filled-bg);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     }
     .answer-slot.filled:hover {
-      background: #2a1c1c;
-      border-color: #e07a7a;
+      background: var(--slot-filled-hover-bg);
+      border-color: var(--slot-filled-hover-border);
       transform: scale(0.97);
     }
 
@@ -105,16 +184,16 @@
       justify-content: center;
     }
     .correct-msg {
-      color: #9effb0;
-      background: #102a1a;
+      color: var(--msg-correct-text);
+      background: var(--msg-correct-bg);
       display: inline-block;
       padding: 0.3rem 1.2rem;
       border-radius: 60px;
       width: auto;
     }
     .wrong-msg {
-      color: #ffb0a8;
-      background: #2f1818;
+      color: var(--msg-wrong-text);
+      background: var(--msg-wrong-bg);
       display: inline-block;
       padding: 0.3rem 1.2rem;
       border-radius: 60px;
@@ -122,17 +201,17 @@
 
     .score-pill {
       display: inline-block;
-      background: #12161e;
+      background: var(--pill-bg);
       border-radius: 60px;
       padding: 6px 18px;
       font-size: 13px;
       font-weight: 500;
-      color: #cbdbe6;
+      color: var(--pill-text);
       backdrop-filter: blur(2px);
-      border: 0.5px solid #2b3543;
+      border: 0.5px solid var(--pill-border);
     }
     .score-pill strong {
-      color: #ffffff;
+      color: var(--text-color);
       font-weight: 700;
     }
 
@@ -146,12 +225,12 @@
     }
     .solved-tag {
       font-size: 12px;
-      background: #172618;
-      color: #b3f7c2;
+      background: var(--tag-bg);
+      color: var(--tag-text);
       padding: 5px 14px;
       border-radius: 40px;
       font-weight: 500;
-      border: 0.5px solid #2d543a;
+      border: 0.5px solid var(--tag-border);
       letter-spacing: 0.3px;
     }
 
@@ -161,37 +240,37 @@
       border-radius: 44px;
       font-size: 14px;
       font-weight: 530;
-      border: 0.5px solid #2f4052;
-      background: #12171f;
-      color: #eef3fc;
+      border: 0.5px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-text);
       transition: all 0.15s;
       font-family: inherit;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
     }
     .btn:hover {
-      background: #202a36;
+      background: var(--btn-hover-bg);
       transform: translateY(-1px);
-      border-color: #5f7f9e;
+      border-color: var(--btn-hover-border);
     }
     .btn-primary {
-      background: #0f2b44;
-      color: #cae3ff;
-      border-color: #2e628b;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--btn-primary-border);
     }
     .btn-primary:hover {
-      background: #1a3f62;
-      border-color: #78b0e0;
+      background: var(--btn-primary-hover-bg);
+      border-color: var(--btn-primary-hover-border);
     }
 
     .progress-bar-bg {
-      background: #181e26;
+      background: var(--prog-bg);
       border-radius: 80px;
       height: 6px;
       overflow: hidden;
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.6);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
     }
     .progress-bar-fill {
       height: 100%;
@@ -202,19 +281,19 @@
 
     .hint-text {
       font-size: 13px;
-      color: #bbd6ff;
-      background: #0f1a24;
+      color: var(--hint-text);
+      background: var(--hint-bg);
       padding: 8px 16px;
       border-radius: 40px;
       display: inline-block;
       margin: 0 auto;
       font-weight: 470;
-      border: 0.5px solid #2c4968;
+      border: 0.5px solid var(--hint-border);
     }
 
     hr {
       border: none;
-      border-top: 1px solid #263340;
+      border-top: 1px solid var(--hr-border);
       margin: 0.75rem 0;
     }
   </style>
@@ -236,12 +315,12 @@
   </div>
 
   <div style="text-align:center; margin-bottom:1.8rem;">
-    <p style="font-size:13px; font-weight:500; color:#a5b9d0; margin:0 0 12px; letter-spacing:0.4px;">✍️ YOUR ANSWER</p>
+    <p style="font-size:13px; font-weight:500; color:var(--pill-text); margin:0 0 12px; letter-spacing:0.4px;">✍️ YOUR ANSWER</p>
     <div class="tiles-row" id="answer-row"></div>
   </div>
 
   <div style="text-align:center; margin-bottom:1.8rem;">
-    <p style="font-size:13px; font-weight:500; color:#a5b9d0; margin:0 0 12px;">🔀 SCRAMBLED — tap to add</p>
+    <p style="font-size:13px; font-weight:500; color:var(--pill-text); margin:0 0 12px;">🔀 SCRAMBLED — tap to add</p>
     <div class="tiles-row" id="source-row"></div>
   </div>
 
@@ -257,12 +336,34 @@
   </div>
 
   <div>
-    <p style="font-size:12px; color:#8a9bb0; text-align:center; margin:0 0 10px; font-weight:500;">✨ SOLVED WORDS</p>
+    <p style="font-size:12px; color:var(--pill-text); text-align:center; margin:0 0 10px; font-weight:500;">✨ SOLVED WORDS</p>
     <div class="word-history" id="word-history"></div>
   </div>
 </div>
 
 <script>
+  (function() {
+    function syncTheme() {
+      try {
+        if (window.parent && window.parent.document) {
+          const isDark = window.parent.document.documentElement.classList.contains('dark');
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        }
+      } catch (e) {}
+    }
+    syncTheme();
+    try {
+      if (window.parent && window.parent.document) {
+        const observer = new MutationObserver(syncTheme);
+        observer.observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      }
+    } catch (e) {}
+  })();
+
   // ======================= 8-LETTER WORD DATABASE =======================
   const RAW_WORDS = [
     "Absolute","Bachelor","Computer","Abstract","Bacteria","Conclude","Academic","Baseball","Concrete",

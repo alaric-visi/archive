@@ -60,27 +60,104 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
     'connect-4': rawConnect4Html,
     'anagrams': rawAnagramsHtml,
   };
-  const activeCode = code || gamesMap[item] || rawRockfallHtml;
-
   return (
     <>
-      {/* Full Screen Isolated Games Canvas/HTML Background */}
-      <div className={`fixed top-0 bottom-0 right-0 ${
-        isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-      } z-0 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${item === 'apache' || item === 'molly-roger' ? 'pt-[180px]' : ''}`}>
-        <iframe
-          ref={iframeRef}
-          srcDoc={activeCode}
-          allow="fullscreen; autoplay; gamepad"
-          className={`w-full h-full border-none pointer-events-auto ${(item === 'speak-and-math' || item === 'apache' || item === 'space-invaders' || item === 'molly-roger') ? 'bg-transparent' : 'bg-[#000000]'}`}
-          title={`Games ${item.toUpperCase()}`}
-        />
-      </div>
+      {item === 'anagrams' ? (
+        <div className="w-full flex flex-col relative z-10 px-8">
+          <div className="flex justify-between items-center mb-8 pb-4 border-b border-primary/20 dark:border-outline-variant">
+            <div className="flex items-center gap-3">
+              <a
+                href="/notes/games"
+                className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                title="Back to Games"
+              >
+                <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+              </a>
+              <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest">
+                {item.toUpperCase().replace('-', ' ')}
+              </h2>
+            </div>
+            <div className="flex gap-4">
+              {viewMode === 'code' && (
+                <button 
+                  onClick={() => navigator.clipboard.writeText(activeCode)}
+                  className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+                >
+                  Copy
+                </button>
+              )}
+              <button 
+                onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
+                className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+              >
+                {viewMode === 'animation' ? 'View Code' : 'View App'}
+              </button>
+            </div>
+          </div>
+          <div className="w-full animate-fade-in h-[900px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-black relative">
+            {viewMode === 'animation' ? (
+              <iframe 
+                srcDoc={activeCode} 
+                className="w-full h-full border-0 absolute inset-0" 
+                title={`Games ${item.toUpperCase()}`}
+              />
+            ) : (
+              <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2 bg-black text-white p-4">
+                <SyntaxHighlighter
+                  language="html"
+                  style={vscDarkPlus}
+                  showLineNumbers={true}
+                  wrapLines={true}
+                  wrapLongLines={true}
+                  customStyle={{
+                    backgroundColor: 'transparent',
+                    background: 'transparent',
+                    padding: '1rem',
+                    margin: 0,
+                    border: 'none',
+                    boxShadow: 'none',
+                    overflowX: 'hidden',
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    overflowWrap: 'anywhere',
+                  }}
+                  codeTagProps={{
+                    style: {
+                      fontFamily: 'inherit',
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word',
+                      overflowWrap: 'anywhere',
+                    }
+                  }}
+                >
+                  {activeCode}
+                </SyntaxHighlighter>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Full Screen Isolated Games Canvas/HTML Background */}
+          <div className={`fixed top-0 bottom-0 right-0 ${
+            isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
+          } z-0 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${item === 'apache' || item === 'molly-roger' ? 'pt-[180px]' : ''}`}>
+            <iframe
+              ref={iframeRef}
+              srcDoc={activeCode}
+              allow="fullscreen; autoplay; gamepad"
+              className={`w-full h-full border-none pointer-events-auto ${(item === 'speak-and-math' || item === 'apache' || item === 'space-invaders' || item === 'molly-roger') ? 'bg-transparent' : 'bg-[#000000]'}`}
+              title={`Games ${item.toUpperCase()}`}
+            />
+          </div>
 
       {/* OBYS Navigation Bar Overlay inside Right Section */}
-      <div className={`fixed top-0 pt-[135px] bottom-0 right-0 ${
-        isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-      } z-[100] pointer-events-none flex flex-col justify-between px-8 md:px-12 pb-8 text-on-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}>
+      {item !== 'anagrams' && (
+        <div className={`fixed top-0 pt-[135px] bottom-0 right-0 ${
+          isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
+        } z-[100] pointer-events-none flex flex-col justify-between px-8 md:px-12 pb-8 text-on-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}>
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
@@ -168,8 +245,10 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
         </div>
       </div>
 
+      )}
+
       {/* Code View Overlay */}
-      {viewMode === 'code' && (
+      {viewMode === 'code' && item !== 'anagrams' && (
         <div className={`fixed top-0 pt-[190px] bottom-0 right-0 ${
           isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
         } px-8 md:px-12 pb-8 z-[80] pointer-events-auto bg-black/95 overflow-hidden transition-all duration-500`}>
@@ -203,8 +282,6 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
             >
               {activeCode}
             </SyntaxHighlighter>
-          </div>
-        </div>
       )}
     </>
   );
