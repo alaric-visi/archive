@@ -60,6 +60,8 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
     'connect-4': rawConnect4Html,
     'anagrams': rawAnagramsHtml,
   };
+  const activeCode = code || gamesMap[item] || rawRockfallHtml;
+
   return (
     <>
       {item === 'anagrams' ? (
