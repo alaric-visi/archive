@@ -176,7 +176,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                 <div 
                   className={`overflow-hidden transition-all duration-300 ${isExpanded && !isMenuHidden ? 'max-h-[800px] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'max-h-0 opacity-0'}`}
                 >
-                  <div className={`py-3 px-8 bg-black/[0.02] dark:bg-white/[0.02] ${slug === 'retroscopic' ? 'columns-3 gap-4' : ['critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'games', 'voronoi', 'terrain', 'chromatophores', 'conformal-maps', 'echo-logix', 'tools'].includes(slug) ? 'grid grid-cols-2 gap-x-4 gap-y-0' : 'flex flex-col'}`}>
+                  <div className={`py-3 px-8 bg-black/[0.02] dark:bg-white/[0.02] ${slug === 'retroscopic' ? 'columns-3 gap-4' : slug === 'tools' ? 'grid grid-cols-3 gap-x-4 gap-y-0' : ['critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'games', 'voronoi', 'terrain', 'chromatophores', 'conformal-maps', 'echo-logix'].includes(slug) ? 'grid grid-cols-2 gap-x-4 gap-y-0' : 'flex flex-col'}`}>
                     {subcategory.items.map(item => (
                       <a 
                         key={item.slug}
