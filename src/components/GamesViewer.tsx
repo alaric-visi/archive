@@ -282,6 +282,8 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
             >
               {activeCode}
             </SyntaxHighlighter>
+          </div>
+        </div>
       )}
     </>
   );
