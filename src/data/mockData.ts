@@ -252,7 +252,7 @@ export const submenuData = [
       { name: 'Colour Palette', slug: 'colour-palette' },
       { name: 'Morse Code', slug: 'morse-code' },
       { name: 'URL Extractor', slug: 'url-extractor' },
-      { name: 'HTML Entity Escaper', slug: 'html-entity-escaper' },
+      { name: 'Entity Escaper', slug: 'html-entity-escaper' },
       { name: 'Phonetic Alphabet', slug: 'phonetic-alphabet' },
       { slug: 'semaphore', name: 'Semaphore' },
       { slug: 'cut-up-machine', name: 'Cut Up Machine' },

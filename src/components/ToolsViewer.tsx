@@ -1681,7 +1681,7 @@ const HtmlEntityEscaperApp = () => {
   return (
     <div className="w-full mt-12 animate-fade-in text-left">
       <header className="mb-12">
-        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">HTML Entity Escaper</h2>
+        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">Entity Escaper</h2>
         <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Escape HTML entities: &lt; &gt; &amp; &quot; &apos;
         </p>
