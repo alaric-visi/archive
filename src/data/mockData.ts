@@ -241,8 +241,9 @@ export const submenuData = [
     ]
   },
   {
-    title: 'Tools',
-    slug: 'tools',
+    title: 'Apps 2026',
+    slug: 'apps-2026',
+    coverImage: '/assets/ui/apps-2026.png',
     items: [
       { name: 'Robohash', slug: 'robohash' },
       { name: 'PrismJS', slug: 'prismjs' },
