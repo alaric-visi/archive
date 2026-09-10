@@ -188,7 +188,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
         </div>
 
         {/* Right Section: Navigation Links & Toggle */}
-        <div className="flex flex-col items-end gap-1 md:flex-1">
+        <div className="flex flex-row items-center justify-end gap-6 md:flex-1">
           <div className="flex items-center gap-1 font-nav-link text-nav-link uppercase">
             {navigationData.leftLinks.map((link, index) => {
               const isActive = currentPath === link.url || (link.id === 'notes' && currentPath.startsWith('/notes'));

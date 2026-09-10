@@ -4,7 +4,7 @@ export const navigationData = {
     { id: 'notes', label: 'Notes', url: '/notes', active: true }
   ],
   themeOptions: {
-    light: 'White / Pride',
+    light: 'Light / Mode',
     dark: 'Dark / Mode'
   },
   brand: {
