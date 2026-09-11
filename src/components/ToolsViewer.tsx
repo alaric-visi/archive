@@ -3072,6 +3072,16 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
               />
             </div>
           )}
+          {item === 'satu-dua-tiga' && (
+            <div className="w-full mt-12 animate-fade-in h-[900px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-black">
+              <iframe 
+                srcDoc={rawSatuDuaTigaHtml} 
+                className="w-full h-full border-0" 
+                allow="autoplay; clipboard-write; clipboard-read"
+                title="Satu Dua Tiga"
+              />
+            </div>
+          )}
         </>
       ) : (
         <div className="w-full bg-neutral-100 dark:bg-neutral-900 overflow-hidden rounded-md border border-primary/20 dark:border-on-primary/20">
