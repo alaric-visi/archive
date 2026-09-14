@@ -57,4 +57,11 @@ export default defineConfig({
       applyBaseStyles: false,
     }),
   ],
+  vite: {
+    resolve: {
+      alias: {
+        '@/': path.resolve('./insect-builder-export/src/') + '/',
+      }
+    }
+  }
 });
