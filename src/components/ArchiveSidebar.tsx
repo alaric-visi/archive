@@ -116,8 +116,8 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
   };
 
   return (
-    <aside className={`w-full md:w-[30%] flex flex-col relative md:sticky md:top-[140px] md:self-start z-30 ${isMenuHidden ? 'pointer-events-none' : 'pointer-events-auto'} ${forceDark || (darkWhenHidden && isMenuHidden) ? 'dark text-on-primary' : ''}`}>
-      <div className="px-8 pb-2 pt-2 flex justify-between items-center relative select-none">
+    <aside className={`w-full transition-all duration-500 ease-in-out ${isMenuHidden ? 'md:w-0 pointer-events-none' : 'md:w-[30%] pointer-events-auto'} flex flex-col relative md:sticky md:top-[140px] md:self-start z-30 ${forceDark || (darkWhenHidden && isMenuHidden) ? 'dark text-on-primary' : ''}`}>
+      <div className={`px-8 pb-2 pt-2 flex justify-between items-center relative select-none ${isMenuHidden ? 'md:w-[30vw] max-w-[500px]' : ''}`}>
         <span className={`font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>Number:</span>
         <div className="flex justify-between items-center w-[70%]">
           <span className={`font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>Project:</span>
