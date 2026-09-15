@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+
 import { Shuffle, Eye, ChevronLeft, ChevronRight, Palette, Sliders, Compass, Code } from 'lucide-react';
 import { motion, Variants } from 'framer-motion';
 import { ColourPicker } from './ColourPicker';
@@ -28,8 +28,7 @@ const mobileSections: { key: MobileSection; label: string; icon: typeof Palette 
 const STORAGE_KEY = 'gradient-lab-config';
 
 const GradientDesigner = () => {
-    const navigate = useNavigate();
-    const [searchParams] = useSearchParams();
+    const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 
     // Load initial state from localStorage or defaults
     const getInitialState = () => {
@@ -96,7 +95,7 @@ const GradientDesigner = () => {
             dir: direction,
             format,
         });
-        navigate(`/notes/colour-theory/showcase?${params.toString()}`);
+        window.location.href = `/notes/colour-theory/showcase?${params.toString()}`;
     };
 
     const currentSectionIndex = mobileSections.findIndex(s => s.key === mobileSection);

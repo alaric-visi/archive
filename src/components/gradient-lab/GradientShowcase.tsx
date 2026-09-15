@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+
 import { motion, Variants } from 'framer-motion';
 import {
     Star,
@@ -21,7 +21,7 @@ import { generateGradientCSS, GradientConfig, Direction, GradientStyle, ColourFo
 const STORAGE_KEY = 'gradient-lab-config';
 
 const GradientShowcase = () => {
-    const [searchParams] = useSearchParams();
+    const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 
     // Load from localStorage first
     const getInitialConfig = (): GradientConfig => {
@@ -123,13 +123,13 @@ const GradientShowcase = () => {
                 {/* Floating Colour Picker */}
                 <div className="fixed top-24 right-4 md:right-6 z-50">
                     <div className="glass-panel rounded-xl p-3 flex items-center gap-3 bg-background/20 backdrop-blur-xl border border-white/10 shadow-xl">
-                        <Link
-                            to={getBackLink()}
+                        <a
+                            href={getBackLink()}
                             className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-foreground/80 hover:text-foreground"
                             title="Back to Generator"
                         >
                             <ArrowLeft className="w-4 h-4" />
-                        </Link>
+                        </a>
                         <div className="w-px h-4 bg-white/10" />
                         <div className="flex items-center gap-2">
                             <label className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">C1</label>
