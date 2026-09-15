@@ -2,8 +2,6 @@ import { useState } from "react";
 
 import { motion, Variants } from "framer-motion";
 import { AudioVisualizer } from "../components/audio-aura/AudioVisualizer";
-import { BackToProjects } from "../components/BackToProjects";
-import BlogArticleWireframe from "../components/BlogArticleWireframe";
 
 export default function AudioAura() {
     const [showUI, setShowUI] = useState(true);
@@ -30,12 +28,12 @@ export default function AudioAura() {
 
     return (
         <div className="flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background min-h-screen">
-            <BlogArticleWireframe />
+
                         {/* Main Page Content */}
             <div
                 className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 pt-24 md:pt-48 pb-20 md:pb-32 animate-hero-item">
                 <div className={`transition-all duration-700 ${showUI ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-8 pointer-events-none md:opacity-100 md:translate-y-0 md:pointer-events-auto'}`}>
-                    <BackToProjects projectId="reactive-audio" />
+
 
                     <div className="mb-8 md:mb-12 flex flex-col items-start gap-8 md:gap-12">
                         <div>
