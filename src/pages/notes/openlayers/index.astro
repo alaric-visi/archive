@@ -1,11 +1,10 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import LayoutWrapper from '../../../components/LayoutWrapper.astro';
 import VividMaps  from '../../../components/VividMaps';
 ---
 
 <Layout title="OpenLayers Map Experiment - Mike Higgins" description="An interactive mapping experiment built with OpenLayers, demonstrating custom map rendering, geospatial data integration, and advanced frontend GIS capabilities.">
-  <LayoutWrapper>
-    <VividMaps   client:load />
-  </LayoutWrapper>
+  <div class="pointer-events-auto w-full h-full min-h-screen flex flex-col">
+    <VividMaps client:load />
+  </div>
 </Layout>
