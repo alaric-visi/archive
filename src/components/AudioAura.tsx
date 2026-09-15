@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { motion, Variants } from "framer-motion";
-import { AudioVisualizer } from "../components/audio-aura/AudioVisualizer";
+import { AudioVisualizer } from "./audio-aura/AudioVisualizer";
 
 export default function AudioAura() {
     const [showUI, setShowUI] = useState(true);

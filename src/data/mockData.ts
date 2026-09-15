@@ -31,7 +31,8 @@ export const navigationData = {
     { number: '13', title: 'Echo Logix', slug: 'echo-logix' },
     { number: '14', title: 'Apps 2026', slug: 'apps-2026' },
     { number: '15', title: 'Insect Builder', slug: 'insect-builder' },
-    { number: '16', title: 'Music', slug: 'music' }
+    { number: '16', title: 'Music', slug: 'music' },
+    { number: '17', title: 'Colour Theory', slug: 'colour-theory' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -283,6 +284,14 @@ export const submenuData = [
     slug: 'music',
     items: [
       { name: 'Launch App', slug: 'app' }
+    ]
+  },
+  {
+    title: 'Colour Theory',
+    slug: 'colour-theory',
+    items: [
+      { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' },
+      { name: 'Showcase', slug: 'showcase' }
     ]
   }
 ];
