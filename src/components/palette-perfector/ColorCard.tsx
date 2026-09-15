@@ -26,7 +26,7 @@ const ColorCard = ({ hex, rgb, role, index }: ColorCardProps) => {
       className="group rounded-lg overflow-hidden bg-card border border-border/50 
                  hover:border-border transition-all duration-500 
                  hover:shadow-2xl hover:shadow-black/30 hover:-translate-y-1.5
-                 opacity-0 animate-scale-in cursor-pointer"
+                 cursor-pointer"
       style={{ animationDelay: `${index * 0.08 + 0.2}s` }}
       onClick={copyToClipboard}
     >

@@ -18,10 +18,7 @@ const HeroSection = ({ onGenerate, onRandomGenerate, primaryColor, onPrimaryColo
     <section className="relative z-10 pt-12 pb-12">
       <div className="max-w-3xl">
         {/* Colour picker and Generate buttons */}
-        <div
-          className="flex flex-wrap items-center gap-4 animate-fade-up"
-          style={{ animationDelay: '0.4s' }}
-        >
+        <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-3 bg-card/50 backdrop-blur-sm border border-border rounded-lg px-4 py-2">
             <label htmlFor="primaryColour" className="text-sm text-muted-foreground whitespace-nowrap">
               Primary Colour

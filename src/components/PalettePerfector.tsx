@@ -50,24 +50,22 @@ const PalettePerfector = () => {
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_hsl(var(--muted)/0.1),_transparent_50%)]" />
             </div>
             <div
-                className="relative z-10 max-w-7xl mx-auto px-6 pb-32 animate-hero-item">
+                className="relative z-10 max-w-7xl mx-auto px-6 pb-32">
 
                 <div className="mb-12 flex flex-col items-start gap-8">
                     <div>
                         <h1
-                            className="text-hero font-display text-foreground leading-[0.9] tracking-tighter animate-hero-item">
+                            className="text-hero font-display text-foreground leading-[0.9] tracking-tighter">
                             Colour Palette
                         </h1>
                         <p
-                            className="text-xl md:text-2xl font-light text-foreground/70 mt-12 max-w-3xl leading-relaxed animate-hero-item">
+                            className="text-xl md:text-2xl font-light text-foreground/70 mt-12 max-w-3xl leading-relaxed">
                             A simple algorithm based on colour theory to create colour palettes that can be either random or from a seed colour. Once created you can simply copy the hex codes to use in your own designs.
                         </p>
                     </div>
                 </div>
 
-                <div
-                    className="animate-hero-item"
-                >
+                <div>
                     <HeroSection
                         onGenerate={handleGenerate}
                         onRandomGenerate={handleRandomGenerate}
