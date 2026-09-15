@@ -1,0 +1,8 @@
+  .visualizer-container {
+    @apply relative w-full h-[100vh] bg-black overflow-hidden;
+  }
+
+  .controls-panel {
+    @apply w-56 p-4 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg;
+    @apply shadow-2xl shadow-black/50;
+  }

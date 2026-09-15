@@ -1,0 +1,399 @@
+import { useRef, useCallback, useState, useEffect } from 'react';
+
+export interface AudioVisualizerState {
+  isPlaying: boolean;
+  currentTime: number;
+  duration: number;
+  isLoading: boolean;
+  error: string | null;
+  fps: number;
+  songTitle: string;
+}
+
+export interface AudioSettings {
+  bassBoost: number;
+  trebleBoost: number;
+  intensity: number;
+  stereoWidth: number;
+  reverbMix: number;
+  compressorThreshold: number;
+}
+
+export interface FrequencyData {
+  frequencyData: Uint8Array;
+  timeData: Uint8Array;
+  bassLevel: number;
+  midLevel: number;
+  trebleLevel: number;
+}
+
+const PLAYLIST = [
+  {
+    title: 'Junkies for the 808 V1 by Mike H',
+    url: 'https://cdn.jsdelivr.net/gh/alaric-visi/music@main/junkies-for-the-808/junkies-for-the-808.mp3'
+  },
+  {
+    title: 'Bench Turns Big Throne by Mike H',
+    url: 'https://cdn.jsdelivr.net/gh/alaric-visi/music@main/junkies-for-the-808/bench-turns-big-throne.mp3'
+  }
+];
+
+export function useAudioVisualizer() {
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const audioElementRef = useRef<HTMLAudioElement | null>(null);
+  const mediaSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null);
+  const bassFilterRef = useRef<BiquadFilterNode | null>(null);
+  const trebleFilterRef = useRef<BiquadFilterNode | null>(null);
+  const stereoPannerRef = useRef<StereoPannerNode | null>(null);
+  const compressorRef = useRef<DynamicsCompressorNode | null>(null);
+  const convolverRef = useRef<ConvolverNode | null>(null);
+  const dryGainRef = useRef<GainNode | null>(null);
+  const wetGainRef = useRef<GainNode | null>(null);
+
+  const frequencyDataRef = useRef<Uint8Array>(new Uint8Array(0));
+  const timeDataRef = useRef<Uint8Array>(new Uint8Array(0));
+
+  const [state, setState] = useState<AudioVisualizerState>({
+    isPlaying: false,
+    currentTime: 0,
+    duration: 0,
+    isLoading: true,
+    error: null,
+    fps: 0,
+    songTitle: 'Junkies for the 808 V1 by Mike H',
+  });
+
+  const [settings, setSettings] = useState<AudioSettings>({
+    bassBoost: 1,
+    trebleBoost: 1,
+    intensity: 1,
+    stereoWidth: 0,
+    reverbMix: 0,
+    compressorThreshold: -24,
+  });
+
+  // Initialize audio context and nodes
+  const initAudio = useCallback(async () => {
+    if (audioContextRef.current) return;
+
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    audioContextRef.current = audioContext;
+
+    // Create analyser
+    const analyser = audioContext.createAnalyser();
+    analyser.fftSize = 4096;
+    analyser.smoothingTimeConstant = 0.6;
+    analyserRef.current = analyser;
+
+    // Create frequency/time data arrays
+    frequencyDataRef.current = new Uint8Array(analyser.frequencyBinCount);
+    timeDataRef.current = new Uint8Array(analyser.frequencyBinCount);
+
+    // Create gain node
+    const gainNode = audioContext.createGain();
+    gainNode.gain.value = 0.8;
+    gainNodeRef.current = gainNode;
+
+    // Create bass filter
+    const bassFilter = audioContext.createBiquadFilter();
+    bassFilter.type = 'lowshelf';
+    bassFilter.frequency.value = 200;
+    bassFilter.gain.value = 0;
+    bassFilterRef.current = bassFilter;
+
+    // Create treble filter
+    const trebleFilter = audioContext.createBiquadFilter();
+    trebleFilter.type = 'highshelf';
+    trebleFilter.frequency.value = 3000;
+    trebleFilter.gain.value = 0;
+    trebleFilterRef.current = trebleFilter;
+
+    // Create stereo panner
+    const stereoPanner = audioContext.createStereoPanner();
+    stereoPanner.pan.value = 0;
+    stereoPannerRef.current = stereoPanner;
+
+    // Create compressor
+    const compressor = audioContext.createDynamicsCompressor();
+    compressor.threshold.value = -24;
+    compressor.knee.value = 30;
+    compressor.ratio.value = 4;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.25;
+    compressorRef.current = compressor;
+
+    // Create convolver for reverb
+    const convolver = audioContext.createConvolver();
+    convolverRef.current = convolver;
+
+    // Create impulse response for reverb
+    const sampleRate = audioContext.sampleRate;
+    const length = sampleRate * 2;
+    const impulse = audioContext.createBuffer(2, length, sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      const channelData = impulse.getChannelData(channel);
+      for (let i = 0; i < length; i++) {
+        channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2);
+      }
+    }
+    convolver.buffer = impulse;
+
+    // Create dry/wet gains for reverb
+    const dryGain = audioContext.createGain();
+    dryGain.gain.value = 1;
+    dryGainRef.current = dryGain;
+
+    const wetGain = audioContext.createGain();
+    wetGain.gain.value = 0;
+    wetGainRef.current = wetGain;
+
+    // Create audio element
+    const audioElement = new Audio();
+    audioElement.crossOrigin = 'anonymous';
+    audioElementRef.current = audioElement;
+
+    // Audio event listeners
+    audioElement.addEventListener('timeupdate', () => {
+      setState(prev => ({ ...prev, currentTime: audioElement.currentTime }));
+    });
+
+    audioElement.addEventListener('loadedmetadata', () => {
+      setState(prev => ({ ...prev, duration: audioElement.duration, isLoading: false }));
+    });
+
+    audioElement.addEventListener('ended', () => {
+      setState(prev => ({ ...prev, isPlaying: false }));
+    });
+
+    audioElement.addEventListener('error', () => {
+      setState(prev => ({ ...prev, error: 'Failed to load audio', isLoading: false }));
+    });
+
+    // Load default audio
+    audioElement.src = PLAYLIST[0].url;
+    audioElement.load();
+  }, []);
+
+  // Connect audio nodes
+  const connectNodes = useCallback(() => {
+    if (!audioContextRef.current || !audioElementRef.current || mediaSourceRef.current) return;
+
+    const audioContext = audioContextRef.current;
+    const audioElement = audioElementRef.current;
+
+    const mediaSource = audioContext.createMediaElementSource(audioElement);
+    mediaSourceRef.current = mediaSource;
+
+    // Chain: source -> bass -> treble -> compressor -> stereoPanner -> gain -> (dry + wet) -> analyser -> destination
+    mediaSource.connect(bassFilterRef.current!);
+    bassFilterRef.current!.connect(trebleFilterRef.current!);
+    trebleFilterRef.current!.connect(compressorRef.current!);
+    compressorRef.current!.connect(stereoPannerRef.current!);
+    stereoPannerRef.current!.connect(gainNodeRef.current!);
+
+    // Dry path
+    gainNodeRef.current!.connect(dryGainRef.current!);
+    dryGainRef.current!.connect(analyserRef.current!);
+
+    // Wet path (reverb)
+    gainNodeRef.current!.connect(convolverRef.current!);
+    convolverRef.current!.connect(wetGainRef.current!);
+    wetGainRef.current!.connect(analyserRef.current!);
+
+    analyserRef.current!.connect(audioContext.destination);
+  }, []);
+
+  // Play audio
+  const play = useCallback(async () => {
+    if (!audioElementRef.current || !audioContextRef.current) {
+      await initAudio();
+    }
+
+    const audioContext = audioContextRef.current!;
+    const audioElement = audioElementRef.current!;
+
+    if (audioContext.state === 'suspended') {
+      await audioContext.resume();
+    }
+
+    connectNodes();
+
+    try {
+      await audioElement.play();
+      setState(prev => ({ ...prev, isPlaying: true }));
+    } catch (error) {
+      console.error('Playback failed:', error);
+    }
+  }, [initAudio, connectNodes]);
+
+  // Pause audio
+  const pause = useCallback(() => {
+    if (audioElementRef.current) {
+      audioElementRef.current.pause();
+      setState(prev => ({ ...prev, isPlaying: false }));
+    }
+  }, []);
+
+  // Stop audio
+  const stop = useCallback(() => {
+    if (audioElementRef.current) {
+      audioElementRef.current.pause();
+      audioElementRef.current.currentTime = 0;
+      setState(prev => ({ ...prev, isPlaying: false, currentTime: 0 }));
+    }
+  }, []);
+
+  // Seek to time
+  const seek = useCallback((time: number) => {
+    if (audioElementRef.current) {
+      audioElementRef.current.currentTime = time;
+    }
+  }, []);
+
+  // Update settings
+  const updateSettings = useCallback((newSettings: Partial<AudioSettings>) => {
+    setSettings(prev => {
+      const updated = { ...prev, ...newSettings };
+
+      if (bassFilterRef.current && newSettings.bassBoost !== undefined) {
+        bassFilterRef.current.gain.value = (updated.bassBoost - 1) * 20;
+      }
+
+      if (trebleFilterRef.current && newSettings.trebleBoost !== undefined) {
+        trebleFilterRef.current.gain.value = (updated.trebleBoost - 1) * 20;
+      }
+
+      if (stereoPannerRef.current && newSettings.stereoWidth !== undefined) {
+        stereoPannerRef.current.pan.value = updated.stereoWidth;
+      }
+
+      if (compressorRef.current && newSettings.compressorThreshold !== undefined) {
+        compressorRef.current.threshold.value = updated.compressorThreshold;
+      }
+
+      if (dryGainRef.current && wetGainRef.current && newSettings.reverbMix !== undefined) {
+        dryGainRef.current.gain.value = 1 - updated.reverbMix;
+        wetGainRef.current.gain.value = updated.reverbMix;
+      }
+
+      return updated;
+    });
+  }, []);
+
+  // Get frequency data
+  const getFrequencyData = useCallback((): FrequencyData => {
+    if (analyserRef.current) {
+      analyserRef.current.getByteFrequencyData(frequencyDataRef.current as any);
+      analyserRef.current.getByteTimeDomainData(timeDataRef.current as any);
+    }
+
+    const bufferLength = frequencyDataRef.current.length;
+
+    // Calculate frequency bands
+    const getAverage = (start: number, end: number) => {
+      let sum = 0;
+      let count = 0;
+      for (let i = start; i < end && i < bufferLength; i++) {
+        sum += frequencyDataRef.current[i];
+        count++;
+      }
+      return count > 0 ? sum / count / 255 : 0;
+    };
+
+    const bassEnd = Math.floor(bufferLength * 0.1);
+    const midEnd = Math.floor(bufferLength * 0.5);
+
+    return {
+      frequencyData: frequencyDataRef.current,
+      timeData: timeDataRef.current,
+      bassLevel: getAverage(0, bassEnd) * settings.bassBoost,
+      midLevel: getAverage(bassEnd, midEnd),
+      trebleLevel: getAverage(midEnd, bufferLength) * settings.trebleBoost,
+    };
+  }, [settings.bassBoost, settings.trebleBoost]);
+
+  // Load audio file
+  const loadFile = useCallback(async (file: File) => {
+    if (!audioElementRef.current) {
+      await initAudio();
+    }
+
+    const audioElement = audioElementRef.current!;
+    const url = URL.createObjectURL(file);
+
+    audioElement.src = url;
+    audioElement.load();
+
+    setState(prev => ({
+      ...prev,
+      songTitle: file.name.replace(/\.[^/.]+$/, ''),
+      isLoading: true,
+      error: null,
+    }));
+  }, [initAudio]);
+
+  // Initialize on mount
+  useEffect(() => {
+    initAudio();
+
+    return () => {
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+      }
+    };
+  }, [initAudio]);
+
+  // Play next song in playlist
+  const playNext = useCallback(async () => {
+    if (!audioElementRef.current) return;
+
+    // Find current index
+    const currentUrl = audioElementRef.current.src;
+    const currentIndex = PLAYLIST.findIndex(song => currentUrl === song.url); // Note: src might be fully qualified, handle check loosely or tracking index better
+    // Better to track index in a ref or state if possible, but let's just cycle based on known URLs for simplicity or find index. 
+    // Actually, let's use a ref for current index to avoid dependency issues or just find it.
+
+    let nextIndex = 0;
+    if (currentIndex !== -1) {
+      nextIndex = (currentIndex + 1) % PLAYLIST.length;
+    }
+
+    const nextSong = PLAYLIST[nextIndex];
+
+    audioElementRef.current.src = nextSong.url;
+    audioElementRef.current.load();
+
+    setState(prev => ({
+      ...prev,
+      songTitle: nextSong.title,
+      isLoading: true,
+      error: null,
+    }));
+
+    // Auto play after switch
+    try {
+      if (audioContextRef.current?.state === 'suspended') {
+        await audioContextRef.current.resume();
+      }
+      await audioElementRef.current.play();
+      setState(prev => ({ ...prev, isPlaying: true }));
+    } catch (error) {
+      console.error('Playback failed:', error);
+    }
+  }, []);
+
+  return {
+    state,
+    settings,
+    play,
+    pause,
+    stop,
+    seek,
+    playNext,
+    updateSettings,
+    getFrequencyData,
+    loadFile,
+  };
+}
