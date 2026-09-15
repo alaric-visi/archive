@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { FrequencyData } from '../hooks/useAudioVisualizer';
+import { FrequencyData } from '../../hooks/useAudioVisualizer';
 
 interface WaveformVisualizerProps {
   frequencyData: FrequencyData;

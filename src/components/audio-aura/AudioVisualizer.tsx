@@ -1,7 +1,7 @@
 import "./audio-aura.css";
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useAudioVisualizer, FrequencyData } from '../hooks/useAudioVisualizer';
+import { useAudioVisualizer, FrequencyData } from '../../hooks/useAudioVisualizer';
 import { AudioControls } from './AudioControls';
 import { WaveformVisualizer } from './visualizations/WaveformVisualizer';
 import { CircularVisualizer } from './visualizations/CircularVisualizer';

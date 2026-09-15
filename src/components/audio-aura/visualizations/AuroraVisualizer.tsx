@@ -1,5 +1,5 @@
 import { useRef, useMemo } from 'react';
-import { FrequencyData } from '../hooks/useAudioVisualizer';
+import { FrequencyData } from '../../hooks/useAudioVisualizer';
 
 interface AuroraVisualizerProps {
   frequencyData: FrequencyData;

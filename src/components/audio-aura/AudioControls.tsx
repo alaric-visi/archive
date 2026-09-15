@@ -2,10 +2,10 @@ import "./audio-aura.css";
 
 import { useRef } from 'react';
 import { Play, Pause, Square, Upload, Volume2, SkipForward } from 'lucide-react';
-import { Slider } from '../components/ui/slider';
-import { Button } from '../components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { AudioVisualizerState, AudioSettings } from '../hooks/useAudioVisualizer';
+import { Slider } from '../ui/slider';
+import { Button } from '../ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { AudioVisualizerState, AudioSettings } from '../../hooks/useAudioVisualizer';
 
 interface AudioControlsProps {
   state: AudioVisualizerState;

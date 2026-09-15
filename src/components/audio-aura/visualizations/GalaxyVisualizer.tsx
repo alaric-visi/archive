@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback, useMemo } from 'react';
-import { FrequencyData } from '../hooks/useAudioVisualizer';
+import { FrequencyData } from '../../hooks/useAudioVisualizer';
 
 interface GalaxyVisualizerProps {
   frequencyData: FrequencyData;
