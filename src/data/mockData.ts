@@ -33,6 +33,8 @@ export const navigationData = {
     { number: '15', title: 'Insect Builder', slug: 'insect-builder' },
     { number: '16', title: 'Music', slug: 'music' },
     { number: '17', title: 'Colour Theory', slug: 'colour-theory' }
+    , { number: x2718x27, title: x27OpenLayersx27, slug: x27openlayersx27 }
+    , { number: x2718x27, title: x27OpenLayersx27, slug: x27openlayersx27 }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
