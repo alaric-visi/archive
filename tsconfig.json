@@ -9,10 +9,7 @@
     "allowArbitraryExtensions": true,
     "verbatimModuleSyntax": false,
     "skipLibCheck": true,
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./insect-builder-export/src/*"]
-    }
+    "baseUrl": "."
   },
   "include": ["src", "astro.config.mjs"]
 }

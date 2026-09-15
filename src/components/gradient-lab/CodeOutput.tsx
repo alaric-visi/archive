@@ -1,6 +1,5 @@
 import { Copy, Check } from 'lucide-react';
 import { useState } from 'react';
-import { useToast } from '@/hooks/use-toast';
 
 interface CodeOutputProps {
     css: string;
@@ -8,23 +7,14 @@ interface CodeOutputProps {
 
 export function CodeOutput({ css }: CodeOutputProps) {
     const [copied, setCopied] = useState(false);
-    const { toast } = useToast();
 
     const handleCopy = async () => {
         try {
             await navigator.clipboard.writeText(css);
             setCopied(true);
-            toast({
-                title: 'Copied!',
-                description: 'CSS copied to clipboard',
-            });
             setTimeout(() => setCopied(false), 2000);
         } catch (err) {
-            toast({
-                title: 'Failed to copy',
-                description: 'Please try again',
-                variant: 'destructive',
-            });
+            console.error('Failed to copy', err);
         }
     };
 
