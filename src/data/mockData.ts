@@ -290,8 +290,7 @@ export const submenuData = [
     title: 'Colour Theory',
     slug: 'colour-theory',
     items: [
-      { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' },
-      { name: 'Showcase', slug: 'showcase' }
+      { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' }
     ]
   }
 ];
