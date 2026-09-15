@@ -43,7 +43,7 @@ const PalettePerfector = () => {
     };
 
     return (
-        <div className="flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background min-h-[700px]">
+        <div className="flex-1 w-full bg-background dark:bg-primary relative overflow-hidden selection:bg-primary selection:text-background dark:selection:bg-on-primary dark:selection:text-primary min-h-[700px]">
             {/* Subtle background pattern to match portfolio aesthetic */}
             <div className="fixed inset-0 pointer-events-none z-0">
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_hsl(var(--muted)/0.15),_transparent_50%)]" />
@@ -55,11 +55,11 @@ const PalettePerfector = () => {
                 <div className="mb-12 flex flex-col items-start gap-8">
                     <div>
                         <h1
-                            className="text-hero font-display text-foreground leading-[0.9] tracking-tighter">
+                            className="text-hero font-display text-primary dark:text-on-primary leading-[0.9] tracking-tighter">
                             Colour Palette
                         </h1>
                         <p
-                            className="text-xl md:text-2xl font-light text-foreground/70 mt-12 max-w-3xl leading-relaxed">
+                            className="text-xl md:text-2xl font-light text-secondary dark:text-on-primary/70 mt-12 max-w-3xl leading-relaxed">
                             A simple algorithm based on colour theory to create colour palettes that can be either random or from a seed colour. Once created you can simply copy the hex codes to use in your own designs.
                         </p>
                     </div>

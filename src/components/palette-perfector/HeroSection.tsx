@@ -19,8 +19,8 @@ const HeroSection = ({ onGenerate, onRandomGenerate, primaryColor, onPrimaryColo
       <div className="max-w-3xl">
         {/* Colour picker and Generate buttons */}
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-3 bg-card/50 backdrop-blur-sm border border-border rounded-lg px-4 py-2">
-            <label htmlFor="primaryColour" className="text-sm text-muted-foreground whitespace-nowrap">
+          <div className="flex items-center gap-3 bg-surface-container-low/50 dark:bg-black/50 backdrop-blur-sm border border-primary/20 dark:border-on-primary/20 rounded-lg px-4 py-2">
+            <label htmlFor="primaryColour" className="text-sm text-secondary dark:text-on-primary/70 whitespace-nowrap">
               Primary Colour
             </label>
             <input
@@ -31,7 +31,7 @@ const HeroSection = ({ onGenerate, onRandomGenerate, primaryColor, onPrimaryColo
               className="w-10 h-10 rounded cursor-pointer border-0 bg-transparent"
               style={{ padding: 0 }}
             />
-            <span className="text-sm font-mono text-foreground">{primaryColor.toUpperCase()}</span>
+            <span className="text-sm font-mono text-primary dark:text-on-primary">{primaryColor.toUpperCase()}</span>
           </div>
           <Button
             variant="default"

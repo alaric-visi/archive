@@ -23,8 +23,8 @@ const ColorCard = ({ hex, rgb, role, index }: ColorCardProps) => {
 
   return (
     <div
-      className="group rounded-lg overflow-hidden bg-card border border-border/50 
-                 hover:border-border transition-all duration-500 
+      className="group rounded-lg overflow-hidden bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 
+                 hover:border-primary/40 dark:hover:border-on-primary/40 transition-all duration-500 
                  hover:shadow-2xl hover:shadow-black/30 hover:-translate-y-1.5
                  cursor-pointer"
       style={{ animationDelay: `${index * 0.08 + 0.2}s` }}
@@ -61,10 +61,10 @@ const ColorCard = ({ hex, rgb, role, index }: ColorCardProps) => {
 
       {/* Color info */}
       <div className="p-4 space-y-1">
-        <h3 className="font-display text-lg font-medium text-card-foreground">
+        <h3 className="font-display text-lg font-medium text-primary dark:text-on-primary">
           {role}
         </h3>
-        <p className="text-sm text-muted-foreground font-mono">
+        <p className="text-sm text-secondary dark:text-on-primary/70 font-mono">
           RGB({rgb[0]}, {rgb[1]}, {rgb[2]})
         </p>
       </div>
