@@ -175,23 +175,26 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
               {/* Submenu Accordion */}
               {subcategory && (
                 <div 
-                  className={`overflow-hidden transition-all duration-300 ${isExpanded && !isMenuHidden ? 'max-h-[800px] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'max-h-0 opacity-0'}`}
+                  className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isExpanded && !isMenuHidden ? 'grid-rows-[1fr] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'grid-rows-[0fr] opacity-0'}`}
                 >
-                  <div className={`py-3 px-8 bg-black/[0.02] dark:bg-white/[0.02] ${slug === 'retroscopic' ? 'columns-3 gap-4' : slug === 'apps-2026' ? 'grid grid-cols-3 gap-x-4 gap-y-0' : ['critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'games', 'voronoi', 'terrain', 'chromatophores', 'conformal-maps', 'echo-logix'].includes(slug) ? 'grid grid-cols-2 gap-x-4 gap-y-0' : 'flex flex-col'}`}>
-                    {subcategory.items.map(item => (
-                      <a 
-                        key={item.slug}
-                        href={`/notes/${slug}/${item.slug}`}
-                        tabIndex={isExpanded && !isMenuHidden ? 0 : -1}
-                        className={`font-label-mono text-[10px] px-2 -mx-2 py-1 text-secondary dark:text-secondary-fixed ${
-                          forceDark 
-                            ? 'hover:bg-white hover:text-black dark:hover:bg-white dark:hover:text-black' 
-                            : 'hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
-                        } transition-colors duration-200 block break-inside-avoid ${isMenuHidden ? 'pointer-events-none select-none' : ''}`}
-                      >
-                        <span className="opacity-40 mr-2">└</span> {item.name}
-                      </a>
-                    ))}
+                  <div className="overflow-hidden">
+                    <div className={`py-4 px-8 bg-black/[0.02] dark:bg-white/[0.02] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isExpanded && !isMenuHidden ? 'translate-y-0' : '-translate-y-8'} ${slug === 'retroscopic' ? 'columns-3 gap-4' : slug === 'apps-2026' ? 'grid grid-cols-3 gap-x-4 gap-y-0' : ['critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'games', 'voronoi', 'terrain', 'chromatophores', 'conformal-maps', 'echo-logix'].includes(slug) ? 'grid grid-cols-2 gap-x-4 gap-y-0' : 'flex flex-col'}`}>
+                      {subcategory.items.map((item, i) => (
+                        <a 
+                          key={item.slug}
+                          href={`/notes/${slug}/${item.slug}`}
+                          tabIndex={isExpanded && !isMenuHidden ? 0 : -1}
+                          style={{ transitionDelay: isExpanded && !isMenuHidden ? `${i * 35}ms` : '0ms' }}
+                          className={`font-label-mono text-[10px] px-2 -mx-2 py-1.5 text-secondary dark:text-secondary-fixed ${
+                            forceDark 
+                              ? 'hover:bg-white hover:text-black dark:hover:bg-white dark:hover:text-black' 
+                              : 'hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
+                          } transition-all duration-[400ms] ease-out block break-inside-avoid ${isExpanded && !isMenuHidden ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} ${isMenuHidden ? 'pointer-events-none select-none' : ''}`}
+                        >
+                          <span className="opacity-40 mr-2">└</span> {item.name}
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
