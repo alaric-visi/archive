@@ -80,7 +80,7 @@ export const BlogSidebar: React.FC<BlogSidebarProps> = ({ currentSlug, forceDark
   };
 
   return (
-    <aside className={`w-full md:w-[30%] md:min-w-[300px] flex flex-col relative z-30 ${isMenuHidden ? 'pointer-events-none' : 'pointer-events-auto'} ${forceDark ? 'dark text-on-primary' : ''}`}>
+    <aside className={`w-full md:w-[30%] md:min-w-[500px] flex flex-col relative z-30 ${isMenuHidden ? 'pointer-events-none' : 'pointer-events-auto'} ${forceDark ? 'dark text-on-primary' : ''}`}>
       <div className="px-8 pb-2 pt-2 flex justify-between items-center relative select-none">
         <span className={`font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>Number:</span>
         <div className="flex justify-between items-center w-[70%]">
