@@ -80,7 +80,8 @@ export const BlogSidebar: React.FC<BlogSidebarProps> = ({ currentSlug, forceDark
   };
 
   return (
-    <aside className={`w-full md:w-[30%] min-w-[min(100%,500px)] flex flex-col relative z-30 ${isMenuHidden ? 'pointer-events-none' : 'pointer-events-auto'} ${forceDark ? 'dark text-on-primary' : ''}`}>
+    <aside className={`w-full transition-all duration-500 ease-in-out overflow-hidden relative z-30 ${forceDark ? 'dark text-on-primary' : ''} ${isMenuHidden ? 'max-w-0 max-h-0 md:max-h-none pointer-events-none' : 'max-w-[100%] md:max-w-[30%] min-w-[min(100%,500px)] max-h-[3000px] md:max-h-none pointer-events-auto'}`}>
+      <div className={`w-[100vw] md:w-[30vw] min-w-[min(100vw,500px)] flex flex-col transition-transform duration-500 ease-in-out ${isMenuHidden ? '-translate-x-full' : 'translate-x-0'}`}>
       <div className="px-8 pb-2 pt-2 flex justify-between items-center relative select-none">
         <span className={`font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>Number:</span>
         <div className="flex justify-between items-center w-[70%]">
@@ -149,6 +150,7 @@ export const BlogSidebar: React.FC<BlogSidebarProps> = ({ currentSlug, forceDark
 
       {/* Space Filler */}
       <div className="flex-grow"></div>
+      </div>
     </aside>
   );
 };

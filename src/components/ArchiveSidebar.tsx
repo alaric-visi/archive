@@ -116,7 +116,8 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
   };
 
   return (
-    <aside className={`w-full transition-all duration-500 ease-in-out ${isMenuHidden ? 'md:w-0 pointer-events-none' : 'md:w-[30%] min-w-[min(100%,500px)] pointer-events-auto'} flex flex-col relative md:sticky md:top-[140px] md:self-start z-30 ${forceDark || (darkWhenHidden && isMenuHidden) ? 'dark text-on-primary' : ''}`}>
+    <aside className={`w-full transition-all duration-500 ease-in-out overflow-hidden relative md:sticky md:top-[140px] md:self-start z-30 ${forceDark || (darkWhenHidden && isMenuHidden) ? 'dark text-on-primary' : ''} ${isMenuHidden ? 'max-w-0 max-h-0 md:max-h-none pointer-events-none' : 'max-w-[100%] md:max-w-[30%] min-w-[min(100%,500px)] max-h-[3000px] md:max-h-none pointer-events-auto'}`}>
+      <div className={`w-[100vw] md:w-[30vw] min-w-[min(100vw,500px)] flex flex-col transition-transform duration-500 ease-in-out ${isMenuHidden ? '-translate-x-full' : 'translate-x-0'}`}>
       <div className={`px-8 pb-2 pt-2 flex justify-between items-center relative select-none ${isMenuHidden ? 'md:w-[30vw] max-w-[500px]' : ''}`}>
         <span className={`font-label-mono text-[10px] uppercase text-secondary dark:text-secondary-fixed transition-opacity duration-200 ${isMenuHidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>Number:</span>
         <div className="flex justify-between items-center w-[70%]">
@@ -226,6 +227,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
 
       {/* Space Filler */}
       <div className="flex-grow"></div>
+      </div>
     </aside>
   );
 };
