@@ -19,7 +19,7 @@ export const navigationData = {
     { number: '01', title: 'Critter Models 02', slug: 'critter-models-02' },
     { number: '02', title: 'VantaJS Shaders', slug: 'vantajs' },
     { number: '03', title: 'Cathedrals', slug: 'cathedrals' },
-    { number: '04', title: 'Apps 2026', slug: 'apps-2026' },
+    { number: '04', title: 'App Bundle 01', slug: 'app-bundle-01' },
     { number: '05', title: 'Binaural Protocol v2.0', slug: 'binaural-protocol' },
     { number: '06', title: 'Retroscopic', slug: 'retroscopic' },
     { number: '07', title: 'Games', slug: 'games' },
@@ -247,8 +247,8 @@ export const submenuData = [
     ]
   },
   {
-    title: 'Apps 2026',
-    slug: 'apps-2026',
+    title: 'App Bundle 01',
+    slug: 'app-bundle-01',
     coverImage: '/assets/ui/apps-2026.png',
     items: [
       { name: 'Robohash', slug: 'robohash' },

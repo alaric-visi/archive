@@ -400,10 +400,10 @@ export function getStaticPaths() {
   const toolsItems = ['robohash', 'prismjs', 'colormind', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'color-api', 'web-speech-api', 'geo-db', 'toki-pona', 'satu-dua-tiga'];
   const toolsPaths = toolsItems.map((item) => ({
     params: {
-      projectId: 'apps-2026',
+      projectId: 'app-bundle-01',
       subId: item,
     },
-    props: { type: 'apps-2026', item }
+    props: { type: 'app-bundle-01', item }
   }));
 
   const musicPaths = [{
@@ -451,14 +451,14 @@ export function getStaticPaths() {
 }
 
 const { projectId, subId } = Astro.params;
-const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games' | 'voronoi' | 'terrain' | 'critter-01' | 'gutindex' | 'chromatophores' | 'conformal-maps' | 'echologix' | 'apps-2026' | 'insect-builder' | 'music' | 'colour-theory'; item: string };
+const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games' | 'voronoi' | 'terrain' | 'critter-01' | 'gutindex' | 'chromatophores' | 'conformal-maps' | 'echologix' | 'app-bundle-01' | 'insect-builder' | 'music' | 'colour-theory'; item: string };
 
 // Retrieve HOST_TOKEN from process.env (or import.meta.env for Vite)
 const hostToken = import.meta.env.HOST_TOKEN || process.env.HOST_TOKEN || '';
 const cruxApiToken = import.meta.env.CRUX_API || process.env.CRUX_API || '';
 const logoDevToken = import.meta.env.LOGO_DEV_SECRET || process.env.LOGO_DEV_SECRET || '';
-const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'gutindex' ? 'GUTINDEX EXPLORER | OBYS Archive' : type === 'chromatophores' ? 'CHROMATOPHORES 01 | OBYS Archive' : type === 'conformal-maps' ? 'CONFORMAL MAPS | OBYS Archive' : type === 'echologix' ? `ECHO LOGIX | OBYS Archive` : type === 'apps-2026' ? `${item.toUpperCase().replace('-', ' ')} | Apps 2026` : type === 'insect-builder' ? 'INSECT BUILDER | OBYS Archive' : type === 'music' ? 'MUSIC | OBYS Archive' : type === 'colour-theory' ? 'COLOUR THEORY | OBYS Archive' : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'games' ? `${item.toUpperCase()} | Games 2026` : type === 'voronoi' ? `${item.toUpperCase()} | Voronoi 2026` : type === 'terrain' ? `${item.toUpperCase().replace('-', ' ')} | Terrain 2026` : type === 'critter-01' ? `${item.toUpperCase().replace('-', ' ')} | Critter Models 01 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
-const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'gutindex' ? 'An interactive explorer for Project Gutenberg. Search, filter, and read over 70,000 free eBooks directly in the browser.' : type === 'chromatophores' ? 'Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.' : type === 'conformal-maps' ? 'Real-time interactive WebGL conformal mapping and geometry projection.' : type === 'echologix' ? 'Echo Logix Video Deck.' : type === 'apps-2026' ? 'Interactive apps and utilities.' : type === 'insect-builder' ? 'Interactive 3D Insect Builder and customiser.' : type === 'music' ? 'Interactive Reactive Audio Visualizer.' : type === 'colour-theory' ? 'Interactive CSS Gradient Lab and Designer.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'games' ? `Interactive arcade exploration of ${item} engineered with retro aesthetics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` : type === 'terrain' ? `Real-time procedural WebGL Terrain generation and exploration of ${item.replace('-', ' ')}.` : type === 'critter-01' ? `Real-time wireframe WebGL procedural 3D model exploration of ${item.replace('-', ' ')}.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
+const titleText = type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'gutindex' ? 'GUTINDEX EXPLORER | OBYS Archive' : type === 'chromatophores' ? 'CHROMATOPHORES 01 | OBYS Archive' : type === 'conformal-maps' ? 'CONFORMAL MAPS | OBYS Archive' : type === 'echologix' ? `ECHO LOGIX | OBYS Archive` : type === 'app-bundle-01' ? `${item.toUpperCase().replace('-', ' ')} | App Bundle 01` : type === 'insect-builder' ? 'INSECT BUILDER | OBYS Archive' : type === 'music' ? 'MUSIC | OBYS Archive' : type === 'colour-theory' ? 'COLOUR THEORY | OBYS Archive' : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'games' ? `${item.toUpperCase()} | Games 2026` : type === 'voronoi' ? `${item.toUpperCase()} | Voronoi 2026` : type === 'terrain' ? `${item.toUpperCase().replace('-', ' ')} | Terrain 2026` : type === 'critter-01' ? `${item.toUpperCase().replace('-', ' ')} | Critter Models 01 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
+const descText = type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'gutindex' ? 'An interactive explorer for Project Gutenberg. Search, filter, and read over 70,000 free eBooks directly in the browser.' : type === 'chromatophores' ? 'Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.' : type === 'conformal-maps' ? 'Real-time interactive WebGL conformal mapping and geometry projection.' : type === 'echologix' ? 'Echo Logix Video Deck.' : type === 'app-bundle-01' ? 'Interactive apps and utilities.' : type === 'insect-builder' ? 'Interactive 3D Insect Builder and customiser.' : type === 'music' ? 'Interactive Reactive Audio Visualizer.' : type === 'colour-theory' ? 'Interactive CSS Gradient Lab and Designer.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'games' ? `Interactive arcade exploration of ${item} engineered with retro aesthetics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` : type === 'terrain' ? `Real-time procedural WebGL Terrain generation and exploration of ${item.replace('-', ' ')}.` : type === 'critter-01' ? `Real-time wireframe WebGL procedural 3D model exploration of ${item.replace('-', ' ')}.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
 
 let code = '';
 if (type === 'vanta') {
@@ -481,7 +481,7 @@ if (type === 'vanta') {
   code = gutindexCodeRegistry[item];
 } else if (type === 'echologix') {
   code = echologixCodeRegistry[item];
-} else if (type === 'apps-2026') {
+} else if (type === 'app-bundle-01') {
   code = toolsCodeRegistry[item];
 } else if (type === 'insect-builder' || type === 'music' || type === 'colour-theory') {
   code = '';
@@ -527,7 +527,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
         <ConformalMapViewer client:only="react" item={item} />
       ) : type === 'echologix' ? (
         <EchoLogixViewer client:only="react" item={item} code={code} />
-      ) : type === 'apps-2026' ? (
+      ) : type === 'app-bundle-01' ? (
         <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
       ) : type === 'music' ? (
         <div class="w-full h-full pointer-events-auto">
@@ -547,7 +547,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
 
       <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
       <div aria-hidden="true" style="display: none !important;">
-        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : type === 'echologix' ? 'ECHO LOGIX VIDEO DECK' : type === 'apps-2026' ? 'INTERACTIVE APP' : type === 'insect-builder' ? 'INSECT BUILDER' : type === 'music' ? 'AUDIO VISUALIZER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
+        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : type === 'echologix' ? 'ECHO LOGIX VIDEO DECK' : type === 'app-bundle-01' ? 'INTERACTIVE APP' : type === 'insect-builder' ? 'INSECT BUILDER' : type === 'music' ? 'AUDIO VISUALIZER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
         <pre><code class="language-html">{code}</code></pre>
       </div>
     </section>
