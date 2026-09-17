@@ -36,7 +36,7 @@ const RobohashApp = () => {
   const [images, setImages] = useState<number[]>([]);
 
   const generateImages = () => {
-    const newImages = Array.from({ length: 10 }, () => Math.floor(Math.random() * 1000000));
+    const newImages = Array.from({ length: 12 }, () => Math.floor(Math.random() * 1000000));
     setImages(newImages);
   };
 
