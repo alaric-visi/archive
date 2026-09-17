@@ -237,7 +237,7 @@ const PrismJSApp = () => {
             id="bundle" 
             value={theme}
             onChange={(e) => setTheme(e.target.value)}
-            className="appearance-none w-full py-3 pr-12 pl-5 text-[15px] rounded-xl bg-background dark:bg-neutral-900 text-primary dark:text-on-primary border border-primary/20 dark:border-on-primary/20 cursor-pointer transition-all duration-200 font-medium font-body hover:border-primary/40 dark:hover:border-on-primary/40 focus:outline-none focus:border-primary/60 dark:focus:border-on-primary/60 shadow-sm"
+            className="appearance-none w-full py-3 pr-12 pl-5 text-[15px] rounded-xl bg-background dark:bg-neutral-900 text-primary dark:text-on-primary border border-primary/20 dark:border-on-primary/20 cursor-pointer transition-all duration-200 font-medium font-body hover:border-primary/40 dark:hover:border-on-primary/40 focus:outline-none focus:border-primary/60 dark:focus:border-on-primary/60 shadow-sm dark:[color-scheme:dark]"
           >
             <option value="default">🌿 Default</option>
             <option value="okaidia">🍃 Okaidia</option>
