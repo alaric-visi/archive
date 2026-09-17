@@ -45,8 +45,8 @@ const RobohashApp = () => {
   }, []);
 
   return (
-    <div className="w-full mt-12 animate-fade-in">
-      <header className="mb-10 text-left">
+    <div className="w-full mt-0 animate-fade-in">
+      <header className="mb-6 text-left">
         <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Generate unique robot avatars instantly. Each robot is created from a hash of random data, ensuring no two are alike.
         </p>
