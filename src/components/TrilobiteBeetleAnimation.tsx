@@ -297,7 +297,7 @@ export const TrilobiteBeetleAnimation: React.FC = () => {
       });
 
       g.position.y = 0.0;
-      g.scale.setScalar(0.95);
+      g.scale.setScalar(1.90);
       return g;
     }
 
