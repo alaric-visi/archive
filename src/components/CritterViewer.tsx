@@ -44,8 +44,8 @@ const critterRegistry: Record<string, { title: string; component: React.FC; code
   diatoms: { title: 'DIATOMS', component: DiatomsAnimation, code: rawDiatomsHtml },
   bumblebee: { title: 'BUMBLEBEE', component: BumblebeeAnimation, code: rawBumblebeeHtml },
   wasp: { title: 'WASP', component: WaspAnimation, code: rawWaspHtml },
-  hammerhead: { title: 'HAMMERHEAD WORM', component: HammerheadAnimation, code: rawHammerheadHtml },
-  weevil: { title: 'GIRAFFE WEEVIL', component: WeevilAnimation, code: rawWeevilHtml },
+  ['hammerhead-worm']: { title: 'HAMMERHEAD WORM', component: HammerheadAnimation, code: rawHammerheadHtml },
+  ['giraffe-weevil']: { title: 'GIRAFFE WEEVIL', component: WeevilAnimation, code: rawWeevilHtml },
 };
 
 export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
