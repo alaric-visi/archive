@@ -2820,7 +2820,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
   const activeCode = code || map[item] || rawRobohashHtml;
 
   return (
-    <div className="w-full flex flex-col relative z-10">
+    <div className="w-full flex flex-col relative z-10 min-w-0">
       <div className="flex justify-between items-center mb-8 pb-4 border-b border-primary/20 dark:border-outline-variant">
         <div className="flex items-center gap-3">
           <a
