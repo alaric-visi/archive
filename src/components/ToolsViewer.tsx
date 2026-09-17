@@ -218,7 +218,7 @@ const PrismJSApp = () => {
   }, [theme]);
 
   return (
-    <div className="w-full mt-0 animate-fade-in text-left prism-code-container">
+    <div className="w-full min-w-0 max-w-full mt-0 pr-4 sm:pr-8 animate-fade-in text-left prism-code-container">
       <header className="mb-6 text-left">
         <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           ✨ <strong>Prism.js live theming</strong> — switch syntax themes on the fly. Perfect for embedded iframes, documentation, or code showcases.
@@ -250,8 +250,8 @@ const PrismJSApp = () => {
         </div>
       </div>
 
-      <div className="flex flex-col gap-7 pb-12">
-        <pre className="!m-0 !rounded-2xl !border !border-primary/10 dark:!border-on-primary/10 shadow-lg hover:-translate-y-0.5 transition-transform duration-200"><code className="language-js">{`function calculateTotal(items, taxRate = 0.08) {
+      <div className="flex flex-col gap-7 pb-12 w-full min-w-0">
+        <pre className="!max-w-full !overflow-x-auto !m-0 !rounded-2xl !border !border-primary/10 dark:!border-on-primary/10 shadow-lg hover:-translate-y-0.5 transition-transform duration-200"><code className="language-js">{`function calculateTotal(items, taxRate = 0.08) {
   const subtotal = items.reduce((sum, { price, quantity }) =>
     sum + (price * quantity), 0);
   const tax = subtotal * taxRate;
@@ -267,7 +267,7 @@ const cart = [
 const invoice = calculateTotal(cart);
 console.table(invoice);`}</code></pre>
 
-        <pre className="!m-0 !rounded-2xl !border !border-primary/10 dark:!border-on-primary/10 shadow-lg hover:-translate-y-0.5 transition-transform duration-200"><code className="language-css">{`.dashboard {
+        <pre className="!max-w-full !overflow-x-auto !m-0 !rounded-2xl !border !border-primary/10 dark:!border-on-primary/10 shadow-lg hover:-translate-y-0.5 transition-transform duration-200"><code className="language-css">{`.dashboard {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.75rem;
@@ -290,7 +290,7 @@ console.table(invoice);`}</code></pre>
   box-shadow: 0 20px 32px -12px rgba(0,0,0,0.5);
 }`}</code></pre>
 
-        <pre className="!m-0 !rounded-2xl !border !border-primary/10 dark:!border-on-primary/10 shadow-lg hover:-translate-y-0.5 transition-transform duration-200"><code className="language-html">{`<!-- Accessible component with micro-interactions -->
+        <pre className="!max-w-full !overflow-x-auto !m-0 !rounded-2xl !border !border-primary/10 dark:!border-on-primary/10 shadow-lg hover:-translate-y-0.5 transition-transform duration-200"><code className="language-html">{`<!-- Accessible component with micro-interactions -->
 <div class="theme-preview">
   <h3>🎯 Code snippet gallery</h3>
   <div class="chip-container">
