@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import rawRobohashHtml from '../data/tools-robohash.html?raw';
+import rawRobohashHtml from '../data/robohash-loader.html?raw';
 import rawPrismjsHtml from '../data/tools-prismjs.html?raw';
 import rawColormindHtml from '../data/tools-colormind.html?raw';
 import rawHoroscopeHtml from '../data/tools-horoscope.html?raw';
@@ -62,7 +62,7 @@ const RobohashApp = () => {
             Generate New Robots
           </button>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-6 mb-12">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-6 mb-12">
           {images.map((num, i) => (
             <div 
               key={`${num}-${i}`}
