@@ -56,7 +56,7 @@ const RobohashApp = () => {
         <div className="flex justify-start mb-8">
           <button 
             onClick={generateImages}
-            className="group relative inline-flex items-center gap-2.5 px-6 py-3 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px]"
+            className="group relative z-10 overflow-hidden inline-flex items-center gap-2.5 px-6 py-3 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:text-on-primary dark:hover:text-primary transition-all duration-300 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] before:absolute before:inset-0 before:w-full before:scale-x-0 before:origin-left before:bg-primary dark:before:bg-on-primary before:transition-transform before:duration-300 before:ease-out hover:before:scale-x-100 before:-z-10"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
             Generate New Robots
@@ -103,7 +103,7 @@ const RobohashApp = () => {
       <footer>
         <div className="flex justify-start pt-6 border-t border-primary/20 dark:border-on-primary/20">
           <a href="https://robohash.org/" target="_blank" rel="noopener noreferrer" 
-             className="group relative inline-flex items-center gap-2 px-4 py-2 text-[10px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+             className="group relative z-10 overflow-hidden inline-flex items-center gap-2 px-4 py-2 text-[10px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:text-on-primary dark:hover:text-primary transition-all duration-300 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] before:absolute before:inset-0 before:w-full before:scale-x-0 before:origin-left before:bg-primary dark:before:bg-on-primary before:transition-transform before:duration-300 before:ease-out hover:before:scale-x-100 before:-z-10"
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
