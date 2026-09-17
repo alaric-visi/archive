@@ -218,7 +218,7 @@ const PrismJSApp = () => {
   }, [theme]);
 
   return (
-    <div className="w-full min-w-0 max-w-full mt-0 pr-4 sm:pr-8 animate-fade-in text-left prism-code-container">
+    <div className="w-full min-w-0 max-w-full mt-0 animate-fade-in text-left prism-code-container">
       <header className="mb-6 text-left">
         <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           ✨ <strong>Prism.js live theming</strong> — switch syntax themes on the fly. Perfect for embedded iframes, documentation, or code showcases.
