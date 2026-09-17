@@ -134,7 +134,7 @@ const critterCodeRegistry: Record<string, string> = {
   spider: rawSpiderHtml,
   scorpion: rawScorpionHtml,
   dragon: rawDragonHtml,
-  treehopper: rawTreehopperHtml,
+  ['brazilian-treehopper']: rawTreehopperHtml,
   tardigrade: rawTardigradeHtml,
   diatoms: rawDiatomsHtml,
   bumblebee: rawBumblebeeHtml,
@@ -276,7 +276,7 @@ const echologixCodeRegistry: Record<string, string> = {
 };
 
 export function getStaticPaths() {
-  const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'treehopper', 'tardigrade', 'diatoms', 'bumblebee', 'wasp', 'hammerhead-worm', 'giraffe-weevil'];
+  const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'brazilian-treehopper', 'tardigrade', 'diatoms', 'bumblebee', 'wasp', 'hammerhead-worm', 'giraffe-weevil'];
   const critterPaths = critters.map((critter) => ({
     params: {
       projectId: 'critter-models-02',

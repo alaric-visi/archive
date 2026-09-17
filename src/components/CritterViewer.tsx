@@ -39,7 +39,7 @@ const critterRegistry: Record<string, { title: string; component: React.FC; code
   spider: { title: 'SPIDER', component: SpiderAnimation, code: rawSpiderHtml },
   scorpion: { title: 'SCORPION', component: ScorpionAnimation, code: rawScorpionHtml },
   dragon: { title: 'DRAGON', component: DragonAnimation, code: rawDragonHtml },
-  treehopper: { title: 'TREEHOPPER', component: TreehopperAnimation, code: rawTreehopperHtml },
+  ['brazilian-treehopper']: { title: 'BRAZILIAN TREEHOPPER', component: TreehopperAnimation, code: rawTreehopperHtml },
   tardigrade: { title: 'TARDIGRADE', component: TardigradeAnimation, code: rawTardigradeHtml },
   diatoms: { title: 'DIATOMS', component: DiatomsAnimation, code: rawDiatomsHtml },
   bumblebee: { title: 'BUMBLEBEE', component: BumblebeeAnimation, code: rawBumblebeeHtml },
