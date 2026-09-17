@@ -7,14 +7,16 @@ import { ArchiveSidebar } from '../../components/ArchiveSidebar';
   title="Archive | OBYS Archive" 
   description="Explore the OBYS archive. Procedural fauna, spatial systems, generative art, and technical experiments."
 >
-  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] items-start overflow-hidden text-primary dark:text-on-primary">
+  <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] text-primary dark:text-on-primary">
     <!-- 30% Left Side: Archive List -->
     <ArchiveSidebar client:load forceVisible={true} />
 
     <!-- 70% Right Side: Content -->
-    <section class="w-full md:w-[70%] min-h-[calc(100vh-140px)] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative justify-center items-center opacity-30">
-      <div class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed text-center select-none">
-        Select a project from the archive
+    <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
+      <div class="w-full min-h-[500px] flex justify-center items-center opacity-30 relative z-20">
+        <div class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed text-center select-none">
+          Select a project from the archive
+        </div>
       </div>
     </section>
   </main>
