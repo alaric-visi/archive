@@ -47,7 +47,7 @@ const RobohashApp = () => {
   return (
     <div className="w-full mt-12 animate-fade-in">
       <header className="mb-10 text-left">
-        <p className="text-body-lg text-secondary dark:text-secondary-fixed max-w-2xl leading-relaxed">
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Generate unique robot avatars instantly. Each robot is created from a hash of random data, ensuring no two are alike.
         </p>
       </header>
@@ -203,10 +203,10 @@ const PrismJSApp = () => {
   return (
     <div className="w-full mt-12 animate-fade-in text-left prism-code-container">
       <header className="mb-10 text-left">
-        <p className="text-body-lg text-secondary dark:text-secondary-fixed max-w-2xl leading-relaxed mb-4">
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           ✨ <strong>Prism.js live theming</strong> — switch syntax themes on the fly. Perfect for embedded iframes, documentation, or code showcases.
         </p>
-        <p className="text-body-lg text-secondary dark:text-secondary-fixed max-w-2xl leading-relaxed">
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Prism.js is a lightweight, extensible syntax highlighter. Use the dropdown to toggle between <strong>Default</strong>, <strong>Okaidia</strong>, <strong>Dark</strong>, and <strong>Line Numbers</strong> plugins.
         </p>
       </header>
@@ -374,13 +374,13 @@ const ColorMindApp = () => {
   return (
     <div className="w-full mt-12 animate-fade-in text-left">
       <header className="mb-10 text-left">
-        <p className="text-body-lg text-secondary dark:text-secondary-fixed max-w-2xl leading-relaxed mb-4">
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Create random palettes with the ColorMind API. Click on any colour to copy its hex value.
         </p>
-        <p className="text-body-lg text-secondary dark:text-secondary-fixed max-w-2xl leading-relaxed mb-4">
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           This tool generates harmonious color palettes using artificial intelligence. Each palette consists of five complementary colors suitable for design systems, UI projects, and branding.
         </p>
-        <p className="text-body-lg text-secondary dark:text-secondary-fixed max-w-2xl leading-relaxed">
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Click "Generate Palette" for AI-curated colors or "Random Colors" for completely random combinations.
         </p>
       </header>
@@ -550,7 +550,7 @@ const HoroscopeApp = () => {
       
       <header className="mb-12">
         <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">Daily Horoscope</h2>
-        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl">
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Select your zodiac sign to discover what the stars have in store for you today. Your personalized reading will provide insights into opportunities, challenges, and cosmic influences affecting your day.
         </p>
       </header>
