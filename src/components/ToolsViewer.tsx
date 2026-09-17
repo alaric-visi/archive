@@ -66,16 +66,33 @@ const RobohashApp = () => {
           {images.map((num, i) => (
             <div 
               key={`${num}-${i}`}
-              className="w-full aspect-square bg-surface-container-low dark:bg-surface-container-high rounded-2xl flex items-center justify-center overflow-hidden border border-primary/10 dark:border-on-primary/10 hover:border-primary/40 dark:hover:border-on-primary/40 transition-colors"
+              className="w-full aspect-square bg-surface-container-low dark:bg-surface-container-high rounded-2xl flex items-center justify-center overflow-hidden border border-primary/10 dark:border-on-primary/10 hover:border-primary/40 dark:hover:border-on-primary/40 transition-colors relative"
             >
+              <div className="absolute inset-0 z-0 transition-opacity duration-300" style={{ pointerEvents: 'none' }}>
+                <iframe srcDoc={rawRobohashHtml} className="w-full h-full border-none pointer-events-none" title="Loading..." />
+              </div>
               <img 
                 src={`https://robohash.org/set_set2/bgset_bg1/${num}?size=300x300`} 
                 alt={`Robohash ${i + 1}`}
-                className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                className="w-full h-full object-cover transition-transform duration-500 hover:scale-110 relative z-10 opacity-0"
+                style={{ transition: 'opacity 0.3s, transform 0.5s' }}
                 loading="lazy"
+                onLoad={(e) => {
+                  const img = e.currentTarget as HTMLImageElement;
+                  img.style.opacity = '1';
+                  const iframeContainer = img.previousElementSibling as HTMLElement;
+                  if (iframeContainer) {
+                    iframeContainer.style.opacity = '0';
+                    setTimeout(() => {
+                      if (iframeContainer && iframeContainer.parentNode) {
+                        iframeContainer.parentNode.removeChild(iframeContainer);
+                      }
+                    }, 300);
+                  }
+                }}
                 onError={(e) => {
                   e.currentTarget.style.display = 'none';
-                  e.currentTarget.parentElement!.innerHTML = '<div class="text-error font-medium text-xs font-label-mono">ERROR</div>';
+                  e.currentTarget.parentElement!.innerHTML = '<div class="text-error font-medium text-xs font-label-mono relative z-20">ERROR</div>';
                 }}
               />
             </div>
