@@ -583,8 +583,8 @@
         year: "numeric"
       });
 
-      if (data && data.data && data.data.horoscope_data) {
-        horoscopeText.textContent = data.data.horoscope_data;
+      if (data && data.data && data.data.horoscope) {
+        horoscopeText.textContent = data.data.horoscope;
       } else {
         showSampleHoroscope();
         return;

@@ -514,11 +514,11 @@ const HoroscopeApp = () => {
         year: "numeric"
       });
 
-      if (data?.data?.horoscope_data) {
+      if (data?.data?.horoscope) {
         setResult({
           name: selectedZodiac.name,
           date: formattedDate,
-          text: data.data.horoscope_data
+          text: data.data.horoscope
         });
       } else {
         showSampleHoroscope();
