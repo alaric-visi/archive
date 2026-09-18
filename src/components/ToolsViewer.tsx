@@ -701,11 +701,10 @@ const BinaryJazzApp = () => {
   };
 
   return (
-    <div className="w-full mt-12 animate-fade-in text-left">
+    <div className="w-full mt-0 animate-fade-in text-left">
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
       
-      <header className="mb-12">
-        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">Binary Jazz API</h2>
+      <header className="mb-6">
         <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Generate random, totally-made-up musical genres from the Binary Jazz API with a single click.
         </p>
