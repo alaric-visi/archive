@@ -253,7 +253,6 @@ export const submenuData = [
     items: [
       { name: 'Robohash', slug: 'robohash' },
       { name: 'PrismJS', slug: 'prismjs' },
-      { name: 'ColorMind', slug: 'colormind' },
       { name: 'Horoscope', slug: 'horoscope' },
       { name: 'Binary Jazz', slug: 'binaryjazz' },
       { name: 'Colour Palette', slug: 'colour-palette' },
@@ -293,6 +292,7 @@ export const submenuData = [
     title: 'Colour Theory',
     slug: 'colour-theory',
     items: [
+      { name: 'ColorMind', slug: 'colormind' },
       { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' },
       { name: 'Colour Palette', slug: 'colour-palette' }
     ]
