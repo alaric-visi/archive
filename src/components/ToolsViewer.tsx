@@ -1388,9 +1388,8 @@ const UrlExtractorApp = () => {
   };
 
   return (
-    <div className="w-full mt-12 animate-fade-in text-left">
-      <header className="mb-12">
-        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">URL Extractor</h2>
+    <div className="w-full mt-0 animate-fade-in text-left">
+      <header className="mb-6">
         <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Fetch and extract all links, images, scripts and assets from any webpage.
         </p>
