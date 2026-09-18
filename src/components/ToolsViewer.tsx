@@ -1084,7 +1084,7 @@ const ColourPaletteApp = () => {
 
 const MorseCodeApp = () => {
   return (
-    <div className="w-full mt-12 animate-fade-in h-[900px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-black">
+    <div className="w-full mt-0 animate-fade-in h-[900px]">
       <iframe 
         srcDoc={rawMorseCodeHtml} 
         className="w-full h-full border-0" 
