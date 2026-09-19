@@ -2665,21 +2665,22 @@ const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
     };
 
     return (
-        <div className="w-full mt-12 animate-fade-in text-left font-sans bg-black text-white p-5 rounded-xl border border-neutral-800">
+        <div className="w-full mt-0 animate-fade-in text-left font-sans">
             {notification && (
                 <div className={`fixed top-5 right-5 px-5 py-3 rounded-lg z-[1000] shadow-lg animate-fade-in ${notification.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
                     {notification.message}
                 </div>
             )}
-            <header className="text-center mb-10 pb-5 border-b border-neutral-800">
-                <h1 className="text-4xl mb-2 font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">Logo Search</h1>
-                <p className="text-gray-400 text-sm">Find and download professional logos instantly</p>
-                {!logoDevToken && (
-                    <span className="text-[10px] uppercase tracking-wider bg-red-500/10 text-red-500 px-2 py-1 rounded border border-red-500/20 mt-4 inline-block">Missing Token</span>
-                )}
+            <header className="mb-6">
+                <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl flex flex-wrap items-center gap-3">
+                    Find and download professional logos instantly
+                    {!logoDevToken && (
+                        <span className="text-[10px] uppercase tracking-wider bg-red-500/10 text-red-500 px-2 py-1 rounded border border-red-500/20">Missing Token</span>
+                    )}
+                </p>
             </header>
 
-            <div className="bg-neutral-900 rounded-xl p-8 mb-8 border border-neutral-800">
+            <div className="bg-surface-container-low dark:bg-neutral-900 rounded-xl p-8 mb-8 border border-primary/10 dark:border-on-primary/10">
                 <div className="flex flex-col sm:flex-row gap-2 mb-5">
                     <input 
                         type="text" 
@@ -2687,12 +2688,12 @@ const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && performSearch()}
                         placeholder="Search for a company (e.g., Google, Nike, Apple)..."
-                        className="flex-1 px-5 py-4 border-2 border-neutral-800 rounded-lg bg-black text-white text-base transition-colors focus:outline-none focus:border-gray-500"
+                        className="flex-1 px-5 py-4 border-2 border-primary/20 dark:border-on-primary/20 rounded-lg bg-transparent text-primary dark:text-on-primary text-base transition-colors focus:outline-none focus:border-primary/50 dark:focus:border-on-primary/50"
                     />
                     <button 
                         onClick={() => performSearch()}
                         disabled={loading}
-                        className="px-8 py-4 bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-lg text-base font-semibold transition-all hover:-translate-y-0.5 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                        className="px-8 py-4 bg-primary text-on-primary dark:bg-on-primary dark:text-primary rounded-lg text-base font-medium transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                     >
                         {loading ? 'Searching...' : 'Search'}
                     </button>
@@ -2703,22 +2704,22 @@ const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
                         <button 
                             key={company}
                             onClick={() => { setQuery(company); performSearch(company); }}
-                            className="px-4 py-2 bg-neutral-800 rounded-full text-sm text-gray-300 transition-colors hover:bg-neutral-700"
+                            className="px-4 py-2 bg-primary/5 dark:bg-neutral-800 rounded-full text-sm text-secondary dark:text-gray-300 transition-colors hover:bg-primary/10 dark:hover:bg-neutral-700"
                         >
                             {company}
                         </button>
                     ))}
                 </div>
 
-                <div className="mt-5 p-4 bg-neutral-950 rounded-lg font-mono text-sm text-gray-400">
+                <div className="mt-5 p-4 bg-primary/5 dark:bg-neutral-950 rounded-lg font-mono text-sm text-secondary dark:text-gray-400">
                     <strong>Status:</strong> <span style={{ color: status.color }}>{status.text}</span>
                 </div>
             </div>
 
             <div>
                 {loading && (
-                    <div className="text-center py-10 text-gray-400">
-                        <div className="w-10 h-10 border-4 border-neutral-800 border-t-indigo-500 rounded-full animate-spin mx-auto mb-5"></div>
+                    <div className="text-center py-10 text-secondary dark:text-gray-400">
+                        <div className="w-10 h-10 border-4 border-primary/20 dark:border-neutral-800 border-t-primary dark:border-t-indigo-500 rounded-full animate-spin mx-auto mb-5"></div>
                         <p>Searching for logos...</p>
                     </div>
                 )}
@@ -2732,30 +2733,30 @@ const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
 
                 {!loading && !error && results.length > 0 && (
                     <>
-                        <div className="bg-green-500/10 border border-green-500/30 text-green-400 p-5 rounded-lg my-5 text-center">
+                        <div className="bg-green-500/10 border border-green-500/30 text-green-500 dark:text-green-400 p-5 rounded-lg my-5 text-center">
                             <h3 className="font-bold text-lg mb-1">✓ Found {results.length} logos</h3>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-5">
                             {results.map((result, index) => {
                                 const { domain = '', name = 'Unknown', logo_url = '' } = result;
                                 return (
-                                    <div key={index} className="bg-neutral-900 rounded-xl p-5 text-center border border-neutral-800 transition-all hover:-translate-y-1 hover:border-neutral-600 flex flex-col items-center h-full">
-                                        <div className="w-[140px] h-[140px] mx-auto mb-4 flex items-center justify-center bg-black rounded-lg border border-neutral-800 overflow-hidden flex-shrink-0">
+                                    <div key={index} className="bg-surface-container-low dark:bg-neutral-900 rounded-xl p-5 text-center border border-primary/10 dark:border-neutral-800 transition-all hover:-translate-y-1 hover:border-primary/30 dark:hover:border-neutral-600 flex flex-col items-center h-full">
+                                        <div className="w-[140px] h-[140px] mx-auto mb-4 flex items-center justify-center bg-white dark:bg-black rounded-lg border border-primary/10 dark:border-neutral-800 overflow-hidden flex-shrink-0">
                                             <img 
                                                 src={logo_url} 
                                                 alt={`${name} logo`} 
                                                 className="w-[130px] h-[130px] object-contain block"
                                                 onError={(e) => {
-                                                    (e.target as HTMLElement).parentElement!.innerHTML = '<div class="text-gray-500 text-xs">Logo not available</div>';
+                                                    (e.target as HTMLElement).parentElement!.innerHTML = '<div class="text-secondary dark:text-gray-500 text-xs">Logo not available</div>';
                                                 }}
                                             />
                                         </div>
-                                        <h3 className="text-lg mb-1 text-white leading-tight w-full truncate">{name}</h3>
-                                        <p className="text-indigo-400 text-sm mb-4 w-full truncate">{domain}</p>
+                                        <h3 className="text-lg mb-1 text-primary dark:text-white leading-tight w-full truncate">{name}</h3>
+                                        <p className="text-blue-500 dark:text-indigo-400 text-sm mb-4 w-full truncate">{domain}</p>
                                         <div className="flex gap-1 w-full mt-auto">
                                             <button 
                                                 onClick={() => copyToClipboard(logo_url)}
-                                                className="flex-1 px-4 py-2 bg-neutral-800 text-gray-300 rounded-md text-sm transition-colors hover:bg-neutral-700"
+                                                className="flex-1 px-4 py-2 bg-primary/5 dark:bg-neutral-800 text-primary dark:text-gray-300 rounded-md text-sm transition-colors hover:bg-primary/10 dark:hover:bg-neutral-700"
                                             >
                                                 Copy URL
                                             </button>
@@ -2768,8 +2769,8 @@ const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
                 )}
 
                 {!loading && !error && results.length === 0 && query && status.text !== 'Ready' && (
-                    <div className="text-center text-gray-400 py-10 col-span-full">
-                        <h3 className="text-xl mb-2 text-white">No logos found</h3>
+                    <div className="text-center text-secondary dark:text-gray-400 py-10 col-span-full">
+                        <h3 className="text-xl mb-2 text-primary dark:text-white">No logos found</h3>
                         <p>Try searching for a different company name</p>
                     </div>
                 )}
