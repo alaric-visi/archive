@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
     <style>
         :root {
+            color-scheme: light dark;
             --color-text-primary: #e8e6e3;
             --color-text-secondary: #b0ada8;
             --color-text-tertiary: #7a7672;
@@ -39,13 +40,11 @@
             box-sizing: border-box;
         }
 
+        html,
         body {
             margin: 0;
-            padding: 2rem;
-            background: var(--color-background-primary);
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
+            padding: 0;
+            background: transparent;
             min-height: 100vh;
         }
 
@@ -63,9 +62,7 @@
 
         .mixer-wrap {
             font-family: 'DM Mono', monospace;
-            max-width: 720px;
             width: 100%;
-            padding: 2rem 0;
         }
 
         .mixer-title {
@@ -393,8 +390,7 @@
 </head>
 <body>
     <div class="mixer-wrap">
-        <h2 class="sr-only">Text Mixer — character n‑gram, Markov chain, cento, and more</h2>
-        <p class="mixer-title"><span id="mixerIcon">⚗</span> Text Mixer</p>
+
         <p class="mixer-sub">Character n‑gram · Markov chain · Cento · line & word shuffle</p>
 
         <div class="mixer-label">Your text</div>
@@ -763,6 +759,42 @@
         }
 
         updateAdvancedVisibility();
+    </script>
+    <script>
+        (function syncTheme() {
+            try {
+                if (window.parent && window.parent !== window) {
+                    const parentHtml = window.parent.document.documentElement;
+                    const localHtml = document.documentElement;
+                    
+                    const updateTheme = () => {
+                        if (parentHtml.classList.contains('dark')) {
+                            localHtml.classList.add('dark');
+                        } else {
+                            localHtml.classList.remove('dark');
+                        }
+                    };
+                    
+                    updateTheme();
+                    
+                    const observer = new MutationObserver((mutations) => {
+                        mutations.forEach((mutation) => {
+                            if (mutation.attributeName === 'class') {
+                                updateTheme();
+                            }
+                        });
+                    });
+                    observer.observe(parentHtml, { attributes: true });
+                    return;
+                }
+            } catch (e) {
+                console.warn('Could not sync theme with parent window.', e);
+            }
+            
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
     </script>
 </body>
 </html>
