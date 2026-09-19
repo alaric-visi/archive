@@ -2904,7 +2904,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
             </div>
           )}
           {item === 'cut-up-machine' && (
-            <div className="w-full mt-12 animate-fade-in h-[900px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-black">
+            <div className="w-full mt-0 animate-fade-in h-[900px]">
               <iframe 
                 srcDoc={rawToolsCutUpMachineHtml} 
                 className="w-full h-full border-0" 

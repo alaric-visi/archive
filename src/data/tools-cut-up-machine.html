@@ -41,8 +41,8 @@
 
         body {
             margin: 0;
-            padding: 2rem;
-            background: var(--color-background-primary);
+            padding: 0;
+            background: transparent;
             display: flex;
             justify-content: center;
             align-items: flex-start;
@@ -63,9 +63,7 @@
 
         .cut-wrap {
             font-family: 'DM Mono', monospace;
-            max-width: 680px;
             width: 100%;
-            padding: 2rem 0;
         }
 
         .cut-title {
@@ -700,6 +698,42 @@
             history = [];
             renderHistory();
         }
+    </script>
+    <script>
+        (function syncTheme() {
+            try {
+                if (window.parent && window.parent !== window) {
+                    const parentHtml = window.parent.document.documentElement;
+                    const localHtml = document.documentElement;
+                    
+                    const updateTheme = () => {
+                        if (parentHtml.classList.contains('dark')) {
+                            localHtml.classList.add('dark');
+                        } else {
+                            localHtml.classList.remove('dark');
+                        }
+                    };
+                    
+                    updateTheme();
+                    
+                    const observer = new MutationObserver((mutations) => {
+                        mutations.forEach((mutation) => {
+                            if (mutation.attributeName === 'class') {
+                                updateTheme();
+                            }
+                        });
+                    });
+                    observer.observe(parentHtml, { attributes: true });
+                    return;
+                }
+            } catch (e) {
+                console.warn('Could not sync theme with parent window.', e);
+            }
+            
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
     </script>
 </body>
 </html>
