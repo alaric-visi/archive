@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CurrencyFreaks</title>
     <style>
+        :root {
+            color-scheme: light dark;
+        }
         * {
             box-sizing: border-box;
             font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
         }
-        body {
-            background: #0b0f15;
+        html, body {
+            background: transparent;
             margin: 0;
+            padding: 0;
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 30px 20px;
             color: #e5e9f0;
         }
         .selector-row {
@@ -26,7 +26,6 @@
             gap: 18px;
             margin-bottom: 30px;
             width: 100%;
-            max-width: 1100px;
         }
         .selector-row select {
             background: #1f2632;
@@ -73,7 +72,6 @@
             margin-top: 5px;
             margin-bottom: 30px;
             width: 100%;
-            max-width: 1100px;
         }
         .param-field {
             flex: 1 1 180px;
@@ -105,11 +103,9 @@
             color: #6d7e98;
             margin: -20px 0 20px 8px;
             width: 100%;
-            max-width: 1100px;
         }
         .response-area {
             width: 100%;
-            max-width: 1100px;
             margin-top: 10px;
         }
         .response-header {
@@ -160,7 +156,7 @@
         }
 
         /* Light Mode Overrides */
-        html:not(.dark) body { background: #fbf9f9; color: #1b1c1c; }
+        html:not(.dark) body { background: transparent; color: #1b1c1c; }
         html:not(.dark) .selector-row select { 
             background-color: #ffffff; 
             border: 1px solid #cfc4c5; 
