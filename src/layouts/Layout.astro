@@ -62,6 +62,16 @@ const {
         if (document.documentElement.classList.contains('disable-swipe')) {
           event.newDocument.documentElement.classList.add('disable-swipe');
         }
+        
+        // Carry over the dark mode state to the new document before it swaps in to prevent WebGL iframes from 
+        // reading an incorrect theme during the split second they initialize.
+        if (document.documentElement.classList.contains('dark')) {
+          event.newDocument.documentElement.classList.add('dark');
+          event.newDocument.documentElement.style.colorScheme = 'dark';
+        } else {
+          event.newDocument.documentElement.classList.remove('dark');
+          event.newDocument.documentElement.style.colorScheme = 'light';
+        }
       });
 
       // Scroll performance optimization: disable pointer events on iframes during scroll to prevent heavy WebGL/Canvas hover calculations
