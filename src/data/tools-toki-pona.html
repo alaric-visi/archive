@@ -10,7 +10,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #0a0a0a;
+  --bg: transparent;
   --fg: #e8e8e8;
   --fg-dim: #888;
   --fg-bright: #fff;
@@ -24,7 +24,7 @@
 }
 
 html:not(.dark) {
-  --bg: #f5f5f5;
+  --bg: transparent;
   --fg: #1a1a1a;
   --fg-dim: #666;
   --fg-bright: #000;
@@ -53,7 +53,7 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px;
+  padding: 0;
   box-sizing: border-box;
   overflow: hidden;
 }
