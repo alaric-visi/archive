@@ -4,6 +4,7 @@ import rawPrismjsHtml from '../data/tools-prismjs.html?raw';
 import rawColormindHtml from '../data/tools-colormind.html?raw';
 import rawHoroscopeHtml from '../data/tools-horoscope.html?raw';
 import rawBinaryjazzHtml from '../data/tools-binaryjazz.html?raw';
+import rawColourPaletteHtml from '../data/tools-colour-palette.html?raw';
 import rawMorseCodeHtml from '../data/tools-morse-code.html?raw';
 import rawUrlExtractorHtml from '../data/tools-url-extractor.html?raw';
 import rawHtmlEntityEscaperHtml from '../data/tools-html-entity-escaper.html?raw';
@@ -742,6 +743,338 @@ const BinaryJazzApp = () => {
       <footer className="mt-10 py-6 text-secondary dark:text-secondary-fixed text-sm border-t border-primary/10 dark:border-on-primary/10">
         <p>Built with the <a href="https://binaryjazz.us/genrenator-api/" target="_blank" rel="noopener noreferrer" className="text-primary dark:text-on-primary border-b border-primary/30 dark:border-on-primary/30 hover:border-primary dark:hover:border-on-primary transition-colors pb-0.5">BinaryJazz API</a></p>
       </footer>
+    </div>
+  );
+};
+
+const ColourPaletteApp = () => {
+  const [primaryColour, setPrimaryColour] = useState<string>("#FF6936");
+  const [harmonyType, setHarmonyType] = useState<string>("complementary");
+  const [palette, setPalette] = useState<number[][]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [notification, setNotification] = useState<boolean>(false);
+  const [showModal, setShowModal] = useState<boolean>(false);
+
+  const colourRoles = ["Primary", "Secondary", "Accent", "Background", "Text"];
+
+  useEffect(() => {
+    generateFromColour(primaryColour, harmonyType);
+  }, []);
+
+  const hexToRgb = (hex: string): [number, number, number] => {
+    const cleanHex = hex.replace('#', '');
+    const r = parseInt(cleanHex.substring(0, 2), 16);
+    const g = parseInt(cleanHex.substring(2, 4), 16);
+    const b = parseInt(cleanHex.substring(4, 6), 16);
+    return [r, g, b];
+  };
+
+  const rgbToHsl = (r: number, g: number, b: number): [number, number, number] => {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h /= 6;
+    }
+    return [h * 360, s, l];
+  };
+
+  const hslToRgb = (h: number, s: number, l: number): [number, number, number] => {
+    h /= 360;
+    let r, g, b;
+
+    if (s === 0) {
+      r = g = b = l;
+    } else {
+      const hue2rgb = (p: number, q: number, t: number) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+  };
+
+  const rgbToHex = (r: number, g: number, b: number): string => {
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+  };
+
+  const generateHarmoniousPalette = (baseColour: [number, number, number], type: string): number[][] => {
+    const [r, g, b] = baseColour;
+    const newPalette = [baseColour];
+    const hsl = rgbToHsl(r, g, b);
+    let [h, s, l] = hsl;
+
+    s = Math.max(s, 0.4);
+    l = Math.max(0.2, Math.min(l, 0.9));
+
+    switch (type) {
+      case 'complementary':
+        newPalette.push(hslToRgb((h + 180) % 360, s * 0.9, l * 0.7));
+        newPalette.push(hslToRgb((h + 180) % 360, s * 0.7, l * 0.5));
+        newPalette.push(hslToRgb(h, s * 0.5, l * 0.9));
+        newPalette.push(hslToRgb(h, s * 0.3, l * 0.2));
+        break;
+      case 'analogous':
+        newPalette.push(hslToRgb((h + 30) % 360, s * 0.8, l * 0.6));
+        newPalette.push(hslToRgb((h + 330) % 360, s * 0.8, l * 0.8));
+        newPalette.push(hslToRgb((h + 15) % 360, s * 0.6, l * 0.9));
+        newPalette.push(hslToRgb((h + 345) % 360, s * 0.4, l * 0.2));
+        break;
+      case 'triadic':
+        newPalette.push(hslToRgb((h + 120) % 360, s * 0.9, l * 0.6));
+        newPalette.push(hslToRgb((h + 240) % 360, s * 0.9, l * 0.4));
+        newPalette.push(hslToRgb((h + 60) % 360, s * 0.7, l * 0.8));
+        newPalette.push(hslToRgb((h + 180) % 360, s * 0.5, l * 0.2));
+        break;
+      case 'monochromatic':
+        newPalette.push(hslToRgb(h, s * 0.9, l * 0.8));
+        newPalette.push(hslToRgb(h, s * 0.8, l * 0.6));
+        newPalette.push(hslToRgb(h, s * 0.6, l * 0.4));
+        newPalette.push(hslToRgb(h, s * 0.4, l * 0.2));
+        break;
+    }
+    return newPalette;
+  };
+
+  const generateFromColour = (colorHex: string, type: string) => {
+    setLoading(true);
+    setTimeout(() => {
+      const baseColour = hexToRgb(colorHex);
+      const generated = generateHarmoniousPalette(baseColour, type);
+      setPalette(generated);
+      setLoading(false);
+    }, 300);
+  };
+
+  const handleGenerate = () => {
+    generateFromColour(primaryColour, harmonyType);
+  };
+
+  const generateRandomPalette = () => {
+    const randomBase: [number, number, number] = [
+      Math.floor(Math.random() * 256),
+      Math.floor(Math.random() * 256),
+      Math.floor(Math.random() * 256)
+    ];
+    const hex = rgbToHex(randomBase[0], randomBase[1], randomBase[2]);
+    setPrimaryColour(hex);
+    setLoading(true);
+    setTimeout(() => {
+      const generated = generateHarmoniousPalette(randomBase, harmonyType);
+      setPalette(generated);
+      setLoading(false);
+    }, 300);
+  };
+
+  const copyToClipboard = (hexColor: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(hexColor).then(() => {
+        showNotification();
+      }).catch(err => {
+        console.error("Clipboard API failed: ", err);
+      });
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = hexColor;
+      textarea.style.position = "fixed";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showNotification();
+      } catch (ex) {
+        console.error("execCommand fallback failed", ex);
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+  };
+
+  const showNotification = () => {
+    setNotification(true);
+    setTimeout(() => setNotification(false), 2000);
+  };
+
+  return (
+    <div className="w-full mt-12 animate-fade-in text-left">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+      <header className="mb-12">
+        <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight">Colour Palette Generator</h2>
+        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
+          Generate harmonious colour schemes based on your selected base colour using colour theory algorithms.
+        </p>
+      </header>
+
+      <div className="flex flex-col gap-8 mb-10 w-full items-start">
+        <div className="flex flex-wrap gap-8 items-start w-full">
+          <div className="flex flex-col items-center gap-4">
+            <div className="relative w-28 h-28 flex-shrink-0">
+              <input 
+                type="color" 
+                value={primaryColour}
+                onChange={(e) => {
+                  setPrimaryColour(e.target.value.toUpperCase());
+                }}
+                className="w-full h-full rounded-full border-4 border-primary/20 dark:border-on-primary/20 cursor-pointer overflow-hidden p-0 bg-transparent transition-transform hover:scale-105"
+                style={{ WebkitAppearance: 'none', appearance: 'none' }}
+              />
+              <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 font-label-mono text-sm px-3 py-1 bg-surface-container-high dark:bg-neutral-800 rounded-md border border-primary/10 shadow-sm text-primary dark:text-on-primary whitespace-nowrap">
+                {primaryColour}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col min-w-[300px] flex-1">
+            <div className="grid grid-cols-2 gap-3 w-full">
+              {['complementary', 'analogous', 'triadic', 'monochromatic'].map(type => (
+                <button
+                  key={type}
+                  onClick={() => {
+                    setHarmonyType(type);
+                    generateFromColour(primaryColour, type);
+                  }}
+                  className={`px-4 py-3 text-sm font-medium rounded-lg border transition-all duration-300 capitalize
+                    ${harmonyType === type 
+                      ? 'bg-primary/10 dark:bg-on-primary/20 border-primary/40 dark:border-on-primary/50 text-primary dark:text-on-primary shadow-sm' 
+                      : 'bg-surface-container-low dark:bg-neutral-900 border-primary/10 dark:border-on-primary/10 text-secondary hover:bg-primary/5 hover:border-primary/20 dark:hover:border-on-primary/30'
+                    }`}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-4 w-full">
+          <button 
+            onClick={handleGenerate}
+            className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary text-on-primary dark:bg-on-primary dark:text-primary font-medium hover:shadow-lg hover:-translate-y-0.5 transition-all min-w-[200px]"
+          >
+            <i className="fas fa-palette"></i>
+            Generate Palette
+          </button>
+          <button 
+            onClick={generateRandomPalette}
+            className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-surface-container-low dark:bg-neutral-800 text-primary dark:text-on-primary border border-primary/20 dark:border-on-primary/20 font-medium hover:bg-primary/5 dark:hover:bg-on-primary/10 transition-all min-w-[200px]"
+          >
+            <i className="fas fa-random"></i>
+            Random Colour
+          </button>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-4">
+          <div className="w-10 h-10 border-4 border-primary/20 dark:border-on-primary/20 border-t-primary dark:border-t-on-primary rounded-full animate-spin"></div>
+          <p className="text-secondary dark:text-secondary-fixed">Generating your palette...</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 mb-10 w-full animate-fade-in">
+          {palette.map((color, idx) => {
+            const hexColor = rgbToHex(color[0], color[1], color[2]);
+            return (
+              <div key={idx} className="bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-xl overflow-hidden shadow-lg hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+                <div 
+                  className="h-32 sm:h-40 flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-95 transition-all group"
+                  style={{ backgroundColor: hexColor }}
+                  onClick={() => copyToClipboard(hexColor)}
+                >
+                  <span className="bg-black/80 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-md font-label-mono text-xs sm:text-sm border border-white/10 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">Copy</span>
+                </div>
+                <div className="p-4">
+                  <div className="font-semibold text-primary dark:text-on-primary mb-1 text-sm sm:text-base">{colourRoles[idx]}</div>
+                  <div className="font-label-mono text-xs sm:text-sm text-primary dark:text-on-primary mb-1">{hexColor}</div>
+                  <div className="text-xs text-secondary dark:text-secondary-fixed">RGB: {color[0]}, {color[1]}, {color[2]}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <button 
+        onClick={() => { setShowModal(true); document.body.style.overflow = "hidden"; }}
+        className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-surface-container-low dark:bg-neutral-800 text-secondary border border-primary/10 hover:border-primary/30 transition-all font-medium text-sm w-fit"
+      >
+        <i className="fas fa-info-circle"></i>
+        About the Algorithm
+      </button>
+
+      {/* Modal Overlay */}
+      {showModal && (
+        <div 
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[3000] flex items-center justify-center p-4 animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowModal(false);
+              document.body.style.overflow = "";
+            }
+          }}
+        >
+          <div className="bg-surface-container-high dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-2xl p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto relative shadow-2xl">
+            <button 
+              onClick={() => { setShowModal(false); document.body.style.overflow = ""; }}
+              className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-surface-container-low dark:bg-neutral-800 text-secondary hover:text-primary dark:hover:text-on-primary transition-colors"
+            >
+              <i className="fas fa-times"></i>
+            </button>
+            <h2 className="text-2xl font-semibold mb-6 text-primary dark:text-on-primary">About the Algorithm</h2>
+            <div className="text-secondary dark:text-secondary-fixed space-y-4 leading-relaxed">
+              <p>This colour palette generator uses colour theory algorithms to create harmonious colour schemes based on your selected base colour.</p>
+              <p>The algorithm converts your chosen colour from RGB to HSL (Hue, Saturation, Lightness) colour space, then calculates related colours based on different harmony rules:</p>
+              
+              <ul className="space-y-3 my-6 pl-4 border-l-2 border-primary/20 dark:border-on-primary/20">
+                <li className="pl-4">
+                  <strong className="block text-primary dark:text-on-primary mb-1">Complementary</strong>
+                  Uses colours directly opposite on the colour wheel (180° hue difference). Creates high contrast and vibrant schemes.
+                </li>
+                <li className="pl-4">
+                  <strong className="block text-primary dark:text-on-primary mb-1">Analogous</strong>
+                  Uses colours adjacent to each other on the colour wheel (30° hue difference). Creates serene and comfortable designs.
+                </li>
+                <li className="pl-4">
+                  <strong className="block text-primary dark:text-on-primary mb-1">Triadic</strong>
+                  Uses three colours evenly spaced around the colour wheel (120° hue difference). Creates vibrant yet balanced schemes.
+                </li>
+                <li className="pl-4">
+                  <strong className="block text-primary dark:text-on-primary mb-1">Monochromatic</strong>
+                  Uses variations in saturation and lightness of a single hue. Creates cohesive and elegant designs.
+                </li>
+              </ul>
+              
+              <p>Each generated palette includes five colours: Primary (your selected colour), Secondary, Accent, Background, and Text. The algorithm automatically adjusts saturation and lightness to ensure good contrast and visual appeal.</p>
+              <p>Click on any colour swatch to copy its hex code to your clipboard for use in your design projects.</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {notification && (
+        <div className="fixed bottom-6 right-6 bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-6 py-3 rounded-lg shadow-xl font-medium animate-fade-in z-[4000] flex items-center gap-2">
+          <i className="fas fa-check-circle"></i>
+          Color copied to clipboard!
+        </div>
+      )}
     </div>
   );
 };
@@ -2455,6 +2788,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'colormind': rawColormindHtml,
     'horoscope': rawHoroscopeHtml,
     'binaryjazz': rawBinaryjazzHtml,
+    'colour-palette': rawColourPaletteHtml,
     'morse-code': rawMorseCodeHtml,
     'url-extractor': rawUrlExtractorHtml,
     'html-entity-escaper': rawHtmlEntityEscaperHtml,
@@ -2515,6 +2849,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
           {item === 'colormind' && <ColorMindApp />}
           {item === 'horoscope' && <HoroscopeApp />}
           {item === 'binaryjazz' && <BinaryJazzApp />}
+          {item === 'colour-palette' && <ColourPaletteApp />}
           {item === 'morse-code' && <MorseCodeApp />}
           {item === 'url-extractor' && <UrlExtractorApp />}
           {item === 'html-entity-escaper' && <HtmlEntityEscaperApp />}
