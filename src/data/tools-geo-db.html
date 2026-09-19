@@ -223,7 +223,8 @@
             display: grid;
             grid-template-columns: 1fr 1.5fr;
             gap: 20px;
-            margin-top: 20px;
+            flex: 1;
+            min-height: 0;
         }
 
         .results-side {
@@ -250,7 +251,7 @@
         .city-list-container {
             flex: 1;
             overflow-y: auto;
-            max-height: 500px;
+            min-height: 0;
         }
 
         .city-list {
@@ -271,7 +272,7 @@
         .details-content-container {
             flex: 1;
             overflow-y: auto;
-            max-height: 500px;
+            min-height: 0;
         }
 
         .section-title {
@@ -407,6 +408,9 @@
         /* Mobile layout - tabs instead of side-by-side */
         .mobile-tabs {
             display: none;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
             margin-top: 20px;
         }
 
@@ -448,20 +452,21 @@
             padding: 20px;
             border: 1px solid var(--border);
             border-top: none;
-            min-height: 500px;
+            flex: 1;
+            min-height: 0;
             overflow-y: auto;
         }
 
         .desktop-layout {
-            display: block;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            margin-top: 20px;
         }
 
         /* Desktop styles */
         @media (min-width: 1025px) {
-            .desktop-layout {
-                display: grid;
-            }
-
             .mobile-tabs {
                 display: none !important;
             }
@@ -765,13 +770,13 @@
 
                 // Show appropriate layout based on screen size
                 if (window.innerWidth >= 1025) {
-                    desktopResults.style.display = 'grid';
+                    desktopResults.style.display = 'flex';
                     mobileTabs.style.display = 'none';
                     displaySearchResults(currentCities, city, cityList);
                     resultsCount.textContent = `${currentCities.length} cities`;
                 } else {
                     desktopResults.style.display = 'none';
-                    mobileTabs.style.display = 'block';
+                    mobileTabs.style.display = 'flex';
                     displaySearchResults(currentCities, city, mobileCityList);
                     mobileResultsCount.textContent = `${currentCities.length} cities`;
                     switchTab('cities'); // Always show cities tab first on mobile
@@ -964,13 +969,13 @@
             resizeTimeout = setTimeout(() => {
                 if (currentCities.length > 0) {
                     if (window.innerWidth >= 1025) {
-                        desktopResults.style.display = 'grid';
+                        desktopResults.style.display = 'flex';
                         mobileTabs.style.display = 'none';
                         displaySearchResults(currentCities, '', cityList);
                         resultsCount.textContent = `${currentCities.length} cities`;
                     } else {
                         desktopResults.style.display = 'none';
-                        mobileTabs.style.display = 'block';
+                        mobileTabs.style.display = 'flex';
                         displaySearchResults(currentCities, '', mobileCityList);
                         mobileResultsCount.textContent = `${currentCities.length} cities`;
                     }
