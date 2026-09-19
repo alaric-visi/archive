@@ -255,7 +255,6 @@ export const submenuData = [
       { name: 'PrismJS', slug: 'prismjs' },
       { name: 'Horoscope', slug: 'horoscope' },
       { name: 'Binary Jazz', slug: 'binaryjazz' },
-      { name: 'Colour Palette', slug: 'colour-palette' },
       { name: 'Morse Code', slug: 'morse-code' },
       { name: 'URL Extractor', slug: 'url-extractor' },
       { name: 'Entity Escaper', slug: 'html-entity-escaper' },
@@ -293,8 +292,7 @@ export const submenuData = [
     slug: 'colour-theory',
     items: [
       { name: 'ColorMind', slug: 'colormind' },
-      { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' },
-      { name: 'Colour Palette', slug: 'colour-palette' }
+      { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' }
     ]
   }
 ];

@@ -21,7 +21,6 @@ import InsectBuilder from '../../../components/insect/InsectBuilder';
 import AudioAura from '../../../components/AudioAura';
 import GradientDesigner from '../../../components/gradient-lab/GradientDesigner';
 import GradientShowcase from '../../../components/gradient-lab/GradientShowcase';
-import PalettePerfector from '../../../components/PalettePerfector';
 
 import rawBinauralProtocolHtml from '../../../data/binaural-protocol.html?raw';
 import rawGutindexHtml from '../../../data/gutindex.html?raw';
@@ -113,7 +112,6 @@ import rawToolsPrismjsHtml from '../../../data/tools-prismjs.html?raw';
 import rawToolsColormindHtml from '../../../data/tools-colormind.html?raw';
 import rawToolsHoroscopeHtml from '../../../data/tools-horoscope.html?raw';
 import rawToolsBinaryjazzHtml from '../../../data/tools-binaryjazz.html?raw';
-import rawToolsColourPaletteHtml from '../../../data/tools-colour-palette.html?raw';
 import rawToolsMorseCodeHtml from '../../../data/tools-morse-code.html?raw';
 import rawToolsUrlExtractorHtml from '../../../data/tools-url-extractor.html?raw';
 import rawToolsHtmlEntityEscaperHtml from '../../../data/tools-html-entity-escaper.html?raw';
@@ -184,7 +182,6 @@ const toolsCodeRegistry: Record<string, string> = {
   colormind: rawToolsColormindHtml,
   horoscope: rawToolsHoroscopeHtml,
   'binaryjazz': rawToolsBinaryjazzHtml,
-  'colour-palette': rawToolsColourPaletteHtml,
   'morse-code': rawToolsMorseCodeHtml,
   'url-extractor': rawToolsUrlExtractorHtml,
   'html-entity-escaper': rawToolsHtmlEntityEscaperHtml,
@@ -397,7 +394,7 @@ export function getStaticPaths() {
     props: { type: 'echologix', item }
   }));
 
-  const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'color-api', 'web-speech-api', 'geo-db', 'toki-pona'];
+  const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'color-api', 'web-speech-api', 'geo-db', 'toki-pona'];
   const toolsPaths = toolsItems.map((item) => ({
     params: {
       projectId: 'app-bundle-01',
@@ -425,8 +422,7 @@ export function getStaticPaths() {
   const colourTheoryPaths = [
     { params: { projectId: 'colour-theory', subId: 'colormind' }, props: { type: 'colour-theory', item: 'colormind' } },
     { params: { projectId: 'colour-theory', subId: 'css-gradient-lab' }, props: { type: 'colour-theory', item: 'css-gradient-lab' } },
-    { params: { projectId: 'colour-theory', subId: 'showcase' }, props: { type: 'colour-theory', item: 'showcase' } },
-    { params: { projectId: 'colour-theory', subId: 'colour-palette' }, props: { type: 'colour-theory', item: 'colour-palette' } }
+    { params: { projectId: 'colour-theory', subId: 'showcase' }, props: { type: 'colour-theory', item: 'showcase' } }
   ];
 
   return [
@@ -543,7 +539,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
           <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
         ) : (
           <div class="w-full h-full pointer-events-auto relative z-10 flex flex-col">
-            {item === 'showcase' ? <GradientShowcase client:only="react" /> : item === 'colour-palette' ? <PalettePerfector client:only="react" /> : <GradientDesigner client:only="react" />}
+            {item === 'showcase' ? <GradientShowcase client:only="react" /> : <GradientDesigner client:only="react" />}
           </div>
         )
       ) : (
