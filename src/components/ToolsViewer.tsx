@@ -2457,16 +2457,13 @@ const CruxApiApp = ({ cruxApiToken }: { cruxApiToken?: string }) => {
     };
 
     return (
-        <div className="w-full mt-12 animate-fade-in text-left font-sans">
-            <header className="mb-8">
-                <h2 className="text-3xl font-medium mb-4 text-primary dark:text-on-primary tracking-tight flex items-center gap-3">
-                    CrUX Dashboard
+        <div className="w-full mt-0 animate-fade-in text-left font-sans">
+            <header className="mb-6">
+                <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl flex flex-wrap items-center gap-3">
+                    Query Google's Chrome UX Report (CrUX) API to retrieve real-user performance data for any URL.
                     {!cruxApiToken && (
                         <span className="text-[10px] uppercase tracking-wider bg-red-500/10 text-red-500 px-2 py-1 rounded border border-red-500/20">Missing Token</span>
                     )}
-                </h2>
-                <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
-                    Query Google's Chrome UX Report (CrUX) API to retrieve real-user performance data for any URL.
                 </p>
                 
                 <div className="flex flex-col sm:flex-row gap-0 sm:gap-2 rounded-lg overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-surface-container-low dark:bg-neutral-900 p-1 focus-within:border-blue-500/50 focus-within:ring-1 focus-within:ring-blue-500/50 transition-all">
