@@ -396,7 +396,7 @@ export function getStaticPaths() {
     props: { type: 'echologix', item }
   }));
 
-  const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'colour-palette', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'color-api', 'web-speech-api', 'geo-db', 'toki-pona'];
+  const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'web-speech-api', 'geo-db', 'toki-pona'];
   const toolsPaths = toolsItems.map((item) => ({
     params: {
       projectId: 'app-bundle-01',
@@ -424,7 +424,9 @@ export function getStaticPaths() {
   const colourTheoryPaths = [
     { params: { projectId: 'colour-theory', subId: 'colormind' }, props: { type: 'colour-theory', item: 'colormind' } },
     { params: { projectId: 'colour-theory', subId: 'css-gradient-lab' }, props: { type: 'colour-theory', item: 'css-gradient-lab' } },
-    { params: { projectId: 'colour-theory', subId: 'showcase' }, props: { type: 'colour-theory', item: 'showcase' } }
+    { params: { projectId: 'colour-theory', subId: 'showcase' }, props: { type: 'colour-theory', item: 'showcase' } },
+    { params: { projectId: 'colour-theory', subId: 'colour-palette' }, props: { type: 'colour-theory', item: 'colour-palette' } },
+    { params: { projectId: 'colour-theory', subId: 'color-api' }, props: { type: 'colour-theory', item: 'color-api' } }
   ];
 
   return [
@@ -537,7 +539,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
           <InsectBuilder client:only="react" />
         </div>
       ) : type === 'colour-theory' ? (
-        item === 'colormind' ? (
+        ['colormind', 'colour-palette', 'color-api'].includes(item) ? (
           <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
         ) : (
           <div class="w-full h-full pointer-events-auto relative z-10 flex flex-col">

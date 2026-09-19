@@ -255,7 +255,6 @@ export const submenuData = [
       { name: 'PrismJS', slug: 'prismjs' },
       { name: 'Horoscope', slug: 'horoscope' },
       { name: 'Binary Jazz', slug: 'binaryjazz' },
-      { name: 'Colour Palette', slug: 'colour-palette' },
       { name: 'Morse Code', slug: 'morse-code' },
       { name: 'URL Extractor', slug: 'url-extractor' },
       { name: 'Entity Escaper', slug: 'html-entity-escaper' },
@@ -269,7 +268,6 @@ export const submenuData = [
       { name: 'Host IO', slug: 'host-io' },
       { name: 'CrUX API', slug: 'crux-api' },
       { name: 'Logo Dev', slug: 'logo-dev' },
-      { name: 'Color API', slug: 'color-api' },
       { name: 'Web Speech API', slug: 'web-speech-api' },
       { name: 'GEO DB', slug: 'geo-db' }
     ]
@@ -293,7 +291,9 @@ export const submenuData = [
     slug: 'colour-theory',
     items: [
       { name: 'ColorMind', slug: 'colormind' },
-      { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' }
+      { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' },
+      { name: 'Colour Palette', slug: 'colour-palette' },
+      { name: 'Color API', slug: 'color-api' }
     ]
   }
 ];

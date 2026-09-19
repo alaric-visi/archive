@@ -49,6 +49,7 @@ const isChromatophoresProject = projectId === 'chromatophores';
 const isConformalMapProject = projectId === 'conformal-maps';
 const isEchoLogixProject = projectId === 'echo-logix';
 const isAppsProject = projectId === 'app-bundle-01';
+const isColourTheoryProject = projectId === 'colour-theory';
 ---
 
 <Layout 
@@ -57,7 +58,7 @@ const isAppsProject = projectId === 'app-bundle-01';
 >
   <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-clip text-primary dark:text-on-primary">
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load currentSlug={projectId} forceVisible={isBinauralProject || isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isGutindexProject || isChromatophoresProject || isConformalMapProject || isEchoLogixProject || isAppsProject} darkWhenHidden={isEchoLogixProject} />
+    <ArchiveSidebar client:load currentSlug={projectId} forceVisible={isBinauralProject || isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isGutindexProject || isChromatophoresProject || isConformalMapProject || isEchoLogixProject || isAppsProject || isColourTheoryProject} darkWhenHidden={isEchoLogixProject} />
 
     <!-- 70% Right Side: Content -->
     <section class={`w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 ${isEchoLogixProject || isGutindexProject ? 'static' : 'relative'}`}>
@@ -490,14 +491,7 @@ const isAppsProject = projectId === 'app-bundle-01';
                 <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
                 BINARY JAZZ
               </a>
-              <a 
-                href="/notes/app-bundle-01/colour-palette" 
 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                COLOUR PALETTE
-              </a>
               <a 
                 href="/notes/app-bundle-01/morse-code" 
 
@@ -595,14 +589,7 @@ const isAppsProject = projectId === 'app-bundle-01';
                 <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
                 LOGO DEV
               </a>
-              <a 
-                href="/notes/app-bundle-01/color-api" 
 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                COLOR API
-              </a>
               <a 
                 href="/notes/app-bundle-01/web-speech-api" 
 
@@ -618,6 +605,50 @@ const isAppsProject = projectId === 'app-bundle-01';
               >
                 <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
                 GEO DB
+              </a>
+            </div>
+          </div>
+        </div>
+      ) : isColourTheoryProject ? (
+        <div class="max-w-4xl relative z-10">
+          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
+            Project Ref // {project.number}
+          </span>
+          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+            COLOUR THEORY
+          </h1>
+          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
+            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+              Algorithmic colour harmony generators, procedural gradient designers, and semantic CSS palette architectures.
+            </p>
+            <div class="mt-10 flex flex-wrap gap-3.5">
+              <a 
+                href="/notes/colour-theory/colormind" 
+                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+              >
+                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
+                COLORMIND
+              </a>
+              <a 
+                href="/notes/colour-theory/css-gradient-lab" 
+                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+              >
+                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
+                CSS GRADIENT LAB
+              </a>
+              <a 
+                href="/notes/colour-theory/colour-palette" 
+                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+              >
+                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
+                COLOUR PALETTE
+              </a>
+              <a 
+                href="/notes/colour-theory/color-api" 
+                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+              >
+                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
+                COLOR API
               </a>
             </div>
           </div>
