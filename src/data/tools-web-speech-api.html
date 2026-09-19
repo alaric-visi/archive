@@ -14,7 +14,8 @@
         }
 
         :root {
-            --bg-color: #000000;
+            color-scheme: light dark;
+            --bg-color: transparent;
             --surface: #111111;
             --surface-light: #222222;
             --surface-lighter: #333333;
@@ -26,6 +27,21 @@
             --accent-white: #ffffff;
             --accent-light: #f0f0f0;
             --accent-dark: #cccccc;
+        }
+
+        html:not(.dark) {
+            --bg-color: transparent;
+            --surface: #f9f9f9;
+            --surface-light: #f0f0f0;
+            --surface-lighter: #e0e0e0;
+            --text-color: #111111;
+            --text-secondary: #555555;
+            --border-color: #cccccc;
+            --select-bg: #ffffff;
+            --select-border: #cccccc;
+            --accent-white: #111111;
+            --accent-light: #333333;
+            --accent-dark: #555555;
         }
 
         body {
@@ -42,10 +58,7 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            max-width: 1400px;
-            margin: 0 auto;
             width: 100%;
-            padding: 24px;
             gap: 24px;
             overflow-y: auto;
         }
@@ -1396,6 +1409,42 @@
 
         // Monitor speech state regularly
         setInterval(monitorSpeechState, 100);
+    </script>
+    <script>
+        (function syncTheme() {
+            try {
+                if (window.parent && window.parent !== window) {
+                    const parentHtml = window.parent.document.documentElement;
+                    const localHtml = document.documentElement;
+                    
+                    const updateTheme = () => {
+                        if (parentHtml.classList.contains('dark')) {
+                            localHtml.classList.add('dark');
+                        } else {
+                            localHtml.classList.remove('dark');
+                        }
+                    };
+                    
+                    updateTheme();
+                    
+                    const observer = new MutationObserver((mutations) => {
+                        mutations.forEach((mutation) => {
+                            if (mutation.attributeName === 'class') {
+                                updateTheme();
+                            }
+                        });
+                    });
+                    observer.observe(parentHtml, { attributes: true });
+                    return;
+                }
+            } catch (e) {
+                console.warn('Could not sync theme with parent window.', e);
+            }
+            
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
     </script>
 </body>
 </html>
