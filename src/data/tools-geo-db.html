@@ -11,24 +11,78 @@
             box-sizing: border-box;
         }
 
+        :root {
+            color-scheme: light dark;
+            --bg-color: transparent;
+            --text-main: #ffffff;
+            --text-muted: var(--text-muted)aaa;
+            --text-subtle: var(--text-subtle)888;
+            
+            --surface: transparent;
+            --surface-raised: var(--surface-raised)111;
+            --surface-overlay: var(--surface-overlay)222;
+            --surface-hover: var(--surface-hover);
+            --surface-active: var(--surface-active);
+            
+            --border: var(--border)333;
+            --border-light: var(--border-light)444;
+            
+            --primary: var(--primary);
+            --primary-hover: var(--primary-hover);
+            
+            --danger-bg: var(--danger-bg);
+            --danger-border: var(--danger-border);
+            --danger-text: var(--danger-text);
+        }
+
+        html:not(.dark) {
+            --bg-color: transparent;
+            --text-main: var(--surface-raised)111;
+            --text-muted: #555555;
+            --text-subtle: var(--text-subtle)666;
+            
+            --surface: transparent;
+            --surface-raised: #f9f9f9;
+            --surface-overlay: #ffffff;
+            --surface-hover: #f0f0f0;
+            --surface-active: #e6f0fa;
+            
+            --border: #cccccc;
+            --border-light: #bbbbbb;
+            
+            --primary: var(--primary);
+            --primary-hover: var(--primary-hover);
+            
+            --danger-bg: var(--danger-bg);
+            --danger-border: var(--danger-border);
+            --danger-text: #dc2626;
+        }
+
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #000;
-            color: #fff;
+            background: var(--bg-color);
+            color: var(--text-main);
             line-height: 1.5;
-            padding: 16px;
+            padding: 0;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
             -webkit-font-smoothing: antialiased;
         }
 
         .container {
-            max-width: 1200px;
-            margin: 0 auto;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
         header {
             margin-bottom: 24px;
             padding-bottom: 16px;
-            border-bottom: 1px solid #333;
+            border-bottom: 1px solid var(--border);
         }
 
         h1 {
@@ -38,16 +92,15 @@
         }
 
         .subtitle {
-            color: #aaa;
+            color: var(--text-muted);
             font-size: 14px;
         }
 
         .search-area {
-            background: #111;
-            border-radius: 8px;
+            background: transparent;
             padding: 20px;
-            margin-bottom: 20px;
-            border: 1px solid #333;
+            margin-bottom: 0;
+            border-bottom: 1px solid var(--border);
         }
 
         .search-row {
@@ -59,22 +112,22 @@
         input {
             flex: 1;
             padding: 12px 15px;
-            background: #222;
-            border: 1px solid #444;
+            background: var(--surface-overlay);
+            border: 1px solid var(--border-light);
             border-radius: 6px;
-            color: #fff;
+            color: var(--text-main);
             font-size: 16px; /* Better for mobile */
             -webkit-appearance: none;
         }
 
         input:focus {
             outline: none;
-            border-color: #4a90e2;
+            border-color: var(--primary);
         }
 
         button {
             padding: 12px 20px;
-            background: #4a90e2;
+            background: var(--primary);
             color: white;
             border: none;
             border-radius: 6px;
@@ -86,11 +139,11 @@
         }
 
         button:hover {
-            background: #357ae8;
+            background: var(--primary-hover);
         }
 
         button:disabled {
-            background: #444;
+            background: var(--border-light);
             cursor: not-allowed;
         }
 
@@ -102,14 +155,14 @@
 
         .quick-search button {
             padding: 8px 12px;
-            background: #222;
+            background: var(--surface-overlay);
             font-size: 14px;
             flex: 1;
             min-width: calc(50% - 4px); /* 2 buttons per row on mobile */
         }
 
         .quick-search button:hover {
-            background: #333;
+            background: var(--border);
         }
 
         /* Custom scrollbar styling */
@@ -119,12 +172,12 @@
         }
 
         ::-webkit-scrollbar-track {
-            background: #111;
+            background: var(--surface-raised);
             border-radius: 4px;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #444;
+            background: var(--border-light);
             border-radius: 4px;
         }
 
@@ -135,7 +188,7 @@
         /* Firefox scrollbar */
         * {
             scrollbar-width: thin;
-            scrollbar-color: #444 #111;
+            scrollbar-color: var(--border-light) var(--surface-raised);
         }
 
         .alert {
@@ -147,15 +200,15 @@
         }
 
         .alert.error {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            color: #fca5a5;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger-text);
         }
 
         .loading {
             text-align: center;
             padding: 40px;
-            color: #888;
+            color: var(--text-subtle);
             display: none;
         }
 
@@ -167,10 +220,10 @@
         }
 
         .results-side {
-            background: #111;
+            background: var(--surface-raised);
             border-radius: 8px;
             padding: 20px;
-            border: 1px solid #333;
+            border: 1px solid var(--border);
             display: flex;
             flex-direction: column;
         }
@@ -184,7 +237,7 @@
 
         .results-count {
             font-size: 14px;
-            color: #888;
+            color: var(--text-subtle);
         }
 
         .city-list-container {
@@ -200,10 +253,10 @@
         }
 
         .details-side {
-            background: #111;
+            background: var(--surface-raised);
             border-radius: 8px;
             padding: 20px;
-            border: 1px solid #333;
+            border: 1px solid var(--border);
             display: flex;
             flex-direction: column;
         }
@@ -217,39 +270,39 @@
         .section-title {
             font-size: 16px;
             font-weight: 600;
-            color: #fff;
+            color: var(--text-main);
         }
 
         .city-item {
             padding: 12px;
-            background: #222;
+            background: var(--surface-overlay);
             border-radius: 6px;
-            border: 1px solid #333;
+            border: 1px solid var(--border);
             cursor: pointer;
             transition: all 0.2s;
             -webkit-tap-highlight-color: transparent;
         }
 
         .city-item:hover {
-            background: #2a2a2a;
-            border-color: #444;
+            background: var(--surface-hover);
+            border-color: var(--border-light);
         }
 
         .city-item.active {
-            background: #1a3a5f;
-            border-color: #4a90e2;
+            background: var(--surface-active);
+            border-color: var(--primary);
         }
 
         .city-name {
             font-weight: 500;
             margin-bottom: 4px;
-            color: #fff;
+            color: var(--text-main);
             font-size: 15px;
         }
 
         .city-location {
             font-size: 13px;
-            color: #aaa;
+            color: var(--text-muted);
             margin-bottom: 6px;
         }
 
@@ -257,13 +310,13 @@
             display: flex;
             gap: 15px;
             font-size: 12px;
-            color: #888;
+            color: var(--text-subtle);
         }
 
         .no-results {
             text-align: center;
             padding: 30px;
-            color: #666;
+            color: var(--text-subtle);
         }
 
         .details-content {
@@ -278,12 +331,12 @@
             font-size: 20px;
             font-weight: 600;
             margin-bottom: 5px;
-            color: #fff;
+            color: var(--text-main);
         }
 
         .details-subtitle {
             font-size: 14px;
-            color: #aaa;
+            color: var(--text-muted);
             margin-bottom: 10px;
         }
 
@@ -295,15 +348,15 @@
         }
 
         .detail-box {
-            background: #222;
+            background: var(--surface-overlay);
             border-radius: 6px;
             padding: 15px;
-            border: 1px solid #333;
+            border: 1px solid var(--border);
         }
 
         .detail-label {
             font-size: 12px;
-            color: #888;
+            color: var(--text-subtle);
             margin-bottom: 8px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -312,19 +365,19 @@
         .detail-value {
             font-size: 18px;
             font-weight: 500;
-            color: #fff;
+            color: var(--text-main);
         }
 
         .detail-sub {
             font-size: 13px;
-            color: #aaa;
+            color: var(--text-muted);
             margin-top: 4px;
         }
 
         .empty-details {
             text-align: center;
             padding: 60px 20px;
-            color: #666;
+            color: var(--text-subtle);
         }
 
         .info-row {
@@ -336,7 +389,7 @@
         }
 
         .info-item {
-            color: #888;
+            color: var(--text-subtle);
         }
 
         .info-value {
@@ -352,17 +405,17 @@
 
         .tab-buttons {
             display: flex;
-            background: #111;
+            background: var(--surface-raised);
             border-radius: 8px 8px 0 0;
             overflow: hidden;
-            border-bottom: 1px solid #333;
+            border-bottom: 1px solid var(--border);
         }
 
         .tab-button {
             flex: 1;
             padding: 14px;
             background: transparent;
-            color: #888;
+            color: var(--text-subtle);
             border: none;
             text-align: center;
             font-size: 14px;
@@ -372,16 +425,16 @@
         }
 
         .tab-button.active {
-            background: #222;
-            color: #fff;
-            border-bottom: 2px solid #4a90e2;
+            background: var(--surface-overlay);
+            color: var(--text-main);
+            border-bottom: 2px solid var(--primary);
         }
 
         .tab-content {
-            background: #111;
+            background: var(--surface-raised);
             border-radius: 0 0 8px 8px;
             padding: 20px;
-            border: 1px solid #333;
+            border: 1px solid var(--border);
             border-top: none;
             min-height: 500px;
             overflow-y: auto;
@@ -433,13 +486,9 @@
 
         /* Small mobile styles */
         @media (max-width: 640px) {
-            body {
-                padding: 12px;
-            }
+            
 
-            .search-area {
-                padding: 16px;
-            }
+            
 
             .search-row {
                 flex-direction: column;
@@ -927,6 +976,43 @@
                 localStorage.setItem('cityExplorerTipShown', 'true');
             }, 1500);
         }
+    </script>
+
+    <script>
+        (function syncTheme() {
+            try {
+                if (window.parent && window.parent !== window) {
+                    const parentHtml = window.parent.document.documentElement;
+                    const localHtml = document.documentElement;
+                    
+                    const updateTheme = () => {
+                        if (parentHtml.classList.contains('dark')) {
+                            localHtml.classList.add('dark');
+                        } else {
+                            localHtml.classList.remove('dark');
+                        }
+                    };
+                    
+                    updateTheme();
+                    
+                    const observer = new MutationObserver((mutations) => {
+                        mutations.forEach((mutation) => {
+                            if (mutation.attributeName === 'class') {
+                                updateTheme();
+                            }
+                        });
+                    });
+                    observer.observe(parentHtml, { attributes: true });
+                    return;
+                }
+            } catch (e) {
+                console.warn('Could not sync theme with parent window.', e);
+            }
+            
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
     </script>
 </body>
 </html>
