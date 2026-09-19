@@ -10,7 +10,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: transparent;
+  --app-bg: transparent;
+  --bg: #0a0a0a;
   --fg: #e8e8e8;
   --fg-dim: #888;
   --fg-bright: #fff;
@@ -24,7 +25,8 @@
 }
 
 html:not(.dark) {
-  --bg: transparent;
+  --app-bg: transparent;
+  --bg: #ffffff;
   --fg: #1a1a1a;
   --fg-dim: #666;
   --fg-bright: #000;
@@ -36,7 +38,7 @@ html:not(.dark) {
 }
 
 html, body {
-  background: var(--bg);
+  background: var(--app-bg);
   color: var(--fg);
   font-family: var(--mono);
   height: 100%;
@@ -456,8 +458,6 @@ html, body {
 
   <div class="header">
     <div>
-      <div class="title">TOKI PONA</div>
-      <div class="subtitle">nimi li pona &bull; words are good</div>
     </div>
     <div class="stats">
       <div><span class="stat-val" id="stat-correct">0</span>correct</div>
@@ -535,27 +535,37 @@ html, body {
 <script>
   (function syncTheme() {
     try {
-      const parentHtml = window.parent.document.documentElement;
-      const localHtml = document.documentElement;
-      if (parentHtml.classList.contains('dark')) {
-        localHtml.classList.add('dark');
-      } else {
-        localHtml.classList.remove('dark');
-      }
-      const observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
-          if (mutation.attributeName === 'class') {
+      if (window.parent && window.parent !== window) {
+        const parentHtml = window.parent.document.documentElement;
+        const localHtml = document.documentElement;
+        
+        const updateTheme = () => {
             if (parentHtml.classList.contains('dark')) {
-              localHtml.classList.add('dark');
+                localHtml.classList.add('dark');
             } else {
-              localHtml.classList.remove('dark');
+                localHtml.classList.remove('dark');
             }
-          }
+        };
+        
+        updateTheme();
+        
+        const observer = new MutationObserver((mutations) => {
+          mutations.forEach((mutation) => {
+            if (mutation.attributeName === 'class') {
+              updateTheme();
+            }
+          });
         });
-      });
-      observer.observe(parentHtml, { attributes: true });
+        observer.observe(parentHtml, { attributes: true });
+        return;
+      }
     } catch (e) {
       console.warn('Could not sync theme with parent window.', e);
+    }
+    
+    // Fallback for standalone view
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
     }
   })();
 </script>
