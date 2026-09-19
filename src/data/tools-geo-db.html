@@ -134,12 +134,13 @@
             font-size: 16px;
             font-weight: 500;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.2s;
             -webkit-tap-highlight-color: transparent;
         }
 
         button:hover {
             background: var(--primary-hover);
+            transform: translateY(-2px);
         }
 
         button:disabled {
@@ -161,10 +162,14 @@
             min-width: calc(50% - 4px); /* 2 buttons per row on mobile */
             color: var(--text-main);
             border: 1px solid var(--border-light);
+            border-radius: 6px;
+            transition: all 0.2s;
         }
 
         .quick-search button:hover {
-            background: var(--border);
+            background: var(--surface-hover);
+            border-color: var(--primary);
+            transform: translateY(-2px);
         }
 
         /* Custom scrollbar styling */
@@ -424,6 +429,11 @@
             font-weight: 500;
             cursor: pointer;
             transition: all 0.2s;
+        }
+
+        .tab-button:hover {
+            color: var(--text-main);
+            background: rgba(128, 128, 128, 0.1);
         }
 
         .tab-button.active {
