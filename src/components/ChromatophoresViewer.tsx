@@ -103,10 +103,12 @@ export const ChromatophoresViewer: React.FC<ChromatophoresViewerProps> = ({ item
                 minHeight: '100%',
                 fontSize: '12px',
                 border: '1px solid var(--color-primary)',
+                textShadow: 'none',
               }}
               codeTagProps={{
                 style: {
                   fontFamily: 'inherit',
+                  textShadow: 'none',
                 }
               }}
             >

@@ -109,10 +109,12 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
                 minHeight: '100%',
                 fontSize: '12px',
                 border: '1px solid var(--color-primary)',
+                textShadow: 'none',
               }}
               codeTagProps={{
                 style: {
                   fontFamily: 'inherit',
+                  textShadow: 'none',
                 }
               }}
             >

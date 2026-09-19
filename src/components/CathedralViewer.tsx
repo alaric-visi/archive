@@ -99,6 +99,7 @@ export const CathedralViewer: React.FC<CathedralViewerProps> = ({ item, code }) 
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
                 overflowWrap: 'anywhere',
+                textShadow: 'none',
               }}
               codeTagProps={{
                 style: {
@@ -106,6 +107,7 @@ export const CathedralViewer: React.FC<CathedralViewerProps> = ({ item, code }) 
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
                   overflowWrap: 'anywhere',
+                  textShadow: 'none',
                 }
               }}
             >

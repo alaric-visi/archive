@@ -106,21 +106,17 @@ export const TerrainViewer: React.FC<TerrainViewerProps> = ({ item, code }) => {
                 padding: '1.5rem',
                 backgroundColor: 'transparent',
                 minHeight: '100%',
-                margin: 0,
                 border: 'none',
                 boxShadow: 'none',
-                textShadow: 'none',
                 overflowX: 'hidden',
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
-                overflowWrap: 'anywhere',
+                textShadow: 'none',
               }}
               codeTagProps={{
                 style: {
-                  fontFamily: 'inherit',
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
-                  overflowWrap: 'anywhere',
                   textShadow: 'none',
                 }
               }}

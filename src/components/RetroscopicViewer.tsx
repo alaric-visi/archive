@@ -126,6 +126,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
                 overflowWrap: 'anywhere',
+                textShadow: 'none',
               }}
               codeTagProps={{
                 style: {
@@ -133,6 +134,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
                   overflowWrap: 'anywhere',
+                  textShadow: 'none',
                 }
               }}
             >

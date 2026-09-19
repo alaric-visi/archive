@@ -147,6 +147,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
                 overflowWrap: 'anywhere',
+                textShadow: 'none',
               }}
               codeTagProps={{
                 style: {
@@ -154,6 +155,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
                   whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
                   overflowWrap: 'anywhere',
+                  textShadow: 'none',
                 }
               }}
             >
