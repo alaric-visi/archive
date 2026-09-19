@@ -145,5 +145,42 @@
         setInterval(emit, spawnRate);
         requestAnimationFrame(render);
     </script>
+    <script>
+        // Sync theme with parent window to ensure UI controls remain visible in dark mode
+        (function syncTheme() {
+            try {
+                if (window.parent && window.parent !== window) {
+                    var parentHtml = window.parent.document.documentElement;
+                    var localHtml = document.documentElement;
+                    
+                    var updateTheme = function() {
+                        if (parentHtml.classList.contains('dark')) {
+                            localHtml.classList.add('dark');
+                        } else {
+                            localHtml.classList.remove('dark');
+                        }
+                    };
+                    
+                    updateTheme();
+                    
+                    var observer = new MutationObserver(function(mutations) {
+                        mutations.forEach(function(mutation) {
+                            if (mutation.attributeName === 'class') {
+                                updateTheme();
+                            }
+                        });
+                    });
+                    observer.observe(parentHtml, { attributes: true });
+                    return;
+                }
+            } catch (e) {
+                console.warn('Could not sync theme with parent window.', e);
+            }
+            
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
 </body>
 </html>
