@@ -9,6 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wght@1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
     <style>
         :root {
+            color-scheme: light dark;
+            --app-bg: transparent;
             --cream: #EFE9DF;
             --cream-deep: #E4DCCE;
             --pink: #EE6DB4;
@@ -16,9 +18,29 @@
             --cyan: #4FC3F2;
             --yellow: #F7D14B;
             --ink: #000;
+            --input-bg: #fff;
+            --input-placeholder: #9a938a;
+            --input-focus: #FFF8E6;
+            --feedback-color: #1B7FAE;
+            --btn-audio-hover: #37B4E8;
             --r: 9px;
             --bd: 4px;
             --shadow: 5px 5px 0 var(--ink);
+        }
+
+        html.dark {
+            --cream: #2C2C2C;
+            --cream-deep: #1F1F1F;
+            --pink: #D8509C;
+            --pink-press: #B03A7C;
+            --cyan: #3B9EC4;
+            --yellow: #D1A32D;
+            --ink: #FFFFFF;
+            --input-bg: #111111;
+            --input-placeholder: #6b6660;
+            --input-focus: #2A2A1A;
+            --feedback-color: #4FC3F2;
+            --btn-audio-hover: #227c9d;
         }
 
         * {
@@ -32,7 +54,7 @@
         }
 
         body {
-            background: var(--cream);
+            background: var(--app-bg);
             color: var(--ink);
             font-family: 'Archivo', 'Arial Narrow', Arial, sans-serif;
             font-style: italic;
@@ -206,7 +228,7 @@
             font-size: clamp(20px, 5.4vw, 28px);
             text-transform: lowercase;
             color: var(--ink);
-            background: #fff;
+            background: var(--input-bg);
             border: var(--bd) solid var(--ink);
             border-radius: var(--r);
             padding: 12px 14px;
@@ -214,11 +236,11 @@
         }
 
         input[type=text]::placeholder {
-            color: #9a938a;
+            color: var(--input-placeholder);
         }
 
         input[type=text]:focus {
-            background: #FFF8E6;
+            background: var(--input-focus);
             box-shadow: inset 0 0 0 3px var(--yellow);
         }
 
@@ -307,7 +329,7 @@
         }
 
         .btn-audio:hover {
-            background: #37B4E8;
+            background: var(--btn-audio-hover);
         }
 
         .btn-audio.speaking {
@@ -1034,6 +1056,41 @@
             nextCard();
         })();
     </script>
-
+    <script>
+        (function syncTheme() {
+            try {
+                if (window.parent && window.parent !== window) {
+                    var parentHtml = window.parent.document.documentElement;
+                    var localHtml = document.documentElement;
+                    
+                    var updateTheme = function() {
+                        if (parentHtml.classList.contains('dark')) {
+                            localHtml.classList.add('dark');
+                        } else {
+                            localHtml.classList.remove('dark');
+                        }
+                    };
+                    
+                    updateTheme();
+                    
+                    var observer = new MutationObserver(function(mutations) {
+                        mutations.forEach(function(mutation) {
+                            if (mutation.attributeName === 'class') {
+                                updateTheme();
+                            }
+                        });
+                    });
+                    observer.observe(parentHtml, { attributes: true });
+                    return;
+                }
+            } catch (e) {
+                console.warn('Could not sync theme with parent window.', e);
+            }
+            
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
 </body>
 </html>
