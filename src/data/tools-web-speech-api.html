@@ -47,20 +47,19 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-color);
-            min-height: 100vh;
+            height: 100vh;
             display: flex;
             flex-direction: column;
-            overflow-x: hidden;
-            overflow-y: auto;
+            overflow: hidden;
         }
 
         .app-container {
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
+            height: 100vh;
             width: 100%;
             gap: 24px;
-            overflow-y: auto;
+            overflow: hidden;
         }
 
         .main-content {
@@ -69,8 +68,7 @@
             gap: 24px;
             flex: 1;
             min-height: 0;
-            overflow-y: auto;
-            min-height: calc(100vh - 100px);
+            overflow: hidden;
         }
 
         @media (max-width: 1024px) {
