@@ -90,7 +90,7 @@ export const VoronoiViewer: React.FC<VoronoiViewerProps> = ({ item, code }) => {
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-transparent overflow-hidden">
+        <div className="absolute inset-0 pt-24 px-8 pb-8 z-[80] pointer-events-auto bg-[#e6ebef]/90 dark:bg-black/90 backdrop-blur-md overflow-hidden">
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
             <SyntaxHighlighter
               language="html"
@@ -99,10 +99,10 @@ export const VoronoiViewer: React.FC<VoronoiViewerProps> = ({ item, code }) => {
               wrapLines={true}
               wrapLongLines={true}
               customStyle={{
-                backgroundColor: 'transparent',
-                background: 'transparent',
-                padding: '1rem',
                 margin: 0,
+                padding: '1.5rem',
+                backgroundColor: 'transparent',
+                minHeight: '100%',
                 border: 'none',
                 boxShadow: 'none',
                 textShadow: isDark ? '0px 1px 3px rgba(0,0,0,0.9), 0px 2px 6px rgba(0,0,0,0.7)' : '0px 1px 3px rgba(255,255,255,0.9), 0px 2px 6px rgba(255,255,255,0.9)',
