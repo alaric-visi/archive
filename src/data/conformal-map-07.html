@@ -28,19 +28,13 @@
 const canvas = document.getElementById('c');
 const gl = canvas.getContext('webgl', { alpha: true }) || canvas.getContext('experimental-webgl', { alpha: true });
 
-let lastKnownDark = true;
 const checkDark = () => {
   try {
-    if (window.parent && window.parent.document) {
-      lastKnownDark = window.parent.document.documentElement.classList.contains('dark');
-    }
-  } catch(e) {
-    try {
-      const theme = localStorage.getItem('theme');
-      lastKnownDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    } catch(err) {}
-  }
-  return lastKnownDark;
+    const theme = localStorage.getItem('theme');
+    if (theme === 'dark') return true;
+    if (theme === 'light') return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch(e) { return true; }
 };
 
 const DPR = Math.min(window.devicePixelRatio || 1, 1.5);

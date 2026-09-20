@@ -18,19 +18,13 @@
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
   if (!gl) return;
 
-  let lastKnownDark = true;
   const checkDark = () => {
     try {
-      if (window.parent && window.parent.document) {
-        lastKnownDark = window.parent.document.documentElement.classList.contains('dark');
-      }
-    } catch(e) {
-      try {
-        const theme = localStorage.getItem('theme');
-        lastKnownDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      } catch(err) {}
-    }
-    return lastKnownDark;
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark') return true;
+      if (theme === 'light') return false;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch(e) { return true; }
   };
 
   const VS = `#version 300 es
