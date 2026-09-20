@@ -39,7 +39,14 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
     '06': rawConformalMap06Html,
     '07': rawConformalMap07Html,
   };
-  const activeCode = code || conformalMapMap[item] || rawConformalMap02Html;
+  const rawActiveCode = code || conformalMapMap[item] || rawConformalMap02Html;
+  
+  // Inject the exact theme state into the iframe HTML to completely avoid window.parent detachment bugs
+  // during Astro ViewTransitions.
+  const activeCode = rawActiveCode.replace(
+    '<head>',
+    `<head><script>window.__THEME__ = '${isDark ? 'dark' : 'light'}';</script>`
+  );
 
   return (
     <>

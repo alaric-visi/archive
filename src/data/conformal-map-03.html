@@ -19,17 +19,7 @@
   if (!gl) return;
 
   const checkDark = () => {
-    try {
-      if (!window.parent || !window.parent.document || !window.parent.document.documentElement) return true;
-      return window.parent.document.documentElement.classList.contains('dark');
-    } catch(e) {
-      try {
-        const theme = localStorage.getItem('theme');
-        return theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      } catch (err) {
-        return true; // Safe fallback
-      }
-    }
+    return window.__THEME__ === 'dark';
   };
 
   const VS = `#version 300 es
