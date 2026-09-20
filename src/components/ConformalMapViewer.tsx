@@ -16,15 +16,26 @@ export interface ConformalMapViewerProps {
 export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [isDark, setIsDark] = useState(true);
+  const getTheme = () => {
+    if (typeof window === 'undefined') return true;
+    if (document.documentElement.classList.contains('dark')) return true;
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark') return true;
+      if (theme === 'light') return false;
+    } catch(e) {}
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return true;
+    return false;
+  };
+
+  const [isDark, setIsDark] = useState(getTheme);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const checkDark = () => document.documentElement.classList.contains('dark');
-      setIsDark(checkDark());
+      setIsDark(getTheme());
 
       const observer = new MutationObserver(() => {
-        setIsDark(checkDark());
+        setIsDark(getTheme());
       });
       observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
       
