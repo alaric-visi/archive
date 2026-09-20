@@ -35,9 +35,25 @@
     return;
   }
 
-  const checkDark = () => {
-    return window.__THEME__ === 'dark';
+  let isDark = true;
+  const initDark = () => {
+    try {
+      if (window.parent && window.parent.document) {
+        isDark = window.parent.document.documentElement.classList.contains('dark');
+        const observer = new MutationObserver(() => {
+          isDark = window.parent.document.documentElement.classList.contains('dark');
+        });
+        observer.observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      }
+    } catch(e) {
+      try {
+        const theme = localStorage.getItem('theme');
+        isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      } catch(err) {}
+    }
   };
+  initDark();
+  const checkDark = () => isDark;
 
   // ---------- VERTEX SHADER ----------
   const VS = `#version 300 es
