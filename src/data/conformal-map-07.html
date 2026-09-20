@@ -9,7 +9,7 @@
   html, body {
     width: 100%;
     height: 100%;
-    background: transparent;
+    background: #000;
     overflow: hidden;
   }
   canvas {
@@ -20,6 +20,13 @@
     height: 100dvh;
   }
 </style>
+<script>
+  (function() {
+    var theme = window.__THEME__;
+    if (!theme) { try { theme = localStorage.getItem('theme') || 'dark'; } catch(e) { theme = 'dark'; } }
+    document.documentElement.style.background = theme === 'dark' ? '#000' : '#e6ebef';
+  })();
+</script>
 </head>
 <body>
 <canvas id="c"></canvas>
