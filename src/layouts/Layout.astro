@@ -62,6 +62,13 @@ const {
         if (document.documentElement.classList.contains('disable-swipe')) {
           event.newDocument.documentElement.classList.add('disable-swipe');
         }
+        // Carry over the dark class so iframes and styles never see a momentary light-mode flash
+        if (document.documentElement.classList.contains('dark')) {
+          event.newDocument.documentElement.classList.add('dark');
+          event.newDocument.documentElement.style.colorScheme = 'dark';
+        } else {
+          event.newDocument.documentElement.style.colorScheme = 'light';
+        }
       });
 
       // Scroll performance optimization: disable pointer events on iframes during scroll to prevent heavy WebGL/Canvas hover calculations
