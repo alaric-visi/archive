@@ -15,7 +15,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #000;
+      background: var(--theme-bg, #000);
     }
     canvas {
       display: block;
@@ -27,7 +27,7 @@
     (function() {
       var theme = window.__THEME__;
       if (!theme) { try { theme = localStorage.getItem('theme') || 'dark'; } catch(e) { theme = 'dark'; } }
-      document.documentElement.style.background = theme === 'dark' ? '#000' : '#e6ebef';
+      document.documentElement.style.setProperty('--theme-bg', theme === 'dark' ? '#000' : '#e6ebef');
     })();
   </script>
 </head>
