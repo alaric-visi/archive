@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import rawConformalMap02Html from '../data/conformal-map-02.html?raw';
 import rawConformalMap03Html from '../data/conformal-map-03.html?raw';
 import rawConformalMap04Html from '../data/conformal-map-04.html?raw';
@@ -6,16 +6,35 @@ import rawConformalMap06Html from '../data/conformal-map-06.html?raw';
 import rawConformalMap07Html from '../data/conformal-map-07.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { useEffect } from 'react';
 
 export interface ConformalMapViewerProps {
   item: string;
   code?: string;
 }
 
+const getTheme = (): boolean => {
+  if (typeof window === 'undefined') return true;
+  try {
+    const t = localStorage.getItem('theme');
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+  } catch(e) {}
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
+};
+
 export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [isDark, setIsDark] = useState<boolean>(true);
+
+  useEffect(() => {
+    setIsDark(getTheme());
+    const obs = new MutationObserver(() => setIsDark(getTheme()));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    const onStorage = (e: StorageEvent) => { if (e.key === 'theme') setIsDark(getTheme()); };
+    window.addEventListener('storage', onStorage);
+    return () => { obs.disconnect(); window.removeEventListener('storage', onStorage); };
+  }, []);
 
   const conformalMapMap: Record<string, string> = {
     '02': rawConformalMap02Html,
@@ -24,15 +43,23 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
     '06': rawConformalMap06Html,
     '07': rawConformalMap07Html,
   };
-  const activeCode = code || conformalMapMap[item] || rawConformalMap02Html;
+  // Inject theme directly into srcDoc so iframe script can read window.__THEME__ reliably
+  const rawCode = code || conformalMapMap[item] || rawConformalMap02Html;
+  const activeCode = rawCode.replace(
+    /(<head[^>]*>)/i,
+    `$1<script>window.__THEME__='${isDark ? 'dark' : 'light'}';<\/script>`
+  );
 
   return (
     <>
+      {/* Black/white background set by PARENT - never flickers */}
+      <div className={`fixed inset-0 z-0 ${isDark ? 'bg-black' : 'bg-white'}`} />
       {/* Full Screen Isolated WebGL Shader Background */}
       <iframe
+        key={`${item}-${isDark ? 'dark' : 'light'}`}
         ref={iframeRef}
         srcDoc={activeCode}
-        className="fixed inset-0 w-full h-full border-none z-0 pointer-events-auto bg-transparent"
+        className="fixed inset-0 w-full h-full border-none z-[1] pointer-events-auto bg-transparent"
         title={`Conformal Maps ${item.toUpperCase()} WebGL`}
       />
 
