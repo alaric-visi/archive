@@ -18,25 +18,20 @@
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
   if (!gl) return;
 
-  let isDark = true;
-  const initDark = () => {
+  let lastKnownDark = true;
+  const checkDark = () => {
     try {
       if (window.parent && window.parent.document) {
-        isDark = window.parent.document.documentElement.classList.contains('dark');
-        const observer = new MutationObserver(() => {
-          isDark = window.parent.document.documentElement.classList.contains('dark');
-        });
-        observer.observe(window.parent.document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        lastKnownDark = window.parent.document.documentElement.classList.contains('dark');
       }
     } catch(e) {
       try {
         const theme = localStorage.getItem('theme');
-        isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        lastKnownDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
       } catch(err) {}
     }
+    return lastKnownDark;
   };
-  initDark();
-  const checkDark = () => isDark;
 
   const VS = `#version 300 es
     in vec2 aPos;
