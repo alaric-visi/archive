@@ -63,6 +63,7 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
     <>
       {/* Full Screen Isolated WebGL Shader Background */}
       <iframe
+        key={`${item}-${isDark ? 'dark' : 'light'}`}
         ref={iframeRef}
         srcDoc={activeCode}
         className="fixed inset-0 w-full h-full border-none z-0 pointer-events-auto bg-transparent"
