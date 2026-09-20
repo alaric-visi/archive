@@ -93,7 +93,6 @@ import rawVoronoi003Html from '../../../data/voronoi-003.html?raw';
 import rawVoronoi004Html from '../../../data/voronoi-004.html?raw';
 import rawVoronoi005Html from '../../../data/voronoi-005.html?raw';
 import rawTerrainSimplePolygonHtml from '../../../data/terrain-simple-polygon.html?raw';
-import rawTerrainCircularHtml from '../../../data/terrain-circular.html?raw';
 import rawTerrainSimpleFlyoverHtml from '../../../data/terrain-simple-flyover.html?raw';
 import rawTerrainInfiniteFlyover01Html from '../../../data/terrain-infinite-flyover-01.html?raw';
 import rawTerrainInfiniteFlyover02Html from '../../../data/terrain-infinite-flyover-02.html?raw';
@@ -246,7 +245,6 @@ const voronoiCodeRegistry: Record<string, string> = {
 
 const terrainCodeRegistry: Record<string, string> = {
   'simple-polygon': rawTerrainSimplePolygonHtml,
-  'circular': rawTerrainCircularHtml,
   'simple-flyover': rawTerrainSimpleFlyoverHtml,
   'infinite-flyover-01': rawTerrainInfiniteFlyover01Html,
   'infinite-flyover-02': rawTerrainInfiniteFlyover02Html,
@@ -365,7 +363,7 @@ export function getStaticPaths() {
     props: { type: 'voronoi', item }
   }));
 
-  const terrainItems = ['simple-polygon', 'circular', 'simple-flyover', 'infinite-flyover-01', 'infinite-flyover-02', 'hexagonal-plane', 'mountain-ridges'];
+  const terrainItems = ['simple-polygon', 'simple-flyover', 'infinite-flyover-01', 'infinite-flyover-02', 'hexagonal-plane', 'mountain-ridges'];
   const terrainPaths = terrainItems.map((item) => ({
     params: {
       projectId: 'terrain',

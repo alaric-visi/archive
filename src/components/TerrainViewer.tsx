@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import rawTerrainSimplePolygonHtml from '../data/terrain-simple-polygon.html?raw';
-import rawTerrainCircularHtml from '../data/terrain-circular.html?raw';
 import rawTerrainSimpleFlyoverHtml from '../data/terrain-simple-flyover.html?raw';
 import rawTerrainInfiniteFlyover01Html from '../data/terrain-infinite-flyover-01.html?raw';
 import rawTerrainInfiniteFlyover02Html from '../data/terrain-infinite-flyover-02.html?raw';
@@ -35,7 +34,6 @@ export const TerrainViewer: React.FC<TerrainViewerProps> = ({ item, code }) => {
 
   const terrainMap: Record<string, string> = {
     'simple-polygon': rawTerrainSimplePolygonHtml,
-    'circular': rawTerrainCircularHtml,
     'simple-flyover': rawTerrainSimpleFlyoverHtml,
     'infinite-flyover-01': rawTerrainInfiniteFlyover01Html,
     'infinite-flyover-02': rawTerrainInfiniteFlyover02Html,
