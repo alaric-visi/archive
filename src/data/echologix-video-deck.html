@@ -236,6 +236,7 @@ body{
   justify-content:center;
 }
 video{display:block;width:100%;height:100%;max-height:100%;background:#000; object-fit: contain; object-position: top;}
+.hidden-video { opacity: 0 !important; visibility: hidden !important; transition: none !important; }
 
 @keyframes videoGlitchIn {
   0% {
@@ -555,7 +556,7 @@ input[type=range]:focus-visible{outline:2px solid var(--text-white);outline-offs
     <section class="stage" id="stage">
       <div class="bezel">
         <div class="screen">
-          <video id="video" playsinline preload="metadata"></video>
+          <video id="video" class="hidden-video" playsinline preload="metadata"></video>
           <div class="vignette" aria-hidden="true"></div>
           <div class="gloss" aria-hidden="true"></div>
           <canvas id="c"></canvas>
@@ -841,6 +842,7 @@ function load(i, autoplay) {
     canvas.classList.remove('reset-instant');
     
     video.style.opacity = '0';
+    video.classList.add('hidden-video');
     bigPlay.style.display = 'none';
     playBtn.style.pointerEvents = 'none';
     playBtn.style.opacity = '0.5';
@@ -852,6 +854,7 @@ function load(i, autoplay) {
       canvas.classList.add('swipe-out');
       
       video.style.opacity = '1';
+      video.classList.remove('hidden-video');
       video.classList.remove('reveal-glitch');
       void video.offsetWidth;
       video.classList.add('reveal-glitch');
