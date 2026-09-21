@@ -498,7 +498,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
 >
   <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'echologix' || type === 'insect-builder' || type === 'music' || type === 'colour-theory'} forceVisible={type === 'voronoi' || type === 'terrain' || type === 'app-bundle-01'} darkWhenHidden={type === 'echologix'} />
+    <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'echologix' || type === 'insect-builder' || type === 'music' || type === 'colour-theory'} forceVisible={type === 'voronoi' || type === 'terrain' || type === 'app-bundle-01'} darkWhenHidden={type === 'echologix'} />
 
     <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
     <section class={`transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 ${type === 'echologix' || type === 'gutindex' ? 'static' : 'relative'} ${isFullScreenPage ? 'min-h-0' : 'px-12 md:px-24 pt-2 pb-12 md:pb-24 min-h-[700px]'}`}>

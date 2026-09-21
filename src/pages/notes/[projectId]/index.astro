@@ -58,7 +58,7 @@ const isColourTheoryProject = projectId === 'colour-theory';
 >
   <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-clip text-primary dark:text-on-primary">
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load currentSlug={projectId} forceVisible={isBinauralProject || isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isGutindexProject || isChromatophoresProject || isConformalMapProject || isEchoLogixProject || isAppsProject || isColourTheoryProject} darkWhenHidden={isEchoLogixProject} />
+    <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceVisible={isBinauralProject || isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isGutindexProject || isChromatophoresProject || isConformalMapProject || isEchoLogixProject || isAppsProject || isColourTheoryProject} darkWhenHidden={isEchoLogixProject} />
 
     <!-- 70% Right Side: Content -->
     <section class={`w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 ${isEchoLogixProject || isGutindexProject ? 'static' : 'relative'}`}>
