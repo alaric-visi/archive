@@ -84,7 +84,7 @@ export const EchoLogixViewer: React.FC<EchoLogixViewerProps> = ({ item, code }) 
   return (
     <>
       {/* Full Screen Isolated WebGL Shader Background */}
-      <div className={`absolute top-[90px] right-0 transition-all duration-300 z-0 pointer-events-auto h-[calc(100vh-90px)] ${isMenuHidden ? 'w-full' : 'w-full md:w-[70%]'}`}>
+      <div className={`absolute top-[90px] right-0 transition-all duration-300 z-0 pointer-events-auto max-h-[calc(100vh-90px)] ${isMenuHidden ? 'w-full h-[calc(100vh-90px)]' : 'w-full md:w-[70%] h-[calc(100vh-90px)] md:h-auto md:aspect-video'}`}>
         <iframe
           ref={iframeRef}
           srcDoc={srcDoc}
