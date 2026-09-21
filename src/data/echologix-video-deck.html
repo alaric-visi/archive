@@ -254,10 +254,12 @@ video{display:block;width:100%;height:100%;max-height:100%;background:#000; obje
 
 #c {
   position:absolute;inset:0;margin:auto;
-  width:100%;height:100%;max-width:100%;max-height:100%;
   background: var(--bg-black);
   z-index: 10;
   transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.5s ease;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.08);
   pointer-events: none;
 }
 #c.swipe-out {
@@ -996,10 +998,11 @@ window.addEventListener('message', (event) => {
   var cvs = document.getElementById('c');
   if(!cvs) return;
   var ctx = cvs.getContext('2d', {alpha:false});
-  var W=0,H=0,DPR=1,CX=0;
+  var D=0, DPR=1, CX=0, CY=0, S=1;
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var t0 = 0;
 
+  /* ---------- patterns ---------- */
   var noiseTiles=[], scanPat=null;
   function buildNoise(){
     noiseTiles=[];
@@ -1019,29 +1022,33 @@ window.addEventListener('message', (event) => {
     scanPat=ctx.createPattern(sc,'repeat');
   }
 
-  var N=150, TURNS=5.2, R=120;
+  /* ---------- sizing ---------- */
+  var N=110, TURNS=2.6, R=0;
   var px,pz,qx,qz,py;
   function alloc(){
     px=new Float32Array(N); pz=new Float32Array(N);
     qx=new Float32Array(N); qz=new Float32Array(N);
     py=new Float32Array(N);
   }
+  function measure(){
+    var vw=window.innerWidth||800, vh=window.innerHeight||600;
+    return Math.round(Math.max(150, Math.min(Math.min(vw,vh)*0.46, 420)));
+  }
   function resize(){
-    var r=cvs.getBoundingClientRect();
-    W=Math.max(1, r.width  || cvs.clientWidth  || window.innerWidth  || 800);
-    H=Math.max(1, r.height || cvs.clientHeight || window.innerHeight || 600);
+    D=measure();
     DPR=Math.min(2, window.devicePixelRatio||1);
-    if(W*H>1400*900) DPR=Math.min(DPR,1.5);
-    cvs.width=Math.round(W*DPR); cvs.height=Math.round(H*DPR);
-    CX=W*0.5;
-    N = W<620 ? 104 : 150;
-    TURNS = Math.max(3.2, Math.min(7.5, (H/Math.max(240, Math.min(360, H*0.34)))*1.6));
-    R = Math.min(W*0.19, 155);
+    cvs.style.width=D+'px'; cvs.style.height=D+'px';
+    cvs.width=Math.round(D*DPR); cvs.height=Math.round(D*DPR);
+    CX=D*0.5; CY=D*0.5;
+    S=D/360;
+    N = D<240 ? 84 : 110;
+    R = D*0.215;
     alloc();
     buildNoise();
   }
   window.addEventListener('resize', resize);
 
+  /* ---------- signal ---------- */
   var NB=56, bands=new Float32Array(NB), WV=256, wave=new Float32Array(WV);
   function envelope(t){
     var b=t*(calm?68:112)/60;
@@ -1069,6 +1076,7 @@ window.addEventListener('message', (event) => {
     }
   }
 
+  /* ---------- glitch state ---------- */
   var g=0, gUntil=0, dropUntil=0, nextDrop=4;
   function updateGlitch(t, amp){
     if(t>gUntil && Math.random()<(calm?0.006:0.03)){
@@ -1084,21 +1092,27 @@ window.addEventListener('message', (event) => {
     }
   }
 
+  /* ---------- geometry ---------- */
   function computeGeo(t, amp){
-    var top=-50, bot=H+50, span=bot-top;
+    var top=-D*0.10, bot=D*1.10, span=bot-top;
     for(var i=0;i<N;i++){
       var u=i/(N-1);
+      var y=top+span*u;
+      /* taper toward the top and bottom so the strand sits inside the disc */
+      var v=(y-CY)/(D*0.5);
+      var fit=Math.sqrt(Math.max(0,1-Math.min(1,v*v)));
       var ph=u*TURNS*TAU + t*(calm?0.6:1.25);
-      var rr=R*(0.80+0.20*Math.sin(u*5.1-t*1.9))*(0.88+0.26*amp);
-      var jitter=Math.sin(u*23.7+t*7)*4.5*amp*(0.4+g*2.2);
+      var rr=R*(0.80+0.20*Math.sin(u*5.1-t*1.9))*(0.88+0.26*amp)*(0.34+0.66*fit);
+      var jitter=Math.sin(u*23.7+t*7)*4.5*S*amp*(0.4+g*2.2);
       px[i]=CX+Math.sin(ph)*rr+jitter;
       pz[i]=Math.cos(ph);
       qx[i]=CX+Math.sin(ph+Math.PI)*rr-jitter;
       qz[i]=Math.cos(ph+Math.PI);
-      py[i]=top+span*u;
+      py[i]=y;
     }
   }
 
+  /* ---------- drawing ---------- */
   function strandPath(xs, dx){
     ctx.beginPath();
     ctx.moveTo(xs[0]+dx, py[0]);
@@ -1111,10 +1125,10 @@ window.addEventListener('message', (event) => {
 
   function ghostPass(dx, a){
     ctx.globalCompositeOperation='lighter';
-    ctx.strokeStyle='#ffffff'; ctx.globalAlpha=a; ctx.lineWidth=1.5;
+    ctx.strokeStyle='#ffffff'; ctx.globalAlpha=a; ctx.lineWidth=1.4*S;
     strandPath(px, dx); ctx.stroke();
     strandPath(qx, dx); ctx.stroke();
-    ctx.lineWidth=1;
+    ctx.lineWidth=S;
     ctx.beginPath();
     for(var i=0;i<N;i+=3){
       ctx.moveTo(px[i]+dx, py[i]);
@@ -1124,10 +1138,10 @@ window.addEventListener('message', (event) => {
     ctx.globalAlpha=1;
   }
 
-  function mainPass(t, amp){
+  function mainPass(t){
     ctx.globalCompositeOperation='lighter';
 
-    ctx.lineWidth=7; ctx.globalAlpha=0.07; ctx.strokeStyle='#ffffff';
+    ctx.lineWidth=6*S; ctx.globalAlpha=0.07; ctx.strokeStyle='#ffffff';
     strandPath(px,0); ctx.stroke();
     strandPath(qx,0); ctx.stroke();
 
@@ -1135,12 +1149,12 @@ window.addEventListener('message', (event) => {
       var za=(pz[i]+1)*0.5, zb=(qz[i]+1)*0.5;
 
       ctx.globalAlpha=0.16+za*0.78;
-      ctx.lineWidth=0.7+za*2.0;
+      ctx.lineWidth=(0.7+za*1.9)*S;
       ctx.strokeStyle='#ffffff';
       ctx.beginPath(); ctx.moveTo(px[i-1],py[i-1]); ctx.lineTo(px[i],py[i]); ctx.stroke();
 
       ctx.globalAlpha=(0.16+zb*0.78)*0.72;
-      ctx.lineWidth=0.7+zb*2.0;
+      ctx.lineWidth=(0.7+zb*1.9)*S;
       ctx.strokeStyle='#d6d6d6';
       ctx.beginPath(); ctx.moveTo(qx[i-1],py[i-1]); ctx.lineTo(qx[i],py[i]); ctx.stroke();
     }
@@ -1148,12 +1162,12 @@ window.addEventListener('message', (event) => {
     for(var j=0;j<N;j+=3){
       var zz=((pz[j]+qz[j])*0.5+1)*0.5;
       var x1=px[j], x2=qx[j], y=py[j], w=x2-x1;
-      var broken = ((j*37+((t*7)|0)*13)%97)/97 < g*0.55;
+      var broken=((j*37+((t*7)|0)*13)%97)/97 < g*0.55;
       var ticks=8;
-      var base=(4+bands[(j*3)%NB]*20)*(0.45+zz*0.9);
+      var base=(4+bands[(j*3)%NB]*18)*S*(0.45+zz*0.9);
 
       ctx.globalAlpha=0.14+zz*0.6;
-      ctx.lineWidth=1+zz;
+      ctx.lineWidth=(0.9+zz)*S;
       ctx.strokeStyle='#ffffff';
       ctx.beginPath();
       for(var k=0;k<=ticks;k++){
@@ -1168,10 +1182,10 @@ window.addEventListener('message', (event) => {
       ctx.stroke();
 
       ctx.globalAlpha=(0.08+zz*0.26)*(broken?0.25:1);
-      ctx.lineWidth=0.6;
+      ctx.lineWidth=0.6*S;
       ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y); ctx.stroke();
 
-      var ns=1.2+zz*2.6;
+      var ns=(1.2+zz*2.4)*S;
       ctx.globalAlpha=0.3+zz*0.6;
       ctx.fillStyle='#ffffff';
       ctx.fillRect(px[j]-ns*0.5, y-ns*0.5, ns, ns);
@@ -1181,21 +1195,21 @@ window.addEventListener('message', (event) => {
     ctx.globalAlpha=1;
   }
 
+  /* ---------- background & overlays ---------- */
   var bgGrad=null, bgKey='';
-  function backdrop(t, amp){
+  function backdrop(amp){
     ctx.globalCompositeOperation='source-over';
-    ctx.fillStyle='#050505'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#050505'; ctx.fillRect(0,0,D,D);
 
-    var key=W+'x'+H;
-    if(key!==bgKey){
-      bgGrad=ctx.createRadialGradient(CX,H*0.5,0,CX,H*0.5,Math.max(W,H)*0.7);
-      bgGrad.addColorStop(0,'rgba(255,255,255,0.10)');
-      bgGrad.addColorStop(0.55,'rgba(255,255,255,0.035)');
+    if(bgKey!==String(D)){
+      bgGrad=ctx.createRadialGradient(CX,CY,0,CX,CY,D*0.5);
+      bgGrad.addColorStop(0,'rgba(255,255,255,0.11)');
+      bgGrad.addColorStop(0.6,'rgba(255,255,255,0.035)');
       bgGrad.addColorStop(1,'rgba(255,255,255,0)');
-      bgKey=key;
+      bgKey=String(D);
     }
     ctx.globalAlpha=0.6+amp*0.15;
-    ctx.fillStyle=bgGrad; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=bgGrad; ctx.fillRect(0,0,D,D);
     ctx.globalAlpha=1;
   }
 
@@ -1206,28 +1220,28 @@ window.addEventListener('message', (event) => {
     ctx.setTransform(1,0,0,1,0,0);
     ctx.globalCompositeOperation='source-over';
 
-    var n=1+((g*14)|0);
+    var n=1+((g*10)|0);
     for(var i=0;i<n;i++){
       var sy=Math.random()*ch;
-      var sh=(2+Math.random()*44)*DPR;
-      var dx=(Math.random()-0.5)*g*190*DPR;
+      var sh=(2+Math.random()*26)*S*DPR;
+      var dx=(Math.random()-0.5)*g*70*S*DPR;
       ctx.drawImage(cvs, 0,sy,cw,sh, dx,sy,cw,sh);
     }
 
-    var b=((g*8)|0);
+    var b=((g*6)|0);
     for(var j=0;j<b;j++){
-      var bw=(30+Math.random()*180)*DPR, bh=(6+Math.random()*60)*DPR;
-      var sx=Math.random()*(cw-bw), sy2=Math.random()*(ch-bh);
-      var ox=(Math.random()-0.5)*g*120*DPR, oy=(Math.random()-0.5)*g*26*DPR;
+      var bw=(20+Math.random()*90)*S*DPR, bh=(5+Math.random()*34)*S*DPR;
+      var sx=Math.random()*Math.max(1,cw-bw), sy2=Math.random()*Math.max(1,ch-bh);
+      var ox=(Math.random()-0.5)*g*50*S*DPR, oy=(Math.random()-0.5)*g*16*S*DPR;
       ctx.drawImage(cvs, sx,sy2,bw,bh, sx+ox,sy2+oy,bw,bh);
     }
 
     if(g>0.45){
-      var s=g*9*DPR;
+      var sft=g*5*S*DPR;
       ctx.globalCompositeOperation='lighter';
       ctx.globalAlpha=0.18;
-      ctx.drawImage(cvs,-s,0);
-      ctx.drawImage(cvs, s,0);
+      ctx.drawImage(cvs,-sft,0);
+      ctx.drawImage(cvs, sft,0);
       ctx.globalAlpha=1;
     }
     ctx.restore();
@@ -1240,8 +1254,8 @@ window.addEventListener('message', (event) => {
     ctx.globalCompositeOperation='source-over';
     ctx.fillStyle='rgba(5,5,5,0.72)';
     ctx.fillRect(0,0,cw,ch);
-    for(var i=0;i<70;i++){
-      var y=Math.random()*ch, h=(1+Math.random()*10)*DPR;
+    for(var i=0;i<46;i++){
+      var y=Math.random()*ch, h=(1+Math.random()*7)*S*DPR;
       ctx.globalAlpha=0.08+Math.random()*0.38;
       ctx.fillStyle= Math.random()<0.5 ? '#2a2a2a' : '#1a1a1a';
       ctx.fillRect(0,y,cw,h);
@@ -1250,13 +1264,14 @@ window.addEventListener('message', (event) => {
     ctx.restore();
   }
 
+  var vgGrad=null, vgKey='';
   function overlays(){
     ctx.save();
     ctx.setTransform(1,0,0,1,0,0);
     var cw=cvs.width, ch=cvs.height;
 
     ctx.globalCompositeOperation='screen';
-    ctx.globalAlpha=0.26+g*0.32;
+    ctx.globalAlpha=0.24+g*0.3;
     ctx.fillStyle=noiseTiles[(Math.random()*noiseTiles.length)|0];
     ctx.save();
     ctx.translate((Math.random()*140)|0,(Math.random()*140)|0);
@@ -1264,22 +1279,27 @@ window.addEventListener('message', (event) => {
     ctx.restore();
 
     ctx.globalCompositeOperation='multiply';
-    ctx.globalAlpha=0.32;
+    ctx.globalAlpha=0.3;
     ctx.fillStyle=scanPat;
     ctx.fillRect(0,0,cw,ch);
 
+    /* fade the content out toward the rim of the disc */
     ctx.globalCompositeOperation='source-over';
     ctx.globalAlpha=1;
-    var vg=ctx.createRadialGradient(cw*0.5,ch*0.5,Math.min(cw,ch)*0.25,cw*0.5,ch*0.5,Math.max(cw,ch)*0.72);
-    vg.addColorStop(0,'rgba(0,0,0,0)');
-    vg.addColorStop(1,'rgba(0,0,0,0.82)');
-    ctx.fillStyle=vg; ctx.fillRect(0,0,cw,ch);
+    if(vgKey!==cw+'x'+ch){
+      vgGrad=ctx.createRadialGradient(cw*0.5,ch*0.5,cw*0.20,cw*0.5,ch*0.5,cw*0.5);
+      vgGrad.addColorStop(0,'rgba(5,5,5,0)');
+      vgGrad.addColorStop(0.78,'rgba(5,5,5,0.55)');
+      vgGrad.addColorStop(1,'rgba(5,5,5,0.94)');
+      vgKey=cw+'x'+ch;
+    }
+    ctx.fillStyle=vgGrad; ctx.fillRect(0,0,cw,ch);
     ctx.restore();
   }
 
+  /* ---------- loop ---------- */
   function frame(now){
-    var cr=cvs.getBoundingClientRect();
-    if(cr.width && cr.height && (Math.abs(cr.width-W)>1 || Math.abs(cr.height-H)>1)) resize();
+    if(measure()!==D) resize();
 
     var t=(now-t0)/1000;
     var amp=envelope(t);
@@ -1288,12 +1308,12 @@ window.addEventListener('message', (event) => {
     computeGeo(t, amp);
 
     ctx.setTransform(DPR,0,0,DPR,0,0);
-    backdrop(t, amp);
+    backdrop(amp);
 
-    var split=(1.5+g*16+amp*2.2);
+    var split=(1.2+g*10+amp*1.6)*S;
     ghostPass(-split, 0.22);
     ghostPass( split, 0.22);
-    mainPass(t, amp);
+    mainPass(t);
 
     glitchPost();
     if(t<dropUntil) signalDrop();
