@@ -257,8 +257,17 @@ video{display:block;width:100%;height:100%;max-height:100%;background:#000; obje
   width:100%;height:100%;max-width:100%;max-height:100%;
   background: var(--bg-black);
   z-index: 10;
-  transition: opacity 0.3s ease;
+  transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.5s ease;
   pointer-events: none;
+}
+#c.swipe-out {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+#c.reset-instant {
+  transition: none !important;
+  transform: translateY(0);
+  opacity: 1;
 }
 .deck.buffering .big-play{opacity:0}
 
@@ -780,7 +789,11 @@ function load(i, autoplay) {
 
   const canvas = document.getElementById('c');
   if (canvas && currentMode !== 'text') {
-    canvas.style.opacity = '1';
+    canvas.classList.add('reset-instant');
+    canvas.classList.remove('swipe-out');
+    void canvas.offsetWidth; // force reflow
+    canvas.classList.remove('reset-instant');
+    
     video.style.opacity = '0';
     bigPlay.style.display = 'none';
     playBtn.style.pointerEvents = 'none';
@@ -790,7 +803,7 @@ function load(i, autoplay) {
     clearTimeout(videoReadyTimeout);
     
     loaderTimeout = setTimeout(() => {
-      canvas.style.opacity = '0';
+      canvas.classList.add('swipe-out');
       videoReadyTimeout = setTimeout(() => {
         video.style.opacity = '1';
         bigPlay.style.display = 'grid';
@@ -801,7 +814,7 @@ function load(i, autoplay) {
           deck.classList.add('buffering');
           video.play().catch(() => deck.classList.remove('buffering'));
         }
-      }, 300);
+      }, 700);
     }, 5000);
   } else {
     if (currentMode === 'text') {
