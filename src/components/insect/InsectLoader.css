@@ -1,7 +1,7 @@
 .insect-loader {
-  --page: #EDEDED;
-  --ink: #111111;
-  --ring-track: rgba(0, 0, 0, 0.12);
+  --page: #141414;
+  --ink: #F2F2F2;
+  --ring-track: rgba(255, 255, 255, 0.12);
   --pollen: #FFC21A;
   --comb: #0A0A0A;
   
@@ -12,12 +12,6 @@
   background: var(--page);
   color: var(--ink);
   font-family: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
-}
-
-html.dark .insect-loader {
-  --page: #141414;
-  --ink: #F2F2F2;
-  --ring-track: rgba(255, 255, 255, 0.12);
 }
 
 .insect-loader .orb {
