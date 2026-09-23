@@ -337,7 +337,12 @@ video.reveal-glitch {
   transition: transform .35s cubic-bezier(.3,1.6,.5,1), background-color .3s;
   color: #fff;
 }
-.pb-btn:hover { transform: scale(1.08); animation-play-state: paused; background-color: rgba(255,255,255,.2); }
+.pb-btn:hover { 
+  transform: scale(1.18); 
+  animation-play-state: paused; 
+  background-color: rgba(255,255,255,.35);
+  box-shadow: 0 30px 70px rgba(0,0,0,.7), inset 0 2px 0 rgba(255,255,255,.6), 0 0 25px rgba(255,255,255, 0.4);
+}
 .pb-btn:active { transform: scale(.94); }
 .pb-btn:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
 
