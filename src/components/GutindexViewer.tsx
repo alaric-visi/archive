@@ -49,7 +49,7 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
-              href="/notes/gutindex"
+              href="/notes/app-bundle-02"
               onClick={() => {
                 if (typeof window !== 'undefined') {
                   localStorage.setItem('obys_archive_menu_hidden', 'false');
