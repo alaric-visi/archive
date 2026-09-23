@@ -909,6 +909,7 @@ fsBtn.innerHTML = svg(ICON.expand);
 /* ---- playback ---- */
 let loaderTimeout;
 let videoReadyTimeout;
+let isInitialLoad = true;
 function load(i, autoplay) {
   if (i < 0) i = PLAYLIST.length - 1;
   if (i >= PLAYLIST.length) i = 0;
@@ -950,35 +951,44 @@ function load(i, autoplay) {
     void canvas.offsetWidth; // force reflow
     canvas.classList.remove('reset-instant');
     
-    video.style.opacity = '0';
-    video.classList.add('hidden-video');
-    bigPlay.style.display = 'none';
-    playBtn.style.pointerEvents = 'none';
-    playBtn.style.opacity = '0.5';
-    
-    clearTimeout(loaderTimeout);
-    clearTimeout(videoReadyTimeout);
-    
-    loaderTimeout = setTimeout(() => {
+    if (isInitialLoad) {
       canvas.classList.add('swipe-out');
-      
       video.style.opacity = '1';
       video.classList.remove('hidden-video');
       video.classList.remove('reveal-glitch');
-      void video.offsetWidth;
-      video.classList.add('reveal-glitch');
-
-      videoReadyTimeout = setTimeout(() => {
-        bigPlay.style.display = 'block';
-        bigPlay.classList.remove('arrive');
-        void bigPlay.offsetWidth;
-        bigPlay.classList.add('arrive');
-        playBtn.style.pointerEvents = 'auto';
-        playBtn.style.opacity = '1';
+      bigPlay.style.display = 'block';
+      playBtn.style.pointerEvents = 'auto';
+      playBtn.style.opacity = '1';
+      isInitialLoad = false;
+    } else {
+      video.style.opacity = '0';
+      video.classList.add('hidden-video');
+      bigPlay.style.display = 'none';
+      playBtn.style.pointerEvents = 'none';
+      playBtn.style.opacity = '0.5';
+      
+      clearTimeout(loaderTimeout);
+      clearTimeout(videoReadyTimeout);
+      
+      loaderTimeout = setTimeout(() => {
+        canvas.classList.add('swipe-out');
         
-        // Video will no longer autoplay on load
-      }, 700);
-    }, 5000);
+        video.style.opacity = '1';
+        video.classList.remove('hidden-video');
+        video.classList.remove('reveal-glitch');
+        void video.offsetWidth;
+        video.classList.add('reveal-glitch');
+
+        videoReadyTimeout = setTimeout(() => {
+          bigPlay.style.display = 'block';
+          bigPlay.classList.remove('arrive');
+          void bigPlay.offsetWidth;
+          bigPlay.classList.add('arrive');
+          playBtn.style.pointerEvents = 'auto';
+          playBtn.style.opacity = '1';
+        }, 700);
+      }, 5000);
+    }
   } else {
     if (currentMode === 'text') {
       // don't autoplay video if reading text
