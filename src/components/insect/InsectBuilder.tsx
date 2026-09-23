@@ -90,7 +90,7 @@ export default function InsectBuilder() {
         <>
             <div className="hidden xl:flex flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
                 {isLoading ? (
-                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#141414]">
+                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black">
                         <InsectLoader />
                     </div>
                 ) : null}
