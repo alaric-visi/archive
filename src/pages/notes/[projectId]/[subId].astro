@@ -536,19 +536,19 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
         <ConformalMapViewer client:only="react" item={item} />
       ) : type === 'echologix' ? (
         <EchoLogixViewer client:only="react" item={item} code={code} />
-            ) : type === 'app-bundle-02' ? (
+      ) : type === 'app-bundle-02' ? (
         item === 'openlayers' ? <VividMaps client:load /> :
         item === 'gutindex' ? <GutindexViewer client:only="react" code={code} /> :
-        <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
+        item === 'insect-builder' ? (
+          <div class="w-full h-full pointer-events-auto">
+            <InsectBuilder client:only="react" />
+          </div>
+        ) : null
       ) : type === 'app-bundle-01' ? (
         <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
       ) : type === 'music' ? (
         <div class="w-full h-full pointer-events-auto">
           <AudioAura client:only="react" />
-        </div>
-      ) : type === 'app-bundle-02' ? (
-        <div class="w-full h-full pointer-events-auto">
-          <InsectBuilder client:only="react" />
         </div>
       ) : type === 'colour-theory' ? (
         ['colormind', 'colour-palette', 'color-api'].includes(item) ? (
@@ -564,7 +564,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
 
       <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
       <div aria-hidden="true" style="display: none !important;">
-        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : type === 'echologix' ? 'ECHO LOGIX VIDEO DECK' : (type === 'app-bundle-01' || type === 'app-bundle-02') ? 'INTERACTIVE APP' : type === 'app-bundle-02' ? 'INSECT BUILDER' : type === 'music' ? 'AUDIO VISUALIZER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
+        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : type === 'echologix' ? 'ECHO LOGIX VIDEO DECK' : type === 'app-bundle-01' ? 'INTERACTIVE APP' : type === 'app-bundle-02' ? (item === 'insect-builder' ? 'INSECT BUILDER' : 'INTERACTIVE APP') : type === 'music' ? 'AUDIO VISUALIZER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
         <pre><code class="language-html">{code}</code></pre>
       </div>
     </section>
