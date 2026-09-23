@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import rawGutindexHtml from '../data/gutindex.html?raw';
 
@@ -7,6 +7,14 @@ export interface GutindexViewerProps {
 }
 
 export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
+  useEffect(() => {
+    if (typeof (window as any).initGlitch === "function") {
+      setTimeout(() => {
+        (window as any).initGlitch();
+      }, 100);
+    }
+  }, []);
+
   const activeCode = code || rawGutindexHtml;
 
   return (
