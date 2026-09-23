@@ -283,19 +283,94 @@ video.reveal-glitch {
 }
 .gloss, .vignette { display: none; }
 
-.big-play{
-  position:absolute;inset:0;margin:auto;
-  width:86px;height:86px;border: 1px solid rgba(255,255,255,0.2); border-radius:0;
-  cursor:pointer;
-  display:grid;place-items:center;
-  color: #fff;
-  background: rgba(0,0,0,0.6);
-  transition:background .22s ease,color .22s ease;
+:root {
+  --pb-accent: #e8845c;
+  --pb-size: 132px;
 }
-.big-play::before{display:none;}
-.big-play svg{width:34px;height:34px;position:relative;margin-left:5px;}
-.big-play:hover{background: #fff; color: #000;}
-.deck.playing .big-play{opacity:0;pointer-events:none}
+
+.play-button {
+  position: absolute; inset: 0; margin: auto;
+  width: var(--pb-size);
+  height: var(--pb-size);
+  z-index: 5;
+  transition: opacity 0.3s ease;
+}
+.pb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--pb-accent);
+  animation: pbRipple 2.8s cubic-bezier(.2,.7,.3,1) infinite;
+  pointer-events: none;
+}
+.pb-ring:nth-child(2) { animation-delay: .93s; }
+.pb-ring:nth-child(3) { animation-delay: 1.86s; }
+
+.pb-orbit {
+  position: absolute;
+  inset: calc(var(--pb-size) * -0.106);
+  width: calc(100% + var(--pb-size) * 0.212);
+  height: calc(100% + var(--pb-size) * 0.212);
+  animation: pbOrbit 6s linear infinite;
+  pointer-events: none;
+}
+.pb-orbit .arc { stroke: var(--pb-accent); }
+
+.pb-btn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.4);
+  background-color: rgba(255,255,255,.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  animation: pbBreathe 2.8s ease-in-out infinite;
+  transition: transform .35s cubic-bezier(.3,1.6,.5,1), background-color .3s;
+  color: #fff;
+}
+.pb-btn:hover { transform: scale(1.08); animation-play-state: paused; background-color: rgba(255,255,255,.2); }
+.pb-btn:active { transform: scale(.94); }
+.pb-btn:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+
+.pb-sheen {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 40%;
+  height: 140%;
+  background: rgba(255,255,255,.22);
+  filter: blur(10px);
+  animation: pbShimmer 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pb-icon { display: flex; animation: pbPop .45s cubic-bezier(.3,1.5,.5,1) both; }
+.pb-icon svg { width: calc(var(--pb-size) * .35); height: auto; }
+.pb-icon.play { margin-left: calc(var(--pb-size) * .06); }
+.pb-icon.pause { display: none; }
+
+.deck.playing .play-button { opacity: 0; pointer-events: none; }
+.deck.buffering .play-button { opacity: 0; pointer-events: none; }
+
+@keyframes pbRipple  { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes pbOrbit   { to { transform: rotate(360deg); } }
+@keyframes pbBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes pbPop     { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes pbShimmer { 0% { transform: translateX(-120%) rotate(20deg); } 100% { transform: translateX(220%) rotate(20deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-ring, .pb-orbit, .pb-btn, .pb-sheen, .pb-icon { animation: none; }
+  .pb-ring { display: none; }
+}
 
 #c {
   position:absolute;inset:0;margin:auto;
@@ -316,7 +391,7 @@ video.reveal-glitch {
   transform: translateY(0);
   opacity: 1;
 }
-.deck.buffering .big-play{opacity:0}
+
 
 .toast{
   position:absolute;left:50%;bottom:140px;
@@ -560,7 +635,24 @@ input[type=range]:focus-visible{outline:2px solid var(--text-white);outline-offs
           <div class="vignette" aria-hidden="true"></div>
           <div class="gloss" aria-hidden="true"></div>
           <canvas id="c"></canvas>
-          <button class="big-play" id="bigPlay" aria-label="Play"></button>
+          <div class="play-button" id="bigPlay">
+            <span class="pb-ring"></span>
+            <span class="pb-ring"></span>
+            <span class="pb-ring"></span>
+            <svg class="pb-orbit" viewBox="0 0 160 160" aria-hidden="true">
+              <circle cx="80" cy="80" r="77" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+              <circle class="arc" cx="80" cy="80" r="77" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="60 424"/>
+            </svg>
+            <button class="pb-btn" type="button" aria-label="Play video" aria-pressed="false" id="pbBtn">
+              <span class="pb-sheen"></span>
+              <span class="pb-icon play">
+                <svg viewBox="0 0 46 52" aria-hidden="true"><path d="M6 6 L40 26 L6 46 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="pb-icon pause">
+                <svg viewBox="0 0 40 46" aria-hidden="true"><rect x="4" y="3" width="11" height="40" rx="4" fill="#fff"/><rect x="25" y="3" width="11" height="40" rx="4" fill="#fff"/></svg>
+              </span>
+            </button>
+          </div>
           <div class="toast" id="toast" role="status" aria-live="polite"></div>
         </div>
       </div>
@@ -791,7 +883,7 @@ for (let i = 0; i < 14; i++) {
 
 /* icons */
 playBtn.innerHTML = svg(ICON.play);
-bigPlay.innerHTML = svg(ICON.play);
+// bigPlay.innerHTML = svg(ICON.play); /* Replaced by custom SVG in HTML */
 prevBtn.innerHTML = svg(ICON.prev);
 nextBtn.innerHTML = svg(ICON.next);
 muteBtn.innerHTML = svg(ICON.vol);
@@ -860,7 +952,7 @@ function load(i, autoplay) {
       video.classList.add('reveal-glitch');
 
       videoReadyTimeout = setTimeout(() => {
-        bigPlay.style.display = 'grid';
+        bigPlay.style.display = 'block';
         playBtn.style.pointerEvents = 'auto';
         playBtn.style.opacity = '1';
         
@@ -886,7 +978,7 @@ function toggle() {
 }
 
 playBtn.addEventListener('click', toggle);
-bigPlay.addEventListener('click', toggle);
+document.getElementById('pbBtn').addEventListener('click', toggle);
 video.addEventListener('click', toggle);
 prevBtn.addEventListener('click', () => load(index - 1, true));
 nextBtn.addEventListener('click', () => load(index + 1, true));
