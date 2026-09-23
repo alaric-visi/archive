@@ -69,33 +69,30 @@ export default function InsectBuilder() {
     }, []);
 
     return (
-        <div className="flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background min-h-screen">
-            <div
-                className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 pt-24 md:pt-48 pb-20 md:pb-32 animate-hero-item">
-
-                <div className="mb-8 md:mb-12 flex flex-col items-start gap-8 md:gap-12">
-                    <div>
-                        <h1
-                            className="text-hero font-display text-foreground leading-[0.9] tracking-tighter animate-hero-item">
-                            3D Insect Builder
-                        </h1>
-                        <p
-                            className="text-lg md:text-2xl font-light text-foreground/70 mt-6 md:mt-12 max-w-3xl leading-relaxed animate-hero-item">
-                            Compose three.js wireframe insects from a library of body parts. Connect, orient, and reshape limbs in a live 3D workspace.
-                        </p>
-                    </div>
-                </div>
+        <div className="flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-140px)]">
+            <div className="relative z-10 w-full h-full animate-hero-item">
 
                 {/* Insect Builder Interface */}
-                <div className="w-full bg-black/20 backdrop-blur-sm rounded-xl md:rounded-3xl border border-white/5 overflow-hidden h-[650px] md:h-[800px] flex flex-col text-foreground">
+                <div className="w-full bg-black/20 backdrop-blur-sm border-t border-white/5 overflow-hidden h-full flex flex-col text-foreground">
                     <header className="flex items-center justify-between border-b border-white/10 bg-[oklch(0.18_0.02_250)] px-5 py-3">
-                        <div>
-                            <h2 className="text-base font-semibold tracking-tight text-white">
-                                Wireframe Insect Builder
-                            </h2>
-                            <p className="text-[11px] text-white/50">
-                                Click parts to add. Drag in the scene to orbit. Select a part to edit it.
-                            </p>
+                        <div className="flex items-center gap-4">
+                            <a
+                                href="/notes/app-bundle-02"
+                                className="group inline-flex items-center justify-center w-7 h-7 border border-white/40 hover:border-white text-white hover:bg-white hover:text-black transition-all duration-200"
+                                title="Back to App Bundle 02"
+                            >
+                                <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                                </svg>
+                            </a>
+                            <div>
+                                <h2 className="text-base font-semibold tracking-tight text-white leading-none mb-1">
+                                    Wireframe Insect Builder
+                                </h2>
+                                <p className="text-[11px] text-white/50 leading-none">
+                                    Click parts to add. Drag in the scene to orbit. Select a part to edit it.
+                                </p>
+                            </div>
                         </div>
                         <div className="flex items-center gap-1.5 text-[11px] flex-wrap justify-end">
                             <ToolbarBtn onClick={() => insectStore.undo()} icon={<Undo2 className="h-3.5 w-3.5" />}>
