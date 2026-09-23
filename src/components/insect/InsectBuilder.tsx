@@ -158,28 +158,28 @@ export default function InsectBuilder() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-surface-container-lowest dark:bg-primary text-center px-6 gap-8 overflow-hidden relative z-50"
+                className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50"
             >
-                <div className="flex justify-between text-secondary dark:text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
+                <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
                     <span>Notice</span>
                     <span>Viewport Too Small</span>
                 </div>
                 
-                <h2 className="font-display text-[clamp(2.5rem,10vw,4rem)] leading-[0.9] tracking-tighter uppercase text-primary dark:text-on-primary font-extrabold m-0 glitch-text" data-splitting>
+                <h2 className="font-display text-[clamp(2.5rem,10vw,4rem)] leading-[0.9] tracking-tighter uppercase text-on-primary font-extrabold m-0 glitch-text" data-splitting>
                     Access Denied
                 </h2>
                 
-                <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-primary dark:text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
+                <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
                     This application requires a larger viewport. Please try again on a computer.
                 </p>
                 
                 <div>
                     <a 
                         href="/notes/app-bundle-02"
-                        className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                        className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-on-primary border border-on-primary/40 hover:border-on-primary hover:bg-on-primary hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
                     >
-                        <span className="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                        Return to Apps
+                        <span className="w-1 h-1 rounded-full bg-on-primary/60 group-hover:bg-primary transition-colors"></span>
+                        RETURN TO APP BUNDLE 02
                     </a>
                 </div>
             </motion.div>
