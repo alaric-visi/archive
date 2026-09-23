@@ -9,7 +9,7 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
   const activeCode = code || rawGutindexHtml;
 
   return (
-    <div className="flex flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
+    <div className="flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
       <div className="w-full bg-black/20 backdrop-blur-sm border-t border-black/5 dark:border-white/5 overflow-hidden h-full flex flex-col text-foreground">
         <header className="flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-low dark:bg-[oklch(0.18_0.02_250)] px-5 py-3">
           <div className="flex items-center gap-4">
