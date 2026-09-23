@@ -407,7 +407,7 @@ video.reveal-glitch {
   background: var(--text-white);
   opacity:0;pointer-events:none;
   transition:opacity .25s ease,transform .25s ease;
-  z-index: 20;
+  z-index: 30;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -417,7 +417,7 @@ video.reveal-glitch {
   bottom: 16px;
   left: 16px;
   right: 16px;
-  z-index: 10;
+  z-index: 20;
   padding:14px 18px 16px;
   background: rgba(0, 0, 0, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -659,10 +659,8 @@ input[type=range]:focus-visible{outline:2px solid var(--text-white);outline-offs
             </button>
           </div>
           <div class="toast" id="toast" role="status" aria-live="polite"></div>
-        </div>
-      </div>
 
-      <div class="console">
+          <div class="console">
         <div class="rail" id="rail" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div class="rail-groove">
             <div class="buffered" id="buffered"></div>
@@ -692,6 +690,8 @@ input[type=range]:focus-visible{outline:2px solid var(--text-white);outline-offs
           </div>
 
           <button class="key fs" id="fsBtn" aria-label="Fullscreen"></button>
+        </div>
+      </div>
         </div>
       </div>
     </section>
