@@ -9,6 +9,12 @@ export interface EchoLogixViewerProps {
 export const EchoLogixViewer: React.FC<EchoLogixViewerProps> = ({ item, code }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isMenuHidden, setIsMenuHidden] = useState(true);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setIsLoaded(true), 50);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     const handleToggleEvent = () => {
@@ -84,7 +90,7 @@ export const EchoLogixViewer: React.FC<EchoLogixViewerProps> = ({ item, code }) 
   return (
     <>
       {/* Full Screen Isolated WebGL Shader Background */}
-      <div className={`absolute top-[90px] right-0 transition-all duration-300 z-0 pointer-events-auto max-h-[calc(100vh-90px)] ${isMenuHidden ? 'w-full h-[calc(100vh-90px)]' : 'w-full md:w-[70%] h-[calc(100vh-90px)] md:h-auto md:aspect-video'}`}>
+      <div className={`absolute top-[90px] right-0 transition-all duration-300 z-0 pointer-events-auto max-h-[calc(100vh-90px)] ${isMenuHidden ? 'w-full h-[calc(100vh-90px)]' : 'w-full md:w-[70%] h-[calc(100vh-90px)] md:h-auto md:aspect-video'} ${!isLoaded ? '[&_*]:!transition-none !transition-none' : ''}`}>
         <iframe
           ref={iframeRef}
           srcDoc={srcDoc}
