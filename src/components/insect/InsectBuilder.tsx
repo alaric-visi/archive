@@ -5,7 +5,8 @@ import { Inspector } from "./Inspector";
 import { exportGLB, exportJSON, importJSONFile } from "../../lib/insect/insect-exporter";
 import { insectStore } from "../../lib/insect/insect-store";
 import { Upload, FileJson, Box, Undo2, Redo2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { InsectLoader } from "./InsectLoader";
 
 function ToolbarBtn({
   children,
@@ -76,10 +77,24 @@ export default function InsectBuilder() {
         }
     }, []);
 
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setIsLoading(false);
+        }, 8000);
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
         <>
             <div className="hidden xl:flex flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
-                <div className="relative z-10 w-full h-full animate-hero-item">
+                {isLoading ? (
+                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#EDEDED] dark:bg-[#141414]">
+                        <InsectLoader />
+                    </div>
+                ) : null}
+                <div className={`relative z-10 w-full h-full transition-opacity duration-500 ${isLoading ? 'opacity-0 pointer-events-none' : 'opacity-100 animate-hero-item'}`}>
 
                 {/* Insect Builder Interface */}
                 <div className="w-full bg-black/20 backdrop-blur-sm border-t border-white/5 overflow-hidden h-full flex flex-col text-foreground">
