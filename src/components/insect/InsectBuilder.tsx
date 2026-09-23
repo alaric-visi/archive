@@ -169,9 +169,14 @@ export default function InsectBuilder() {
                     Access Denied
                 </h2>
                 
-                <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
-                    This application requires a larger viewport. Please try again on a computer.
-                </p>
+                <div className="flex flex-col gap-2 items-center justify-center">
+                    <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
+                        This application requires a larger viewport.
+                    </p>
+                    <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
+                        Please try again on a computer.
+                    </p>
+                </div>
                 
                 <div>
                     <a 

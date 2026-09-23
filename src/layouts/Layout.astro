@@ -124,6 +124,11 @@ const {
       }
       
       /* Glitch Text Effect */
+      .glitch-text .word {
+        display: inline-block !important;
+        white-space: nowrap !important;
+      }
+
       .glitch-text .char {
         position: relative;
         display: inline-block;
@@ -174,15 +179,29 @@ const {
               var text = el.textContent;
               el.textContent = '';
               el.classList.add('splitting');
-              var chars = Array.from(text).map(function (ch) {
-                var span = document.createElement('span');
-                span.className = 'char';
-                span.textContent = ch;
-                if (ch === ' ') span.style.whiteSpace = 'pre';
-                el.appendChild(span);
-                return span;
+              var allChars = [];
+              var words = text.split(' ');
+              words.forEach(function(word, i) {
+                var wordSpan = document.createElement('span');
+                wordSpan.className = 'word';
+                Array.from(word).forEach(function(ch) {
+                  var span = document.createElement('span');
+                  span.className = 'char';
+                  span.textContent = ch;
+                  wordSpan.appendChild(span);
+                  allChars.push(span);
+                });
+                el.appendChild(wordSpan);
+                if (i < words.length - 1) {
+                  var spaceSpan = document.createElement('span');
+                  spaceSpan.className = 'char';
+                  spaceSpan.textContent = ' ';
+                  spaceSpan.style.whiteSpace = 'pre';
+                  el.appendChild(spaceSpan);
+                  allChars.push(spaceSpan);
+                }
               });
-              return { el: el, chars: chars };
+              return { el: el, chars: allChars };
             });
           };
         }
