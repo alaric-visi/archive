@@ -64,15 +64,15 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
               <span>Viewport Too Small</span>
           </div>
           
-          <h2 className="font-display text-[clamp(2.5rem,10vw,4rem)] leading-[0.9] tracking-tighter uppercase text-on-primary font-extrabold m-0 glitch-text" data-splitting>
+          <h2 className="font-display text-[clamp(2.5rem,10vw,4rem)] leading-[0.9] tracking-tighter uppercase text-on-primary font-extrabold m-0 glitch-text" data-splitting="">
               Access Denied
           </h2>
           
           <div className="flex flex-col gap-2 items-center justify-center">
-              <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
+              <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting="">
                   This application requires a larger viewport.
               </p>
-              <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
+              <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting="">
                   Please try again on a computer.
               </p>
           </div>
@@ -90,4 +90,3 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
     </>
   );
 };
-
