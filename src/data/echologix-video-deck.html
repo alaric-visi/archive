@@ -363,8 +363,10 @@ video.reveal-glitch {
 .pb-icon.play { margin-left: calc(var(--pb-size) * .06); }
 .pb-icon.pause { display: none; }
 
-.deck.playing .play-button { opacity: 0; pointer-events: none; }
-.deck.buffering .play-button { opacity: 0; pointer-events: none; }
+.deck.playing .pb-ring,
+.deck.playing .pb-orbit { display: none; }
+.deck.playing .pb-icon.play { display: none; }
+.deck.playing .pb-icon.pause { display: flex; }
 
 @keyframes pbRipple  { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.1); opacity: 0; } }
 @keyframes pbOrbit   { to { transform: rotate(360deg); } }
@@ -970,18 +972,12 @@ function load(i, autoplay) {
         playBtn.style.pointerEvents = 'auto';
         playBtn.style.opacity = '1';
         
-        if (autoplay) {
-          deck.classList.add('buffering');
-          video.play().catch(() => deck.classList.remove('buffering'));
-        }
+        // Video will no longer autoplay on load
       }, 700);
     }, 5000);
   } else {
     if (currentMode === 'text') {
       // don't autoplay video if reading text
-    } else if (autoplay) {
-      deck.classList.add('buffering');
-      video.play().catch(() => deck.classList.remove('buffering'));
     }
   }
 }
