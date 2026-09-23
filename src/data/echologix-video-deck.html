@@ -371,6 +371,12 @@ video.reveal-glitch {
 @keyframes pbBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 @keyframes pbPop     { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes pbShimmer { 0% { transform: translateX(-120%) rotate(20deg); } 100% { transform: translateX(220%) rotate(20deg); } }
+@keyframes pbArrive  { 
+  0% { opacity: 0; transform: scale(0.2) translateY(40px); filter: blur(10px); }
+  60% { opacity: 1; transform: scale(1.1) translateY(-5px); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+}
+.play-button.arrive { animation: pbArrive 0.8s cubic-bezier(0.3, 1.5, 0.4, 1) forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .pb-ring, .pb-orbit, .pb-btn, .pb-sheen, .pb-icon { animation: none; }
@@ -958,6 +964,9 @@ function load(i, autoplay) {
 
       videoReadyTimeout = setTimeout(() => {
         bigPlay.style.display = 'block';
+        bigPlay.classList.remove('arrive');
+        void bigPlay.offsetWidth;
+        bigPlay.classList.add('arrive');
         playBtn.style.pointerEvents = 'auto';
         playBtn.style.opacity = '1';
         
