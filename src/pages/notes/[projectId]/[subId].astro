@@ -507,6 +507,13 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
   title={titleText} 
   description={descText}
 >
+  {item === 'insect-builder' && (
+    <style is:global>
+      body {
+        overflow: hidden !important;
+      }
+    </style>
+  )}
   <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row ${item === 'insect-builder' ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
     <div class={item === 'insect-builder' ? 'hidden' : 'contents'}>
