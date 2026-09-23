@@ -9,7 +9,7 @@ export function PartLibrary() {
   const pendingParent = pendingSocket ? parts[pendingSocket.partId] : null;
 
   return (
-    <aside className="flex h-full w-64 flex-col border-r border-white/10 bg-[oklch(0.18_0.02_250)] text-foreground">
+    <aside className="flex h-full w-60 2xl:w-64 flex-col border-r border-white/10 bg-[oklch(0.18_0.02_250)] text-foreground">
       <div className="border-b border-white/10 p-4">
         <h2 className="text-sm font-semibold uppercase tracking-widest text-white/70">
           Parts library
