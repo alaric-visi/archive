@@ -4,7 +4,7 @@ import { ArchiveSidebar } from '../../../components/ArchiveSidebar';
 import { CritterViewer } from '../../../components/CritterViewer';
 import { VantaViewer } from '../../../components/VantaViewer';
 import { CathedralViewer } from '../../../components/CathedralViewer';
-import { BinauralViewer } from '../../../components/BinauralViewer';
+
 import { RetroscopicViewer } from '../../../components/RetroscopicViewer';
 import { GamesViewer } from '../../../components/GamesViewer';
 import { CarromViewer } from '../../../components/CarromViewer';
@@ -504,8 +504,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
         <VantaViewer client:only="react" shader={item} code={code} />
       ) : type === 'cathedral' ? (
         <CathedralViewer client:only="react" item={item} code={code} />
-      ) : type === 'binaural' ? (
-        <BinauralViewer client:only="react" code={code} />
+
       ) : type === 'retroscopic' ? (
         <RetroscopicViewer client:only="react" item={item} code={code} />
       ) : type === 'games' ? (
