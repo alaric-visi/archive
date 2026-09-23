@@ -18,22 +18,19 @@ export const navigationData = {
   archiveProjects: [
     { number: '01', title: 'Critter Models 02', slug: 'critter-models-02' },
     { number: '02', title: 'VantaJS Shaders', slug: 'vantajs' },
-    { number: '03', title: 'Cathedrals', slug: 'cathedrals' },
-    { number: '04', title: 'App Bundle 01', slug: 'app-bundle-01' },
-
+    { number: '03', title: 'App Bundle 02', slug: 'app-bundle-02' },
+    { number: '04', title: 'Cathedrals', slug: 'cathedrals' },
+    { number: '05', title: 'App Bundle 01', slug: 'app-bundle-01' },
     { number: '06', title: 'Retroscopic', slug: 'retroscopic' },
     { number: '07', title: 'Games', slug: 'games' },
     { number: '08', title: 'Voronoi', slug: 'voronoi' },
     { number: '09', title: 'Terrain', slug: 'terrain' },
     { number: '10', title: 'Critter Models 01', slug: 'critter-models-01' },
-    { number: '11', title: 'Gutindex', slug: 'gutindex' },
-    { number: '12', title: 'Chromatophores', slug: 'chromatophores' },
-    { number: '13', title: 'Conformal Maps', slug: 'conformal-maps' },
-    { number: '14', title: 'Echo Logix', slug: 'echo-logix' },
-    { number: '15', title: 'Insect Builder', slug: 'insect-builder' },
-    { number: '16', title: 'Music', slug: 'music' },
-    { number: '17', title: 'Colour Theory', slug: 'colour-theory' },
-    { number: '18', title: 'OpenLayers', slug: 'openlayers' }
+    { number: '11', title: 'Chromatophores', slug: 'chromatophores' },
+    { number: '12', title: 'Conformal Maps', slug: 'conformal-maps' },
+    { number: '13', title: 'Echo Logix', slug: 'echo-logix' },
+    { number: '14', title: 'Music', slug: 'music' },
+    { number: '15', title: 'Colour Theory', slug: 'colour-theory' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -195,13 +192,6 @@ export const submenuData = [
     ]
   },
   {
-    title: 'Gutindex',
-    slug: 'gutindex',
-    items: [
-      { name: 'Explorer', slug: 'explorer' }
-    ]
-  },
-  {
     title: 'Chromatophores',
     slug: 'chromatophores',
     items: [
@@ -263,11 +253,15 @@ export const submenuData = [
       { name: 'GEO DB', slug: 'geo-db' }
     ]
   },
+
   {
-    title: 'Insect Builder',
-    slug: 'insect-builder',
+    title: 'App Bundle 02',
+    slug: 'app-bundle-02',
+    coverImage: '/assets/ui/apps-2026.png',
     items: [
-      { name: 'Launch App', slug: 'app' }
+      { name: 'Gutindex', slug: 'gutindex' },
+      { name: 'Insect Builder', slug: 'insect-builder' },
+      { name: 'OpenLayers', slug: 'openlayers' }
     ]
   },
   {

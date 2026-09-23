@@ -44,7 +44,7 @@ const isGamesProject = projectId === 'games';
 const isVoronoiProject = projectId === 'voronoi';
 const isTerrainProject = projectId === 'terrain';
 const isCritter01Project = projectId === 'critter-models-01';
-const isGutindexProject = projectId === 'gutindex';
+const isAppBundle02Project = projectId === 'app-bundle-02';
 const isChromatophoresProject = projectId === 'chromatophores';
 const isConformalMapProject = projectId === 'conformal-maps';
 const isEchoLogixProject = projectId === 'echo-logix';
@@ -54,14 +54,14 @@ const isColourTheoryProject = projectId === 'colour-theory';
 
 <Layout 
   title={`${project.title} | OBYS Archive`} 
-  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : isVantaProject ? "Interactive procedural GPU background shaders and reactive dynamic atmospheres with real-time WebGL canvas controls." : isCathedralsProject ? "Architectural WebGL procedural geometry shaders and intricate volumetric light fields engineered with real-time reactive kinematics." : isRetroscopicProject ? "Real-time procedural CRT analog visualization shaders and retroscope frequency explorations. Engineered with authentic phosphor bloom and scanline oscillations." : isGamesProject ? "Original interactive retro arcade games and algorithmic puzzle challenges engineered with custom audio synthesis and high-performance canvas pixel rendering." : isVoronoiProject ? "Real-time procedural WebGL Voronoi gradient flow fields engineered with custom algorithmic shaders and interactive gradient blending." : isTerrainProject ? "Real-time procedural WebGL Terrain generation and exploration." : isCritter01Project ? "Real-time wireframe WebGL procedural 3D model exploration of Critter Models 01." : isGutindexProject ? "Interactive explorer for Project Gutenberg. Search, filter, and read free eBooks directly in the browser." : isChromatophoresProject ? "Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms." : isConformalMapProject ? "Conformal mapping and recursive projection WebGL visualisations." : isEchoLogixProject ? "Echo Logix Video Deck." : isAppsProject ? "Interactive tools and utilities." : `Project archive entry ${project.number}: ${project.title}`}
+  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : isVantaProject ? "Interactive procedural GPU background shaders and reactive dynamic atmospheres with real-time WebGL canvas controls." : isCathedralsProject ? "Architectural WebGL procedural geometry shaders and intricate volumetric light fields engineered with real-time reactive kinematics." : isRetroscopicProject ? "Real-time procedural CRT analog visualization shaders and retroscope frequency explorations. Engineered with authentic phosphor bloom and scanline oscillations." : isGamesProject ? "Original interactive retro arcade games and algorithmic puzzle challenges engineered with custom audio synthesis and high-performance canvas pixel rendering." : isVoronoiProject ? "Real-time procedural WebGL Voronoi gradient flow fields engineered with custom algorithmic shaders and interactive gradient blending." : isTerrainProject ? "Real-time procedural WebGL Terrain generation and exploration." : isCritter01Project ? "Real-time wireframe WebGL procedural 3D model exploration of Critter Models 01." : isChromatophoresProject ? "Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms." : isConformalMapProject ? "Conformal mapping and recursive projection WebGL visualisations." : isEchoLogixProject ? "Echo Logix Video Deck." : isAppsProject || isAppBundle02Project ? "Interactive tools and utilities." : `Project archive entry ${project.number}: ${project.title}`}
 >
   <main class="min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-clip text-primary dark:text-on-primary">
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceVisible={isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isGutindexProject || isChromatophoresProject || isConformalMapProject || isEchoLogixProject || isAppsProject || isColourTheoryProject} darkWhenHidden={isEchoLogixProject} />
+    <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceVisible={isRetroscopicProject || isGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isAppBundle02Project || isChromatophoresProject || isConformalMapProject || isEchoLogixProject || isAppsProject || isColourTheoryProject} darkWhenHidden={isEchoLogixProject} />
 
     <!-- 70% Right Side: Content -->
-    <section class={`w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 ${isEchoLogixProject || isGutindexProject ? 'static' : 'relative'}`}>
+    <section class={`w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 ${isEchoLogixProject || isAppBundle02Project ? 'static' : 'relative'}`}>
       {isCrittersProject ? (
         <div class="max-w-4xl relative z-10">
           <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
@@ -261,7 +261,7 @@ const isColourTheoryProject = projectId === 'colour-theory';
             </div>
           </div>
         </div>
-      ) : isGutindexProject ? (
+      ) : isAppBundle02Project ? (
         <div class="max-w-4xl relative z-10">
           <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
             Project Ref // {project.number}
@@ -401,6 +401,32 @@ const isColourTheoryProject = projectId === 'colour-theory';
                 >
                   <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
                   {item.toUpperCase().replace('-', ' ')}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : isAppBundle02Project ? (
+        <div class="max-w-4xl relative z-10">
+          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
+            Project Ref // {project.number}
+          </span>
+          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+            APP BUNDLE 02
+          </h1>
+          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
+            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+              A curated collection of web-based utilities and experimental applications. Featuring a Gutenberg text explorer, an interactive 3D insect builder, and dynamic geospatial mapping.
+            </p>
+            <div class="mt-10 grid grid-cols-2 gap-4">
+              {apps2.map(app => (
+                <a 
+                  href={`/notes/app-bundle-02/${app}`}
+                  onclick="localStorage.setItem('obys_archive_menu_hidden', 'true'); window.dispatchEvent(new Event('archive-menu-toggle'));"
+                  class="group relative inline-flex items-center justify-between px-6 py-4 bg-transparent text-primary dark:text-on-primary border border-primary/20 dark:border-outline-variant hover:border-primary dark:hover:border-on-primary hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300"
+                >
+                  <span class="text-[11px] font-label-mono font-medium tracking-widest uppercase">{app.replace('-', ' ')}</span>
+                  <span class="text-[10px] text-secondary dark:text-secondary-fixed group-hover:text-primary dark:group-hover:text-on-primary font-label-mono opacity-0 group-hover:opacity-100 transition-opacity">LAUNCH →</span>
                 </a>
               ))}
             </div>
