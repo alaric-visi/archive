@@ -274,7 +274,7 @@ export function InsectLoader() {
     return (
         <div className="insect-loader" role="status" aria-label="Loading">
             <div className="orb">
-                <svg className="ring" viewBox="0 0 100 100" aria-hidden="true">
+                <svg className="progress-ring" viewBox="0 0 100 100" aria-hidden="true">
                     <circle className="track" cx="50" cy="50" r="48" />
                     <circle className="arc" cx="50" cy="50" r="48" />
                 </svg>

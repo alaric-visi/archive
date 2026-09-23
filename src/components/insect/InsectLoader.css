@@ -16,21 +16,21 @@
 
 .insect-loader .orb {
   position: relative;
-  width: min(260px, 70vw);
+  width: min(130px, 35vw);
   aspect-ratio: 1;
 }
 
 /* Progress ring around the circle */
-.insect-loader .ring {
+.insect-loader .progress-ring {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
 }
-.insect-loader .ring circle { fill: none; stroke-width: 3; }
-.insect-loader .ring .track { stroke: var(--ring-track); }
-.insect-loader .ring .arc {
+.insect-loader .progress-ring circle { fill: none; stroke-width: 3; }
+.insect-loader .progress-ring .track { stroke: var(--ring-track); }
+.insect-loader .progress-ring .arc {
   stroke: var(--pollen);
   stroke-linecap: round;
   stroke-dasharray: 90 400;
@@ -72,5 +72,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .insect-loader .ring .arc { animation-duration: 4s; }
+  .insect-loader .progress-ring .arc { animation-duration: 4s; }
 }
