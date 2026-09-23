@@ -274,7 +274,7 @@ export function Inspector() {
       </div>
 
       {part && (
-        <div className="flex-1 space-y-6 overflow-y-auto p-4">
+        <div className="flex-1 space-y-6 overflow-y-auto scrollbar-custom p-4">
           <ParentPicker part={part} parts={parts} />
 
           <Vec3Sliders

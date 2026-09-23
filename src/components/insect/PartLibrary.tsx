@@ -40,7 +40,7 @@ export function PartLibrary() {
         </p>
         )}
       </div>
-      <div className="flex-1 space-y-1 overflow-y-auto p-3">
+      <div className="flex-1 space-y-1 overflow-y-auto scrollbar-custom p-3">
         {PART_LIBRARY.map((p) => (
           <button
             key={p.type}
