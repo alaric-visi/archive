@@ -24,14 +24,14 @@ export const BlogSidebar: React.FC<BlogSidebarProps> = ({ currentSlug, forceDark
     const handlePageLoad = () => {
       if (typeof window !== 'undefined') {
         const path = window.location.pathname;
-        const isBinauralIntro = forceVisible || (path.includes('binaural-protocol') && !path.includes('/app')) || (currentSlug === 'binaural-protocol' && !defaultHidden);
+        const isBinauralIntro = forceVisible;
         if (isBinauralIntro) {
           setIsMenuHidden(false);
           localStorage.setItem('obys_archive_menu_hidden', 'false');
           return;
         }
 
-        const isBinauralApp = defaultHidden || path.includes('binaural-protocol/app');
+        const isBinauralApp = defaultHidden;
         const sessionOverride = sessionStorage.getItem('binaural_app_menu_interacted');
         
         if (isBinauralApp && !sessionOverride) {
@@ -70,7 +70,7 @@ export const BlogSidebar: React.FC<BlogSidebarProps> = ({ currentSlug, forceDark
     const nextState = !isMenuHidden;
     setIsMenuHidden(nextState);
     if (typeof window !== 'undefined') {
-      const isBinauralApp = defaultHidden || window.location.pathname.includes('binaural-protocol/app');
+      const isBinauralApp = defaultHidden;
       if (isBinauralApp) {
         sessionStorage.setItem('binaural_app_menu_interacted', 'true');
       }

@@ -20,7 +20,7 @@ export const navigationData = {
     { number: '02', title: 'VantaJS Shaders', slug: 'vantajs' },
     { number: '03', title: 'Cathedrals', slug: 'cathedrals' },
     { number: '04', title: 'App Bundle 01', slug: 'app-bundle-01' },
-    { number: '05', title: 'Binaural Protocol v2.0', slug: 'binaural-protocol' },
+
     { number: '06', title: 'Retroscopic', slug: 'retroscopic' },
     { number: '07', title: 'Games', slug: 'games' },
     { number: '08', title: 'Voronoi', slug: 'voronoi' },
@@ -113,13 +113,7 @@ export const submenuData = [
       { name: 'Latent', slug: 'latent' }
     ]
   },
-  {
-    title: 'Binaural',
-    slug: 'binaural-protocol',
-    items: [
-      { name: 'Protocol App', slug: 'app' }
-    ]
-  },
+
   {
     title: 'Retroscopic',
     slug: 'retroscopic',

@@ -22,7 +22,6 @@ import AudioAura from '../../../components/AudioAura';
 import GradientDesigner from '../../../components/gradient-lab/GradientDesigner';
 import GradientShowcase from '../../../components/gradient-lab/GradientShowcase';
 
-import rawBinauralProtocolHtml from '../../../data/binaural-protocol.html?raw';
 import rawGutindexHtml from '../../../data/gutindex.html?raw';
 import rawRockfallHtml from '../../../data/games/rockfall.html?raw';
 import rawSpeakAndMathHtml from '../../../data/games/speak-and-math.html?raw';
@@ -445,7 +444,6 @@ export function getStaticPaths() {
     ...insectBuilderPaths,
     ...musicPaths,
     ...colourTheoryPaths,
-    { params: { projectId: 'binaural-protocol', subId: 'app' }, props: { type: 'binaural', item: 'app' } }
   ];
 }
 
