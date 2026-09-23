@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { GutindexLoader } from './GutindexLoader';
 import rawGutindexHtml from '../data/gutindex.html?raw';
 
 export interface GutindexViewerProps {
@@ -7,18 +8,40 @@ export interface GutindexViewerProps {
 }
 
 export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
+  const [showLoader, setShowLoader] = useState(true);
+
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowLoader(false);
+    }, 4000);
+
     if (typeof (window as any).initGlitch === "function") {
       setTimeout(() => {
         (window as any).initGlitch();
-      }, 100);
+      }, 100 + (showLoader ? 4000 : 0));
     }
+    
+    return () => clearTimeout(timer);
   }, []);
 
   const activeCode = code || rawGutindexHtml;
 
   return (
     <>
+      <AnimatePresence>
+        {showLoader && (
+          <motion.div
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8, ease: "easeInOut" }}
+            className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
+          >
+            <div className="gutindex-loader-wrapper w-full h-[calc(100svh-81px)]">
+              <GutindexLoader />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
         <div className="w-full bg-black/20 backdrop-blur-sm border-t border-black/5 dark:border-white/5 overflow-hidden h-full flex flex-col text-foreground">
           <header className="flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-low dark:bg-[oklch(0.18_0.02_250)] px-5 py-3">
