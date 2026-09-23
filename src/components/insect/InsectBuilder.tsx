@@ -69,7 +69,7 @@ export default function InsectBuilder() {
     }, []);
 
     return (
-        <div className="flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-140px)]">
+        <div className="flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
             <div className="relative z-10 w-full h-full animate-hero-item">
 
                 {/* Insect Builder Interface */}
