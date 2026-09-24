@@ -931,13 +931,26 @@ const ColourPaletteApp = () => {
         <div className="flex flex-wrap gap-8 items-start w-full">
           <div className="flex flex-col items-center gap-4">
             <div className="relative w-28 h-28 flex-shrink-0">
+              <style>{`
+                input[type="color"].color-picker-circle::-webkit-color-swatch-wrapper {
+                  padding: 0;
+                }
+                input[type="color"].color-picker-circle::-webkit-color-swatch {
+                  border: none;
+                  border-radius: 50%;
+                }
+                input[type="color"].color-picker-circle::-moz-color-swatch {
+                  border: none;
+                  border-radius: 50%;
+                }
+              `}</style>
               <input 
                 type="color" 
                 value={primaryColour}
                 onChange={(e) => {
                   setPrimaryColour(e.target.value.toUpperCase());
                 }}
-                className="w-full h-full rounded-full border-4 border-primary/20 dark:border-on-primary/20 cursor-pointer overflow-hidden p-0 bg-transparent transition-transform hover:scale-105"
+                className="color-picker-circle w-full h-full rounded-full border-4 border-primary/20 dark:border-on-primary/20 cursor-pointer overflow-hidden p-0 bg-transparent transition-transform hover:scale-105"
                 style={{ WebkitAppearance: 'none', appearance: 'none' }}
               />
               <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 font-label-mono text-sm px-3 py-1 bg-surface-container-high dark:bg-neutral-800 rounded-md border border-primary/10 shadow-sm text-primary dark:text-on-primary whitespace-nowrap">
