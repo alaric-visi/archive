@@ -336,7 +336,11 @@ const ColorMindApp = () => {
         [39, 22, 30],
         [38, 14, 14],
         [233, 233, 240]
-      ]);
+      ].map(color => [
+        Math.floor(Math.random() * 256),
+        Math.floor(Math.random() * 256),
+        Math.floor(Math.random() * 256)
+      ]));
     } finally {
       setLoading(false);
     }
@@ -2812,7 +2816,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
   const parentTitle = isOverlayHeader ? "Back to Colour Theory" : item === "insect-builder" ? "Back to App Bundle 02" : "Back to Apps 2026";
 
   return (
-    <div className={`w-full flex flex-col relative z-10 min-w-0 ${isOverlayHeader ? 'min-h-[calc(100svh-81px)] px-8 pt-20 pb-12 md:pb-24' : ''}`}>
+    <div className={`w-full flex flex-col relative z-10 min-w-0 pointer-events-auto ${isOverlayHeader ? 'min-h-[calc(100svh-81px)] px-8 pt-20 pb-12 md:pb-24' : ''}`}>
       <div className={`${isOverlayHeader ? 'absolute top-0 left-0 right-0 z-[100] pointer-events-none p-8 pt-10' : 'mb-8 pb-4 border-b border-primary/20 dark:border-outline-variant'} flex justify-between items-start dark:text-on-primary text-primary`}>
         <div className="flex items-center gap-3 pointer-events-auto">
           <a
