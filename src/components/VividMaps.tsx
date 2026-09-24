@@ -8,7 +8,7 @@ import LayerPanel from './vivid-maps/LayerPanel';
 import CoordinateDisplay from './vivid-maps/CoordinateDisplay';
 import ActiveLayersBadge from './vivid-maps/ActiveLayersBadge';
 import LocationSearch from './vivid-maps/LocationSearch';
-import { GutindexLoader } from './GutindexLoader';
+import { GlobeLoader } from './GlobeLoader';
 
 const VividMaps = () => {
     const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -88,8 +88,8 @@ const VividMaps = () => {
                         transition={{ duration: 0.8, ease: "easeInOut" }}
                         className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
                     >
-                        <div className="gutindex-loader-wrapper w-full h-[calc(100svh-81px)]">
-                            <GutindexLoader />
+                        <div className="globe-loader-wrapper w-full h-[calc(100svh-81px)]">
+                            <GlobeLoader />
                         </div>
                     </motion.div>
                 )}
