@@ -517,15 +517,26 @@
             }
         }
         html.dark :root {
-            --bg-color: #000000;
-            --text-color: #ffffff;
-            --card-bg: #111111;
-            --border-color: #222222;
-            --border-hover: #333333;
-            --input-bg: #1a1a1a;
-            --label-color: #888888;
-            --shadow-color: rgba(0, 0, 0, 0.3);
-            --shadow-hover-color: rgba(0, 0, 0, 0.4);
+            --bg-color: #000000 !important;
+            --text-color: #ffffff !important;
+            --card-bg: #111111 !important;
+            --border-color: #222222 !important;
+            --border-hover: #333333 !important;
+            --input-bg: #1a1a1a !important;
+            --label-color: #888888 !important;
+            --shadow-color: rgba(0, 0, 0, 0.3) !important;
+            --shadow-hover-color: rgba(0, 0, 0, 0.4) !important;
+        }
+        html.light :root {
+            --bg-color: #ffffff !important;
+            --text-color: #111111 !important;
+            --card-bg: #f5f5f5 !important;
+            --border-color: #e5e5e5 !important;
+            --border-hover: #d5d5d5 !important;
+            --input-bg: #ffffff !important;
+            --label-color: #666666 !important;
+            --shadow-color: rgba(0, 0, 0, 0.05) !important;
+            --shadow-hover-color: rgba(0, 0, 0, 0.1) !important;
         }
     </style>
     <script>
@@ -534,6 +545,7 @@
           if (window.parent && window.parent.document) {
             const isDark = window.parent.document.documentElement.classList.contains('dark');
             document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.classList.toggle('light', !isDark);
             
             // Setup observer on parent
             new MutationObserver((mutations) => {
@@ -541,6 +553,7 @@
                 if (m.attributeName === 'class') {
                   const dark = window.parent.document.documentElement.classList.contains('dark');
                   document.documentElement.classList.toggle('dark', dark);
+                  document.documentElement.classList.toggle('light', !dark);
                 }
               });
             }).observe(window.parent.document.documentElement, { attributes: true });
