@@ -389,7 +389,7 @@ const ColorMindApp = () => {
   };
 
   return (
-    <div className="w-full mt-12 animate-fade-in text-left">
+    <div className="w-full mt-0 animate-fade-in text-left">
       <header className="mb-10 text-left">
         <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
           Create random palettes with the ColorMind API. Click on any colour to copy its hex value.
