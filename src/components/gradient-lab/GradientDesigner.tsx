@@ -136,11 +136,11 @@ const GradientDesigner = () => {
     return (
         <div className="w-full min-h-[calc(100svh-81px)] pointer-events-auto relative z-10 flex flex-col">
             <div className="hidden xl:flex flex-col w-full h-full relative bg-background selection:bg-foreground selection:text-background min-h-screen">
-                <header className="flex items-center justify-between border-b border-white/10 bg-[oklch(0.18_0.02_250)] px-5 py-3">
+                <header className="flex items-center justify-between border-b border-border bg-background px-5 py-3">
                     <div className="flex items-center gap-4">
                         <a
                             href="/notes/colour-theory"
-                            className="group inline-flex items-center justify-center w-7 h-7 border border-white/40 hover:border-white text-white hover:bg-white hover:text-black transition-all duration-200"
+                            className="group inline-flex items-center justify-center w-7 h-7 border border-foreground/40 hover:border-foreground text-foreground hover:bg-foreground hover:text-background transition-all duration-200"
                             title="Back to Colour Theory"
                         >
                             <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -148,14 +148,14 @@ const GradientDesigner = () => {
                             </svg>
                         </a>
                         <div>
-                            <h1 className="text-base font-semibold tracking-tight text-white leading-none">
+                            <h1 className="text-base font-semibold tracking-tight text-foreground leading-none">
                                 CSS Gradient Lab
                             </h1>
                         </div>
                     </div>
                 </header>
                 <div
-                    className="w-full flex-1 relative overflow-hidden"
+                    className="w-full flex-1 relative overflow-hidden dark text-foreground"
                     style={{ background: gradientCSS }}>
                     {/* Desktop Controls - Clean panel */}
                     <div className="hidden md:block absolute top-8 left-8 z-10">
