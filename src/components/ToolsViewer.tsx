@@ -2807,35 +2807,39 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
+  const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
+  const parentUrl = isOverlayHeader ? "/notes/colour-theory" : item === "insect-builder" ? "/notes/app-bundle-02" : "/notes/app-bundle-01";
+  const parentTitle = isOverlayHeader ? "Back to Colour Theory" : item === "insect-builder" ? "Back to App Bundle 02" : "Back to Apps 2026";
+
   return (
-    <div className="w-full flex flex-col relative z-10 min-w-0">
-      <div className="flex justify-between items-center mb-8 pb-4 border-b border-primary/20 dark:border-outline-variant">
-        <div className="flex items-center gap-3">
+    <div className={`w-full flex flex-col relative z-10 min-w-0 ${isOverlayHeader ? 'min-h-[calc(100svh-81px)] px-12 md:px-24 pt-24 md:pt-32 pb-12 md:pb-24' : ''}`}>
+      <div className={`${isOverlayHeader ? 'absolute top-0 left-0 right-0 z-[100] pointer-events-none p-8 pt-10' : 'mb-8 pb-4 border-b border-primary/20 dark:border-outline-variant'} flex justify-between items-start dark:text-on-primary text-primary`}>
+        <div className="flex items-center gap-3 pointer-events-auto">
           <a
-            href={item === "insect-builder" ? "/notes/app-bundle-02" : "/notes/app-bundle-01"}
-            className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-            title={item === "insect-builder" ? "Back to App Bundle 02" : "Back to Apps 2026"}
+            href={parentUrl}
+            className={`group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-transparent text-primary dark:text-on-primary border-primary dark:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary ${!isOverlayHeader ? 'bg-background dark:bg-neutral-950 border-primary/40 dark:border-on-primary/40' : ''}`}
+            title={parentTitle}
           >
             <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </a>
-          <h2 className="font-label-mono text-[10px] font-bold uppercase text-primary dark:text-on-primary tracking-widest">
+          <h2 className={`font-label-mono text-[10px] font-bold uppercase tracking-widest ${isOverlayHeader ? 'px-2 py-1 border bg-transparent text-primary dark:text-on-primary border-primary dark:border-on-primary' : 'text-primary dark:text-on-primary'}`}>
             {item.toUpperCase().replace('-', ' ')}
           </h2>
         </div>
-        <div className="flex gap-4">
+        <div className="flex gap-4 pointer-events-auto">
           {viewMode === 'code' && (
             <button 
               onClick={() => navigator.clipboard.writeText(activeCode)}
-              className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+              className={`px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer ${isOverlayHeader ? 'bg-transparent text-primary dark:text-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary' : 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'}`}
             >
               Copy
             </button>
           )}
           <button 
             onClick={() => setViewMode(v => v === 'app' ? 'code' : 'app')}
-            className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+            className={`px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer ${isOverlayHeader ? 'bg-transparent text-primary dark:text-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary' : 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'}`}
           >
             {viewMode === 'app' ? 'View Code' : 'View App'}
           </button>
