@@ -14,8 +14,8 @@
         }
 
         body {
-            background: #000000;
-            color: #ffffff;
+            background: var(--bg-color);
+            color: var(--text-color);
             min-height: 100vh;
             padding: 0.75rem;
             line-height: 1.4;
@@ -40,17 +40,17 @@
         }
 
         .card {
-            background: #111111;
+            background: var(--card-bg);
             border-radius: 6px;
             padding: 1.25rem;
-            border: 1px solid #222222;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px var(--shadow-color);
             transition: all 0.2s ease;
         }
 
         .card:hover {
-            border-color: #333333;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            border-color: var(--border-hover);
+            box-shadow: 0 4px 12px var(--shadow-hover-color);
         }
 
         .card h2 {
@@ -59,12 +59,12 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            color: #ffffff;
+            color: var(--text-color);
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             padding-bottom: 0.75rem;
-            border-bottom: 1px solid #222222;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .card h2 i {
@@ -79,7 +79,7 @@
             display: block;
             margin-bottom: 0.375rem;
             font-size: 0.8rem;
-            color: #888888;
+            color: var(--label-color);
             font-weight: 500;
         }
 
@@ -91,9 +91,9 @@
         input, select, button {
             padding: 0.5rem 0.75rem;
             border-radius: 4px;
-            border: 1px solid #333333;
-            background: #1a1a1a;
-            color: #ffffff;
+            border: 1px solid var(--border-hover);
+            background: var(--input-bg);
+            color: var(--text-color);
             font-size: 0.85rem;
             transition: all 0.2s;
         }
@@ -141,7 +141,7 @@
             height: 40px;
             border-radius: 4px;
             margin: 0.75rem 0;
-            border: 1px solid #333333;
+            border: 1px solid var(--border-hover);
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -162,7 +162,7 @@
         .results h3 {
             font-size: 0.9rem;
             margin-bottom: 0.75rem;
-            color: #ffffff;
+            color: var(--text-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -170,7 +170,7 @@
 
         .results h3 span {
             font-size: 0.75rem;
-            color: #888888;
+            color: var(--label-color);
             font-weight: normal;
         }
 
@@ -179,7 +179,7 @@
             border-radius: 4px;
             padding: 0.75rem;
             margin-bottom: 1rem;
-            border: 1px solid #222222;
+            border: 1px solid var(--border-color);
         }
 
         .info-row {
@@ -195,7 +195,7 @@
         }
 
         .info-label {
-            color: #888888;
+            color: var(--label-color);
             width: 50px;
             flex-shrink: 0;
             font-weight: 500;
@@ -205,7 +205,7 @@
 
         .info-value {
             font-weight: 500;
-            color: #ffffff;
+            color: var(--text-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -251,7 +251,7 @@
             display: none;
             text-align: center;
             padding: 0.75rem;
-            color: #888888;
+            color: var(--label-color);
             font-size: 0.8rem;
         }
 
@@ -280,7 +280,7 @@
             text-align: center;
             margin-top: 1.5rem;
             padding-top: 1rem;
-            border-top: 1px solid #222222;
+            border-top: 1px solid var(--border-color);
             color: #666666;
             font-size: 0.75rem;
         }
@@ -297,13 +297,13 @@
         }
 
         .copy-btn {
-            background: #222222;
+            background: var(--border-color);
             padding: 0.2rem 0.6rem;
             font-size: 0.7rem;
             border-radius: 3px;
             cursor: pointer;
-            border: 1px solid #333333;
-            color: #ffffff;
+            border: 1px solid var(--border-hover);
+            color: var(--text-color);
             transition: all 0.2s;
             flex-shrink: 0;
             width: 55px;
@@ -312,7 +312,7 @@
         }
 
         .copy-btn:hover {
-            background: #333333;
+            background: var(--border-hover);
             border-color: #444444;
         }
 
@@ -335,15 +335,15 @@
 
         .format-btn {
             flex: 1;
-            background: #1a1a1a;
+            background: var(--input-bg);
             text-align: center;
             padding: 0.5rem;
             border-radius: 4px;
             cursor: pointer;
             transition: all 0.2s;
             font-size: 0.8rem;
-            border: 1px solid #333333;
-            color: #888888;
+            border: 1px solid var(--border-hover);
+            color: var(--label-color);
             font-weight: 500;
         }
 
@@ -354,8 +354,8 @@
         }
 
         .format-btn:hover:not(.active) {
-            background: #222222;
-            color: #ffffff;
+            background: var(--border-color);
+            color: var(--text-color);
         }
 
         .color-value-display {
@@ -363,12 +363,12 @@
             font-weight: 600;
             margin: 0.5rem 0;
             font-size: 0.9rem;
-            color: #ffffff;
+            color: var(--text-color);
             font-family: 'Monaco', 'Courier New', monospace;
-            background: #1a1a1a;
+            background: var(--input-bg);
             padding: 0.5rem;
             border-radius: 4px;
-            border: 1px solid #222222;
+            border: 1px solid var(--border-color);
         }
 
         .api-info {
@@ -382,7 +382,7 @@
             text-align: center;
             margin-bottom: 1.25rem;
             padding-bottom: 1rem;
-            border-bottom: 1px solid #222222;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .header h1 {
@@ -397,7 +397,7 @@
         }
 
         .header .subtitle {
-            color: #888888;
+            color: var(--label-color);
             font-size: 0.8rem;
             font-weight: 400;
         }
@@ -408,12 +408,12 @@
         }
 
         ::-webkit-scrollbar-track {
-            background: #1a1a1a;
+            background: var(--input-bg);
             border-radius: 3px;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #333333;
+            background: var(--border-hover);
             border-radius: 3px;
         }
 
@@ -457,8 +457,8 @@
             border-radius: 3px;
             font-size: 0.7rem;
             font-weight: 600;
-            background: #222222;
-            color: #888888;
+            background: var(--border-color);
+            color: var(--label-color);
             margin-left: 0.5rem;
         }
 
@@ -479,17 +479,78 @@
             bottom: 100%;
             left: 50%;
             transform: translateX(-50%);
-            background: #222222;
-            color: #ffffff;
+            background: var(--border-color);
+            color: var(--text-color);
             padding: 0.5rem;
             border-radius: 4px;
             font-size: 0.75rem;
             white-space: nowrap;
             z-index: 100;
-            border: 1px solid #333333;
+            border: 1px solid var(--border-hover);
             margin-bottom: 5px;
         }
     </style>
+
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #111111;
+            --card-bg: #f5f5f5;
+            --border-color: #e5e5e5;
+            --border-hover: #d5d5d5;
+            --input-bg: #ffffff;
+            --label-color: #666666;
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --shadow-hover-color: rgba(0, 0, 0, 0.1);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #000000;
+                --text-color: #ffffff;
+                --card-bg: #111111;
+                --border-color: #222222;
+                --border-hover: #333333;
+                --input-bg: #1a1a1a;
+                --label-color: #888888;
+                --shadow-color: rgba(0, 0, 0, 0.3);
+                --shadow-hover-color: rgba(0, 0, 0, 0.4);
+            }
+        }
+        html.dark :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --card-bg: #111111;
+            --border-color: #222222;
+            --border-hover: #333333;
+            --input-bg: #1a1a1a;
+            --label-color: #888888;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --shadow-hover-color: rgba(0, 0, 0, 0.4);
+        }
+    </style>
+    <script>
+      function syncTheme() {
+        try {
+          if (window.parent && window.parent.document) {
+            const isDark = window.parent.document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', isDark);
+            
+            // Setup observer on parent
+            new MutationObserver((mutations) => {
+              mutations.forEach(m => {
+                if (m.attributeName === 'class') {
+                  const dark = window.parent.document.documentElement.classList.contains('dark');
+                  document.documentElement.classList.toggle('dark', dark);
+                }
+              });
+            }).observe(window.parent.document.documentElement, { attributes: true });
+          }
+        } catch (e) {
+          // Cross-origin fallback
+        }
+      }
+      window.addEventListener('DOMContentLoaded', syncTheme);
+    </script>
 </head>
 <body>
     <div class="container">

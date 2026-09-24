@@ -2879,7 +2879,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
           {item === 'crux-api' && <CruxApiApp cruxApiToken={cruxApiToken} />}
           {item === 'logo-dev' && <LogoDevApp logoDevToken={logoDevToken} />}
           {item === 'color-api' && (
-            <div className="w-full mt-12 animate-fade-in h-[800px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-black">
+            <div className="w-full mt-0 animate-fade-in h-[800px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20">
               <iframe 
                 srcDoc={rawColorApiHtml} 
                 className="w-full h-full border-0" 
