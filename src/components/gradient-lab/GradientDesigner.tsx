@@ -149,24 +149,8 @@ const GradientDesigner = () => {
                         </a>
                     </div>
                 </header>
-                
-                <div className="relative z-10 max-w-7xl mx-auto px-6 pt-32 pb-20 md:pb-32 animate-hero-item">
-
-                <div className="mb-12 flex flex-col items-start gap-8">
-                    <div>
-                        <h1
-                            className="text-hero font-display text-foreground leading-[0.9] tracking-tighter animate-hero-item">
-                            CSS Gradient Lab
-                        </h1>
-                        <p
-                            className="text-xl md:text-2xl font-light text-foreground/70 mt-12 max-w-3xl leading-relaxed animate-hero-item">
-                            Create easy CSS gradients across multiple styles and generate the code you need to deploy a gradient in your project. A showcase section of this application shows how the gradient could apply across type and images.
-                        </p>
-                    </div>
-                </div>
-
                 <div
-                    className="w-full relative h-[600px] md:h-[700px] rounded-3xl shadow-2xl overflow-hidden border border-foreground/10 animate-hero-item"
+                    className="w-full flex-1 relative overflow-hidden"
                     style={{ background: gradientCSS }}>
                     {/* Desktop Controls - Clean panel */}
                     <div className="hidden md:block absolute top-8 left-8 z-10">
@@ -304,7 +288,6 @@ const GradientDesigner = () => {
                         </div>
                     </div>
                 </div>
-            </div>
             </div>
             
             {/* Mobile Breakpoint Message */}
