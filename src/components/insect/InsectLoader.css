@@ -16,7 +16,7 @@
 
 .insect-loader .orb {
   position: relative;
-  width: min(130px, 35vw);
+  width: min(260px, 70vw);
   aspect-ratio: 1;
 }
 
