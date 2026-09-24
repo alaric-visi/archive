@@ -115,17 +115,22 @@ const GradientShowcase = () => {
     return (
         <div className="w-full min-h-[calc(100svh-81px)] pointer-events-auto relative z-10 flex flex-col">
             <div className="hidden xl:flex flex-col w-full h-full relative bg-background selection:bg-foreground selection:text-background min-h-screen">
-                <header className="absolute top-0 left-0 right-0 z-50 flex justify-between items-start p-8 pt-10 pointer-events-none">
-                    <div className="flex items-center gap-3 pointer-events-auto">
+                <header className="flex items-center justify-between border-b border-white/10 bg-[oklch(0.18_0.02_250)] px-5 py-3">
+                    <div className="flex items-center gap-4">
                         <a
                             href="/notes/colour-theory"
-                            className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary dark:hover:bg-on-primary hover:text-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                            className="group inline-flex items-center justify-center w-7 h-7 border border-white/40 hover:border-white text-white hover:bg-white hover:text-black transition-all duration-200"
+                            title="Back to Colour Theory"
                         >
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" className="transition-transform duration-200 group-hover:-translate-x-1">
-                                <path d="M19 12H5M12 19l-7-7 7-7" />
+                            <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
                             </svg>
-                            Back to Colour Theory
                         </a>
+                        <div>
+                            <h1 className="text-base font-semibold tracking-tight text-white leading-none">
+                                CSS Gradient Showcase
+                            </h1>
+                        </div>
                     </div>
                 </header>
 
