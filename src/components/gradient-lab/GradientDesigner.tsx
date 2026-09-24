@@ -305,6 +305,7 @@ const GradientDesigner = () => {
                     </div>
                 </div>
             </div>
+            </div>
             
             {/* Mobile Breakpoint Message */}
             <motion.div 

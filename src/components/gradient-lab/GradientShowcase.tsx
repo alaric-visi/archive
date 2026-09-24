@@ -369,9 +369,9 @@ const GradientShowcase = () => {
                     </section>
                 </div>
             </div>
+        </div>
 
-            
-            {/* Mobile Breakpoint Message */}
+        {/* Mobile Breakpoint Message */}
             <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
