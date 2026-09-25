@@ -21,7 +21,7 @@ import VividMaps from '../../../components/VividMaps';
 import InsectBuilder from '../../../components/insect/InsectBuilder';
 import AudioAura from '../../../components/AudioAura';
 import GradientDesigner from '../../../components/gradient-lab/GradientDesigner';
-import GradientShowcase from '../../../components/gradient-lab/GradientShowcase';
+
 
 
 import rawRockfallHtml from '../../../data/games/rockfall.html?raw';
@@ -435,7 +435,6 @@ export function getStaticPaths() {
   const colourTheoryPaths = [
     { params: { projectId: 'colour-theory', subId: 'colormind' }, props: { type: 'colour-theory', item: 'colormind' } },
     { params: { projectId: 'colour-theory', subId: 'css-gradient-lab' }, props: { type: 'colour-theory', item: 'css-gradient-lab' } },
-    { params: { projectId: 'colour-theory', subId: 'showcase' }, props: { type: 'colour-theory', item: 'showcase' } },
     { params: { projectId: 'colour-theory', subId: 'colour-palette' }, props: { type: 'colour-theory', item: 'colour-palette' } },
     { params: { projectId: 'colour-theory', subId: 'color-api' }, props: { type: 'colour-theory', item: 'color-api' } }
   ];
@@ -564,7 +563,7 @@ const isFullScreenPage = type === 'vanta' || type === 'cathedral' || type === 'b
           <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
         ) : (
           <div class="w-full h-full pointer-events-auto relative z-10 flex flex-col">
-            {item === 'showcase' ? <GradientShowcase client:only="react" /> : <GradientDesigner client:only="react" />}
+            <GradientDesigner client:only="react" />
           </div>
         )
       ) : (

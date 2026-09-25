@@ -21,8 +21,15 @@ import { generateGradientCSS, GradientConfig, Direction, GradientStyle, ColourFo
 
 const STORAGE_KEY = 'gradient-lab-config';
 
-const GradientShowcase = () => {
-    const [showLoader, setShowLoader] = useState(true);
+export interface GradientShowcaseProps {
+    config?: GradientConfig;
+    onConfigChange?: (config: GradientConfig) => void;
+    onBack?: () => void;
+    disableLoader?: boolean;
+}
+
+const GradientShowcase = ({ config: externalConfig, onConfigChange, onBack, disableLoader }: GradientShowcaseProps) => {
+    const [showLoader, setShowLoader] = useState(!disableLoader);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -59,10 +66,15 @@ const GradientShowcase = () => {
         };
     };
 
-    const [config, setConfig] = useState<GradientConfig>(getInitialConfig);
+    const [localConfig, setLocalConfig] = useState<GradientConfig>(getInitialConfig);
+
+    const config = externalConfig || localConfig;
+    const setConfig = onConfigChange || setLocalConfig;
 
     // URL params take priority on mount
     useEffect(() => {
+        if (externalConfig) return; // Don't parse URL if controlled
+
         const c1 = searchParams.get('c1');
         const c2 = searchParams.get('c2');
         const style = searchParams.get('style') as GradientStyle | null;
@@ -70,7 +82,7 @@ const GradientShowcase = () => {
         const format = searchParams.get('format') as ColourFormat | null;
 
         if (c1 || c2 || style || direction || format) {
-            setConfig((prev) => ({
+            setLocalConfig((prev) => ({
                 ...prev,
                 ...(c1 && { colour1: `#${c1}` }),
                 ...(c2 && { colour2: `#${c2}` }),
@@ -79,15 +91,20 @@ const GradientShowcase = () => {
                 ...(format && { format }),
             }));
         }
-    }, [searchParams]);
+    }, [searchParams, externalConfig]);
 
     // Save to localStorage whenever config changes
     useEffect(() => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    }, [config]);
+        if (externalConfig) return;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(localConfig));
+    }, [localConfig, externalConfig]);
 
     const handleColourChange = (colourKey: 'colour1' | 'colour2', value: string) => {
-        setConfig(prev => ({ ...prev, [colourKey]: value }));
+        if (onConfigChange && externalConfig) {
+            onConfigChange({ ...externalConfig, [colourKey]: value });
+        } else {
+            setLocalConfig(prev => ({ ...prev, [colourKey]: value }));
+        }
     };
 
     const gradient = generateGradientCSS(config);
@@ -150,9 +167,15 @@ const GradientShowcase = () => {
                 <header className="flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-lowest dark:bg-primary px-5 py-3">
                     <div className="flex items-center gap-4">
                         <a
-                            href="/notes/colour-theory"
+                            href={onBack ? "#" : "/notes/colour-theory"}
+                            onClick={(e) => {
+                                if (onBack) {
+                                    e.preventDefault();
+                                    onBack();
+                                }
+                            }}
                             className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary hover:bg-primary dark:hover:bg-on-primary hover:text-white dark:hover:text-primary transition-all duration-200"
-                            title="Back to Colour Theory"
+                            title={onBack ? "Back to Designer" : "Back to Colour Theory"}
                         >
                             <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
@@ -175,7 +198,13 @@ const GradientShowcase = () => {
                 <div className="fixed top-24 right-4 md:right-6 z-50">
                     <div className="glass-panel rounded-xl p-3 flex items-center gap-3 bg-background/20 backdrop-blur-xl border border-white/10 shadow-xl">
                         <a
-                            href={getBackLink()}
+                            href={onBack ? "#" : getBackLink()}
+                            onClick={(e) => {
+                                if (onBack) {
+                                    e.preventDefault();
+                                    onBack();
+                                }
+                            }}
                             className="p-1.5 rounded-lg hover:bg-white/10 transition-colors text-foreground/80 hover:text-foreground"
                             title="Back to Generator"
                         >

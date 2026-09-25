@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Shuffle, Eye, ChevronLeft, ChevronRight, Palette, Sliders, Compass, Code } from 'lucide-react';
 import { motion, Variants, AnimatePresence } from 'framer-motion';
 import { GradientLabLoader } from './GradientLabLoader';
+import GradientShowcase from './GradientShowcase';
 import { ColourPicker } from './ColourPicker';
 import { DirectionPicker } from './DirectionPicker';
 import { StyleSelector } from './StyleSelector';
@@ -73,6 +74,7 @@ const GradientDesigner = () => {
     const [format, setFormat] = useState<ColourFormat>(initial.format);
     const [direction, setDirection] = useState<Direction>(initial.direction);
     const [mobileSection, setMobileSection] = useState<MobileSection>('colours');
+    const [showShowcase, setShowShowcase] = useState(false);
 
     // Load from URL params on mount (URL params take priority)
     useEffect(() => {
@@ -105,14 +107,7 @@ const GradientDesigner = () => {
     };
 
     const handleViewShowcase = () => {
-        const params = new URLSearchParams({
-            c1: colour1.replace('#', ''),
-            c2: colour2.replace('#', ''),
-            style,
-            dir: direction,
-            format,
-        });
-        window.location.href = `/notes/colour-theory/showcase?${params.toString()}`;
+        setShowShowcase(true);
     };
 
     const currentSectionIndex = mobileSections.findIndex(s => s.key === mobileSection);
@@ -149,6 +144,23 @@ const GradientDesigner = () => {
             transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
         },
     };
+
+    if (showShowcase) {
+        return (
+            <GradientShowcase 
+                disableLoader 
+                config={config} 
+                onConfigChange={(newConfig) => {
+                    setColour1(newConfig.colour1);
+                    setColour2(newConfig.colour2);
+                    setStyle(newConfig.style);
+                    setDirection(newConfig.direction);
+                    setFormat(newConfig.format);
+                }} 
+                onBack={() => setShowShowcase(false)} 
+            />
+        );
+    }
 
     return (
         <>
