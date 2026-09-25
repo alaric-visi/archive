@@ -162,8 +162,7 @@ const GradientShowcase = ({ config: externalConfig, onConfigChange, onBack, disa
                     </motion.div>
                 )}
             </AnimatePresence>
-            <div className="w-full h-full pointer-events-auto relative z-10 flex flex-col min-h-0">
-            <div className="flex flex-col w-full h-full relative bg-surface-container-lowest dark:bg-primary selection:bg-primary selection:text-white dark:selection:bg-on-primary dark:selection:text-primary overflow-y-auto scrollbar-custom min-h-0">
+            <div className="absolute inset-0 pointer-events-auto z-10 flex flex-col bg-surface-container-lowest dark:bg-primary selection:bg-primary selection:text-white dark:selection:bg-on-primary dark:selection:text-primary overflow-y-auto scrollbar-custom">
                 <header className="flex-shrink-0 sticky top-0 z-50 flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-lowest dark:bg-primary px-5 py-3">
                     <div className="flex items-center gap-4">
                         <a
@@ -436,45 +435,6 @@ const GradientShowcase = ({ config: externalConfig, onConfigChange, onBack, disa
                 </div>
             </div>
         </div>
-
-        {/* Mobile Breakpoint Message */}
-            <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50"
-            >
-                <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
-                    <span>Notice</span>
-                    <span>Viewport Too Small</span>
-                </div>
-                
-                <h2 className="font-display text-[clamp(2.5rem,10vw,4rem)] leading-[0.9] tracking-tighter uppercase text-on-primary font-extrabold m-0 glitch-text" data-splitting="">
-                    Access Denied
-                </h2>
-                
-                <div className="flex flex-col gap-2 items-center justify-center">
-                    <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting="">
-                        This application requires a larger viewport.
-                    </p>
-                    <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting="">
-                        Please try again on a computer.
-                    </p>
-                </div>
-                
-                <div>
-                    <a 
-                        href="/notes/colour-theory"
-                        className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-on-primary border border-on-primary/40 hover:border-on-primary hover:bg-on-primary hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                    >
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" className="transition-transform duration-200 group-hover:-translate-x-1">
-                            <path d="M19 12H5M12 19l-7-7 7-7" />
-                        </svg>
-                        Back to Colour Theory
-                    </a>
-                </div>
-            </motion.div>
-            </div>
         </>
     );
 };
