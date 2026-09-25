@@ -191,13 +191,13 @@ const GradientDesigner = () => {
                     style={{ background: gradientCSS }}>
                     {/* Desktop Controls - Clean panel */}
                     <div className="hidden md:block absolute top-8 left-8 z-10">
-                        <div className="glass-panel rounded-2xl p-6 w-[340px] space-y-5 shadow-2xl bg-black/20 backdrop-blur-xl border border-white/10">
+                        <div className="glass-panel rounded-2xl p-5 w-[340px] max-h-[calc(100vh-6rem)] overflow-y-auto scrollbar-custom space-y-4 shadow-2xl bg-black/20 backdrop-blur-xl border border-white/10">
                             {/* Header */}
                             <div className="flex items-center justify-between pb-3 border-b border-white/10">
                                 <h2 className="text-base font-bold uppercase tracking-wider text-white">Controls</h2>
                                 <button
                                     onClick={handleRandomBoth}
-                                    className="p-2 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 border border-white/10 rounded-lg transition-all duration-150"
+                                    className="p-2 text-white/50 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-lg transition-all duration-200"
                                     title="Randomise both colours"
                                 >
                                     <Shuffle size={14} />

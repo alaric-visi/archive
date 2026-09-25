@@ -16,13 +16,13 @@ export function ColourPicker({ label, colour, onChange, compact = false }: Colou
     if (compact) {
         return (
             <div className="flex flex-col gap-2">
-                <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">{label}</span>
+                <span className="control-label">{label}</span>
                 <div className="flex items-center gap-2">
                     <input
                         type="color"
                         value={colour}
                         onChange={(e) => onChange(e.target.value)}
-                        className="w-10 h-10 rounded-lg cursor-pointer border border-border/60 bg-transparent transition-all duration-150 hover:border-primary/50 shrink-0"
+                        className="w-10 h-10 rounded-lg cursor-pointer border-0 bg-transparent transition-transform duration-150 hover:scale-110 shrink-0"
                         style={{ backgroundColor: colour }}
                     />
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -35,11 +35,11 @@ export function ColourPicker({ label, colour, onChange, compact = false }: Colou
                                     onChange(value);
                                 }
                             }}
-                            className="w-[70px] px-2 py-1.5 text-xs font-mono bg-secondary/80 border border-border/60 rounded-md focus:outline-none focus:border-primary/50 transition-colors"
+                            className="w-[70px] px-2 py-1.5 text-xs font-mono bg-white/5 border border-white/10 rounded-md text-white focus:outline-none focus:border-white/30 transition-colors"
                         />
                         <button
                             onClick={handleRandom}
-                            className="p-1.5 text-muted-foreground hover:text-accent bg-secondary/80 hover:bg-accent/10 border border-border/60 hover:border-accent/50 rounded-md transition-all duration-150 shrink-0"
+                            className="p-1.5 text-white/50 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-md transition-all duration-150 shrink-0"
                             title="Random colour"
                         >
                             <Shuffle size={12} />
@@ -59,7 +59,7 @@ export function ColourPicker({ label, colour, onChange, compact = false }: Colou
                         type="color"
                         value={colour}
                         onChange={(e) => onChange(e.target.value)}
-                        className="w-12 h-12 rounded-lg cursor-pointer border border-border/60 bg-transparent transition-all duration-150 hover:border-primary/50 hover:scale-105"
+                        className="w-12 h-12 rounded-lg cursor-pointer border-0 bg-transparent transition-transform duration-150 hover:scale-110"
                         style={{ backgroundColor: colour }}
                     />
                     <div
@@ -77,11 +77,11 @@ export function ColourPicker({ label, colour, onChange, compact = false }: Colou
                                 onChange(value);
                             }
                         }}
-                        className="w-20 px-2 py-1.5 text-xs font-mono bg-secondary/80 border border-border/60 rounded-md focus:outline-none focus:border-primary/50 transition-colors"
+                        className="w-20 px-2 py-1.5 text-xs font-mono bg-white/5 border border-white/10 rounded-md text-white focus:outline-none focus:border-white/30 transition-colors"
                     />
                     <button
                         onClick={handleRandom}
-                        className="flex items-center gap-1 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground hover:text-accent bg-secondary/80 hover:bg-accent/10 border border-border/60 hover:border-accent/50 rounded-md transition-all duration-150"
+                        className="flex items-center justify-center gap-1 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white/50 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/30 rounded-md transition-all duration-150"
                     >
                         <Shuffle size={10} />
                         Random
