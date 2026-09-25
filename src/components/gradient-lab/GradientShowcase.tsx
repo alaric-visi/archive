@@ -162,9 +162,9 @@ const GradientShowcase = ({ config: externalConfig, onConfigChange, onBack, disa
                     </motion.div>
                 )}
             </AnimatePresence>
-            <div className="w-full min-h-[calc(100svh-81px)] pointer-events-auto relative z-10 flex flex-col">
-            <div className="hidden xl:flex flex-col w-full h-full relative bg-surface-container-lowest dark:bg-primary selection:bg-primary selection:text-white dark:selection:bg-on-primary dark:selection:text-primary min-h-screen">
-                <header className="flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-lowest dark:bg-primary px-5 py-3">
+            <div className="w-full h-full pointer-events-auto relative z-10 flex flex-col min-h-0">
+            <div className="flex flex-col w-full h-full relative bg-surface-container-lowest dark:bg-primary selection:bg-primary selection:text-white dark:selection:bg-on-primary dark:selection:text-primary overflow-y-auto scrollbar-custom min-h-0">
+                <header className="flex-shrink-0 sticky top-0 z-50 flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-lowest dark:bg-primary px-5 py-3">
                     <div className="flex items-center gap-4">
                         <a
                             href={onBack ? "#" : "/notes/colour-theory"}
