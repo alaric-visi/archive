@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 
 import { Shuffle, Eye, ChevronLeft, ChevronRight, Palette, Sliders, Compass, Code } from 'lucide-react';
 import { motion, Variants, AnimatePresence } from 'framer-motion';
-import { GutindexLoader } from '../GutindexLoader';
+import { GradientLabLoader } from './GradientLabLoader';
 import { ColourPicker } from './ColourPicker';
 import { DirectionPicker } from './DirectionPicker';
 import { StyleSelector } from './StyleSelector';
@@ -160,8 +160,8 @@ const GradientDesigner = () => {
                         transition={{ duration: 0.8, ease: "easeInOut" }}
                         className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
                     >
-                        <div className="gutindex-loader-wrapper w-full h-[calc(100svh-81px)]">
-                            <GutindexLoader />
+                        <div className="w-full h-full">
+                            <GradientLabLoader />
                         </div>
                     </motion.div>
                 )}
