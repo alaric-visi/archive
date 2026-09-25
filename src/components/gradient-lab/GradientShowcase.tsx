@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 
-import { motion, Variants } from 'framer-motion';
+import { motion, Variants, AnimatePresence } from 'framer-motion';
+import { GutindexLoader } from '../GutindexLoader';
 import {
     Star,
     Heart,
@@ -21,6 +22,22 @@ import { generateGradientCSS, GradientConfig, Direction, GradientStyle, ColourFo
 const STORAGE_KEY = 'gradient-lab-config';
 
 const GradientShowcase = () => {
+    const [showLoader, setShowLoader] = useState(true);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setShowLoader(false);
+        }, 4000);
+
+        if (typeof (window as any).initGlitch === "function") {
+            setTimeout(() => {
+                (window as any).initGlitch();
+            }, 100 + (showLoader ? 4000 : 0));
+        }
+        
+        return () => clearTimeout(timer);
+    }, []);
+
     const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 
     // Load from localStorage first
@@ -113,7 +130,22 @@ const GradientShowcase = () => {
     };
 
     return (
-        <div className="w-full min-h-[calc(100svh-81px)] pointer-events-auto relative z-10 flex flex-col">
+        <>
+            <AnimatePresence>
+                {showLoader && (
+                    <motion.div
+                        initial={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.8, ease: "easeInOut" }}
+                        className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
+                    >
+                        <div className="gutindex-loader-wrapper w-full h-[calc(100svh-81px)]">
+                            <GutindexLoader />
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+            <div className="w-full min-h-[calc(100svh-81px)] pointer-events-auto relative z-10 flex flex-col">
             <div className="hidden xl:flex flex-col w-full h-full relative bg-surface-container-lowest dark:bg-primary selection:bg-primary selection:text-white dark:selection:bg-on-primary dark:selection:text-primary min-h-screen">
                 <header className="flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-lowest dark:bg-primary px-5 py-3">
                     <div className="flex items-center gap-4">
@@ -413,7 +445,8 @@ const GradientShowcase = () => {
                     </a>
                 </div>
             </motion.div>
-        </div>
+            </div>
+        </>
     );
 };
 
