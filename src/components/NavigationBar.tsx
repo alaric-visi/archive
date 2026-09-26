@@ -202,9 +202,8 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
             onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')}
             className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text"
             data-splitting
-          >
-            {navigationData.brand.name}
-          </a>
+            dangerouslySetInnerHTML={{ __html: navigationData.brand.name }}
+          ></a>
         </div>
 
         {/* Center Section */}
