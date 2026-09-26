@@ -1,6 +1,5 @@
 export const navigationData = {
   leftLinks: [
-    { id: 'blog', label: 'Blog', url: '/blog', active: false },
     { id: 'notes', label: 'Notes', url: '/notes', active: true }
   ],
   themeOptions: {
