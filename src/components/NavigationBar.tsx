@@ -163,6 +163,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
     // Re-initialize glitch animation after React hydration
     const glitchTimeout = setTimeout(() => {
       if (typeof (window as any).initGlitch === 'function') {
+        document.querySelectorAll('[data-splitting]').forEach(el => el.classList.remove('splitting'));
         (window as any).initGlitch();
       }
     }, 100);
