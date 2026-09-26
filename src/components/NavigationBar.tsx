@@ -133,6 +133,18 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
   };
 
   useEffect(() => {
+    const handleGlobalGlitchNavigate = (e: Event) => {
+      const customEvent = e as CustomEvent<{ url: string }>;
+      handleLinkClick(new MouseEvent('click') as any, customEvent.detail.url, 'notes');
+    };
+    
+    window.addEventListener('glitch-navigate', handleGlobalGlitchNavigate);
+    return () => {
+      window.removeEventListener('glitch-navigate', handleGlobalGlitchNavigate);
+    };
+  }, [busy]);
+
+  useEffect(() => {
     const updateTime = () => {
       const now = new Date();
       const options: Intl.DateTimeFormatOptions = { 

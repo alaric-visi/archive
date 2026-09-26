@@ -9,12 +9,12 @@ import Layout from '../layouts/Layout.astro';
         <h1 class="font-display text-headline-lg-mobile md:text-display leading-tight mb-8">
           MIKE'S NOTEBOOK
         </h1>
-        <a href="/notes" class="group relative inline-flex items-center gap-2.5 px-6 py-3 text-sm md:text-base font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-white dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px]">
+        <button onclick="window.dispatchEvent(new CustomEvent('glitch-navigate', { detail: { url: '/notes' } }))" class="group relative inline-flex items-center gap-2.5 px-6 py-3 text-sm md:text-base font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-white dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px]">
           Enter Notes
           <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M5 12h14M12 5l7 7-7 7" />
           </svg>
-        </a>
+        </button>
       </div>
     </section>
   </main>
