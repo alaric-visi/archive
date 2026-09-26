@@ -159,7 +159,18 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
     
     updateTime();
     const interval = setInterval(updateTime, 60000);
-    return () => clearInterval(interval);
+    
+    // Re-initialize glitch animation after React hydration
+    const glitchTimeout = setTimeout(() => {
+      if (typeof (window as any).initGlitch === 'function') {
+        (window as any).initGlitch();
+      }
+    }, 100);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(glitchTimeout);
+    };
   }, []);
 
   const toggleTheme = () => {

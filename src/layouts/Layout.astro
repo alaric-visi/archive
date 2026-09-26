@@ -257,6 +257,7 @@ const {
       }
       
       // Initialize on load and on astro page swaps
+      window.initGlitch = initGlitch;
       window.addEventListener('load', initGlitch);
       document.addEventListener('astro:page-load', initGlitch);
     </script>
