@@ -174,6 +174,17 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
     };
   }, []);
 
+  // Ensure glitch persists after any React re-renders (like time updates)
+  useEffect(() => {
+    const brandEl = document.querySelector('.glitch-text[data-splitting]');
+    if (brandEl && !brandEl.querySelector('.char')) {
+      brandEl.classList.remove('splitting');
+      if (typeof (window as any).initGlitch === 'function') {
+        (window as any).initGlitch();
+      }
+    }
+  });
+
   const toggleTheme = () => {
     const html = document.documentElement;
     const currentlyDark = html.classList.contains('dark');
