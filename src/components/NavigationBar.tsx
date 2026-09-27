@@ -160,30 +160,8 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
     updateTime();
     const interval = setInterval(updateTime, 60000);
     
-    // Re-initialize glitch animation after React hydration
-    const glitchTimeout = setTimeout(() => {
-      if (typeof (window as any).initGlitch === 'function') {
-        document.querySelectorAll('[data-splitting]').forEach(el => el.classList.remove('splitting'));
-        (window as any).initGlitch();
-      }
-    }, 100);
-
-    return () => {
-      clearInterval(interval);
-      clearTimeout(glitchTimeout);
-    };
+    return () => clearInterval(interval);
   }, []);
-
-  // Ensure glitch persists after any React re-renders (like time updates)
-  useEffect(() => {
-    const brandEl = document.querySelector('.glitch-text[data-splitting]');
-    if (brandEl && !brandEl.querySelector('.char')) {
-      brandEl.classList.remove('splitting');
-      if (typeof (window as any).initGlitch === 'function') {
-        (window as any).initGlitch();
-      }
-    }
-  });
 
   const toggleTheme = () => {
     const html = document.documentElement;
@@ -211,10 +189,22 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
           <a 
             href={navigationData.brand.url} 
             onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')}
-            className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text"
+            className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text splitting"
             data-splitting
-            dangerouslySetInnerHTML={{ __html: navigationData.brand.name }}
-          ></a>
+          >
+            {navigationData.brand.name.split(' ').map((word, i, arr) => (
+              <React.Fragment key={i}>
+                <span className="word">
+                  {word.split('').map((char, j) => (
+                    <span key={j} className="char">{char}</span>
+                  ))}
+                </span>
+                {i < arr.length - 1 && (
+                  <span className="char" style={{ whiteSpace: 'pre' }}> </span>
+                )}
+              </React.Fragment>
+            ))}
+          </a>
         </div>
 
         {/* Center Section */}
