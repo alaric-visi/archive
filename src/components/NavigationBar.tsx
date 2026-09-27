@@ -6,6 +6,30 @@ export interface NavigationBarProps {
   className?: string;
 }
 
+const GlitchBrand = React.memo(({ url, name, onClick }: { url: string, name: string, onClick: (e: any) => void }) => {
+  return (
+    <a 
+      href={url} 
+      onClick={onClick}
+      className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text splitting"
+      data-splitting
+    >
+      {name.split(' ').map((word, i, arr) => (
+        <React.Fragment key={i}>
+          <span className="word">
+            {word.split('').map((char, j) => (
+              <span key={j} className="char">{char}</span>
+            ))}
+          </span>
+          {i < arr.length - 1 && (
+            <span className="char" style={{ whiteSpace: 'pre' }}> </span>
+          )}
+        </React.Fragment>
+      ))}
+    </a>
+  );
+}, () => true); // Never update so React ignores it entirely
+
 export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) => {
   const [timeString, setTimeString] = useState('');
   const [isDark, setIsDark] = useState(false);
@@ -186,25 +210,11 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
       >
         {/* Left Section: Brand Logo */}
         <div className="flex-shrink-0 md:flex-1 flex justify-start">
-          <a 
-            href={navigationData.brand.url} 
-            onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')}
-            className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text splitting"
-            data-splitting
-          >
-            {navigationData.brand.name.split(' ').map((word, i, arr) => (
-              <React.Fragment key={i}>
-                <span className="word">
-                  {word.split('').map((char, j) => (
-                    <span key={j} className="char">{char}</span>
-                  ))}
-                </span>
-                {i < arr.length - 1 && (
-                  <span className="char" style={{ whiteSpace: 'pre' }}> </span>
-                )}
-              </React.Fragment>
-            ))}
-          </a>
+          <GlitchBrand 
+            url={navigationData.brand.url} 
+            name={navigationData.brand.name} 
+            onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')} 
+          />
         </div>
 
         {/* Center Section */}
