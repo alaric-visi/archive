@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer';
   page.on('console', msg => console.log('PAGE LOG:', msg.text()));
   page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
 
-  await page.goto('http://localhost:4321', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:4322', { waitUntil: 'domcontentloaded' });
   
   // Wait for 2 seconds to let astro and React hydrate and initGlitch to run
   await new Promise(r => setTimeout(r, 2000));
@@ -18,13 +18,13 @@ import puppeteer from 'puppeteer';
   
   console.log('Number of glitching chars initially:', isGlitchingCount);
   
-  await new Promise(r => setTimeout(r, 200));
+  await new Promise(r => setTimeout(r, 2000));
   
   const isGlitchingCount2 = await page.evaluate(() => {
     return document.querySelectorAll('.char.is-glitching').length;
   });
   
-  console.log('Number of glitching chars after 200ms:', isGlitchingCount2);
+  console.log('Number of glitching chars after 2000ms:', isGlitchingCount2);
   
   const charStyles = await page.evaluate(() => {
     const char = document.querySelector('.char');

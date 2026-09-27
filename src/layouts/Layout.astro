@@ -231,10 +231,13 @@ const {
           }
         }
         
-        window.ScrollOut({
-          scrollingElement: document.querySelector('#error-container') ? '#error-container' : window,
+        const scrollOutOpts = {
           targets: '.glitch-text',
-        });
+        };
+        if (document.querySelector('#error-container')) {
+          scrollOutOpts.scrollingElement = '#error-container';
+        }
+        window.ScrollOut(scrollOutOpts);
 
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           results.forEach(function (result) {
