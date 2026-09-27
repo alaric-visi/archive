@@ -6,35 +6,32 @@ export interface NavigationBarProps {
   className?: string;
 }
 
-const GlitchBrand = React.memo(({ url, name, onClick }: { url: string, name: string, onClick: (e: any) => void }) => {
-  return (
-    <a 
-      href={url} 
-      onClick={onClick}
-      className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text splitting"
-      data-splitting
-    >
-      {name.split(' ').map((word, i, arr) => (
-        <React.Fragment key={i}>
-          <span className="word">
-            {word.split('').map((char, j) => (
-              <span key={j} className="char">{char}</span>
-            ))}
-          </span>
-          {i < arr.length - 1 && (
-            <span className="char" style={{ whiteSpace: 'pre' }}> </span>
-          )}
-        </React.Fragment>
-      ))}
-    </a>
-  );
-}, () => true); // Never update so React ignores it entirely
+
 
 export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) => {
   const [timeString, setTimeString] = useState('');
   const [isDark, setIsDark] = useState(false);
   const [currentPath, setCurrentPath] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    // Re-initialize glitch animation safely after React hydration
+    const glitchTimeout = setTimeout(() => {
+      try {
+        if (typeof (window as any).initGlitch === 'function') {
+          // Remove splitting class so it re-splits if needed
+          document.querySelectorAll('.glitch-text[data-splitting="true"]').forEach(el => {
+            el.classList.remove('splitting');
+          });
+          (window as any).initGlitch();
+        }
+      } catch (err) {
+        console.error('Failed to initialize glitch:', err);
+      }
+    }, 100);
+
+    return () => clearTimeout(glitchTimeout);
+  }, []);
 
   useEffect(() => {
     // Sync current path and theme on mount and after Astro view transitions
@@ -210,11 +207,13 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
       >
         {/* Left Section: Brand Logo */}
         <div className="flex-shrink-0 md:flex-1 flex justify-start">
-          <GlitchBrand 
-            url={navigationData.brand.url} 
-            name={navigationData.brand.name} 
-            onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')} 
-          />
+          <a 
+            href={navigationData.brand.url} 
+            onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')}
+            className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text"
+            data-splitting="true"
+            dangerouslySetInnerHTML={{ __html: navigationData.brand.name }}
+          ></a>
         </div>
 
         {/* Center Section */}
