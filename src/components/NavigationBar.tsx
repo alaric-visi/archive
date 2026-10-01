@@ -6,7 +6,18 @@ export interface NavigationBarProps {
   className?: string;
 }
 
-
+// A completely isolated component that never re-renders,
+// avoiding React hydration/re-render DOM wiping issues.
+// Written without JSX to avoid Vite jsxDEV runtime bugs in this file.
+const GlitchBrand = React.memo(({ url, name, onClick }: { url: string, name: string, onClick: (e: any) => void }) => {
+  return React.createElement('a', {
+    href: url,
+    onClick: onClick,
+    className: "font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text",
+    "data-splitting": "true",
+    dangerouslySetInnerHTML: { __html: name }
+  });
+}, () => true);
 
 export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) => {
   const [timeString, setTimeString] = useState('');
@@ -207,13 +218,11 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
       >
         {/* Left Section: Brand Logo */}
         <div className="flex-shrink-0 md:flex-1 flex justify-start">
-          <a 
-            href={navigationData.brand.url} 
-            onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')}
-            className="font-display text-headline-md md:text-[32px] tracking-tighter text-primary dark:text-on-primary font-extrabold z-50 glitch-text"
-            data-splitting="true"
-            dangerouslySetInnerHTML={{ __html: navigationData.brand.name }}
-          ></a>
+          <GlitchBrand 
+            url={navigationData.brand.url} 
+            name={navigationData.brand.name} 
+            onClick={(e) => handleLinkClick(e, navigationData.brand.url, 'brand')} 
+          />
         </div>
 
         {/* Center Section */}
