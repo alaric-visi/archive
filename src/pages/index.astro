@@ -3,8 +3,8 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="Mike's Notebook | Digital Experience & WebGL Archive">
-  <main class="pt-[120px] px-edge-margin-mobile md:px-edge-margin-desktop text-primary dark:text-on-primary">
-    <section class="min-h-[707px] flex flex-col justify-start pt-12 md:pt-24">
+  <main class="flex-1 flex flex-col pt-[120px] px-edge-margin-mobile md:px-edge-margin-desktop text-primary dark:text-on-primary">
+    <section class="flex-1 flex flex-col justify-start pt-12 md:pt-24">
       <div class="max-w-container-max mx-auto w-full text-left">
 
         <button onclick="window.dispatchEvent(new CustomEvent('glitch-navigate', { detail: { url: '/notes' } }))" class="group relative overflow-hidden inline-flex items-center gap-2 px-5 py-2.5 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary transition-all duration-300 shadow-[3px_3px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]">
