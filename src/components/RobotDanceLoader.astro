@@ -407,12 +407,12 @@
       return { air: 0, flying: false, crouch: s(PI * g / ground) };
     }
 
-    const BUILD = 16, DROP = 32, HALF = 16, TOTAL_DNB = BUILD + DROP + HALF;
+    const BUILD = 16, DROP_SEC = 32, HALF = 16, TOTAL_DNB = BUILD + DROP_SEC + HALF;
     const section = (beat: number) => {
       const m = ((beat % TOTAL_DNB) + TOTAL_DNB) % TOTAL_DNB;
       if (m < BUILD) return ['build', m];
-      if (m < BUILD + DROP) return ['drop', m - BUILD];
-      return ['half', m - BUILD - DROP];
+      if (m < BUILD + DROP_SEC) return ['drop', m - BUILD];
+      return ['half', m - BUILD - DROP_SEC];
     };
 
     function drums(step: number) {
@@ -497,7 +497,7 @@
     function halftime(b: number) {
       const f = fract(b / 2), k = s(PI * Math.pow(f, 0.75));
       const right = Math.floor(b / 2) % 2 === 0;
-      const sn = since(b + BUILD + DROP, 'snare').dt;
+      const sn = since(b + BUILD + DROP_SEC, 'snare').dt;
       const hit = Math.exp(-sn * 3);
       const lift = (sd: number) => foot(sd * 0.24, 0.06 + 0.26 * k, 0.12 * k, 0.2 * k);
       return base({
@@ -514,7 +514,7 @@
       if (sec === 'build') return dnb_build(b);
       if (sec === 'drop') {
         const p = skank(b);
-        if (b > DROP - 0.5) return blend(p, halftime(0), smooth((b - (DROP - 0.5)) / 0.5));
+        if (b > DROP_SEC - 0.5) return blend(p, halftime(0), smooth((b - (DROP_SEC - 0.5)) / 0.5));
         return p;
       }
       const p = halftime(b);
