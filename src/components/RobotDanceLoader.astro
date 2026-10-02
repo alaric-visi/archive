@@ -34,7 +34,20 @@
   
   .orb-container * {
     outline: none !important;
+    border: none !important;
   }
+  
+  .orb-container, .orb, .ring, canvas {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+  }
+  
+  .window {
+    border: 0 !important;
+    outline: 0 !important;
+  }
+
   
   /* Integrate with existing dark mode */
   :global(.dark) .orb-container {
