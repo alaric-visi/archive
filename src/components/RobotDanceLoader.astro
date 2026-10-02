@@ -576,7 +576,7 @@
       elapsed += dt;
       orbit += dt * (reduced ? 0.15 : 0.45);
       
-      const mode = elapsed > 7 ? 'breakdance' : 'robot';
+      const mode = elapsed > 12 ? 'breakdance' : 'robot';
       const BPM = mode === 'breakdance' ? BPM_BD : BPM_ROBOT;
 
       const t = now / 1000;
