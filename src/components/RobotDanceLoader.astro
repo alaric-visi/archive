@@ -18,7 +18,12 @@
   .orb-container {
     --ring-track: rgba(0, 0, 0, 0.12);
     --accent: var(--color-primary, #FFC21A);
-    --void: #0A0A0A;
+    --void: #ffffff;
+    --window-grad-center: #e5e5e5;
+    --window-shadow-1: rgba(0,0,0,.15);
+    --window-shadow-2: rgba(0,0,0,.1);
+    --spotlight: rgba(0,0,0,.05);
+    --scanline: rgba(0,0,0,.1);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -52,6 +57,12 @@
   /* Integrate with existing dark mode */
   :global(.dark) .orb-container {
     --ring-track: rgba(255, 255, 255, 0.12);
+    --void: #0A0A0A;
+    --window-grad-center: #262626;
+    --window-shadow-1: rgba(0,0,0,.8);
+    --window-shadow-2: rgba(255,255,255,.2);
+    --spotlight: rgba(255,255,255,.09);
+    --scanline: rgba(0,0,0,.28);
   }
 
   .orb {
@@ -91,8 +102,8 @@
     inset: 12px;
     border-radius: 50%;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 40%, #262626 0%, var(--void) 70%);
-    box-shadow: inset 0 0 40px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.2);
+    background: radial-gradient(circle at 50% 40%, var(--window-grad-center) 0%, var(--void) 70%);
+    box-shadow: inset 0 0 40px var(--window-shadow-1), inset 0 0 0 1px var(--window-shadow-2);
   }
   .window canvas { display: block; width: 100%; height: 100%; }
   /* spotlight from above */
@@ -100,7 +111,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse 38% 70% at 50% 0%, rgba(255,255,255,.09), transparent 70%);
+    background: radial-gradient(ellipse 38% 70% at 50% 0%, var(--spotlight), transparent 70%);
     pointer-events: none;
   }
   /* scanlines */
@@ -108,7 +119,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.28) 2px 3px);
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, var(--scanline) 2px 3px);
     pointer-events: none;
   }
 
@@ -136,9 +147,9 @@
     
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const WHITE = '#FFFFFF';
-    const FLOOR = '#8C8C8C';
-    const GHOST_A = '#8C8C8C', GHOST_B = '#E0E0E0';
+    let WHITE = '#FFFFFF';
+    let FLOOR = '#8C8C8C';
+    let GHOST_A = '#8C8C8C', GHOST_B = '#E0E0E0';
 
     let W = 0, H = 0, dpr = 1;
     function resize() {
@@ -446,12 +457,19 @@
       beat += beatShift;
 
       const view = { yaw: orbit, pitch: 0.22 + Math.sin(t * 0.7) * 0.04 };
+      
+      const isDark = document.documentElement.classList.contains('dark');
+      WHITE = isDark ? '#FFFFFF' : '#000000';
+      FLOOR = isDark ? '#8C8C8C' : '#A0A0A0';
+      GHOST_A = isDark ? '#8C8C8C' : '#909090';
+      GHOST_B = isDark ? '#E0E0E0' : '#404040';
+
       const pose = poseAt(beat);
       const polys = buildFloor(beat).concat(buildFigure(pose));
 
       bctx!.clearRect(0, 0, W, H);
       bctx!.lineJoin = 'round'; bctx!.lineCap = 'round';
-      bctx!.globalCompositeOperation = 'lighter';
+      bctx!.globalCompositeOperation = isDark ? 'lighter' : 'source-over';
       if (g) {
         const off = (4 + Math.random() * 8) * dpr * glitchStrength;
         strokeAll(polys, view, GHOST_A, 0.7, -off, 0, 0.03 * glitchStrength);
