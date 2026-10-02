@@ -10,7 +10,7 @@ export interface ArchiveSidebarProps {
 }
 
 export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, forceDark, defaultHidden, forceVisible, darkWhenHidden }) => {
-  const itemsPerPage = 10;
+  const itemsPerPage = 6;
   
   const initialPage = React.useMemo(() => {
     if (currentSlug) {
