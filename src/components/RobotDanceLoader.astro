@@ -4,7 +4,7 @@
 
 <div class="orb-container">
   <div class="orb" role="status" aria-label="Loading">
-    <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+    <svg class="loader-ring" viewBox="0 0 100 100" aria-hidden="true">
       <circle class="track" cx="50" cy="50" r="48"/>
       <circle class="arc" cx="50" cy="50" r="48"/>
     </svg>
@@ -37,7 +37,7 @@
     border: none !important;
   }
   
-  .orb-container, .orb, .ring, canvas {
+  .orb-container, .orb, .loader-ring, canvas {
     border: 0 !important;
     outline: 0 !important;
     box-shadow: none !important;
@@ -63,16 +63,16 @@
   }
 
   /* Animated yellow ring */
-  .ring {
+  .loader-ring {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     transform: rotate(-90deg);
   }
-  .ring circle { fill: none; stroke-width: 3; }
-  .ring .track { stroke: var(--ring-track); }
-  .ring .arc {
+  .loader-ring circle { fill: none; stroke-width: 3; }
+  .loader-ring .track { stroke: var(--ring-track); }
+  .loader-ring .arc {
     stroke: var(--accent);
     stroke-linecap: round;
     stroke-dasharray: 90 400;
@@ -113,7 +113,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ring .arc { animation-duration: 4s; }
+    .loader-ring .arc { animation-duration: 4s; }
   }
 </style>
 
