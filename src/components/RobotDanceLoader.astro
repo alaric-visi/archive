@@ -407,7 +407,7 @@
       return { air: 0, flying: false, crouch: s(PI * g / ground) };
     }
 
-    const BUILD = 16, DROP_SEC = 32, HALF = 16, TOTAL_DNB = BUILD + DROP_SEC + HALF;
+    const BUILD = 16, DROP_SEC = 32, HALF_SEC = 16, TOTAL_DNB = BUILD + DROP_SEC + HALF_SEC;
     const section = (beat: number) => {
       const m = ((beat % TOTAL_DNB) + TOTAL_DNB) % TOTAL_DNB;
       if (m < BUILD) return ['build', m];
@@ -518,7 +518,7 @@
         return p;
       }
       const p = halftime(b);
-      if (b > HALF - 1) return blend(p, dnb_build(0), smooth((b - (HALF - 1)) / 1));
+      if (b > HALF_SEC - 1) return blend(p, dnb_build(0), smooth((b - (HALF_SEC - 1)) / 1));
       return p;
     }
 
