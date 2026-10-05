@@ -7,38 +7,35 @@ import puppeteer from 'puppeteer';
   page.on('console', msg => console.log('PAGE LOG:', msg.text()));
   page.on('pageerror', error => console.log('PAGE ERROR:', error.message));
 
-  await page.goto('http://localhost:4322', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:4324', { waitUntil: 'domcontentloaded' });
   
   // Wait for 2 seconds to let astro and React hydrate and initGlitch to run
   await new Promise(r => setTimeout(r, 2000));
   
-  const isGlitchingCount = await page.evaluate(() => {
-    return document.querySelectorAll('.char.is-glitching').length;
+  console.log('Initially glitching chars:', await page.evaluate(() => document.querySelectorAll('.char.is-glitching').length));
+  
+  // Click notes
+  console.log('Navigating to notes...');
+  await page.evaluate(() => {
+    document.querySelector('a[href="/notes"]').click();
   });
   
-  console.log('Number of glitching chars initially:', isGlitchingCount);
-  
+  // Wait 2 seconds for navigation and initGlitch
   await new Promise(r => setTimeout(r, 2000));
   
-  const isGlitchingCount2 = await page.evaluate(() => {
-    return document.querySelectorAll('.char.is-glitching').length;
+  console.log('After nav to notes glitching chars:', await page.evaluate(() => document.querySelectorAll('.char.is-glitching').length));
+  
+  // Navigate back
+  console.log('Navigating back to home...');
+  await page.evaluate(() => {
+    document.querySelector('a[href="/"]').click();
   });
   
-  console.log('Number of glitching chars after 2000ms:', isGlitchingCount2);
+  // Wait 2 seconds
+  await new Promise(r => setTimeout(r, 2000));
   
-  const charStyles = await page.evaluate(() => {
-    const char = document.querySelector('.char');
-    if (!char) return null;
-    return {
-      cssText: char.style.cssText,
-      className: char.className,
-      count: char.style.getPropertyValue('--count'),
-      char0: char.style.getPropertyValue('--char-0')
-    };
-  });
-  
-  console.log('First char styles:', charStyles);
-  
+  console.log('After nav back to home glitching chars:', await page.evaluate(() => document.querySelectorAll('.char.is-glitching').length));
+
   await browser.close();
   process.exit(0);
 })();
