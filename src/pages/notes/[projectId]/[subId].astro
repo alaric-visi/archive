@@ -173,10 +173,10 @@ const cathedralCodeRegistry: Record<string, string> = {
 
 
 import rawGutindexHtml from '../../../data/gutindex.html?raw';
-import rawVireoHtml from '../../../data/vireo.html?raw';
+import rawSh101Html from '../../../data/sh-101.html?raw';
 const bundle02CodeRegistry: Record<string, string> = {
   gutindex: rawGutindexHtml,
-  vireo: rawVireoHtml,
+  'sh-101': rawSh101Html,
   'insect-builder': '',
   openlayers: ''
 };
@@ -401,7 +401,7 @@ export function getStaticPaths() {
 
   const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'web-speech-api', 'geo-db', 'toki-pona'];
   
-  const bundle02Items = ['gutindex', 'insect-builder', 'openlayers', 'vireo'];
+  const bundle02Items = ['gutindex', 'insect-builder', 'openlayers', 'sh-101'];
   const bundle02Paths = bundle02Items.map((item) => ({
     params: {
       projectId: 'app-bundle-02',
@@ -515,9 +515,9 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
       }
     </style>
   )}
-  <main class={`flex-1 w-full ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'vireo'].includes(item) ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'vireo'].includes(item) ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
+  <main class={`flex-1 w-full ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101'].includes(item) ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101'].includes(item) ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
-    <div class={['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'vireo'].includes(item) ? 'hidden' : 'contents'}>
+    <div class={['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101'].includes(item) ? 'hidden' : 'contents'}>
       <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory'} forceVisible={type === 'voronoi' || type === 'terrain' || type === 'app-bundle-01'} darkWhenHidden={type === 'echologix'} />
     </div>
 
@@ -549,7 +549,7 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
       ) : type === 'app-bundle-02' ? (
         item === 'openlayers' ? <VividMaps client:load /> :
         item === 'gutindex' ? <GutindexViewer client:only="react" code={code} /> :
-        item === 'vireo' ? (
+        item === 'sh-101' ? (
           <div class="w-full h-[calc(100svh-81px)] flex flex-col pointer-events-auto bg-[#0f1011] overflow-hidden">
             <header class="flex items-center justify-between border-b border-white/10 px-5 py-3 shrink-0">
               <div class="flex items-center gap-4">
@@ -564,7 +564,7 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
                 </a>
                 <div>
                   <h1 class="text-base font-semibold tracking-tight text-white leading-none mb-1">
-                    Vireo (SH-101)
+                    SH-101
                   </h1>
                   <p class="text-[11px] text-white/50 leading-none">
                     Monophonic Synthesizer
@@ -572,7 +572,7 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
                 </div>
               </div>
             </header>
-            <iframe srcDoc={code} class="w-full flex-1 min-h-0 border-none block" title="Vireo (SH-101)" />
+            <iframe srcDoc={code} class="w-full flex-1 min-h-0 border-none block" title="SH-101" />
           </div>
         ) :
         item === 'insect-builder' ? (
