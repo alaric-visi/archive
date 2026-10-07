@@ -408,7 +408,7 @@ export function SH101Loader() {
 
     return (
         <div className="sh101-loader orb" role="status" aria-label="Loading">
-            <svg className="ring" viewBox="0 0 100 100" aria-hidden="true">
+            <svg className="sh101-loader-ring" viewBox="0 0 100 100" aria-hidden="true">
                 <circle className="track" cx="50" cy="50" r="48"/>
                 <circle className="arc" cx="50" cy="50" r="48"/>
             </svg>

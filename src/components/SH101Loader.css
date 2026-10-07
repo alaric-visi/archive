@@ -26,7 +26,7 @@ html.dark .sh101-loader-wrapper,
 }
 
 /* Animated yellow ring */
-.sh101-loader .ring {
+.sh101-loader .sh101-loader-ring {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -34,16 +34,16 @@ html.dark .sh101-loader-wrapper,
   transform: rotate(-90deg);
 }
 
-.sh101-loader .ring circle {
+.sh101-loader .sh101-loader-ring circle {
   fill: none;
   stroke-width: 3;
 }
 
-.sh101-loader .ring .track {
+.sh101-loader .sh101-loader-ring .track {
   stroke: var(--ring-track);
 }
 
-.sh101-loader .ring .arc {
+.sh101-loader .sh101-loader-ring .arc {
   stroke: var(--accent);
   stroke-linecap: round;
   stroke-dasharray: 90 400;
@@ -97,7 +97,7 @@ html.dark .sh101-loader-wrapper,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sh101-loader .ring .arc {
+  .sh101-loader .sh101-loader-ring .arc {
     animation-duration: 4s;
   }
 }
