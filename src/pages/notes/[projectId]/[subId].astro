@@ -550,30 +550,62 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
         item === 'openlayers' ? <VividMaps client:load /> :
         item === 'gutindex' ? <GutindexViewer client:only="react" code={code} /> :
         item === 'sh-101' ? (
-          <div class="w-full h-[calc(100svh-81px)] flex flex-col pointer-events-auto bg-[#0f1011] overflow-hidden">
-            <header class="flex items-center justify-between border-b border-white/10 px-5 py-3 shrink-0">
-              <div class="flex items-center gap-4">
-                <a
-                  href="/notes/app-bundle-02"
-                  class="group inline-flex items-center justify-center w-7 h-7 border border-white/40 hover:border-white text-white hover:bg-white hover:text-black transition-all duration-200"
-                  title="Back to App Bundle 02"
-                >
-                  <svg class="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M19 12H5M12 19l-7-7 7-7" />
-                  </svg>
-                </a>
-                <div>
-                  <h1 class="text-base font-semibold tracking-tight text-white leading-none mb-1">
-                    SH-101
-                  </h1>
-                  <p class="text-[11px] text-white/50 leading-none">
-                    Monophonic Synthesizer
-                  </p>
+          <>
+            <div class="hidden xl:flex w-full h-[calc(100svh-81px)] flex-col pointer-events-auto bg-[#0f1011] overflow-hidden">
+              <header class="flex items-center justify-between border-b border-white/10 px-5 py-3 shrink-0">
+                <div class="flex items-center gap-4">
+                  <a
+                    href="/notes/app-bundle-02"
+                    class="group inline-flex items-center justify-center w-7 h-7 border border-white/40 hover:border-white text-white hover:bg-white hover:text-black transition-all duration-200"
+                    title="Back to App Bundle 02"
+                  >
+                    <svg class="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M19 12H5M12 19l-7-7 7-7" />
+                    </svg>
+                  </a>
+                  <div>
+                    <h1 class="text-base font-semibold tracking-tight text-white leading-none mb-1">
+                      SH-101
+                    </h1>
+                    <p class="text-[11px] text-white/50 leading-none">
+                      Monophonic Synthesizer
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </header>
-            <iframe srcDoc={code} class="w-full flex-1 min-h-0 border-none block" title="SH-101" />
-          </div>
+              </header>
+              <iframe srcDoc={code} class="w-full flex-1 min-h-0 border-none block" title="SH-101" />
+            </div>
+
+            <div class="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50">
+                <div class="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
+                    <span>Notice</span>
+                    <span>Viewport Too Small</span>
+                </div>
+                
+                <h2 class="font-display text-[clamp(2.5rem,10vw,4rem)] leading-[0.9] tracking-tighter uppercase text-on-primary font-extrabold m-0 glitch-text" data-splitting>
+                    Access Denied
+                </h2>
+                
+                <div class="flex flex-col gap-2 items-center justify-center">
+                    <p class="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
+                        This application requires a larger viewport.
+                    </p>
+                    <p class="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
+                        Please try again on a computer.
+                    </p>
+                </div>
+                
+                <div>
+                    <a 
+                        href="/notes/app-bundle-02"
+                        class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-on-primary border border-on-primary/40 hover:border-on-primary hover:bg-on-primary hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+                    >
+                        <span class="w-1 h-1 rounded-full bg-on-primary/60 group-hover:bg-primary transition-colors"></span>
+                        RETURN TO APP BUNDLE 02
+                    </a>
+                </div>
+            </div>
+          </>
         ) :
         item === 'insect-builder' ? (
           <div class="w-full h-full pointer-events-auto">
