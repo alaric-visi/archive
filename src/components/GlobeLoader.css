@@ -1,21 +1,11 @@
-.globe-loader-wrapper {
-  box-sizing: border-box;
-  --page: #EDEDED;
+.globe-loader-container {
   --ring-track: rgba(0, 0, 0, 0.12);
   --accent: #FFC21A;
   --void: #0A0A0A;
-  
-  position: absolute;
-  inset: 0;
-  z-index: 1000;
-  background: var(--page);
-  display: grid;
-  place-items: center;
 }
 
-html.dark .globe-loader-wrapper,
-[data-theme="dark"] .globe-loader-wrapper {
-  --page: #141414;
+html.dark .globe-loader-container,
+[data-theme="dark"] .globe-loader-container {
   --ring-track: rgba(255, 255, 255, 0.12);
 }
 
