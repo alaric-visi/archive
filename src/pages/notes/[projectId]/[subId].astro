@@ -551,7 +551,7 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
         item === 'gutindex' ? <GutindexViewer client:only="react" code={code} /> :
         item === 'sh-101' ? (
           <>
-            <div class="hidden xl:flex w-full h-[calc(100svh-81px)] flex-col pointer-events-auto bg-[#0f1011] overflow-hidden">
+            <div class="hidden xl:flex w-full flex-col pointer-events-auto bg-[#0f1011] overflow-hidden flex-1">
               <header class="flex items-center justify-between border-b border-white/10 px-5 py-3 shrink-0">
                 <div class="flex items-center gap-4">
                   <a
@@ -573,7 +573,7 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
                   </div>
                 </div>
               </header>
-              <iframe srcDoc={code} class="w-full flex-1 min-h-0 border-none block" title="SH-101" />
+              <iframe srcDoc={code} class="w-full h-[calc(100svh-141px)] min-h-[800px] border-none block" title="SH-101" />
             </div>
 
             <div class="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50">
