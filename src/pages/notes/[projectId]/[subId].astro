@@ -550,7 +550,7 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
         item === 'openlayers' ? <VividMaps client:load /> :
         item === 'gutindex' ? <GutindexViewer client:only="react" code={code} /> :
         item === 'vireo' ? (
-          <iframe srcDoc={code} className="w-full h-full flex-1 border-none pointer-events-auto" title="Vireo (SH-101)" />
+          <iframe srcDoc={code} className="w-full h-[calc(100vh-81px)] min-h-[800px] border-none pointer-events-auto block" title="Vireo (SH-101)" />
         ) :
         item === 'insect-builder' ? (
           <div class="w-full h-full pointer-events-auto">
