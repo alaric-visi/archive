@@ -26,14 +26,14 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
             transition={{ duration: 0.8, ease: "easeInOut" }}
             className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
           >
-            <div className="sh101-loader-wrapper w-full min-h-[700px]">
+            <div className="sh101-loader-wrapper w-full h-[calc(100svh-81px)]">
               <SH101Loader />
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-[#0f1011] relative overflow-hidden min-h-[700px]">
+      <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-[#0f1011] relative overflow-hidden h-[calc(100svh-81px)]">
         <div className="w-full h-full flex flex-col relative z-0">
           <header className="flex items-center justify-between border-b border-white/10 px-5 py-3 shrink-0 relative z-10 bg-[#0f1011]">
             <div className="flex items-center gap-4">
@@ -67,7 +67,7 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
         </div>
       </div>
 
-      <div className="flex xl:hidden flex-col items-center justify-center w-full min-h-[700px] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50">
+      <div className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50">
           <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
               <span>Notice</span>
               <span>Viewport Too Small</span>

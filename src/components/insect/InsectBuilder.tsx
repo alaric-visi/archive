@@ -1,4 +1,4 @@
-import { motion, Variants } from "framer-motion";
+import { motion, Variants, AnimatePresence } from "framer-motion";
 import { InsectScene } from "./InsectScene";
 import { PartLibrary } from "./PartLibrary";
 import { Inspector } from "./Inspector";
@@ -88,12 +88,21 @@ export default function InsectBuilder() {
 
     return (
         <>
-            <div className="hidden xl:flex flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background min-h-[700px]">
-                {isLoading ? (
-                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black">
-                        <InsectLoader />
-                    </div>
-                ) : null}
+            <AnimatePresence>
+                {isLoading && (
+                    <motion.div
+                        initial={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.8, ease: "easeInOut" }}
+                        className="absolute inset-0 z-[1000] flex items-center justify-center bg-black pointer-events-none"
+                    >
+                        <div className="w-full h-[calc(100svh-81px)] flex items-center justify-center">
+                            <InsectLoader />
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+            <div className="hidden xl:flex flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
                 <div className={`relative z-10 w-full h-full transition-opacity duration-500 ${isLoading ? 'opacity-0 pointer-events-none' : 'opacity-100 animate-hero-item'}`}>
 
                 {/* Insect Builder Interface */}
@@ -173,7 +182,7 @@ export default function InsectBuilder() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="flex xl:hidden flex-col items-center justify-center w-full min-h-[700px] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50"
+                className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50"
             >
                 <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
                     <span>Notice</span>

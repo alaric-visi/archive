@@ -36,13 +36,13 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
             transition={{ duration: 0.8, ease: "easeInOut" }}
             className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
           >
-            <div className="gutindex-loader-wrapper w-full min-h-[700px]">
+            <div className="gutindex-loader-wrapper w-full h-[calc(100svh-81px)]">
               <GutindexLoader />
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background min-h-[700px]">
+      <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
         <div className="w-full bg-black/20 backdrop-blur-sm border-t border-black/5 dark:border-white/5 overflow-hidden h-full flex flex-col text-foreground">
           <header className="flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-low dark:bg-[oklch(0.18_0.02_250)] px-5 py-3">
             <div className="flex items-center gap-4">
@@ -80,7 +80,7 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="flex xl:hidden flex-col items-center justify-center w-full min-h-[700px] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50 pointer-events-auto"
+          className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50 pointer-events-auto"
       >
           <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
               <span>Notice</span>
