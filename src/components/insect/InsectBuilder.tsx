@@ -94,16 +94,16 @@ export default function InsectBuilder() {
                         initial={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.8, ease: "easeInOut" }}
-                        className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
+                        className="absolute inset-0 z-[1000] flex items-center justify-center pointer-events-none"
                     >
-                        <div className="insect-loader-wrapper w-full h-[calc(100svh-81px)]">
+                        <div className="insect-loader-container w-full h-[calc(100svh-81px)] flex items-center justify-center relative">
                             <InsectLoader />
                         </div>
                     </motion.div>
                 )}
             </AnimatePresence>
-            <div className="hidden xl:flex flex-1 w-full bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
-                <div className={`relative z-10 w-full h-full transition-opacity duration-500 ${isLoading ? 'opacity-0 pointer-events-none' : 'opacity-100 animate-hero-item'}`}>
+            <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
+                <div className="relative z-10 w-full h-full">
 
                 {/* Insect Builder Interface */}
                 <div className="w-full bg-black/20 backdrop-blur-sm border-t border-white/5 overflow-hidden h-full flex flex-col text-foreground">
@@ -182,7 +182,7 @@ export default function InsectBuilder() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50"
+                className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50 pointer-events-auto"
             >
                 <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
                     <span>Notice</span>

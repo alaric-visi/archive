@@ -510,13 +510,6 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
   title={titleText} 
   description={descText}
 >
-  {['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'pip'].includes(item) && (
-    <style is:global>
-      body {
-        overflow: hidden !important;
-      }
-    </style>
-  )}
   <main class={`flex-1 w-full ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
     <div class={['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'hidden' : 'contents'}>
