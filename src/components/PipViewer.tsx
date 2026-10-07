@@ -41,7 +41,7 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
           <header className="absolute top-0 left-0 w-full z-10 flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-low/50 dark:bg-[oklch(0.18_0.02_250)]/50 backdrop-blur-md px-5 py-3 pointer-events-auto">
             <div className="flex items-center gap-4">
               <a
-                href="/notes/app-bundle-02"
+                href="/notes/app-bundle-02" data-astro-reload
                 className="group inline-flex items-center justify-center w-7 h-7 border border-black/20 dark:border-white/40 hover:border-black dark:hover:border-white text-primary dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-all duration-200"
                 title="Back to App Bundle 02"
               >
