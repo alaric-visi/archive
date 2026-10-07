@@ -1,21 +1,11 @@
-.sh101-loader-wrapper {
-  box-sizing: border-box;
-  --page: #EDEDED;
+.sh101-loader-container {
   --ring-track: rgba(0, 0, 0, 0.12);
   --accent: #FFC21A;
   --void: #0A0A0A;
-  
-  position: absolute;
-  inset: 0;
-  z-index: 1000;
-  background: var(--page);
-  display: grid;
-  place-items: center;
 }
 
-html.dark .sh101-loader-wrapper,
-[data-theme="dark"] .sh101-loader-wrapper {
-  --page: #141414;
+html.dark .sh101-loader-container,
+[data-theme="dark"] .sh101-loader-container {
   --ring-track: rgba(255, 255, 255, 0.12);
 }
 
