@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { InsectLoader } from './insect/InsectLoader';
+import { SH101Loader } from './SH101Loader';
 
 export interface SH101ViewerProps {
   code?: string;
@@ -27,7 +27,7 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
             className="absolute inset-0 z-[1000] flex items-center justify-center bg-[#0f1011] pointer-events-none"
           >
             <div className="w-full h-full flex items-center justify-center relative">
-              <InsectLoader />
+              <SH101Loader />
             </div>
           </motion.div>
         )}

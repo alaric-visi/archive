@@ -1,0 +1,102 @@
+.sh101-loader {
+  --page: #EDEDED;
+  --ring-track: rgba(0, 0, 0, 0.12);
+  --accent: #FFC21A;
+  --void: #0A0A0A;
+}
+
+:root[data-theme="dark"] .sh101-loader,
+html.dark .sh101-loader {
+  --page: #141414;
+  --ring-track: rgba(255, 255, 255, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sh101-loader {
+    --page: #141414;
+    --ring-track: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.sh101-loader.orb {
+  position: relative;
+  width: min(260px, 70vw);
+  aspect-ratio: 1;
+}
+
+/* Animated yellow ring */
+.sh101-loader .ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.sh101-loader .ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.sh101-loader .ring .track {
+  stroke: var(--ring-track);
+}
+
+.sh101-loader .ring .arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 90 400;
+  animation: sweep 1.6s cubic-bezier(.6,.1,.3,.9) infinite;
+  transform-origin: 50% 50%;
+}
+
+@keyframes sweep {
+  0%   { stroke-dasharray: 20 400; transform: rotate(0deg); }
+  50%  { stroke-dasharray: 160 400; }
+  100% { stroke-dasharray: 20 400; transform: rotate(360deg); }
+}
+
+/* Circular viewport */
+.sh101-loader .window {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #262626 0%, var(--void) 70%);
+  box-shadow: inset 0 0 40px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.2);
+}
+
+.sh101-loader .window canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* faint oscilloscope graticule */
+.sh101-loader .window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .08;
+  background:
+    linear-gradient(to right, transparent calc(50% - 1px), #fff calc(50% - 1px) 50%, transparent 50%),
+    linear-gradient(to bottom, transparent calc(50% - 1px), #fff calc(50% - 1px) 50%, transparent 50%),
+    repeating-linear-gradient(to right, transparent 0 calc(12.5% - 1px), rgba(255,255,255,.5) calc(12.5% - 1px) 12.5%),
+    repeating-linear-gradient(to bottom, transparent 0 calc(12.5% - 1px), rgba(255,255,255,.5) calc(12.5% - 1px) 12.5%);
+  pointer-events: none;
+}
+
+/* scanlines */
+.sh101-loader .window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.28) 2px 3px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh101-loader .ring .arc {
+    animation-duration: 4s;
+  }
+}
