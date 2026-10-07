@@ -2824,8 +2824,8 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
   const activeCode = code || map[item] || rawRobohashHtml;
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
-  const parentUrl = isOverlayHeader ? "/notes/colour-theory" : item === "insect-builder" ? "/notes/app-bundle-02" : "/notes/app-bundle-01";
-  const parentTitle = isOverlayHeader ? "Back to Colour Theory" : item === "insect-builder" ? "Back to App Bundle 02" : "Back to Apps 2026";
+  const parentUrl = isOverlayHeader ? "/notes/colour-theory" : "/notes/app-bundle-01";
+  const parentTitle = isOverlayHeader ? "Back to Colour Theory" : "Back to Apps 2026";
 
   return (
     <div className={`w-full h-full flex flex-col relative z-10 min-w-0 pointer-events-auto overflow-y-auto scrollbar-custom ${isOverlayHeader ? 'min-h-[calc(100svh-81px)] px-8 pt-20 pb-12 md:pb-24' : ''}`}>

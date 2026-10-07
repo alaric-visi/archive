@@ -19,7 +19,6 @@ import { ConformalMapViewer } from '../../../components/ConformalMapViewer';
 import { EchoLogixViewer } from '../../../components/EchoLogixViewer';
 import { ToolsViewer } from '../../../components/ToolsViewer';
 import VividMaps from '../../../components/VividMaps';
-import InsectBuilder from '../../../components/insect/InsectBuilder';
 import AudioAura from '../../../components/AudioAura';
 import GradientDesigner from '../../../components/gradient-lab/GradientDesigner';
 import { PipViewer } from '../../../components/PipViewer';
@@ -179,7 +178,6 @@ import rawSh101Html from '../../../data/sh-101.html?raw';
 const bundle02CodeRegistry: Record<string, string> = {
   gutindex: rawGutindexHtml,
   'sh-101': rawSh101Html,
-  'insect-builder': '',
   openlayers: ''
 };
 
@@ -403,7 +401,7 @@ export function getStaticPaths() {
 
   const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'web-speech-api', 'geo-db', 'toki-pona'];
   
-  const bundle02Items = ['gutindex', 'insect-builder', 'openlayers', 'sh-101', 'pip'];
+  const bundle02Items = ['gutindex', 'openlayers', 'sh-101', 'pip'];
   const bundle02Paths = bundle02Items.map((item) => ({
     params: {
       projectId: 'app-bundle-02',
@@ -428,13 +426,6 @@ export function getStaticPaths() {
     props: { type: 'music', item: 'app' }
   }];
 
-  const insectBuilderPaths = [{
-    params: {
-      projectId: 'insect-builder',
-      subId: 'app',
-    },
-    props: { type: 'insect-builder', item: 'app' }
-  }];
 
   const colourTheoryPaths = [
     { params: { projectId: 'colour-theory', subId: 'colormind' }, props: { type: 'colour-theory', item: 'colormind' } },
@@ -458,14 +449,13 @@ export function getStaticPaths() {
     ...conformalMapPaths,
     ...echologixPaths,
     ...toolsPaths,
-    ...insectBuilderPaths,
     ...musicPaths,
     ...colourTheoryPaths,
   ];
 }
 
 const { projectId, subId } = Astro.params;
-const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games' | 'voronoi' | 'terrain' | 'critter-01' | 'chromatophores' | 'conformal-maps' | 'echologix' | 'app-bundle-01' | 'app-bundle-02' | 'insect-builder' | 'music' | 'colour-theory'; item: string };
+const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games' | 'voronoi' | 'terrain' | 'critter-01' | 'chromatophores' | 'conformal-maps' | 'echologix' | 'app-bundle-01' | 'app-bundle-02' | 'music' | 'colour-theory'; item: string };
 
 // Retrieve HOST_TOKEN from process.env (or import.meta.env for Vite)
 const hostToken = import.meta.env.HOST_TOKEN || process.env.HOST_TOKEN || '';
@@ -503,16 +493,16 @@ if (type === 'vanta') {
 }
 
 const isDarkShaderPage = type === 'vanta' || type === 'cathedral';
-const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games' || type === 'voronoi' || type === 'terrain' || type === 'critter-01' || type === 'chromatophores' || type === 'conformal-maps' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory' || type === 'insect-builder';
+const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games' || type === 'voronoi' || type === 'terrain' || type === 'critter-01' || type === 'chromatophores' || type === 'conformal-maps' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory';
 ---
 
 <Layout 
   title={titleText} 
   description={descText}
 >
-  <main class={`flex-1 w-full ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
+  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
-    <div class={['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'hidden' : 'contents'}>
+    <div class={['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'hidden' : 'contents'}>
       <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory'} forceVisible={type === 'voronoi' || type === 'terrain' || type === 'app-bundle-01'} darkWhenHidden={type === 'echologix'} />
     </div>
 
@@ -547,9 +537,6 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
         item === 'sh-101' ? (
           <SH101Viewer client:only="react" code={code} />
         ) :
-        item === 'insect-builder' ? (
-          <InsectBuilder client:only="react" />
-        ) :
         item === 'pip' ? (
           <PipViewer client:only="react" code={code} />
         ) : null
@@ -573,7 +560,7 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
 
       <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
       <div aria-hidden="true" style="display: none !important;">
-        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : type === 'echologix' ? 'ECHO LOGIX VIDEO DECK' : type === 'app-bundle-01' ? 'INTERACTIVE APP' : type === 'app-bundle-02' ? (item === 'insect-builder' ? 'INSECT BUILDER' : 'INTERACTIVE APP') : type === 'music' ? 'AUDIO VISUALIZER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
+        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : type === 'echologix' ? 'ECHO LOGIX VIDEO DECK' : type === 'app-bundle-01' ? 'INTERACTIVE APP' : type === 'app-bundle-02' ? 'INTERACTIVE APP' : type === 'music' ? 'AUDIO VISUALIZER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
         <pre><code class="language-html">{code}</code></pre>
       </div>
     </section>

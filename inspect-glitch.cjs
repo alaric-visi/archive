@@ -8,7 +8,7 @@ const puppeteer = require('puppeteer');
   await page.setViewport({ width: 320, height: 800 });
   
   // Load the page
-  await page.goto('http://localhost:4321/notes/app-bundle-02/insect-builder', { waitUntil: 'networkidle0' });
+  await page.goto('http://localhost:4321/notes/app-bundle-02/pip', { waitUntil: 'networkidle0' });
   
   // Get the HTML of the first glitch text paragraph
   const html = await page.evaluate(() => {
