@@ -57,7 +57,7 @@ export const GutindexViewer: React.FC<GutindexViewerProps> = ({ code }) => {
               </a>
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-primary dark:text-white leading-none mb-1">
-                  Gutindex Explorer
+                  Gutindex
                 </h2>
                 <p className="text-[11px] text-primary/60 dark:text-white/50 leading-none">
                   Interactive Gutenberg catalog viewer.
