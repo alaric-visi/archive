@@ -21,16 +21,16 @@
 }
 
 /* Animated yellow ring */
-.pip-loader-container .ring {
+.pip-loader-container .pip-loader-ring {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   transform: rotate(-90deg);
 }
-.pip-loader-container .ring circle { fill: none; stroke-width: 3; }
-.pip-loader-container .ring .track { stroke: var(--ring-track); }
-.pip-loader-container .ring .arc {
+.pip-loader-container .pip-loader-ring circle { fill: none; stroke-width: 3; }
+.pip-loader-container .pip-loader-ring .track { stroke: var(--ring-track); }
+.pip-loader-container .pip-loader-ring .arc {
   stroke: var(--accent);
   stroke-linecap: round;
   stroke-dasharray: 90 400;
@@ -76,5 +76,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pip-loader-container .ring .arc { animation-duration: 4s; }
+  .pip-loader-container .pip-loader-ring .arc { animation-duration: 4s; }
 }

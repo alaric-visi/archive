@@ -370,7 +370,7 @@ export const PipLoader: React.FC = () => {
   return (
     <div className="pip-loader-container flex items-center justify-center w-full h-full">
       <div className="orb" role="status" aria-label="Loading">
-        <svg className="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <svg className="pip-loader-ring" viewBox="0 0 100 100" aria-hidden="true">
           <circle className="track" cx="50" cy="50" r="48" />
           <circle className="arc" cx="50" cy="50" r="48" />
         </svg>
