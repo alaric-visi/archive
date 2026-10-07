@@ -260,7 +260,8 @@ export const submenuData = [
     items: [
       { name: 'Gutindex', slug: 'gutindex' },
       { name: 'Insect Builder', slug: 'insect-builder' },
-      { name: 'OpenLayers', slug: 'openlayers' }
+      { name: 'OpenLayers', slug: 'openlayers' },
+      { name: 'Vireo (SH-101)', slug: 'vireo' }
     ]
   },
   {

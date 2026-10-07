@@ -173,8 +173,10 @@ const cathedralCodeRegistry: Record<string, string> = {
 
 
 import rawGutindexHtml from '../../../data/gutindex.html?raw';
+import rawVireoHtml from '../../../data/vireo.html?raw';
 const bundle02CodeRegistry: Record<string, string> = {
   gutindex: rawGutindexHtml,
+  vireo: rawVireoHtml,
   'insect-builder': '',
   openlayers: ''
 };
@@ -399,7 +401,7 @@ export function getStaticPaths() {
 
   const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'web-speech-api', 'geo-db', 'toki-pona'];
   
-  const bundle02Items = ['gutindex', 'insect-builder', 'openlayers'];
+  const bundle02Items = ['gutindex', 'insect-builder', 'openlayers', 'vireo'];
   const bundle02Paths = bundle02Items.map((item) => ({
     params: {
       projectId: 'app-bundle-02',
@@ -547,6 +549,9 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
       ) : type === 'app-bundle-02' ? (
         item === 'openlayers' ? <VividMaps client:load /> :
         item === 'gutindex' ? <GutindexViewer client:only="react" code={code} /> :
+        item === 'vireo' ? (
+          <iframe srcDoc={code} className="w-full h-full border-none pointer-events-auto" title="Vireo (SH-101)" />
+        ) :
         item === 'insect-builder' ? (
           <div class="w-full h-full pointer-events-auto">
             <InsectBuilder client:only="react" />
