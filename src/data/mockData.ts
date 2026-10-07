@@ -261,7 +261,8 @@ export const submenuData = [
       { name: 'Gutindex', slug: 'gutindex' },
       { name: 'Insect Builder', slug: 'insect-builder' },
       { name: 'OpenLayers', slug: 'openlayers' },
-      { name: 'SH-101', slug: 'sh-101' }
+      { name: 'SH-101', slug: 'sh-101' },
+      { name: 'Pip', slug: 'pip' }
     ]
   },
   {
