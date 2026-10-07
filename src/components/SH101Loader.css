@@ -1,21 +1,22 @@
-.sh101-loader {
+.sh101-loader-wrapper {
+  box-sizing: border-box;
   --page: #EDEDED;
   --ring-track: rgba(0, 0, 0, 0.12);
   --accent: #FFC21A;
   --void: #0A0A0A;
+  
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  background: var(--page);
+  display: grid;
+  place-items: center;
 }
 
-:root[data-theme="dark"] .sh101-loader,
-html.dark .sh101-loader {
+html.dark .sh101-loader-wrapper,
+[data-theme="dark"] .sh101-loader-wrapper {
   --page: #141414;
   --ring-track: rgba(255, 255, 255, 0.12);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .sh101-loader {
-    --page: #141414;
-    --ring-track: rgba(255, 255, 255, 0.12);
-  }
 }
 
 .sh101-loader.orb {

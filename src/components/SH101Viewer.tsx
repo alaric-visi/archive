@@ -24,18 +24,19 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.8, ease: "easeInOut" }}
-            className="absolute inset-0 z-[1000] flex items-center justify-center bg-[#0f1011] pointer-events-none"
+            className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
           >
-            <div className="w-full h-full flex items-center justify-center relative">
+            <div className="sh101-loader-wrapper w-full h-[calc(100svh-81px)]">
               <SH101Loader />
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="hidden xl:flex w-full flex-col pointer-events-auto bg-[#0f1011] overflow-hidden flex-1 relative">
-        <header className="flex items-center justify-between border-b border-white/10 px-5 py-3 shrink-0 relative z-10 bg-[#0f1011]">
-          <div className="flex items-center gap-4">
+      <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-[#0f1011] relative overflow-hidden h-[calc(100svh-81px)]">
+        <div className="w-full h-full flex flex-col relative z-0">
+          <header className="flex items-center justify-between border-b border-white/10 px-5 py-3 shrink-0 relative z-10 bg-[#0f1011]">
+            <div className="flex items-center gap-4">
             <a
               href="/notes/app-bundle-02"
               className="group inline-flex items-center justify-center w-7 h-7 border border-white/40 hover:border-white text-white hover:bg-white hover:text-black transition-all duration-200"
@@ -55,12 +56,14 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
             </div>
           </div>
         </header>
-        <div className="flex-1 w-full relative">
-          <iframe 
-            srcDoc={code} 
-            className="w-full h-[calc(100svh-141px)] min-h-[800px] border-none block" 
-            title="SH-101" 
-          />
+          <div className="flex-1 w-full relative z-0">
+            <iframe 
+              srcDoc={code} 
+              className="absolute inset-0 w-full h-full border-none pointer-events-auto block" 
+              title="SH-101" 
+              allow="autoplay; fullscreen"
+            />
+          </div>
         </div>
       </div>
 
