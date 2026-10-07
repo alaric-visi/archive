@@ -1,3 +1,17 @@
+.insect-loader-wrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  background: var(--page);
+  display: grid;
+  place-items: center;
+}
+
+html.dark .insect-loader-wrapper,
+[data-theme="dark"] .insect-loader-wrapper {
+  --page: #000000;
+}
+
 .insect-loader {
   --page: #000000;
   --ink: #F2F2F2;

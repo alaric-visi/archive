@@ -502,14 +502,14 @@ if (type === 'vanta') {
 }
 
 const isDarkShaderPage = type === 'vanta' || type === 'cathedral';
-const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games' || type === 'voronoi' || type === 'terrain' || type === 'critter-01' || type === 'chromatophores' || type === 'conformal-maps' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory';
+const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games' || type === 'voronoi' || type === 'terrain' || type === 'critter-01' || type === 'chromatophores' || type === 'conformal-maps' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory' || type === 'insect-builder';
 ---
 
 <Layout 
   title={titleText} 
   description={descText}
 >
-  {['gutindex', 'openlayers', 'css-gradient-lab'].includes(item) && (
+  {['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab'].includes(item) && (
     <style is:global>
       body {
         overflow: hidden !important;
@@ -554,9 +554,7 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
           <SH101Viewer client:only="react" code={code} />
         ) :
         item === 'insect-builder' ? (
-          <div class="w-full h-full pointer-events-auto">
-            <InsectBuilder client:only="react" />
-          </div>
+          <InsectBuilder client:only="react" />
         ) : null
       ) : type === 'app-bundle-01' ? (
         <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />

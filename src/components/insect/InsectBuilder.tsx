@@ -94,9 +94,9 @@ export default function InsectBuilder() {
                         initial={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.8, ease: "easeInOut" }}
-                        className="absolute inset-0 z-[1000] flex items-center justify-center bg-black pointer-events-none"
+                        className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
                     >
-                        <div className="w-full h-[calc(100svh-81px)] flex items-center justify-center">
+                        <div className="insect-loader-wrapper w-full h-[calc(100svh-81px)]">
                             <InsectLoader />
                         </div>
                     </motion.div>
