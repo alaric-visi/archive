@@ -37,8 +37,8 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
         )}
       </AnimatePresence>
       <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
-        <div className="w-full bg-black/20 backdrop-blur-sm border-t border-black/5 dark:border-white/5 overflow-hidden h-full flex flex-col text-foreground">
-          <header className="flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-low dark:bg-[oklch(0.18_0.02_250)] px-5 py-3">
+        <div className="w-full bg-black/20 backdrop-blur-sm border-t border-black/5 dark:border-white/5 overflow-hidden h-full flex flex-col text-foreground relative">
+          <header className="absolute top-0 left-0 w-full z-10 flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-low/50 dark:bg-[oklch(0.18_0.02_250)]/50 backdrop-blur-md px-5 py-3 pointer-events-auto">
             <div className="flex items-center gap-4">
               <a
                 href="/notes/app-bundle-02"
@@ -50,10 +50,10 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
                 </svg>
               </a>
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-primary dark:text-white leading-none mb-1">
+                <h2 className="text-base font-semibold tracking-tight text-primary dark:text-white leading-none mb-1 drop-shadow-sm">
                   Pip the Pufferfish
                 </h2>
-                <p className="text-[11px] text-primary/60 dark:text-white/50 leading-none">
+                <p className="text-[11px] text-primary/80 dark:text-white/80 leading-none drop-shadow-sm">
                   A very round little fish interactive demo.
                 </p>
               </div>

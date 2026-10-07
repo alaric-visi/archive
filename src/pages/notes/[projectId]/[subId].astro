@@ -517,9 +517,9 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
       }
     </style>
   )}
-  <main class={`flex-1 w-full ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101'].includes(item) ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101'].includes(item) ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
+  <main class={`flex-1 w-full ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
-    <div class={['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101'].includes(item) ? 'hidden' : 'contents'}>
+    <div class={['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip'].includes(item) ? 'hidden' : 'contents'}>
       <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory'} forceVisible={type === 'voronoi' || type === 'terrain' || type === 'app-bundle-01'} darkWhenHidden={type === 'echologix'} />
     </div>
 
