@@ -22,6 +22,7 @@ import VividMaps from '../../../components/VividMaps';
 import InsectBuilder from '../../../components/insect/InsectBuilder';
 import AudioAura from '../../../components/AudioAura';
 import GradientDesigner from '../../../components/gradient-lab/GradientDesigner';
+import { PipViewer } from '../../../components/PipViewer';
 
 
 
@@ -402,7 +403,7 @@ export function getStaticPaths() {
 
   const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'web-speech-api', 'geo-db', 'toki-pona'];
   
-  const bundle02Items = ['gutindex', 'insect-builder', 'openlayers', 'sh-101'];
+  const bundle02Items = ['gutindex', 'insect-builder', 'openlayers', 'sh-101', 'pip'];
   const bundle02Paths = bundle02Items.map((item) => ({
     params: {
       projectId: 'app-bundle-02',
@@ -509,7 +510,7 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
   title={titleText} 
   description={descText}
 >
-  {['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab'].includes(item) && (
+  {['insect-builder', 'gutindex', 'openlayers', 'css-gradient-lab', 'pip'].includes(item) && (
     <style is:global>
       body {
         overflow: hidden !important;
@@ -555,6 +556,9 @@ const isFullScreenPage = type === 'critter' || type === 'vanta' || type === 'cat
         ) :
         item === 'insect-builder' ? (
           <InsectBuilder client:only="react" />
+        ) :
+        item === 'pip' ? (
+          <PipViewer client:only="react" code={code} />
         ) : null
       ) : type === 'app-bundle-01' ? (
         <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
