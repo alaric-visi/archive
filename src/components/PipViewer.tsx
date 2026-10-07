@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GutindexLoader } from './GutindexLoader';
+import { PipLoader } from './PipLoader';
 import rawPipHtml from '../data/pip.html?raw';
 
 export interface PipViewerProps {
@@ -31,7 +31,7 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
             className="absolute inset-0 z-[1000] flex items-center justify-center bg-background pointer-events-none"
           >
             <div className="gutindex-loader-wrapper w-full h-[calc(100svh-81px)]">
-              <GutindexLoader />
+              <PipLoader />
             </div>
           </motion.div>
         )}
