@@ -1,0 +1,80 @@
+.great-white-loader-container {
+  --ring-track: rgba(0, 0, 0, 0.12);
+  --accent: #FFC21A;
+  --void: #0A0A0A;
+}
+
+@media (prefers-color-scheme: dark) {
+  .great-white-loader-container {
+    --ring-track: rgba(255, 255, 255, 0.12);
+  }
+}
+
+:global(.dark) .great-white-loader-container {
+  --ring-track: rgba(255, 255, 255, 0.12);
+}
+
+.great-white-loader-container .orb {
+  position: relative;
+  width: min(260px, 70vw);
+  aspect-ratio: 1;
+}
+
+/* Animated yellow ring */
+.great-white-loader-container .great-white-loader-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.great-white-loader-container .great-white-loader-ring circle { fill: none; stroke-width: 3; }
+.great-white-loader-container .great-white-loader-ring .track { stroke: var(--ring-track); }
+.great-white-loader-container .great-white-loader-ring .arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 90 400;
+  animation: sweep-great-white 1.6s cubic-bezier(.6,.1,.3,.9) infinite;
+  transform-origin: 50% 50%;
+}
+@keyframes sweep-great-white {
+  0%   { stroke-dasharray: 20 400; transform: rotate(0deg); }
+  50%  { stroke-dasharray: 160 400; }
+  100% { stroke-dasharray: 20 400; transform: rotate(360deg); }
+}
+
+/* Circular viewport */
+.great-white-loader-container .window {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #262626 0%, var(--void) 70%);
+  box-shadow: inset 0 0 40px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.2);
+}
+.great-white-loader-container .window canvas { display: block; width: 100%; height: 100%; }
+/* faint shafts of light from the surface */
+.great-white-loader-container .window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .05;
+  background:
+    repeating-conic-gradient(from 150deg at 46% -45%, transparent 0deg, #fff 1deg, transparent 2deg 9.5deg),
+    repeating-conic-gradient(from 157deg at 60% -60%, transparent 0deg, #fff 0.6deg, transparent 1.2deg 13.7deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 80%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 80%);
+  pointer-events: none;
+}
+/* scanlines */
+.great-white-loader-container .window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.28) 2px 3px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .great-white-loader-container .great-white-loader-ring .arc { animation-duration: 4s; }
+}

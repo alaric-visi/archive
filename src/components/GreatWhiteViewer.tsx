@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PipLoader } from './PipLoader';
+import { GreatWhiteLoader } from './GreatWhiteLoader';
 import rawGreatWhiteHtml from '../data/great-white.html?raw';
 
 export interface GreatWhiteViewerProps {
@@ -48,7 +48,7 @@ export const GreatWhiteViewer: React.FC<GreatWhiteViewerProps> = ({ code }) => {
             className="absolute inset-0 z-[1000] flex items-center justify-center pointer-events-none"
           >
             <div className="w-full h-full flex items-center justify-center relative">
-              <PipLoader />
+              <GreatWhiteLoader />
             </div>
           </motion.div>
         )}
