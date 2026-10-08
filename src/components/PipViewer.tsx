@@ -54,12 +54,12 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
         )}
       </AnimatePresence>
       <div ref={containerRef} className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-full min-h-[calc(100svh-81px)]">
-        <div className="w-full bg-black/20 backdrop-blur-sm border-t border-black/5 dark:border-white/5 overflow-hidden h-full flex flex-col text-foreground relative">
-          <header className="absolute top-0 left-0 w-full z-10 flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-low/50 dark:bg-[oklch(0.18_0.02_250)]/50 backdrop-blur-md px-5 py-3 pointer-events-auto">
+        <div className="w-full bg-primary/20 backdrop-blur-sm border-t border-primary/5 dark:border-on-primary/5 overflow-hidden h-full flex flex-col text-foreground relative">
+          <header className="absolute top-0 left-0 w-full z-10 flex items-center justify-between border-b border-primary/10 dark:border-on-primary/10 bg-surface-container-low/50 dark:bg-[oklch(0.18_0.02_250)]/50 backdrop-blur-md px-5 py-3 pointer-events-auto">
             <div className="flex items-center gap-4">
               <a
                 href="/notes/app-bundle-02" data-astro-reload
-                className="group inline-flex items-center justify-center w-7 h-7 border border-black/20 dark:border-white/40 hover:border-black dark:hover:border-white text-primary dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-all duration-200"
+                className="group inline-flex items-center justify-center w-7 h-7 border border-primary/20 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary hover:bg-primary dark:hover:bg-on-primary hover:text-on-primary dark:hover:text-primary transition-all duration-200"
                 title="Back to App Bundle 02"
               >
                 <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -67,10 +67,10 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
                 </svg>
               </a>
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-primary dark:text-white leading-none mb-1 drop-shadow-sm">
+                <h2 className="text-base font-semibold tracking-tight text-primary dark:text-on-primary leading-none mb-1 drop-shadow-sm">
                   Pip the Pufferfish
                 </h2>
-                <p className="text-[11px] text-primary/80 dark:text-white/80 leading-none drop-shadow-sm">
+                <p className="text-[11px] text-primary/80 dark:text-on-primary/80 leading-none drop-shadow-sm">
                   A very round little fish interactive demo.
                 </p>
               </div>
