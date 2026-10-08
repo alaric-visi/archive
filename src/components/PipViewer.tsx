@@ -47,13 +47,13 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
             transition={{ duration: 0.8, ease: "easeInOut" }}
             className="absolute inset-0 z-[1000] flex items-center justify-center pointer-events-none"
           >
-            <div className="w-full h-[calc(100svh-81px)] flex items-center justify-center relative">
+            <div className="w-full h-full flex items-center justify-center relative">
               <PipLoader />
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <div ref={containerRef} className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-full min-h-[calc(100svh-81px)]">
+      <div ref={containerRef} className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-full">
         <div className="w-full bg-primary/20 backdrop-blur-sm border-t border-primary/5 dark:border-on-primary/5 overflow-hidden h-full flex flex-col text-foreground relative">
           <header className="absolute top-0 left-0 w-full z-10 flex items-center justify-between border-b border-primary/10 dark:border-on-primary/10 bg-surface-container-low/50 dark:bg-[oklch(0.18_0.02_250)]/50 backdrop-blur-md px-5 py-3 pointer-events-auto">
             <div className="flex items-center gap-4">
@@ -108,7 +108,7 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50 pointer-events-auto"
+          className="flex xl:hidden flex-col items-center justify-center w-full h-full bg-primary text-center px-6 py-24 gap-8 overflow-hidden relative z-50 pointer-events-auto"
       >
           <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
               <span>Notice</span>
