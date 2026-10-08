@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PipLoader } from './PipLoader';
 import rawPipHtml from '../data/pip.html?raw';
@@ -9,6 +9,7 @@ export interface PipViewerProps {
 
 export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
   const [showLoader, setShowLoader] = useState(true);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -58,9 +59,26 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
                 </p>
               </div>
             </div>
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={() => {
+                  if (iframeRef.current) {
+                    if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
+                      iframeRef.current.requestFullscreen?.() || (iframeRef.current as any).webkitRequestFullscreen?.();
+                    } else {
+                      document.exitFullscreen?.() || (document as any).webkitExitFullscreen?.();
+                    }
+                  }
+                }}
+                className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary flex items-center justify-center"
+              >
+               Fullscreen
+              </button>
+            </div>
           </header>
           <div className="flex-1 w-full relative">
             <iframe
+              ref={iframeRef}
               srcDoc={activeCode}
               className="absolute inset-0 w-full h-full border-none z-0 pointer-events-auto bg-surface-container-lowest dark:bg-primary"
               allow="autoplay; fullscreen"
