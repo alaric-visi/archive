@@ -59,7 +59,7 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
             <div className="flex items-center gap-4">
               <a
                 href="/notes/app-bundle-02" data-astro-reload
-                className="group inline-flex items-center justify-center w-7 h-7 border border-primary/20 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary hover:bg-primary dark:hover:bg-on-primary hover:text-on-primary dark:hover:text-primary transition-all duration-200"
+                className="group inline-flex items-center justify-center w-7 h-7 border border-primary/20 dark:border-primary/40 hover:border-primary dark:hover:border-primary text-primary dark:text-primary hover:bg-primary dark:hover:bg-primary hover:text-on-primary dark:hover:text-on-primary transition-all duration-200"
                 title="Back to App Bundle 02"
               >
                 <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -67,10 +67,10 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
                 </svg>
               </a>
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-primary dark:text-on-primary leading-none mb-1 drop-shadow-sm">
+                <h2 className="text-base font-semibold tracking-tight text-primary dark:text-primary leading-none mb-1 drop-shadow-sm">
                   Pip the Pufferfish
                 </h2>
-                <p className="text-[11px] text-primary/80 dark:text-on-primary/80 leading-none drop-shadow-sm">
+                <p className="text-[11px] text-primary/80 dark:text-primary/80 leading-none drop-shadow-sm">
                   A very round little fish interactive demo.
                 </p>
               </div>
@@ -86,7 +86,7 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
                     }
                   }
                 }}
-                className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary flex items-center justify-center"
+                className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-primary dark:border-primary dark:hover:bg-primary dark:hover:text-on-primary flex items-center justify-center"
               >
                {isFullscreen ? 'Close Fullscreen' : 'Fullscreen'}
               </button>
