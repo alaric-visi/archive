@@ -9,7 +9,23 @@ export interface PipViewerProps {
 
 export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
   const [showLoader, setShowLoader] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!(document.fullscreenElement || (document as any).webkitFullscreenElement));
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -37,7 +53,7 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)]">
+      <div ref={containerRef} className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-full min-h-[calc(100svh-81px)]">
         <div className="w-full bg-black/20 backdrop-blur-sm border-t border-black/5 dark:border-white/5 overflow-hidden h-full flex flex-col text-foreground relative">
           <header className="absolute top-0 left-0 w-full z-10 flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-low/50 dark:bg-[oklch(0.18_0.02_250)]/50 backdrop-blur-md px-5 py-3 pointer-events-auto">
             <div className="flex items-center gap-4">
@@ -62,9 +78,9 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
             <div className="flex items-center gap-4">
               <button 
                 onClick={() => {
-                  if (iframeRef.current) {
+                  if (containerRef.current) {
                     if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
-                      iframeRef.current.requestFullscreen?.() || (iframeRef.current as any).webkitRequestFullscreen?.();
+                      containerRef.current.requestFullscreen?.() || (containerRef.current as any).webkitRequestFullscreen?.();
                     } else {
                       document.exitFullscreen?.() || (document as any).webkitExitFullscreen?.();
                     }
@@ -72,7 +88,7 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
                 }}
                 className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary flex items-center justify-center"
               >
-               Fullscreen
+               {isFullscreen ? 'Close Fullscreen' : 'Fullscreen'}
               </button>
             </div>
           </header>
