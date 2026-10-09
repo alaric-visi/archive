@@ -48,7 +48,7 @@
   --night-o: 0;
   --firefly-o: 0;
   --ink: #fffdf6;
-  --btn-base: rgba(20, 40, 55, .35);
+  --btn-base: rgba(20, 40, 55, .55);
   --on-wipe: #10202a;
 
   color-scheme: light dark;
@@ -64,7 +64,7 @@
     --w-horizon: #4a5a85; --w-mid: #2a3a5c; --w-deep: #0e1a2c;
     --road: rgba(200, 215, 255, .3); --glint: rgba(225, 235, 255, .9);
     --sun-o: 0; --night-o: 1; --firefly-o: 1;
-    --ink: #e6ecf6; --btn-base: rgba(6, 10, 22, .45); --on-wipe: #0a0f1d;
+    --ink: #e6ecf6; --btn-base: rgba(6, 10, 22, .62); --on-wipe: #0a0f1d;
   }
 }
 :root[data-theme="dark"] {
@@ -74,7 +74,7 @@
   --w-horizon: #4a5a85; --w-mid: #2a3a5c; --w-deep: #0e1a2c;
   --road: rgba(200, 215, 255, .3); --glint: rgba(225, 235, 255, .9);
   --sun-o: 0; --night-o: 1; --firefly-o: 1;
-  --ink: #e6ecf6; --btn-base: rgba(6, 10, 22, .45); --on-wipe: #0a0f1d;
+  --ink: #e6ecf6; --btn-base: rgba(6, 10, 22, .62); --on-wipe: #0a0f1d;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -205,79 +205,74 @@ body {
   position: absolute; left: 50%; top: var(--hz);
   width: 0; height: 0;
   transform-style: preserve-3d;
+  --camY: 0px;
 }
-/* Reflections: the same world, mirrored in the plane of the water */
-.view--mirror { opacity: .42; filter: blur(1.2px); }
+/* Reflections: the same world, mirrored in the plane of the water. The
+   transparency goes on each part rather than the whole layer: fading a
+   whole 3D layer makes the browser redraw it off-screen every frame. */
+.view--mirror .reed > b,
+.df--mirror > * { opacity: .42; }
 .view--mirror .root {
   transform: translateY(calc(var(--Hc) * 2)) scaleY(-1);
   --camY: calc(var(--Hc) * 2);   /* the camera, as seen from inside the mirrored world */
 }
 
 /* ---- Water surface: a 2600px square laid flat, from just under the camera
-   out toward the horizon (local y = world z + 1920px) ---- */
+   out toward the horizon (local y = world z + 1920px).
+   No clipping and no mask on purpose: either one makes the browser redraw
+   the whole surface off-screen every time a ripple moves. The edges are
+   instead kept off-screen, and the far edge sits under the horizon haze. ---- */
 .lake {
   position: absolute;
   left: -1300px; top: calc(var(--Hc) - 2600px);
   width: 2600px; height: 2600px;
   transform-origin: 50% 100%;
   transform: translateZ(680px) rotateX(90deg);
-  overflow: hidden;
-  /* Fade the far edge and sides into the base colour underneath */
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent),
-    linear-gradient(180deg, transparent 0%, #000 35%);
-  -webkit-mask-composite: source-in;
-          mask-image:
-    linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent),
-    linear-gradient(180deg, transparent 0%, #000 35%);
-          mask-composite: intersect;
 }
-/* Wavelets: staggered light and dark dashes, drifting. Perspective packs
-   them tighter toward the horizon on its own. */
+/* Wavelets: staggered light and dark dashes, two sizes in one layer.
+   Perspective packs them tighter toward the horizon on its own. Drawn at
+   half size and scaled up 2x (a quarter of the pixels; the wavelets are
+   soft enough not to show it), and held still: moving water would make
+   the browser repaint the whole lake on every frame. The glitter does
+   the shimmering instead, and it only touches a narrow strip. */
 .ripples {
   position: absolute;
-  left: -120px; top: -60px; right: -120px; bottom: -60px;
+  left: -900px; top: -60px;
+  width: 2200px; height: 1360px;
+  transform-origin: 0 0;
+  transform: scale(2);
   background:
-    radial-gradient(ellipse 26px 3.5px at 50% 50%, rgba(255, 245, 225, .2), transparent) 0 0 / 60px 30px,
-    radial-gradient(ellipse 22px 3px at 50% 50%, rgba(0, 20, 40, .2), transparent) 30px 15px / 60px 30px;
-  animation: ripple-a 6s linear infinite;
-}
-.ripples--b {
-  background:
-    radial-gradient(ellipse 60px 6px at 50% 50%, rgba(255, 245, 225, .1), transparent) 0 0 / 140px 46px,
-    radial-gradient(ellipse 54px 5px at 50% 50%, rgba(0, 20, 40, .14), transparent) 70px 23px / 140px 46px;
-  animation: ripple-b 11s linear infinite;
+    radial-gradient(ellipse 13px 1.75px at 50% 50%, rgba(255, 245, 225, .2), transparent) 0 0 / 30px 15px,
+    radial-gradient(ellipse 11px 1.5px at 50% 50%, rgba(0, 20, 40, .2), transparent) 15px 7.5px / 30px 15px,
+    radial-gradient(ellipse 30px 3px at 50% 50%, rgba(255, 245, 225, .1), transparent) 0 0 / 70px 23px,
+    radial-gradient(ellipse 27px 2.5px at 50% 50%, rgba(0, 20, 40, .14), transparent) 35px 11.5px / 70px 23px;
 }
 /* Glitter road: a band aimed at the sun. Its slope on the water equals the
    sun's direction, so in perspective it narrows to a point right under it. */
 .glints {
   position: absolute;
-  left: calc(1300px + 320px * var(--k) - 160px); bottom: 0;
-  width: 320px; height: 2700px;
+  left: calc(1300px + 320px * var(--k) - 80px); bottom: 0;
+  width: 160px; height: 1350px;
   transform-origin: 50% 100%;
-  rotate: atan(var(--k));
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 38%, #000 62%, transparent),
-    linear-gradient(0deg, #000 50%, transparent 92%);
-  -webkit-mask-composite: source-in;
-          mask-image:
-    linear-gradient(90deg, transparent, #000 38%, #000 62%, transparent),
-    linear-gradient(0deg, #000 50%, transparent 92%);
-          mask-composite: intersect;
+  transform: rotate(atan(var(--k))) scale(2);
 }
+/* Soft edges without a mask: a dense strip down the middle, a sparser one
+   either side of it */
 .glints::before, .glints::after {
   content: ""; position: absolute; inset: 0;
   animation: twinkle 1.6s ease-in-out infinite alternate;
 }
+.glints::before { inset: 0 30%; }
+.glints::after { opacity: .7; }
 .glints::before {
   background:
-    radial-gradient(ellipse 9px 1.6px, var(--glint), transparent) 0 0 / 23px 13px,
-    radial-gradient(ellipse 6px 1.2px, var(--glint), transparent) 9px 5px / 37px 19px;
+    radial-gradient(ellipse 4.5px .8px, var(--glint), transparent) 0 0 / 11.5px 6.5px,
+    radial-gradient(ellipse 3px .6px, var(--glint), transparent) 4.5px 2.5px / 18.5px 9.5px;
 }
 .glints::after {
   background:
-    radial-gradient(ellipse 8px 1.5px, var(--glint), transparent) 4px 7px / 29px 17px,
-    radial-gradient(ellipse 5px 1.1px, var(--glint), transparent) 15px 2px / 43px 11px;
+    radial-gradient(ellipse 4px .75px, var(--glint), transparent) 2px 3.5px / 14.5px 8.5px,
+    radial-gradient(ellipse 2.5px .55px, var(--glint), transparent) 7.5px 1px / 21.5px 5.5px;
   animation-delay: -1.6s;
 }
 /* Lily pads, laid on the water near the reeds */
@@ -330,13 +325,19 @@ body {
   transform:
     translate3d(calc(var(--rx) + var(--dx) - var(--rw) / 2), calc(var(--Hc) - var(--Hr) * var(--rh)), calc(var(--rz) + var(--dz)))
     rotate(var(--lean));
+}
+/* The blade sways with fixed keyframe values, so the browser can run it
+   off the main thread */
+.reed > b {
+  position: absolute; inset: 0; display: block;
+  transform-origin: 50% 100%;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   background: linear-gradient(90deg, #1f3a18, #4f7a2c 45%, #7fa548 55%, #2c4a1e);
   animation: sway var(--sw) ease-in-out infinite alternate;
 }
 /* A bulrush head on some of them */
-.reed--rush { border-radius: 2px; background: linear-gradient(90deg, #2b3f1c, #5a7a34 50%, #2b3f1c); }
-.reed--rush::before {
+.reed--rush > b { border-radius: 2px; background: linear-gradient(90deg, #2b3f1c, #5a7a34 50%, #2b3f1c); }
+.reed--rush > b::before {
   content: ""; position: absolute;
   left: 50%; top: 4%;
   width: 260%; height: 16%;
@@ -344,7 +345,7 @@ body {
   border-radius: 999px;
   background: linear-gradient(90deg, #3a2414, #8a5a32 45%, #a8744a 55%, #4a2e18);
 }
-.reed--rush::after {
+.reed--rush > b::after {
   content: ""; position: absolute;
   left: 50%; top: -4%;
   width: 40%; height: 9%;
@@ -368,9 +369,13 @@ body {
    one angle, --t, which turns at a constant rate. Velocity and turning
    are the derivatives of those waves, worked out by hand below.
    The flight stays close to the camera, so the dragonfly fills the frame.
+   This element holds only the dragonfly, so the per-frame maths touches
+   nothing else.
    ===================================================================== */
-.root--df {
-  --camY: 0px;
+.flyer {
+  position: absolute; left: 0; top: 0;
+  width: 0; height: 0;
+  transform-style: preserve-3d;
   animation:
     fly-t 22s linear infinite,
     fly-g 9s linear infinite,
@@ -432,6 +437,8 @@ body {
   --dZ: calc(var(--P) - var(--z));
   --dlx: calc(cos(var(--yaw)) * var(--dX) - sin(var(--yaw)) * var(--dZ));
   --phi: calc(atan2(var(--dY), var(--dlx)) - var(--bank));
+  /* The same, for the reflection: as if seen by a camera mirrored below the water */
+  --phiM: calc(atan2(calc(var(--Hc) * 2 - var(--y)), var(--dlx)) - var(--bank));
 
   /* Wings: glide stretches alternate with bursts of flapping;
      the hind pair runs about a quarter-beat ahead of the front pair */
@@ -439,7 +446,7 @@ body {
   --fore: calc(-3deg * var(--M) + 2deg * var(--L) - var(--amp) * 34deg * sin(var(--wp)));
   --hind: calc(-2deg * var(--M) + 2deg * var(--L) - var(--amp) * 34deg * sin(var(--wp) + 80deg));
 }
-.toggle:checked ~ .stage .root--df { --land: 1; animation-play-state: paused, paused, running; }
+.toggle:checked ~ .stage .flyer { --land: 1; animation-play-state: paused, paused, running; }
 
 .df {
   position: absolute; left: 0; top: 0;
@@ -451,6 +458,26 @@ body {
     rotateZ(var(--bank));
 }
 .df > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* The reflection: the same body, flipped about the waterline. It shows
+   only the body and eyes (the wings barely register on rippled water),
+   and its abdomen skips the moving back stripe, which you would never see
+   from below anyway. */
+.df--mirror {
+  --phi: var(--phiM);
+  transform:
+    translateY(calc(var(--Hc) * 2)) scaleY(-1)
+    translate3d(var(--x), var(--y), var(--z))
+    rotateY(var(--yaw))
+    rotateX(calc(var(--tilt) * -1))
+    rotateZ(var(--bank));
+}
+.df--mirror .abd {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 7.6),
+      rgba(4, 14, 26, .6) calc(var(--u) * 7.6) calc(var(--u) * 8.4)),
+    linear-gradient(90deg, rgba(110, 200, 120, 0) 74%, rgba(110, 200, 120, .6) 92%),
+    linear-gradient(180deg, #0c2d45 0%, #1d6797 16%, #45b2e6 34%, #a8e8ff 50%, #45b2e6 66%, #1d6797 84%, #0c2d45 100%);
+}
 
 /* =====================================================================
    6. THE DRAGONFLY: a male emperor. Forward is -z, up is -y.
@@ -586,15 +613,18 @@ body {
    dragonfly always passes in front of it.
    ===================================================================== */
 .haze {
-  left: 0; right: 0; top: calc(var(--hz) - 3vh); height: 9vh;
+  left: 0; right: 0; top: calc(var(--hz) - 3vh); height: 15vh;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--haze) 45%, transparent) 40%, transparent);
+  background: linear-gradient(180deg, transparent,
+    color-mix(in srgb, var(--haze) 45%, transparent) 20%,
+    color-mix(in srgb, var(--w-horizon) 45%, transparent) 50%,
+    color-mix(in srgb, var(--w-mid) 25%, transparent) 72%,
+    transparent);
 }
 .night {
   inset: 0; pointer-events: none;
-  opacity: var(--night-o);
-  mix-blend-mode: multiply;
-  background: linear-gradient(180deg, #ffffff 0%, #ffffff calc(var(--hz) - 12vh), #6f7fa8 calc(var(--hz) + 4vh), #5a6a94 100%);
+  background: linear-gradient(180deg, transparent 0%, transparent calc(var(--hz) - 12vh),
+    rgba(8, 16, 42, .38) calc(var(--hz) + 4vh), rgba(4, 10, 30, .46) 100%);
 }
 .moon {
   left: calc(50% + var(--k) * var(--P)); top: calc(var(--hz) - 9vh);
@@ -607,10 +637,17 @@ body {
 }
 .light {
   inset: 0; pointer-events: none;
-  mix-blend-mode: soft-light;
-  background: radial-gradient(ellipse 60% 50% at calc(50% + var(--k) * var(--P)) var(--hz), rgba(255, 230, 180, .5), transparent 70%);
-  opacity: calc(1 - var(--night-o));
+  background: radial-gradient(ellipse 60% 50% at calc(50% + var(--k) * var(--P)) var(--hz), rgba(255, 228, 175, .22), transparent 70%);
 }
+/* Layers only needed at night are switched off completely by day (and the
+   sun at night), so nothing invisible is still being animated or drawn */
+.stars, .moon, .night, .fireflies { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.stars, .moon, .night, .fireflies) { display: block; }
+  :root:not([data-theme="light"]) :is(.sun, .light) { display: none; }
+}
+:root[data-theme="dark"] :is(.stars, .moon, .night, .fireflies) { display: block; }
+:root[data-theme="dark"] :is(.sun, .light) { display: none; }
 .vignette {
   inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(5, 15, 25, .5) 100%);
@@ -626,11 +663,11 @@ body {
     ff-drift var(--ft) ease-in-out infinite alternate,
     ff-blink var(--fb) ease-in-out infinite;
 }
-.firefly:nth-child(1) { left: 14%; top: 58%; --dx: 6vmin;  --dy: -4vmin; --ft: 13s;   --fb: 3.4s; }
-.firefly:nth-child(2) { left: 24%; top: 50%; --dx: -5vmin; --dy: 3vmin;  --ft: 11s;   --fb: 4.1s; animation-delay: -3s, -1.1s; }
-.firefly:nth-child(3) { left: 31%; top: 62%; --dx: 5vmin;  --dy: -5vmin; --ft: 15s;   --fb: 2.9s; animation-delay: -6s, -2.2s; }
-.firefly:nth-child(4) { left: 78%; top: 48%; --dx: -4vmin; --dy: -3vmin; --ft: 12s;   --fb: 3.7s; animation-delay: -2s, -.4s; }
-.firefly:nth-child(5) { left: 86%; top: 54%; --dx: 4vmin;  --dy: 2vmin;  --ft: 17s;   --fb: 4.6s; animation-delay: -9s, -3s; }
+.firefly:nth-child(1) { left: 14%; top: 58%; --ft: 13s;   --fb: 3.4s; }
+.firefly:nth-child(2) { left: 24%; top: 50%; --ft: 11s;   --fb: 4.1s; animation-delay: -3s, -1.1s; animation-direction: alternate-reverse, normal; }
+.firefly:nth-child(3) { left: 31%; top: 62%; --ft: 15s;   --fb: 2.9s; animation-delay: -6s, -2.2s; }
+.firefly:nth-child(4) { left: 78%; top: 48%; --ft: 12s;   --fb: 3.7s; animation-delay: -2s, -.4s; animation-direction: alternate-reverse, normal; }
+.firefly:nth-child(5) { left: 86%; top: 54%; --ft: 17s;   --fb: 4.6s; animation-delay: -9s, -3s; }
 
 /* =====================================================================
    8. CONTROL: same button as before; lands the dragonfly on the reeds
@@ -655,8 +692,6 @@ body {
   background:
     linear-gradient(var(--ink), var(--ink)) no-repeat var(--wipe-rest) / var(--wipe-0),
     var(--btn-base);
-  -webkit-backdrop-filter: blur(8px);
-          backdrop-filter: blur(8px);
   transition: background-size .55s var(--ease), border-color .55s var(--ease);
 }
 .btn__label {
@@ -708,18 +743,13 @@ body {
 @keyframes fly-t { to { --t: 360deg; } }
 @keyframes fly-g { to { --g: 360deg; } }
 @keyframes flap  { to { --wp: 360deg; } }
-@keyframes ripple-a { to { transform: translate(60px, 30px); } }
-@keyframes ripple-b { to { transform: translate(-140px, 46px); } }
 @keyframes twinkle { from { opacity: 1; } to { opacity: .15; } }
-@keyframes sway {
-  from { rotate: calc(var(--lean) - 1.2deg); }
-  to   { rotate: calc(var(--lean) + 1.2deg); }
-}
+@keyframes sway { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
 @keyframes ff-drift {
   0%   { translate: 0 0; }
-  33%  { translate: var(--dx) calc(var(--dy) * .4); }
-  66%  { translate: calc(var(--dx) * .3) var(--dy); }
-  100% { translate: calc(var(--dx) * -.5) calc(var(--dy) * .6); }
+  33%  { translate: 5vmin -1.6vmin; }
+  66%  { translate: 1.5vmin -4vmin; }
+  100% { translate: -2.5vmin -2.4vmin; }
 }
 @keyframes ff-blink {
   0%, 50%, 100% { opacity: .22; scale: .6; }
@@ -728,8 +758,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root--df, .ripples, .glints::before, .glints::after, .reed, .firefly { animation: none !important; }
-  .root--df { transition-duration: .2s; }
+  .flyer, .glints::before, .glints::after, .reed > b, .firefly { animation: none !important; }
+  .flyer { transition-duration: .2s; }
   .btn, .btn__label { transition-duration: .01s; }
 }
 </style>
@@ -748,30 +778,18 @@ body {
   <div class="trees"></div>
   <div class="water"></div>
   <div class="shore-mirror"></div>
+  <div class="light"></div>
 
-  <!-- Reflections: the reeds and the dragonfly, mirrored in the water -->
+  <!-- Reflections of the reeds, mirrored in the water -->
   <div class="view view--mirror">
-    <div class="root root--df">
+    <div class="root">
       <div class="reeds">
-        <div class="reed reed--rush"></div><div class="reed"></div><div class="reed"></div>
-        <div class="reed reed--rush"></div><div class="reed"></div><div class="reed"></div><div class="reed"></div>
+        <div class="reed reed--rush"><b></b></div><div class="reed"><b></b></div><div class="reed"><b></b></div>
+        <div class="reed reed--rush"><b></b></div><div class="reed"><b></b></div><div class="reed"><b></b></div><div class="reed"><b></b></div>
       </div>
       <div class="reeds reeds--far">
-        <div class="reed reed--rush"></div><div class="reed"></div><div class="reed"></div>
-        <div class="reed"></div><div class="reed"></div>
-      </div>
-      <div class="df">
-        <div class="abd tube"></div>
-        <div class="thx tube"></div>
-        <div class="legs-side"></div>
-        <div class="legs-front"></div>
-        <div class="face ball"></div>
-        <div class="eye eye--l ball"></div>
-        <div class="eye eye--r ball"></div>
-        <div class="hinge hinge--hind"><div class="wing wing--hind"></div></div>
-        <div class="hinge hinge--hind hinge--l"><div class="wing wing--hind"></div></div>
-        <div class="hinge hinge--fore"><div class="wing"></div></div>
-        <div class="hinge hinge--fore hinge--l"><div class="wing"></div></div>
+        <div class="reed reed--rush"><b></b></div><div class="reed"><b></b></div><div class="reed"><b></b></div>
+        <div class="reed"><b></b></div><div class="reed"><b></b></div>
       </div>
     </div>
   </div>
@@ -781,7 +799,6 @@ body {
     <div class="root">
       <div class="lake">
         <div class="ripples"></div>
-        <div class="ripples ripples--b"></div>
         <div class="glints"></div>
         <div class="pad pad--1"></div><div class="pad pad--2"></div><div class="pad pad--3"></div>
         <div class="pad pad--4"></div><div class="pad pad--5"></div><div class="pad pad--6"></div>
@@ -794,16 +811,16 @@ body {
 
   <!-- In the air: the reeds and the dragonfly, depth-sorted together -->
   <div class="view view--air">
-    <div class="root root--df">
+    <div class="root">
       <div class="reeds">
-        <div class="reed reed--rush"></div><div class="reed"></div><div class="reed"></div>
-        <div class="reed reed--rush"></div><div class="reed"></div><div class="reed"></div><div class="reed"></div>
+        <div class="reed reed--rush"><b></b></div><div class="reed"><b></b></div><div class="reed"><b></b></div>
+        <div class="reed reed--rush"><b></b></div><div class="reed"><b></b></div><div class="reed"><b></b></div><div class="reed"><b></b></div>
       </div>
       <div class="reeds reeds--far">
-        <div class="reed reed--rush"></div><div class="reed"></div><div class="reed"></div>
-        <div class="reed"></div><div class="reed"></div>
+        <div class="reed reed--rush"><b></b></div><div class="reed"><b></b></div><div class="reed"><b></b></div>
+        <div class="reed"><b></b></div><div class="reed"><b></b></div>
       </div>
-      <div class="df">
+      <div class="flyer"><div class="df">
         <div class="abd tube"></div>
         <div class="thx tube"></div>
         <div class="legs-side"></div>
@@ -816,11 +833,17 @@ body {
         <div class="hinge hinge--fore"><div class="wing"></div></div>
         <div class="hinge hinge--fore hinge--l"><div class="wing"></div></div>
       </div>
+      <!-- Its reflection: driven by the same flight maths, mirrored at the waterline -->
+      <div class="df df--mirror">
+        <div class="abd tube"></div>
+        <div class="thx tube"></div>
+        <div class="eye eye--l ball"></div>
+        <div class="eye eye--r ball"></div>
+      </div></div>
     </div>
   </div>
 
   <div class="night"></div>
-  <div class="light"></div>
   <div class="fireflies">
     <span class="firefly"></span><span class="firefly"></span><span class="firefly"></span>
     <span class="firefly"></span><span class="firefly"></span>
