@@ -15,21 +15,22 @@ export const navigationData = {
     url: '#'
   },
   archiveProjects: [
-    { number: '01', title: 'Critter Models 02', slug: 'critter-models-02' },
-    { number: '02', title: 'VantaJS Shaders', slug: 'vantajs' },
-    { number: '03', title: 'App Bundle 02', slug: 'app-bundle-02' },
-    { number: '04', title: 'Cathedrals', slug: 'cathedrals' },
-    { number: '05', title: 'App Bundle 01', slug: 'app-bundle-01' },
-    { number: '06', title: 'Retroscopic', slug: 'retroscopic' },
-    { number: '07', title: 'Games', slug: 'games' },
-    { number: '08', title: 'Voronoi', slug: 'voronoi' },
-    { number: '09', title: 'Terrain', slug: 'terrain' },
-    { number: '10', title: 'Critter Models 01', slug: 'critter-models-01' },
-    { number: '11', title: 'Chromatophores', slug: 'chromatophores' },
-    { number: '12', title: 'Conformal Maps', slug: 'conformal-maps' },
-    { number: '13', title: 'Echo Logix', slug: 'echo-logix' },
-    { number: '14', title: 'Music', slug: 'music' },
-    { number: '15', title: 'Colour Theory', slug: 'colour-theory' }
+    { number: '01', title: 'CSS: Insects', slug: 'css-insects' },
+    { number: '02', title: 'Critter Models 02', slug: 'critter-models-02' },
+    { number: '03', title: 'VantaJS Shaders', slug: 'vantajs' },
+    { number: '04', title: 'App Bundle 02', slug: 'app-bundle-02' },
+    { number: '05', title: 'Cathedrals', slug: 'cathedrals' },
+    { number: '06', title: 'App Bundle 01', slug: 'app-bundle-01' },
+    { number: '07', title: 'Retroscopic', slug: 'retroscopic' },
+    { number: '08', title: 'Games', slug: 'games' },
+    { number: '09', title: 'Voronoi', slug: 'voronoi' },
+    { number: '10', title: 'Terrain', slug: 'terrain' },
+    { number: '11', title: 'Critter Models 01', slug: 'critter-models-01' },
+    { number: '12', title: 'Chromatophores', slug: 'chromatophores' },
+    { number: '13', title: 'Conformal Maps', slug: 'conformal-maps' },
+    { number: '14', title: 'Echo Logix', slug: 'echo-logix' },
+    { number: '15', title: 'Music', slug: 'music' },
+    { number: '16', title: 'Colour Theory', slug: 'colour-theory' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -57,6 +58,13 @@ export const navigationData = {
 };
 
 export const submenuData = [
+  {
+    title: 'CSS: Insects',
+    slug: 'css-insects',
+    items: [
+      { name: 'CSS Beetle', slug: 'css-beetle' }
+    ]
+  },
   {
     title: 'Critter Models 02',
     slug: 'critter-models-02',
