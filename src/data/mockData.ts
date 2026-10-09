@@ -64,7 +64,8 @@ export const submenuData = [
     items: [
       { name: 'CSS Beetle', slug: 'css-beetle' },
       { name: 'CSS Ladybird', slug: 'css-ladybird' },
-      { name: 'CSS Bluebottle', slug: 'css-bluebottle' }
+      { name: 'CSS Bluebottle', slug: 'css-bluebottle' },
+      { name: 'CSS Dragonfly', slug: 'css-dragonfly' }
     ]
   },
   {

@@ -28,6 +28,7 @@ import { CssInsectsViewer } from '../../../components/CssInsectsViewer';
 import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
 import rawCssLadybirdHtml from '../../../data/css-ladybird.html?raw';
 import rawCssBluebottleHtml from '../../../data/css-bluebottle.html?raw';
+import rawCssDragonflyHtml from '../../../data/css-dragonfly.html?raw';
 
 import rawRockfallHtml from '../../../data/games/rockfall.html?raw';
 import rawSpeakAndMathHtml from '../../../data/games/speak-and-math.html?raw';
@@ -289,6 +290,7 @@ const cssInsectsCodeRegistry: Record<string, string> = {
   'css-beetle': rawCssBeetleHtml,
   'css-ladybird': rawCssLadybirdHtml,
   'css-bluebottle': rawCssBluebottleHtml,
+  'css-dragonfly': rawCssDragonflyHtml,
 };
 
 export function getStaticPaths() {
@@ -446,7 +448,7 @@ export function getStaticPaths() {
     { params: { projectId: 'colour-theory', subId: 'color-api' }, props: { type: 'colour-theory', item: 'color-api' } }
   ];
 
-  const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle'];
+  const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle', 'css-dragonfly'];
   const cssInsectsPaths = cssInsectsItems.map((item) => ({
     params: {
       projectId: 'css-insects',

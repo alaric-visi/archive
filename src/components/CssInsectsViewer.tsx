@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import rawCssBeetleHtml from '../data/css-beetle.html?raw';
 import rawCssLadybirdHtml from '../data/css-ladybird.html?raw';
 import rawCssBluebottleHtml from '../data/css-bluebottle.html?raw';
+import rawCssDragonflyHtml from '../data/css-dragonfly.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
@@ -33,6 +34,7 @@ export const CssInsectsViewer: React.FC<CssInsectsViewerProps> = ({ item, code }
     'css-beetle': rawCssBeetleHtml,
     'css-ladybird': rawCssLadybirdHtml,
     'css-bluebottle': rawCssBluebottleHtml,
+    'css-dragonfly': rawCssDragonflyHtml,
   };
   const activeCode = code || insectsMap[item] || rawCssBeetleHtml;
 
