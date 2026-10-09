@@ -90,11 +90,11 @@ export const EchoLogixViewer: React.FC<EchoLogixViewerProps> = ({ item, code }) 
   return (
     <>
       {/* Full Screen Isolated WebGL Shader Background */}
-      <div className={`relative transition-all duration-300 z-0 pointer-events-auto flex-1 ${isMenuHidden ? 'w-full' : 'w-full md:w-[70%] md:ml-auto md:aspect-video'} min-h-[calc(100vh-140px)] flex flex-col ${!isLoaded ? '[&_*]:!transition-none !transition-none' : ''}`}>
+      <div className={`absolute top-[90px] right-0 transition-all duration-300 z-0 pointer-events-auto max-h-[calc(100vh-90px)] ${isMenuHidden ? 'w-full h-[calc(100vh-90px)]' : 'w-full md:w-[70%] h-[calc(100vh-90px)] md:h-auto md:aspect-video'} ${!isLoaded ? '[&_*]:!transition-none !transition-none' : ''}`}>
         <iframe
           ref={iframeRef}
           srcDoc={srcDoc}
-          className="w-full flex-1 border-none bg-transparent"
+          className="w-full h-full border-none bg-transparent"
           title={`Echo Logix ${item.toUpperCase()}`}
         />
       </div>
