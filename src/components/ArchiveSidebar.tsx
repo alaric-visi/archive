@@ -180,7 +180,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                   className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isExpanded && !isMenuHidden ? 'grid-rows-[1fr] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'grid-rows-[0fr] opacity-0'}`}
                 >
                   <div className="overflow-hidden">
-                    <div className={`py-4 px-8 bg-black/[0.02] dark:bg-white/[0.02] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isExpanded && !isMenuHidden ? 'translate-y-0' : '-translate-y-8'} ${slug === 'retroscopic' ? 'columns-3 gap-4' : slug === 'app-bundle-01' ? 'grid grid-cols-3 gap-x-4 gap-y-0' : ['critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'games', 'voronoi', 'terrain', 'chromatophores', 'conformal-maps', 'echo-logix', 'colour-theory', 'app-bundle-02'].includes(slug) ? 'grid grid-cols-2 gap-x-4 gap-y-0' : 'flex flex-col'}`}>
+                    <div className={`py-4 px-8 bg-black/[0.02] dark:bg-white/[0.02] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isExpanded && !isMenuHidden ? 'translate-y-0' : '-translate-y-8'} ${slug === 'retroscopic' ? 'columns-3 gap-4' : slug === 'app-bundle-01' ? 'grid grid-cols-3 gap-x-4 gap-y-0' : ['css-insects', 'critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'games', 'voronoi', 'terrain', 'chromatophores', 'conformal-maps', 'echo-logix', 'colour-theory', 'app-bundle-02'].includes(slug) ? 'grid grid-cols-2 gap-x-4 gap-y-0' : 'flex flex-col'}`}>
                       {subcategory.items.map((item, i) => (
                         <a 
                           key={item.slug}
