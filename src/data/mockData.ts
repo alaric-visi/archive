@@ -269,12 +269,12 @@ export const submenuData = [
     slug: 'app-bundle-02',
     coverImage: '/assets/ui/apps-2026.png',
     items: [
+      { name: 'OwnZones', slug: 'ownzones' },
       { name: 'Gutindex', slug: 'gutindex' },
       { name: 'OpenLayers', slug: 'openlayers' },
       { name: 'SH-101', slug: 'sh-101' },
       { name: 'Pip', slug: 'pip' },
-      { name: 'Great White', slug: 'great-white' },
-      { name: 'OwnZones', slug: 'ownzones' }
+      { name: 'Great White', slug: 'great-white' }
     ]
   },
   {
