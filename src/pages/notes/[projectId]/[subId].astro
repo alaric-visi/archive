@@ -23,6 +23,7 @@ import AudioAura from '../../../components/AudioAura';
 import GradientDesigner from '../../../components/gradient-lab/GradientDesigner';
 import { PipViewer } from '../../../components/PipViewer';
 import { GreatWhiteViewer } from '../../../components/GreatWhiteViewer';
+import { OwnZonesViewer } from '../../../components/OwnZonesViewer';
 import { CssInsectsViewer } from '../../../components/CssInsectsViewer';
 
 import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
@@ -181,11 +182,13 @@ const cathedralCodeRegistry: Record<string, string> = {
 import rawGutindexHtml from '../../../data/gutindex.html?raw';
 import rawSh101Html from '../../../data/sh-101.html?raw';
 import rawGreatWhiteHtml from '../../../data/great-white.html?raw';
+import rawOwnZonesHtml from '../../../data/ownzones.html?raw';
 const bundle02CodeRegistry: Record<string, string> = {
   gutindex: rawGutindexHtml,
   'sh-101': rawSh101Html,
   openlayers: '',
-  'great-white': rawGreatWhiteHtml
+  'great-white': rawGreatWhiteHtml,
+  ownzones: rawOwnZonesHtml
 };
 
 const toolsCodeRegistry: Record<string, string> = {
@@ -415,7 +418,7 @@ export function getStaticPaths() {
 
   const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'web-speech-api', 'geo-db', 'toki-pona'];
   
-  const bundle02Items = ['gutindex', 'openlayers', 'sh-101', 'pip', 'great-white'];
+  const bundle02Items = ['gutindex', 'openlayers', 'sh-101', 'pip', 'great-white', 'ownzones'];
   const bundle02Paths = bundle02Items.map((item) => ({
     params: {
       projectId: 'app-bundle-02',
@@ -525,9 +528,9 @@ const isFullScreenPage = type === 'css-insects' || type === 'critter' || type ==
   title={titleText} 
   description={descText}
 >
-  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white'].includes(item) ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white'].includes(item) ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
+  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones'].includes(item) ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones'].includes(item) ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
-    <div class={['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white'].includes(item) ? 'hidden' : 'contents'}>
+    <div class={['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones'].includes(item) ? 'hidden' : 'contents'}>
       <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory'} forceVisible={type === 'voronoi' || type === 'terrain' || type === 'app-bundle-01'} darkWhenHidden={type === 'echologix'} />
     </div>
 
@@ -567,6 +570,9 @@ const isFullScreenPage = type === 'css-insects' || type === 'critter' || type ==
         ) :
         item === 'great-white' ? (
           <GreatWhiteViewer client:only="react" code={code} />
+        ) :
+        item === 'ownzones' ? (
+          <OwnZonesViewer client:only="react" code={code} />
         ) : null
       ) : type === 'app-bundle-01' ? (
         <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />

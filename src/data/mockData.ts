@@ -273,7 +273,8 @@ export const submenuData = [
       { name: 'OpenLayers', slug: 'openlayers' },
       { name: 'SH-101', slug: 'sh-101' },
       { name: 'Pip', slug: 'pip' },
-      { name: 'Great White', slug: 'great-white' }
+      { name: 'Great White', slug: 'great-white' },
+      { name: 'OwnZones', slug: 'ownzones' }
     ]
   },
   {
