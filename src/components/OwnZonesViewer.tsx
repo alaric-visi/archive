@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { motion } from 'framer-motion';
 import rawOwnZonesHtml from '../data/ownzones.html?raw';
 
 export interface OwnZonesViewerProps {
@@ -24,58 +25,104 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code }) => {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof (window as any).initGlitch === 'function') {
+      setTimeout(() => {
+        (window as any).initGlitch();
+      }, 100);
+    }
+  }, []);
+
   const activeCode = code || rawOwnZonesHtml;
 
   return (
-    <div ref={containerRef} className="flex-1 w-full pointer-events-auto bg-[#cbccd0] relative overflow-hidden h-full min-h-[calc(100svh-81px)]">
-      <div className="w-full h-full flex flex-col relative z-0">
-        <header className="w-full shrink-0 z-20 flex items-center justify-between border-b border-black/10 bg-[#cbccd0]/90 backdrop-blur-md px-5 py-3 pointer-events-auto">
-          <div className="flex items-center gap-4">
-            <a
-              href="/notes/app-bundle-02" data-astro-reload
-              className="group inline-flex items-center justify-center w-7 h-7 border border-[#141414]/40 hover:border-[#141414] text-[#141414] hover:bg-[#141414] hover:text-white transition-all duration-200"
-              title="Back to App Bundle 02"
-            >
-              <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
-              </svg>
-            </a>
-            <div>
-              <h2 className="text-base font-semibold tracking-tight text-[#141414] leading-none mb-1">
-                OwnZones
-              </h2>
-              <p className="text-[11px] text-[#55575c] leading-none">
-                Interactive Generative Sound & Tile Instrument
-              </p>
+    <>
+      <div ref={containerRef} className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-full">
+        <div className="w-full bg-primary/20 backdrop-blur-sm border-t border-primary/5 dark:border-on-primary/5 overflow-hidden h-full flex flex-col text-foreground relative">
+          <header className="shrink-0 w-full z-10 flex items-center justify-between border-b border-primary/10 dark:border-on-primary/10 bg-surface-container-low/50 dark:bg-[oklch(0.18_0.02_250)]/50 backdrop-blur-md px-5 py-3 pointer-events-auto">
+            <div className="flex items-center gap-4">
+              <a
+                href="/notes/app-bundle-02" data-astro-reload
+                className="group inline-flex items-center justify-center w-7 h-7 border border-primary/20 dark:border-primary/40 hover:border-primary dark:hover:border-primary text-primary dark:text-primary hover:bg-primary dark:hover:bg-primary hover:text-on-primary dark:hover:text-on-primary transition-all duration-200"
+                title="Back to App Bundle 02"
+              >
+                <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+              </a>
+              <div>
+                <h2 className="text-base font-semibold tracking-tight text-primary dark:text-primary leading-none mb-1 drop-shadow-sm">
+                  OwnZones
+                </h2>
+                <p className="text-[11px] text-primary/80 dark:text-primary/80 leading-none drop-shadow-sm">
+                  Interactive Generative Sound & Tile Instrument.
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={() => {
-                if (containerRef.current) {
-                  if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
-                    containerRef.current.requestFullscreen?.() || (containerRef.current as any).webkitRequestFullscreen?.();
-                  } else {
-                    document.exitFullscreen?.() || (document as any).webkitExitFullscreen?.();
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={() => {
+                  if (containerRef.current) {
+                    if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
+                      containerRef.current.requestFullscreen?.() || (containerRef.current as any).webkitRequestFullscreen?.();
+                    } else {
+                      document.exitFullscreen?.() || (document as any).webkitExitFullscreen?.();
+                    }
                   }
-                }
-              }}
-              className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer border border-[#141414]/40 hover:border-[#141414] bg-transparent text-[#141414] hover:bg-[#141414] hover:text-white shadow-[2px_2px_0px_0px_rgba(20,20,20,0.8)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-            >
-              {isFullscreen ? 'Close Fullscreen' : 'Fullscreen'}
-            </button>
+                }}
+                className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-primary dark:border-primary dark:hover:bg-primary dark:hover:text-on-primary flex items-center justify-center"
+              >
+               {isFullscreen ? 'Close Fullscreen' : 'Fullscreen'}
+              </button>
+            </div>
+          </header>
+          <div className="flex-1 w-full relative">
+            <iframe
+              ref={iframeRef}
+              srcDoc={activeCode}
+              className="absolute inset-0 w-full h-full border-none z-0 pointer-events-auto bg-[#cbccd0]"
+              allow="autoplay; fullscreen"
+              title="OwnZones"
+            />
           </div>
-        </header>
-        <div className="flex-1 w-full h-full relative z-0 min-h-0">
-          <iframe
-            ref={iframeRef}
-            srcDoc={activeCode}
-            className="w-full h-full border-none z-0 pointer-events-auto bg-[#cbccd0]"
-            allow="autoplay; fullscreen"
-            title="OwnZones"
-          />
         </div>
       </div>
-    </div>
+
+      {/* Mobile Breakpoint Message */}
+      <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="flex xl:hidden flex-col items-center justify-center w-full h-full bg-primary text-center px-6 py-24 gap-8 overflow-hidden relative z-50 pointer-events-auto"
+      >
+          <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
+              <span>Notice</span>
+              <span>Viewport Too Small</span>
+          </div>
+          
+          <h2 className="font-display text-[clamp(2.5rem,10vw,4rem)] leading-[0.9] tracking-tighter uppercase text-on-primary font-extrabold m-0 glitch-text" data-splitting="">
+              Access Denied
+          </h2>
+          
+          <div className="flex flex-col gap-2 items-center justify-center">
+              <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting="">
+                  This application requires a larger viewport.
+              </p>
+              <p className="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting="">
+                  Please try again on a computer.
+              </p>
+          </div>
+
+          <div>
+              <a 
+                  href="/notes/app-bundle-02" data-astro-reload
+                  className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-on-primary border border-on-primary/40 hover:border-on-primary hover:bg-on-primary hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+              >
+                  <span className="w-1 h-1 rounded-full bg-on-primary/60 group-hover:bg-primary transition-colors"></span>
+                  RETURN TO APP BUNDLE 02
+              </a>
+          </div>
+      </motion.div>
+    </>
   );
 };
