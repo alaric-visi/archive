@@ -1,12 +1,13 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import rawOwnZonesHtml from '../data/ownzones.html?raw';
 
 export interface OwnZonesViewerProps {
   code?: string;
+  initialTrack?: string;
 }
 
-export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code }) => {
+export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code, initialTrack }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,7 +34,58 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code }) => {
     }
   }, []);
 
+  // Sync track URL changes from inside the iframe to the browser address bar
+  useEffect(() => {
+    const handleMessage = (e: MessageEvent) => {
+      if (e.data && e.data.type === 'URL_CHANGE' && e.data.slug) {
+        const newUrl = `/notes/app-bundle-02/ownzones/${e.data.slug}`;
+        if (window.location.pathname !== newUrl) {
+          window.history.pushState({ track: e.data.slug }, '', newUrl);
+        }
+        if (e.data.title) {
+          document.title = `${e.data.title.toUpperCase()} | OwnZones | App Bundle 02`;
+        }
+      }
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  // Handle browser back and forward button navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      const match = window.location.pathname.match(/\/notes\/app-bundle-02\/ownzones\/?([^\/]*)/);
+      const trackSlug = match && match[1] ? match[1] : 'nomo-chant';
+      if (iframeRef.current && iframeRef.current.contentWindow) {
+        iframeRef.current.contentWindow.postMessage({ type: 'SELECT_TRACK', slug: trackSlug }, '*');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // If directly at /notes/app-bundle-02/ownzones, sync address bar to track 1
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname === '/notes/app-bundle-02/ownzones' || window.location.pathname === '/notes/app-bundle-02/ownzones/') {
+        window.history.replaceState({ track: 'nomo-chant' }, '', '/notes/app-bundle-02/ownzones/nomo-chant');
+      }
+    }
+  }, []);
+
   const activeCode = code || rawOwnZonesHtml;
+
+  const srcDoc = useMemo(() => {
+    let html = activeCode;
+    const trackSlug = initialTrack || 'nomo-chant';
+    html = html.replace('</body>', `<script>
+      window.__INITIAL_TRACK__ = ${JSON.stringify(trackSlug)};
+      if (typeof window.selectSongBySlug === 'function') {
+        window.selectSongBySlug(${JSON.stringify(trackSlug)}, false);
+      }
+    </script></body>`);
+    return html;
+  }, [activeCode, initialTrack]);
 
   return (
     <>
@@ -79,7 +131,7 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code }) => {
           <div className="flex-1 w-full relative">
             <iframe
               ref={iframeRef}
-              srcDoc={activeCode}
+              srcDoc={srcDoc}
               className="absolute inset-0 w-full h-full border-none z-0 pointer-events-auto bg-[#cbccd0]"
               allow="autoplay; fullscreen"
               title="OwnZones"

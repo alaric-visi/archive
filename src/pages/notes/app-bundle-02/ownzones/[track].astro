@@ -1,0 +1,53 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import { ArchiveSidebar } from '../../../../components/ArchiveSidebar';
+import { OwnZonesViewer } from '../../../../components/OwnZonesViewer';
+import rawOwnZonesHtml from '../../../../data/ownzones.html?raw';
+
+export function getStaticPaths() {
+  const tracks = [
+    { slug: 'nomo-chant', title: 'Nomo Chant' },
+    { slug: 'numerous-under-one', title: 'Numerous Under One' },
+    { slug: 'all-you-twin', title: 'All You Twin' },
+    { slug: 'zones', title: 'Zones' },
+    { slug: 'torque-region', title: 'Torque Region' },
+    { slug: 'symbol-hg', title: 'Symbol Hg' },
+    { slug: 'planet-work', title: 'Planet Work' },
+    { slug: 'skoodu', title: 'Skoodu' },
+  ];
+
+  return tracks.map((track) => ({
+    params: { track: track.slug },
+    props: { track: track.slug, title: track.title }
+  }));
+}
+
+const { track } = Astro.params;
+const { title = 'OwnZones' } = Astro.props as { track: string; title: string };
+
+const titleText = `${title.toUpperCase()} | OWNZONES | APP BUNDLE 02`;
+const descText = `Interactive Generative Sound & Tile Instrument — ${title}.`;
+---
+
+<Layout 
+  title={titleText} 
+  description={descText}
+>
+  <main class="flex-1 w-full max-w-full mx-auto flex flex-col md:flex-row pt-[81px] overflow-clip text-primary dark:text-on-primary relative z-10 pointer-events-none">
+    <!-- 30% Left Side: Archive List -->
+    <div class="hidden">
+      <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug="app-bundle-02" defaultHidden={true} />
+    </div>
+
+    <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
+    <section class="transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 relative min-h-0">
+      <OwnZonesViewer client:only="react" code={rawOwnZonesHtml} initialTrack={track} />
+
+      <!-- SEO / Crawler Code Archive -->
+      <div aria-hidden="true" style="display: none !important;">
+        <h2>{title.toUpperCase()} - OWNZONES INTERACTIVE APP SOURCE CODE</h2>
+        <pre><code class="language-html">{rawOwnZonesHtml}</code></pre>
+      </div>
+    </section>
+  </main>
+</Layout>

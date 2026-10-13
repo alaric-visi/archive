@@ -3331,6 +3331,7 @@ const SONGS = [
 
 // write every song once, up front
 SONGS.forEach(song => {
+    song.slug = song.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     song.velOf = {};
     for (const k of [1, 2, 3]) song.kit[k].forEach(([id, , opts = {}]) => { song.velOf[id] = opts.vel ?? 1; });
     const w = makeWriter(song.velOf);
@@ -4113,7 +4114,7 @@ document.addEventListener('pointerup', e => {
     }
 }, { passive: true });
 
-function selectSong(i) {
+function selectSong(i, notifyParent = true) {
     const next = SONGS[(i + SONGS.length) % SONGS.length];
     if (next === cur) return;
     const resume = player.playing;
@@ -4125,8 +4126,28 @@ function selectSong(i) {
     setPlayingUI(false);
     emitWave({ x: 0, y: 0, push: 0, reach: 420, spin: 6, lift: 30 });
     wake();
+    if (notifyParent) {
+        try {
+            window.parent.postMessage({ type: 'URL_CHANGE', slug: cur.slug, title: cur.title }, '*');
+        } catch (e) {}
+    }
     if (resume) play();
 }
+
+function selectSongBySlug(slug, notifyParent = false) {
+    const idx = SONGS.findIndex(s => s.slug === slug);
+    if (idx !== -1 && SONGS[idx] !== cur) {
+        selectSong(idx, notifyParent);
+    }
+}
+window.selectSongBySlug = selectSongBySlug;
+window.selectSong = selectSong;
+
+window.addEventListener('message', e => {
+    if (e.data && e.data.type === 'SELECT_TRACK' && e.data.slug) {
+        selectSongBySlug(e.data.slug, false);
+    }
+});
 
 document.addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -4218,6 +4239,15 @@ refreshSoundStatus();
 refreshNav();
 setPlayingUI(false);
 layout();
+if (window.__INITIAL_TRACK__) {
+    selectSongBySlug(window.__INITIAL_TRACK__, false);
+} else {
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const trackParam = urlParams.get('track');
+        if (trackParam) selectSongBySlug(trackParam, false);
+    } catch (e) {}
+}
 window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', () => setTimeout(layout, 120));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureCallouts);
