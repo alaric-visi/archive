@@ -1762,38 +1762,7 @@ const KIT_RULE = {
 };
 
 
-// Track 7, "Planet Work": Symbol Hg's tonal world (octatonic, FM, rules) on a drum and bass frame at 172 bpm.
-const R110_STEP = 60 / 172 / 4;
-
-const fmReese = freq => (ctx, out, t) => {              // reese bass built from FM: two detuned saw-like operators and a sub
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.Q.value = 2;
-    lp.frequency.setValueAtTime(300, t);
-    lp.frequency.linearRampToValueAtTime(1100, t + 0.3);
-    lp.frequency.linearRampToValueAtTime(450, t + 0.85);
-    const g = ctx.createGain();
-    g.gain.value = 0;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.2, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.1, t + 0.4);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.95);
-    lp.connect(g); g.connect(out);
-    [-12, 12].forEach(det => {
-        const car = ctx.createOscillator(), mod = ctx.createOscillator(), idx = ctx.createGain(), og = ctx.createGain();
-        car.frequency.value = freq * 2; mod.frequency.value = freq * 2;
-        car.detune.value = det; mod.detune.value = det;
-        idx.gain.value = freq * 2 * 1.8;
-        og.gain.value = 0.5;
-        mod.connect(idx); idx.connect(car.frequency); car.connect(og); og.connect(lp);
-        car.start(t); mod.start(t); car.stop(t + 1.0); mod.stop(t + 1.0);
-    });
-    const sub = ctx.createOscillator(), sg = ctx.createGain();
-    sub.type = 'sine'; sub.frequency.value = freq;
-    sg.gain.value = 0.6;
-    sub.connect(sg); sg.connect(g);
-    sub.start(t); sub.stop(t + 1.0);
-};
-
+// Shared with Skoodu: a short FM chord stab and an FM snare
 const fmStab = freqs => (ctx, out, t) => {              // a short FM chord stab
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass'; lp.frequency.value = 5000;
@@ -1806,63 +1775,231 @@ const fmSnare = (ctx, out, t) => {
     noiseHit(ctx, out, t, { type: 'highpass', freq: 3000, peak: 0.2, len: 0.1 });
 };
 
-const KIT_RULE110 = {
-    // ring 1: octatonic FM pings again, now with a short echo
-    1: [
-        ['ping.c4', 261.63], ['ping.d♭4', 277.18], ['ping.e♭4', 311.13], ['ping.e4', 329.63],
-        ['ping.f♯4', 369.99], ['ping.g4', 392.0], ['ping.a4', 440.0], ['ping.b♭4', 466.16],
-    ].map(([id, freq]) => [id, echoes(ping(freq), 1, 3 * R110_STEP, 0.35), { vel: 0.85 }]),
-    // ring 2: FM reese round the top and right, sub and stabs along the bottom, textures and pads up the left
-    2: [
-        ['fmreese.c2',  fmReese(65.41), { vel: 0.78, hit: { push: 70 } }],
-        ['fmreese.d♭2', fmReese(69.3),  { vel: 0.78, hit: { push: 70 } }],
-        ['fmreese.e♭2', fmReese(77.78), { vel: 0.78, hit: { push: 70 } }],
-        ['fmreese.f♯2', fmReese(92.5),  { vel: 0.78, hit: { push: 70 } }],
-        ['fmreese.g2',  fmReese(98.0),  { vel: 0.78, hit: { push: 70 } }],
-        ['fmreese.a2',  fmReese(110.0), { vel: 0.78, hit: { push: 70 } }],
-        ['sub.c2',      subTone(65.41), { hit: { push: 90 } }],
-        ['stab.dim1',   fmStab([261.63, 311.13, 369.99, 440.0]),  { vel: 0.8, hit: { push: 110, reach: 280, scatter: true } }],
-        ['stab.dim2',   fmStab([277.18, 329.63, 392.0, 466.16]),  { vel: 0.8, hit: { push: 110, reach: 280, scatter: true } }],
-        ['stab.cluster', fmStab([261.63, 277.18, 329.63, 369.99]), { vel: 0.8, hit: { push: 90, reach: 500, swirl: 1, centre: true } }],
-        ['data.burst',  rule.dataBurst,  { vel: 0.8, hit: { push: 120, reach: 300, scatter: true } }],
-        ['grain.cloud', rule.grainCloud, { vel: 0.8, hit: { push: 40, reach: 400, scatter: true } }],
-        ['reso.sweep',  rule.resoSweep,  { vel: 0.8, hit: { plane: [1, 0], push: 80 } }],
-        ['phase.tone',  rule.phaseTone,  { vel: 0.8, hit: { push: 80, reach: 500, swirl: -1, centre: true } }],
-        ['cold.pad.a',  coldPad([130.81, 155.56, 185.0, 220.0]),  { hit: { push: 12, lift: 40 } }],
-        ['cold.pad.b',  coldPad([138.59, 164.81, 196.0, 233.08]), { hit: { push: 12, lift: 40 } }],
-    ],
-    // ring 3: kicks and the blast clang in the corners, snares mid-side, hats and ticks by the corners, metal and debris between
-    3: [
-        ['kick.fm',      fm({ freq: 90, to: 45, glide: 0.08, ratio: 1.6, index: 400, indexTo: 1, indexTime: 0.05, peak: 0.6, len: 0.3 }), { vel: 0.8, hit: { push: 160 } }],
-        ['hat.fm1',      fm({ freq: 7000, ratio: 1.43, index: 6000, peak: 0.3, len: 0.04 }), { vel: 0.5 }],
-        ['clang.2',      fm({ freq: 523.25, ratio: 2.76, index: 1500, indexTo: 20, indexTime: 0.4, peak: 0.3, len: 0.6 }), { vel: 0.7, hit: { push: 140, reach: 260, scatter: true } }],
-        ['snare.fm',     fmSnare,          { vel: 0.85, hit: { push: -90 } }],
-        ['tine',         fm({ freq: 2093, ratio: 3.5, index: 3000, indexTo: 5, indexTime: 0.1, peak: 0.22, len: 0.4 }), { vel: 0.6, hit: { push: 15 } }],
-        ['hat.fm2',      fm({ freq: 5200, ratio: 2.71, index: 5000, peak: 0.3, len: 0.06 }), { vel: 0.5 }],
-        ['kick.punch',   dnb.kickPunch,    { vel: 0.72, hit: { push: 170 } }],
-        ['hat.noise',    hat(9000, 0.03, 0.35), { vel: 0.5 }],
-        ['wood.fm',      fm({ freq: 600, ratio: 1, index: 800, indexTo: 1, indexTime: 0.02, peak: 0.36, len: 0.05 }), { vel: 0.6, hit: { push: -20 } }],
-        ['snare.gate',   rule.snareGate,   { vel: 0.8, hit: { push: -80 } }],
-        ['rim.fm',       fm({ freq: 1400, ratio: 2.3, index: 1500, indexTo: 10, indexTime: 0.02, peak: 0.32, len: 0.03 }), { vel: 0.6, hit: { push: -30 } }],
-        ['hat.ring',     rule.hatRing,     { vel: 0.5, hit: { push: 20, reach: 180, scatter: true } }],
-        ['kick.sub',     dnb.kickSub,      { vel: 0.85, hit: { push: 150 } }],
-        ['ride.fm',      (ctx, out, t) => {
-                             fmHit(ctx, out, t, { freq: 3200, ratio: 1.47, index: 3000, indexTo: 200, peak: 0.1, len: 0.8 });
-                             noiseHit(ctx, out, t, { type: 'highpass', freq: 7000, peak: 0.06, len: 0.4 });
-                         }, { vel: 0.5 }],
-        ['crunch',       rule.crunch,      { vel: 0.8, hit: { push: 250, reach: 210, scatter: true } }],
-        ['clap.digital', rule.clapDigital, { vel: 0.7, hit: { push: 100, reach: 240, scatter: true } }],
-        ['buzz',         rule.buzz,        { vel: 0.7, hit: { push: 90, reach: 260, scatter: true } }],
-        ['tick.sine',    (ctx, out, t) => toneHit(ctx, out, t, { freq: 3500, peak: 0.3, len: 0.01 }), { vel: 0.6 }],
-        ['clang.1',      fm({ freq: 330, ratio: 1.414, index: 1500, indexTo: 20, indexTime: 0.6, peak: 0.42, len: 1.0 }), { vel: 0.8, hit: { push: 420, reach: 360 } }],
-        ['click.sample', (ctx, out, t) => noiseHit(ctx, out, t, { type: 'highpass', freq: 12000, peak: 0.6, len: 0.002 }), { vel: 0.6, hit: { push: 40, reach: 150, scatter: true } }],
-        ['zap.fm',       fm({ freq: 3000, to: 200, glide: 0.08, ratio: 1.5, index: 2000, indexTo: 100, peak: 0.2, len: 0.1 }), { vel: 0.6, hit: { plane: [-1, 0], push: 90 } }],
-        ['snare.crush',  crushed(fmSnare, 4), { vel: 0.75, hit: { push: 110, reach: 220, scatter: true } }],
-        ['reverse.fm',   rule.reverseFm,   { vel: 0.8, hit: { push: -130, reach: 400 } }],
-        ['snare.ghost',  fm({ freq: 220, ratio: 6.1, index: 1200, indexTo: 50, peak: 0.12, len: 0.05 }), { vel: 0.5, hit: { push: -15 } }],
-    ],
+// Track 7, "Planet Work": generative drum and bass in the whole-tone scale on E, made digital:
+// pulse-wave chip voices, a 4-bit triangle bass, fast chip arpeggios, noise-channel drums,
+// a step-sequenced lead, and game-machine blips driven by the automaton.
+
+// pulse waves of any width, built from their harmonics (the classic 8-bit lead and arp tones)
+const pulseWaveCache = new WeakMap();
+function pulseWave(ctx, duty) {
+    let byDuty = pulseWaveCache.get(ctx);
+    if (!byDuty) { byDuty = new Map(); pulseWaveCache.set(ctx, byDuty); }
+    if (!byDuty.has(duty)) {
+        const n = 48, real = new Float32Array(n), imag = new Float32Array(n);
+        for (let k = 1; k < n; k++) real[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
+        byDuty.set(duty, ctx.createPeriodicWave(real, imag));
+    }
+    return byDuty.get(duty);
+}
+function chipTone(ctx, out, t, { freq, duty = 0.25, peak, len, steps }) {
+    const o = ctx.createOscillator(), g = decay(ctx, t, peak, len);
+    o.setPeriodicWave(pulseWave(ctx, duty));
+    o.frequency.setValueAtTime(freq, t);
+    // `steps`: [[time, freq], ...] jumps in pitch, like an 8-bit sound chip (no smooth slides)
+    if (steps) steps.forEach(([dt, f]) => o.frequency.setValueAtTime(f, t + dt));
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + len + 0.03);
+}
+// a pitch that falls (or rises) in hard steps
+const steppedPitch = (from, to, count, span) => Array.from({ length: count }, (_, i) => [span * (i + 1) / count, from * Math.pow(to / from, (i + 1) / count)]);
+
+// a short repeating noise loop: the buzzy, metallic "short mode" of an 8-bit noise channel
+const loopNoiseCache = new WeakMap();
+function loopNoise(ctx) {
+    let buf = loopNoiseCache.get(ctx);
+    if (!buf) {
+        buf = ctx.createBuffer(1, 127, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < 127; i++) d[i] = Math.random() < 0.5 ? -1 : 1;
+        loopNoiseCache.set(ctx, buf);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    return src;
+}
+
+const chipLead = freq => (ctx, out, t) => chipTone(ctx, out, t, { freq, duty: 0.25, peak: 0.5, len: 0.16 });
+
+const triBass = freq => (ctx, out, t) => {              // a stepped, 4-bit-style triangle, as on old consoles
+    const o = ctx.createOscillator(), cr = crusher(ctx, 8), g = decay(ctx, t, 0.34, 0.16);
+    o.type = 'triangle'; o.frequency.value = freq;
+    o.connect(cr); cr.connect(g); g.connect(out);
+    o.start(t); o.stop(t + 0.2);
+    toneHit(ctx, out, t, { freq, peak: 0.12, len: 0.14 });
 };
 
+const chipArp = (freqs, down) => (ctx, out, t) => {     // a chord played as a blur of notes, the 8-bit way
+    const order = down ? [...freqs].reverse() : freqs;
+    for (let i = 0; i < 8; i++) chipTone(ctx, out, t + i * 0.03, { freq: order[i % order.length], duty: 0.125, peak: 0.36, len: 0.03 });
+};
+
+const digital = {
+    sampleHold: (ctx, out, t) => {                       // a filter jumping to a new random place every sixteenth
+        const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = swell(ctx, t, 0.08, 0.02, 1.2, 0.2);
+        o.type = 'square'; o.frequency.value = 164.81;
+        lp.type = 'lowpass'; lp.Q.value = 12;
+        for (let i = 0; i < 16; i++) lp.frequency.setValueAtTime(300 + Math.random() * 3200, t + i * PLANET_STEP);
+        o.connect(lp); lp.connect(g); g.connect(out);
+        o.start(t); o.stop(t + 1.45);
+    },
+    bitSweep: (ctx, out, t) => chipTone(ctx, out, t, { freq: 2637, duty: 0.25, peak: 0.12, len: 0.7, steps: steppedPitch(2637, 165, 16, 0.6) }),
+    modem: (ctx, out, t) => {                            // two tones flicking back and forth: data down a phone line
+        for (let i = 0; i < 32; i++) toneHit(ctx, out, t + i * 0.015, { type: 'square', freq: i % 2 ? 2200 : 1200, peak: 0.05, len: 0.016 });
+        noiseHit(ctx, out, t, { type: 'highpass', freq: 4000, peak: 0.03, len: 0.5 });
+    },
+    pwmPad: (ctx, out, t) => {                           // a pulse pad whose width drifts: E augmented
+        const lp = ctx.createBiquadFilter(), g = swell(ctx, t, 0.1, 0.8, 2, 1.6), flip = ctx.createGain();
+        lp.type = 'lowpass'; lp.frequency.value = 1800;
+        flip.gain.value = -1;
+        lp.connect(g); g.connect(out);
+        [164.81, 207.65, 261.63].forEach(freq => {
+            const a = ctx.createOscillator(), b = ctx.createOscillator();
+            a.type = 'sawtooth'; a.frequency.value = freq;
+            b.type = 'sawtooth'; b.frequency.value = freq * 1.003;
+            a.connect(lp); b.connect(flip);
+            [a, b].forEach(o => { o.start(t); o.stop(t + 4.5); });
+        });
+        flip.connect(lp);
+    },
+    dataStream: (ctx, out, t) => {                       // a stream of random bits
+        for (let i = 0; i < 32; i++) {
+            const ti = t + i * 0.022;
+            if (Math.random() < 0.5) noiseHit(ctx, out, ti, { type: 'highpass', freq: 5000, peak: 0.12, len: 0.015 });
+            else toneHit(ctx, out, ti, { type: 'square', freq: 1800, peak: 0.05, len: 0.015 });
+        }
+    },
+    kickChip: (ctx, out, t) => {
+        const cr = crusher(ctx, 12);
+        cr.connect(out);
+        toneHit(ctx, cr, t, { type: 'square', freq: 160, to: 45, glide: 0.06, peak: 0.4, len: 0.18 });
+        toneHit(ctx, out, t, { freq: 90, to: 40, glide: 0.08, peak: 0.36, len: 0.22 });
+    },
+    kick808d: (ctx, out, t) => {
+        const cr = crusher(ctx, 32);
+        cr.connect(out);
+        toneHit(ctx, cr, t, { freq: 55, to: 40, glide: 0.3, peak: 0.6, len: 0.8 });
+    },
+    kickClick: (ctx, out, t) => {
+        toneHit(ctx, out, t, { freq: 220, to: 60, glide: 0.015, peak: 0.7, len: 0.06 });
+        noiseHit(ctx, out, t, { type: 'highpass', freq: 6000, peak: 0.2, len: 0.003 });
+    },
+    snareNoise8: (ctx, out, t) => {                      // the noise channel in its buzzy short mode
+        const src = loopNoise(ctx), g = decay(ctx, t, 0.3, 0.12);
+        src.connect(g); g.connect(out);
+        src.start(t); src.stop(t + 0.15);
+        noiseHit(ctx, out, t, { type: 'highpass', freq: 2000, peak: 0.2, len: 0.08 });
+    },
+    snareChip: (ctx, out, t) => {
+        noiseHit(ctx, out, t, { type: 'bandpass', freq: 2500, peak: 0.35, len: 0.1 });
+        chipTone(ctx, out, t, { freq: 220, duty: 0.5, peak: 0.15, len: 0.06, steps: [[0.02, 196], [0.04, 175]] });
+    },
+    clap8: crushed((ctx, out, t) => {
+        for (let i = 0; i < 3; i++) noiseHit(ctx, out, t + i * 0.011, { type: 'bandpass', freq: 1400, peak: 0.4, len: 0.018 });
+        noiseHit(ctx, out, t + 0.033, { type: 'bandpass', freq: 1300, peak: 0.3, len: 0.12 });
+    }, 4),
+    ghost: (ctx, out, t) => noiseHit(ctx, out, t, { type: 'bandpass', freq: 3000, peak: 0.14, len: 0.035 }),
+    hatLfsr: (ctx, out, t) => noiseHit(ctx, out, t, { type: 'highpass', freq: 8000, peak: 0.42, len: 0.03 }),
+    hatTick: (ctx, out, t) => noiseHit(ctx, out, t, { type: 'bandpass', freq: 10000, Q: 1.5, peak: 0.4, len: 0.012 }),
+    hatOpen: crushed((ctx, out, t) => noiseHit(ctx, out, t, { type: 'highpass', freq: 6500, peak: 0.3, len: 0.25 }), 6),
+    hatRatchet: (ctx, out, t) => {
+        for (let i = 0; i < 3; i++) noiseHit(ctx, out, t + i * 0.025, { type: 'highpass', freq: 8500, peak: 0.3 - i * 0.06, len: 0.015 });
+    },
+    blip1: (ctx, out, t) => toneHit(ctx, out, t, { freq: 2093, peak: 0.25, len: 0.03 }),
+    blip2: (ctx, out, t) => chipTone(ctx, out, t, { freq: 3136, duty: 0.125, peak: 0.15, len: 0.03 }),
+    chirp: (ctx, out, t) => chipTone(ctx, out, t, { freq: 600, duty: 0.25, peak: 0.13, len: 0.08, steps: steppedPitch(600, 2400, 6, 0.06) }),
+    dropDown: (ctx, out, t) => chipTone(ctx, out, t, { freq: 2400, duty: 0.25, peak: 0.13, len: 0.08, steps: steppedPitch(2400, 300, 6, 0.06) }),
+    coin: (ctx, out, t) => {                             // the "coin collected" two-note blip
+        chipTone(ctx, out, t, { freq: 2093, duty: 0.5, peak: 0.1, len: 0.06 });
+        chipTone(ctx, out, t + 0.06, { freq: 2637, duty: 0.5, peak: 0.1, len: 0.22 });
+    },
+    cowbell: (ctx, out, t) => {
+        chipTone(ctx, out, t, { freq: 587.33, duty: 0.5, peak: 0.1, len: 0.12 });
+        chipTone(ctx, out, t, { freq: 830.6, duty: 0.5, peak: 0.08, len: 0.12 });
+    },
+    tom: (from, to) => (ctx, out, t) => chipTone(ctx, out, t, { freq: from, duty: 0.5, peak: 0.3, len: 0.16, steps: steppedPitch(from, to, 5, 0.12) }),
+    stabBit: (ctx, out, t) => {
+        const cr = crusher(ctx, 3), g = decay(ctx, t, 0.12, 0.25);
+        cr.connect(g); g.connect(out);
+        [329.63, 415.3, 523.25].forEach(freq => {
+            const o = ctx.createOscillator();
+            o.setPeriodicWave(pulseWave(ctx, 0.5)); o.frequency.value = freq;
+            o.connect(cr); o.start(t); o.stop(t + 0.27);
+        });
+    },
+    zap8: (ctx, out, t) => chipTone(ctx, out, t, { freq: 2000, duty: 0.25, peak: 0.14, len: 0.17, steps: steppedPitch(2000, 100, 10, 0.15) }),
+    stutter: (ctx, out, t) => {
+        for (let i = 0; i < 8; i++) chipTone(ctx, out, t + i * 0.044, { freq: 880, duty: 0.25, peak: 0.12 * (1 - i / 10), len: 0.02 });
+    },
+    byteCrush: (ctx, out, t) => {                        // a burst of 1-bit noise
+        const src = noiseSource(ctx), cr = crusher(ctx, 1), bp = ctx.createBiquadFilter(), g = decay(ctx, t, 0.4, 0.1);
+        bp.type = 'bandpass'; bp.frequency.value = 1200;
+        src.connect(cr); cr.connect(bp); bp.connect(g); g.connect(out);
+        src.start(t, Math.random()); src.stop(t + 0.12);
+    },
+    powerDown: (ctx, out, t) => {                        // the machine powering down: a stepped fall, a sub drop, a crushed burst
+        chipTone(ctx, out, t, { freq: 880, duty: 0.5, peak: 0.12, len: 0.85, steps: steppedPitch(880, 55, 16, 0.8) });
+        const cr = crusher(ctx, 24);
+        cr.connect(out);
+        toneHit(ctx, cr, t, { freq: 80, to: 25, glide: 1.2, peak: 0.6, len: 1.4 });
+        noiseHit(ctx, out, t, { type: 'lowpass', freq: 1200, peak: 0.25, len: 0.2 });
+    },
+};
+
+const PLANET_STEP = 60 / 170 / 4;
+
+const KIT_PLANET = {
+    // ring 1: a chip lead, the whole-tone scale from E climbing clockwise round the centre
+    1: [
+        ['chip.e4', 329.63], ['chip.f♯4', 369.99], ['chip.g♯4', 415.3], ['chip.a♯4', 466.16],
+        ['chip.c5', 523.25], ['chip.d5', 587.33], ['chip.e5', 659.25], ['chip.f♯5', 739.99],
+    ].map(([id, freq]) => [id, chipLead(freq), { vel: 0.85 }]),
+    // ring 2: triangle bass round the top and right, sub and chip arps on the corner and bottom, digital textures up the left
+    2: [
+        ['tri.e2',  triBass(82.41),  { vel: 0.85, hit: { push: 60 } }],
+        ['tri.f♯2', triBass(92.5),   { vel: 0.85, hit: { push: 60 } }],
+        ['tri.g♯2', triBass(103.83), { vel: 0.85, hit: { push: 60 } }],
+        ['tri.a♯2', triBass(116.54), { vel: 0.85, hit: { push: 60 } }],
+        ['tri.c3',  triBass(130.81), { vel: 0.85, hit: { push: 60 } }],
+        ['tri.d3',  triBass(146.83), { vel: 0.85, hit: { push: 60 } }],
+        ['sub.e1',  subTone(41.2),   { hit: { push: 90 } }],
+        ['arp.e+',       chipArp([329.63, 415.3, 523.25], false), { vel: 0.8, hit: { push: 50, reach: 260, scatter: true } }],
+        ['arp.e+.down',  chipArp([329.63, 415.3, 523.25], true),  { vel: 0.8, hit: { push: 50, reach: 260, scatter: true } }],
+        ['arp.f♯+',      chipArp([369.99, 466.16, 587.33], false), { vel: 0.8, hit: { push: 50, reach: 260, scatter: true } }],
+        ['arp.f♯+.down', chipArp([369.99, 466.16, 587.33], true),  { vel: 0.8, hit: { push: 50, reach: 260, scatter: true } }],
+        ['sample.hold', digital.sampleHold, { vel: 0.8, hit: { push: 70, reach: 350, spin: 2, scatter: true } }],
+        ['bit.sweep',   digital.bitSweep,   { vel: 0.8, hit: { plane: [0, 1], push: 100 } }],
+        ['modem',       digital.modem,      { vel: 0.7, hit: { push: 90, reach: 300, scatter: true } }],
+        ['pwm.pad',     digital.pwmPad,     { hit: { push: 12, lift: 40 } }],
+        ['data.stream', digital.dataStream, { vel: 0.7, hit: { push: 40, reach: 400, scatter: true } }],
+    ],
+    // ring 3: kicks and the power-down in the corners, snares mid-side, hats and blips by the corners, chip percussion between
+    3: [
+        ['kick.chip',     digital.kickChip,    { hit: { push: 160 } }],
+        ['hat.lfsr',      digital.hatLfsr,     { vel: 0.5 }],
+        ['chirp',         digital.chirp,       { vel: 0.6, hit: { plane: [0, -1], push: 60 } }],
+        ['snare.noise8',  digital.snareNoise8, { vel: 0.85, hit: { push: -90 } }],
+        ['drop.down',     digital.dropDown,    { vel: 0.6, hit: { plane: [0, 1], push: 60 } }],
+        ['hat.tick.d',    digital.hatTick,     { vel: 0.5 }],
+        ['kick.808d',     digital.kick808d,    { vel: 0.8, hit: { push: 180, reach: 380 } }],
+        ['hat.open.d',    digital.hatOpen,     { vel: 0.45 }],
+        ['tom.chip.hi',   digital.tom(330, 180), { vel: 0.7, hit: { push: 70 } }],
+        ['snare.chip',    digital.snareChip,   { vel: 0.8, hit: { push: -80 } }],
+        ['tom.chip.lo',   digital.tom(220, 110), { vel: 0.7, hit: { push: 90 } }],
+        ['hat.ratchet',   digital.hatRatchet,  { vel: 0.5, hit: { push: 20, reach: 180, scatter: true } }],
+        ['kick.click',    digital.kickClick,   { vel: 0.8, hit: { push: 110 } }],
+        ['blip.1',        digital.blip1,       { vel: 0.6, hit: { push: 25, reach: 150, scatter: true } }],
+        ['stab.bit',      digital.stabBit,     { vel: 0.8, hit: { push: 120, reach: 280, scatter: true } }],
+        ['clap.8bit',     digital.clap8,       { vel: 0.7, hit: { push: 100, reach: 240, scatter: true } }],
+        ['zap.8',         digital.zap8,        { vel: 0.6, hit: { plane: [1, 0], push: 90 } }],
+        ['blip.2',        digital.blip2,       { vel: 0.6, hit: { push: 25, reach: 150, scatter: true } }],
+        ['power.down',    digital.powerDown,   { hit: { push: 480, reach: 380 } }],
+        ['beep.coin',     digital.coin,        { vel: 0.6, hit: { push: 20, twirl: 2 } }],
+        ['glitch.stutter', digital.stutter,    { vel: 0.7, hit: { push: 70, reach: 380, spin: 3, scatter: true } }],
+        ['snare.ghost.d', digital.ghost,       { vel: 0.5, hit: { push: -15 } }],
+        ['byte.crush',    digital.byteCrush,   { vel: 0.8, hit: { push: 250, reach: 210, scatter: true } }],
+        ['cowbell.d',     digital.cowbell,     { vel: 0.5, hit: { push: 20 } }],
+    ],
+};
 
 // Track 8, "Skoodu": generative again. The octatonic scale on D, FM throughout,
 // half-time drum and bass that folds into double-time; rule 30 supplies the chaos.
@@ -2897,131 +3034,141 @@ const SONGS = [
         },
     },
     {
-        title: 'Planet Work', meta: 'octatonic on c, 172 bpm, generative drum & bass', bpm: 172, swing: 0, tail: 2.5,
-        room: { seconds: 1.6, shape: 3, wet: 0.14, tone: 0.5 },
-        kit: KIT_RULE110,
+        title: 'Planet Work', meta: 'whole-tone on e, 170 bpm, digital drum & bass', bpm: 170, swing: 0, tail: 2,
+        room: { seconds: 1.2, shape: 4, wet: 0.12, tone: 0.8 },
+        kit: KIT_PLANET,
         write({ hit, grid, line, section, ratchet, seeded, euclid, automaton }) {
-            const { rng, pick, chance } = seeded(110);
+            const { rng, pick, chance } = seeded(8);
             const ca = automaton(rng);
 
-            // the pings walk the inner ring in jumps of `stride`, one every `period` steps
-            const PINGS = ['ping.c4', 'ping.d♭4', 'ping.e♭4', 'ping.e4', 'ping.f♯4', 'ping.g4', 'ping.a4', 'ping.b♭4'];
-            let pingTurn = 0;
-            const pings = (b, period, stride, v, offset = 0) => {
-                for (let st = 0; st < 16; st++) if ((b * 16 + st - offset) % period === 0) hit(b, st, PINGS[(pingTurn++ * stride) % 8], 2, v);
+            // the chords: E, G-sharp, C, D, two bars each; the whole-tone scale has only two augmented triads, so the arps alternate up and down
+            const ROOTS = ['e', 'e', 'g♯', 'g♯', 'c', 'c', 'd', 'd'];
+            const ARP = { 'e': 'arp.e+', 'g♯': 'arp.e+.down', 'c': 'arp.f♯+.down', 'd': 'arp.f♯+' };
+
+            // a step-sequenced lead: one motif clocked through a gate pattern, moved with the chord and rotated every four bars
+            const CHIP = ['chip.e4', 'chip.f♯4', 'chip.g♯4', 'chip.a♯4', 'chip.c5', 'chip.d5', 'chip.e5', 'chip.f♯5'];
+            const SHIFT = { 'e': 0, 'g♯': 2, 'c': 4, 'd': 5 };
+            const MOTIF = [0, 2, 4, 2, 6, 4, 2, 1];
+            const GATES = ['x.xx.xx.x.xx.xx.', 'x.x.xx.xx.x.xx.x', 'xx.x.xx.x.xx.x.x'];
+            let motifStep = 0;
+            const lead = (b, k, v, gate) => {
+                const shift = SHIFT[ROOTS[k % 8]], rot = Math.floor(k / 4);
+                [...gate].forEach((c, st) => {
+                    if (c !== 'x') return;
+                    hit(b, st, CHIP[(MOTIF[(motifStep + rot) % 8] + shift) % 8], 1, v * (st % 4 === 0 ? 1 : 0.75));
+                    motifStep++;
+                });
             };
 
-            // the bass rolls round a cycle of minor thirds, two bars on each: C, E-flat, F-sharp, A
-            const ROOTS = ['c', 'c', 'e♭', 'e♭', 'f♯', 'f♯', 'a', 'a'];
-            const BASS = {
-                'c':  [[[0,'fmreese.c2',6], [6,'fmreese.c2',4], [10,'fmreese.c2',6]],
-                       [[0,'fmreese.c2',6], [6,'fmreese.d♭2',4], [10,'fmreese.e♭2',4], [14,'fmreese.c2',2]]],
-                'e♭': [[[0,'fmreese.e♭2',6], [6,'fmreese.e♭2',4], [10,'fmreese.e♭2',6]],
-                       [[0,'fmreese.e♭2',6], [6,'fmreese.c2',4], [10,'fmreese.d♭2',4], [14,'fmreese.e♭2',2]]],
-                'f♯': [[[0,'fmreese.f♯2',6], [6,'fmreese.f♯2',4], [10,'fmreese.f♯2',6]],
-                       [[0,'fmreese.f♯2',6], [6,'fmreese.g2',4], [10,'fmreese.a2',4], [14,'fmreese.f♯2',2]]],
-                'a':  [[[0,'fmreese.a2',6], [6,'fmreese.a2',4], [10,'fmreese.a2',6]],
-                       [[0,'fmreese.a2',6], [6,'fmreese.g2',4], [10,'fmreese.f♯2',4], [14,'fmreese.e♭2',2]]],
+            // the bass as a sixteenth-note sequencer line; digits pick root (0), third (1) or passing note (2), accented on the beat
+            const BASSNOTES = {
+                'e':  ['tri.e2', 'tri.g♯2', 'tri.f♯2'],
+                'g♯': ['tri.g♯2', 'tri.c3', 'tri.a♯2'],
+                'c':  ['tri.c3', 'tri.e2', 'tri.d3'],
+                'd':  ['tri.d3', 'tri.f♯2', 'tri.c3'],
             };
-            const bass = (b, k, v) => BASS[ROOTS[k % 8]][k % 2].forEach(([st, id, len]) => hit(b, st, id, len, v));
-            const pads = (b, k, v) => { if (k % 4 === 0) hit(b, 0, k % 8 === 0 ? 'cold.pad.a' : 'cold.pad.b', 24, v); };
-            const stabs = (b, k, v) => {
-                const id = k % 4 < 2 ? 'stab.dim1' : 'stab.dim2';
-                hit(b, 6, id, 1, v);
-                if (chance(0.5)) hit(b, 14, id, 1, v * 0.7);
+            const BASSSEQ = ['0.00.0.10.00.2.0', '0.0.00.10.0.20.0'];
+            const bass = (b, k, v = 1) => {
+                const notes = BASSNOTES[ROOTS[k % 8]];
+                [...BASSSEQ[k % 2]].forEach((c, st) => { if (c !== '.') hit(b, st, notes[+c], 1, v * (st % 4 === 0 ? 1 : 0.7)); });
             };
 
-            const HATS = ['hat.fm1', 'hat.fm2', 'hat.noise'];
-            const METAL = ['clang.2', 'tine', 'wood.fm', 'rim.fm', 'tick.sine', 'click.sample'];
-            const TICKS = ['click.sample', 'tick.sine'];
+            const BLIPS = ['blip.1', 'blip.2', 'chirp', 'drop.down', 'cowbell.d', 'beep.coin'];
 
-            // the drum and bass frame stays fixed; the rules fill in around it. heat 0..1 is how much they add
+            // tight, quantized two-step; the automaton fires game-machine blips around it
             const frame = (b, k, heat) => {
-                grid(b, 'kick.punch', 'x.........x.....');
-                grid(b, 'snare.fm', '....x.......x...');
-                if (heat > 0.6) hit(b, 12, 'clap.digital', 1, 0.6);
-                if (chance(0.3 + 0.3 * heat)) euclid(b, 'kick.fm', 2, 16, k * 3 + 5, 0.75);       // extra kicks, placed by rule
-                euclid(b, 'snare.ghost', 3 + Math.round(heat * 3), 16, k, 0.5, 0.15 * Math.sin(b));
-                euclid(b, HATS, 7 + (k % 5), 16, k * 2, 0.45);
+                grid(b, 'kick.chip', 'x.........x.....');
+                grid(b, 'snare.noise8', '....x.......x...');
+                if (heat > 0.6) grid(b, 'clap.8bit', '............x...', 0.6);
+                if (chance(0.25 + 0.3 * heat)) euclid(b, 'kick.click', 2, 16, k * 3 + 5, 0.7);
+                euclid(b, 'snare.ghost.d', 3 + Math.round(heat * 3), 16, k, 0.5);
+                grid(b, 'hat.lfsr', 'xoxoxoxoxoxoxoxo', 0.45);                      // a steady sixteenth machine hat
+                if (heat > 0.5) euclid(b, 'hat.tick.d', 5, 12, k, 0.35);
+                if (k % 2 === 1) hit(b, 14, 'hat.open.d', 1, 0.5);
+                if (chance(0.3 + 0.3 * heat)) hit(b, pick([3, 7, 11, 15]), 'hat.ratchet', 1, 0.5);
                 ca.evolve(110);
-                ca.hits(b, METAL, 0.5 * (0.5 + heat), heat > 0.6 ? 1 : 2);
-                if (k % 4 === 3) ratchet(b, pick([12, 14]), 'snare.crush', pick([4, 6, 8]), 2, 0.3, 0.9);
+                ca.hits(b, BLIPS, 0.4 * (0.6 + heat), heat > 0.55 ? 1 : 2);
+                if (k % 2 === 1) ratchet(b, 14, 'snare.noise8', 4, 2, 0.35, 0.85);   // a machine fill every other bar
+                if (k % 4 === 3) [12, 13, 14, 15].forEach((st, i) => hit(b, st, i < 2 ? 'tom.chip.hi' : 'tom.chip.lo', 1, 0.6 + i * 0.1));
             };
 
-            section('boot', 8, (b, k) => {                                   // pads and pings, then a half-time pulse
-                if (k === 0) hit(b, 0, 'cold.pad.a', 24, 0.8);
-                if (k === 4) hit(b, 0, 'cold.pad.b', 24, 0.8);
-                pings(b, 13, 3, 0.5);
-                euclid(b, TICKS, 3, 11, k, 0.4);
-                if (k === 2) hit(b, 8, 'grain.cloud', 8);
+            section('boot.sequence', 8, (b, k) => {                          // the machine starts up
+                if (k === 0) line(b, [[0,'pwm.pad',24,0.8], [0,'data.stream',8]]);
+                if (k === 4) hit(b, 0, 'pwm.pad', 24, 0.8);
+                if (k >= 2) lead(b, k, 0.45, '..x...x...x...x.');
+                if (k === 1 || k === 5) hit(b, 8, 'sample.hold', 8);
+                if (k === 3) hit(b, 4, 'modem', 4);
                 if (k >= 4) {
-                    grid(b, 'kick.sub', 'x...............', 0.7);
-                    grid(b, 'snare.gate', '........x.......', 0.6);
-                    euclid(b, HATS, 5, 12, k, 0.35);
+                    grid(b, 'kick.808d', 'x...............', 0.7);
+                    grid(b, 'snare.chip', '........x.......', 0.6);
+                    grid(b, 'hat.lfsr', '..x...x...x...x.', 0.35);
+                    bass(b, k, 0.5);
                 }
-                if (k === 6) hit(b, 0, 'reso.sweep', 8);
-                if (k === 7) {
-                    line(b, [[0,'data.burst',4], [10,'reverse.fm',6]]);
-                    ratchet(b, 12, 'snare.crush', 8, 4, 0.3, 1);
-                }
+                if (k === 6) hit(b, 0, 'bit.sweep', 8);
+                if (k === 7) { ratchet(b, 8, 'snare.noise8', 16, 8, 0.25, 0.9); hit(b, 14, 'chirp'); }   // a thirty-second-note roll
             });
 
             const drop = (name, second) => section(name, 16, (b, k) => {
-                const heat = second ? 0.6 + 0.4 * k / 15 : (k < 8 ? 0.3 : 0.55);
-                if (k === 0) line(b, [[0,'clang.1',8], [0,'kick.sub',4], [0,'crunch']]);     // the clang blasts the grid open
-                if (k === 8) hit(b, 0, 'crunch');
+                const heat = second ? 0.6 + 0.4 * k / 15 : (k < 8 ? 0.35 : 0.55);
+                if (k === 0) line(b, [[0,'power.down',8], [0,'sub.e1',8]]);      // the power-down blows the grid open
+                if (k === 8) hit(b, 0, 'byte.crush');
                 frame(b, k, heat);
                 bass(b, k);
-                pads(b, k, 0.5);
-                if (second) grid(b, 'ride.fm', 'x...x...x...x...', 0.4);
-                if (k % 2 === 1) hit(b, 14, 'hat.ring', 1, 0.5);
-                const arpsFirst = !second;
-                if ((k < 8) === arpsFirst) pings(b, 2, 3, 0.5);               // eighth notes stepping in minor thirds
-                else { stabs(b, k, 0.7); pings(b, 3, 5, 0.45); }
-                if (k === 4 || k === 12) hit(b, 0, second ? 'stab.cluster' : 'phase.tone', 16);
-                if (k === 6 || k === 14) hit(b, 8, 'data.burst', 4);
-                if (k === 8) hit(b, 8, 'grain.cloud', 8);
-                if (second && (k === 2 || k === 10)) hit(b, 4, 'zap.fm');
-                if (second && k % 4 === 1) hit(b, 10, 'buzz', 2);
-                if (k === 15) hit(b, 10, 'reverse.fm', 6);
+                if (k % 2 === 0 && k > 0) hit(b, 0, 'sub.e1', 16, 0.6);          // weight under the staccato bass
+                if (k % 4 === 0) hit(b, 0, 'pwm.pad', 24, 0.45);
+                grid(b, ARP[ROOTS[k % 8]], second ? '..x...x...x...x.' : '......x.......x.', 0.6);
+                if ((k < 8) !== second) lead(b, k, 0.55, GATES[k % 3]);
+                else { if (k % 2 === 0) hit(b, 0, 'stab.bit', 1, 0.7); lead(b, k, 0.45, '..x.x...x.x...x.'); }
+                if (k === 4 || k === 12) hit(b, 0, 'sample.hold', 8);
+                if (k === 6 || k === 14) hit(b, 8, 'modem', 4);
+                if (k === 10) hit(b, 0, 'data.stream', 8);
+                if (second) {
+                    euclid(b, 'cowbell.d', 5, 16, k, 0.45);
+                    if (k % 4 === 1) hit(b, 6, 'zap.8');
+                    if (k === 9) hit(b, 8, 'glitch.stutter', 4);
+                }
+                if (k === 15) hit(b, 8, 'bit.sweep', 8);
             });
             drop('drop', false);
 
-            section('lattice.break', 8, (b, k) => {                          // the frame drops away; the automaton runs alone
-                if (k % 2 === 0) line(b, [[0,'sub.c2',16,0.8], [0,'kick.sub',1,0.7]]);
-                if (k === 0) hit(b, 0, 'cold.pad.b', 24, 0.8);
-                if (k === 4) hit(b, 0, 'cold.pad.a', 24, 0.8);
-                hit(b, 8, 'snare.gate', 1, 0.5);
+            section('low.power', 8, (b, k) => {                              // the beat powers down; the sequence keeps ticking
+                if (k % 2 === 0) line(b, [[0,'sub.e1',16,0.8], [0,'kick.808d',1,0.7]]);
+                if (k === 0 || k === 4) hit(b, 0, 'pwm.pad', 24, 0.8);
+                grid(b, 'kick.click', 'x...x...x...x...', 0.35);
+                hit(b, 8, 'snare.chip', 1, 0.5);
                 ca.evolve(110);
-                ca.hits(b, METAL, 0.45);
-                euclid(b, HATS, 5, 13, k, 0.3);
-                pings(b, 3, 5, 0.55);
-                if (k === 2) hit(b, 0, 'phase.tone', 16);
-                if (k === 5) hit(b, 4, 'reso.sweep', 8);
-                if (k === 6) hit(b, 8, 'grain.cloud', 8);
+                ca.hits(b, BLIPS, 0.35, 2);
+                euclid(b, 'hat.tick.d', 5, 13, k, 0.3);
+                lead(b, k, 0.45, 'x...x...x.x...x.');
+                if (k % 2 === 1) line(b, [[0,'tri.e2',4,0.7], [8,'tri.g♯2',4,0.6]]);
+                if (k === 1) hit(b, 0, 'data.stream', 8);
+                if (k === 3) hit(b, 4, 'sample.hold', 8);
+                if (k === 5) hit(b, 8, 'modem', 4);
+                if (k === 6) hit(b, 12, 'glitch.stutter', 4);
             });
 
-            section('build', 4, (b, k) => {                                  // the gated snare fills in, rule by rule
-                grid(b, 'kick.punch', 'x...x...x...x...', 0.8);
-                euclid(b, 'snare.gate', [4, 6, 8, 12][k], 16, 0, 0.4 + 0.15 * k);
-                if (k === 0 || k === 2) hit(b, 0, 'fmreese.c2', 16, 0.8);
-                pings(b, 4 - (k >> 1), 3, 0.5);
-                if (k === 1) hit(b, 0, 'data.burst', 4);
-                if (k === 3) { ratchet(b, 12, 'snare.crush', 8, 4, 0.4, 1); hit(b, 10, 'reverse.fm', 6); }
+            section('overclock', 4, (b, k) => {                              // the rolls speed up: sixteenths, then thirty-seconds
+                grid(b, 'kick.chip', 'x...x...x...x...', 0.8);
+                if (k < 3) euclid(b, 'snare.noise8', [6, 8, 12][k], 16, 0, 0.4 + 0.15 * k);
+                else ratchet(b, 0, 'snare.noise8', 32, 16, 0.3, 1);
+                grid(b, 'hat.lfsr', 'xxxxxxxxxxxxxxxx', 0.3 + 0.1 * k);
+                bass(b, k * 2, 0.7);
+                if (k === 1) hit(b, 0, 'chirp');
+                if (k === 2) line(b, [[0,'bit.sweep',8], [8,'zap.8']]);
+                if (k === 3) hit(b, 8, 'modem', 4);
             });
 
             drop('drop.again', true);
 
-            section('shutdown', 8, (b, k) => {                               // the frame thins out; pings and ticks remain
+            section('shutdown', 8, (b, k) => {                               // the sequence runs down to a last coin
                 if (k < 4) { frame(b, k, 0.4 - k * 0.08); bass(b, k, 0.8); }
-                if (k === 0) hit(b, 0, 'cold.pad.a', 24, 0.7);
-                if (k === 4) hit(b, 0, 'cold.pad.b', 24, 0.7);
+                if (k === 0 || k === 4) hit(b, 0, 'pwm.pad', 24, 0.7);
                 if (k >= 4) {
-                    pings(b, 4 + (k - 4), 3, 0.5 - (k - 4) * 0.06);
-                    euclid(b, TICKS, 3, 11, k, 0.35);
+                    lead(b, k, 0.45 - (k - 4) * 0.06, '..x...x...x...x.');
+                    euclid(b, ['blip.1', 'blip.2'], 3, 11, k, 0.35);
                 }
-                if (k === 6) hit(b, 0, 'grain.cloud', 8, 0.6);
-                if (k === 7) line(b, [[0,'tine'], [8,'click.sample',1,0.6]]);
+                if (k === 5) hit(b, 0, 'data.stream', 8, 0.6);
+                if (k === 7) line(b, [[0,'beep.coin',1,0.7], [8,'drop.down',1,0.6], [12,'kick.click',1,0.5]]);
             });
         },
     },
