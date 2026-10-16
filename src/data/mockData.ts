@@ -22,7 +22,7 @@ export const navigationData = {
     { number: '05', title: 'Cathedrals', slug: 'cathedrals' },
     { number: '06', title: 'App Bundle 01', slug: 'app-bundle-01' },
     { number: '07', title: 'Retroscopic', slug: 'retroscopic' },
-    { number: '08', title: 'Games', slug: 'games' },
+    { number: '08', title: 'Games 26', slug: 'games-26' },
     { number: '09', title: 'Voronoi', slug: 'voronoi' },
     { number: '10', title: 'Terrain', slug: 'terrain' },
     { number: '11', title: 'Critter Models 01', slug: 'critter-models-01' },
@@ -150,8 +150,8 @@ export const submenuData = [
     ]
   },
   {
-    title: 'Games',
-    slug: 'games',
+    title: 'Games 26',
+    slug: 'games-26',
     items: [
       { name: 'Rockfall', slug: 'rockfall' },
       { name: 'Speak & Math', slug: 'speak-and-math' },

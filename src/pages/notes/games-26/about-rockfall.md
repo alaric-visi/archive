@@ -1,7 +1,7 @@
 ---
 layout: ../../../layouts/NoteLayout.astro
 title: "ABOUT ROCKFALL"
-projectId: "games"
+projectId: "games-26"
 subId: "about-rockfall"
 order: 1
 image: ""

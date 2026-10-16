@@ -40,7 +40,7 @@ const isVantaProject = projectId === 'vantajs';
 const isCathedralsProject = projectId === 'cathedrals';
 
 const isRetroscopicProject = projectId === 'retroscopic';
-const isGamesProject = projectId === 'games';
+const isGamesProject = projectId === 'games' || projectId === 'games-26';
 const isVoronoiProject = projectId === 'voronoi';
 const isTerrainProject = projectId === 'terrain';
 const isCritter01Project = projectId === 'critter-models-01';
@@ -168,7 +168,7 @@ const isCssInsectsProject = projectId === 'css-insects';
             Project Ref // {project.number}
           </span>
           <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            GAMES
+            GAMES 26
           </h1>
           <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
             <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
@@ -177,7 +177,7 @@ const isCssInsectsProject = projectId === 'css-insects';
             <div class="mt-10 flex flex-wrap gap-3.5">
               {games.map((item) => (
                 <a 
-                  href={`/notes/games/${item}`} 
+                  href={`/notes/games-26/${item}`} 
                   class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
                 >
                   <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
