@@ -1,3 +1,9 @@
-/notes/games/*  /notes/games-26/:splat  301
-/notes/games    /notes/games-26         301
-/*              /404.html               404
+/notes/games-26/chess       /notes/board-games/chess        301
+/notes/games-26/carrom      /notes/board-games/carrom       301
+/notes/games-26/connect-4   /notes/board-games/connect-4    301
+/notes/games/chess          /notes/board-games/chess        301
+/notes/games/carrom         /notes/board-games/carrom       301
+/notes/games/connect-4      /notes/board-games/connect-4    301
+/notes/games/*              /notes/games-26/:splat          301
+/notes/games                /notes/games-26                 301
+/*                          /404.html                       404

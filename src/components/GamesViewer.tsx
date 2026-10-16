@@ -84,7 +84,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
-              href="/notes/games-26"
+              href={item === 'connect-4' ? '/notes/board-games' : '/notes/games-26'}
               onClick={() => {
                 if (typeof window !== 'undefined') {
                   localStorage.setItem('obys_archive_menu_hidden', 'false');
@@ -96,7 +96,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
                   ? 'bg-white text-black border-white hover:bg-black hover:text-white'
                   : 'bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
               }`}
-              title="Back to Games 26"
+              title={item === 'connect-4' ? 'Back to Board Games' : 'Back to Games 26'}
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />

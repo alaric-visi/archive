@@ -20,17 +20,18 @@ export const navigationData = {
     { number: '03', title: 'VantaJS Shaders', slug: 'vantajs' },
     { number: '04', title: 'App Bundle 02', slug: 'app-bundle-02' },
     { number: '05', title: 'Cathedrals', slug: 'cathedrals' },
-    { number: '06', title: 'App Bundle 01', slug: 'app-bundle-01' },
-    { number: '07', title: 'Retroscopic', slug: 'retroscopic' },
-    { number: '08', title: 'Games 26', slug: 'games-26' },
-    { number: '09', title: 'Voronoi', slug: 'voronoi' },
-    { number: '10', title: 'Terrain', slug: 'terrain' },
-    { number: '11', title: 'Critter Models 01', slug: 'critter-models-01' },
-    { number: '12', title: 'Chromatophores', slug: 'chromatophores' },
-    { number: '13', title: 'Conformal Maps', slug: 'conformal-maps' },
-    { number: '14', title: 'Echo Logix', slug: 'echo-logix' },
-    { number: '15', title: 'Music', slug: 'music' },
-    { number: '16', title: 'Colour Theory', slug: 'colour-theory' }
+    { number: '06', title: 'Board Games', slug: 'board-games' },
+    { number: '07', title: 'App Bundle 01', slug: 'app-bundle-01' },
+    { number: '08', title: 'Retroscopic', slug: 'retroscopic' },
+    { number: '09', title: 'Games 26', slug: 'games-26' },
+    { number: '10', title: 'Voronoi', slug: 'voronoi' },
+    { number: '11', title: 'Terrain', slug: 'terrain' },
+    { number: '12', title: 'Critter Models 01', slug: 'critter-models-01' },
+    { number: '13', title: 'Chromatophores', slug: 'chromatophores' },
+    { number: '14', title: 'Conformal Maps', slug: 'conformal-maps' },
+    { number: '15', title: 'Echo Logix', slug: 'echo-logix' },
+    { number: '16', title: 'Music', slug: 'music' },
+    { number: '17', title: 'Colour Theory', slug: 'colour-theory' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -150,6 +151,15 @@ export const submenuData = [
     ]
   },
   {
+    title: 'Board Games',
+    slug: 'board-games',
+    items: [
+      { name: 'Chess', slug: 'chess' },
+      { name: 'Carrom', slug: 'carrom' },
+      { name: 'Connect 4', slug: 'connect-4' }
+    ]
+  },
+  {
     title: 'Games 26',
     slug: 'games-26',
     items: [
@@ -159,9 +169,6 @@ export const submenuData = [
       { name: 'Apache', slug: 'apache' },
       { name: 'Asteroids', slug: 'asteroids' },
       { name: 'Molly Roger', slug: 'molly-roger' },
-      { name: 'Carrom', slug: 'carrom' },
-      { name: 'Chess', slug: 'chess' },
-      { name: 'Connect 4', slug: 'connect-4' },
       { name: 'Anagrams', slug: 'anagrams' }
     ]
   },

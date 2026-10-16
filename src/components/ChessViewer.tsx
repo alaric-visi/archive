@@ -102,7 +102,7 @@ export const ChessViewer: React.FC = () => {
       >
         <div className="flex items-center gap-3">
             <a
-              href="/notes/games-26"
+              href="/notes/board-games"
               onClick={() => {
                 if (typeof window !== 'undefined') {
                   localStorage.setItem('obys_archive_menu_hidden', 'false');
@@ -110,7 +110,7 @@ export const ChessViewer: React.FC = () => {
                 }
               }}
               className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary"
-              title="Back to Games 26"
+              title="Back to Board Games"
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
