@@ -87,10 +87,6 @@
     .songs button[aria-current="true"] i { background: var(--ink); border-color: var(--ink); }
     .songs button:focus-visible { outline: 1px dashed var(--ink); outline-offset: 1px; }
     .songs button .name { margin-left: -2px; }
-    /* phones (either way round) and touch screens: the corner list gives way to the transport under the grid */
-    @media (max-width: 759px), (max-height: 560px), (pointer: coarse) {
-        .songs { display: none; }
-    }
 
     /* ——— transport: previous · the track (tap for the list) · next ——— */
     .transport {
