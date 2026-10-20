@@ -87,23 +87,36 @@
     .songs button[aria-current="true"] i { background: var(--ink); border-color: var(--ink); }
     .songs button:focus-visible { outline: 1px dashed var(--ink); outline-offset: 1px; }
     .songs button .name { margin-left: -2px; }
+    html.compact .songs { display: none; }
+    html.compact .sound {
+        top: calc(var(--pad-y) - 7px + env(safe-area-inset-top, 0px)); bottom: auto;
+        left: auto; right: calc(var(--pad-x) - 6px);
+    }
+    html.tight .hint { display: none; }
+    html.single .songs, html.single .nav-hint { display: none !important; }
+    html.single .transport .step { visibility: hidden; }
+    .wordmark, .hint, .play-word, #soundLabel { display: none !important; }
+    .transport .now { cursor: default; }
 
     /* ——— transport: previous · the track (tap for the list) · next ——— */
     .transport {
         position: fixed; left: 50%; top: 0; z-index: 8;
         transform: translate(-50%, -50%);
         display: flex; align-items: center; gap: 2px;
+        max-width: calc(100vw - 12px);
     }
     .transport button {
         background: none; border: 0; font: inherit; color: var(--ink);
         cursor: pointer; touch-action: manipulation;
     }
     .transport .now {
-        min-height: 44px; padding: 3px 10px;
+        min-height: 44px; min-width: 0; padding: 3px 10px;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .transport .now .main { font-size: 15px; line-height: 20px; white-space: nowrap; }
-    .transport .now .sub { font-size: 11.5px; line-height: 15px; color: var(--soft); white-space: nowrap; }
+    .transport .now .main, .transport .now .sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .transport .now .main { font-size: 15px; line-height: 20px; }
+    .transport .now .sub { font-size: 11.5px; line-height: 15px; color: var(--soft); }
+    .transport .step { flex: none; }
     .transport .step {
         width: 44px; height: 44px; display: grid; place-items: center;
         opacity: 0.5; transition: opacity 0.15s ease;
@@ -140,6 +153,10 @@
     .sheet-list button[aria-current="true"] { color: var(--ink); }
     .sheet-list button[aria-current="true"] i { background: var(--ink); border-color: var(--ink); }
     .sheet-list button:focus-visible, .sheet-close:focus-visible { outline: 1px dashed var(--ink); outline-offset: -2px; }
+    .sheet-help { margin-top: 14px; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+    .sheet-help span { display: block; }
+    .sheet-help .touch { display: none; }
+    @media (hover: none) { .sheet-help .keys { display: none; } .sheet-help .touch { display: block; } }
     .sheet-close {
         margin-top: 14px; min-height: 44px; padding: 0 10px;
         background: none; border: 0; font: inherit; font-size: 13px; color: var(--soft); cursor: pointer;
@@ -174,6 +191,8 @@
         font-size: 13px; fill: var(--ink); text-anchor: middle; pointer-events: none;
     }
     .lead { stroke: var(--ink); stroke-width: 1; visibility: hidden; }
+    .play-icon { fill: var(--ink); stroke: none; pointer-events: none; display: none; }
+    .ring { fill: none; stroke: var(--ink); stroke-width: 1; pointer-events: none; }
 
     .note {
         position: fixed; z-index: 6; pointer-events: none;
@@ -203,6 +222,7 @@
     <g id="ghosts"></g>
     <g id="marks"></g>
     <g id="tiles"></g>
+    <g id="rings"></g>
     <g id="play"></g>
     <g id="leads"></g>
     <g id="hits"></g>
@@ -218,13 +238,17 @@
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <p class="sheet-title" id="sheetTitle">OwnZones</p>
         <ol class="sheet-list" id="sheetList"></ol>
+        <p class="sheet-help">
+            <span class="keys">hover.tiles.to.play</span><span class="keys">space.plays.and.stops</span><span class="keys nav-hint">arrow.keys.change.track</span>
+            <span class="touch">slide.across.tiles.to.play</span><span class="touch">tap.play.in.the.centre</span><span class="touch nav-hint">swipe.to.change.track</span>
+        </p>
         <button class="sheet-close" id="sheetClose" type="button">close</button>
     </div>
 </div>
 <div id="callouts" aria-hidden="true"></div>
 
 <button class="sound" id="soundBtn" type="button" aria-pressed="false"><i aria-hidden="true"></i><span id="soundLabel">click.to.wake.audio</span></button>
-<p class="hint"><span id="hintTiles">hover.any.tile</span><span class="keys" id="hintSpace">press.space.to.play</span><span class="keys">arrow.keys.change.track</span><span class="touch">swipe.to.change.track</span></p>
+<p class="hint"><span id="hintTiles">hover.any.tile</span><span class="keys" id="hintSpace">press.space.to.play</span><span class="keys nav-hint">arrow.keys.change.track</span><span class="touch nav-hint">swipe.to.change.track</span></p>
 
 <script>
 // ─────────────────────────────────────────────
@@ -2066,59 +2090,56 @@ const r30 = {
 };
 
 const KIT_RULE30 = {
-    // ring 1: FM chimes on the octatonic scale from D (half step, whole step), with a short echo
     1: [
         ['chime.d4', 293.66], ['chime.e♭4', 311.13], ['chime.f4', 349.23], ['chime.f♯4', 369.99],
         ['chime.g♯4', 415.3], ['chime.a4', 440.0], ['chime.b4', 493.88], ['chime.c5', 523.25],
-    ].map(([id, freq]) => [id, chime(freq), { vel: 0.85 }]),
-    // ring 2: growl bass round the top and right, sub, hoover and stabs along the bottom, textures and pads up the left
+    ].map(([id, freq]) => [id, chime(freq), { vel: 0.85, look: ['shear', 'echo'] }]),
     2: [
-        ['growl.g♯1', fmGrowl(51.91), { vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
-        ['growl.a1',  fmGrowl(55.0),  { vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
-        ['growl.b1',  fmGrowl(61.74), { vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
-        ['growl.d2',  fmGrowl(73.42), { vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
-        ['growl.e♭2', fmGrowl(77.78), { vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
-        ['growl.f2',  fmGrowl(87.31), { vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
-        ['sub.d2',      subTone(73.42), { hit: { push: 90 } }],
-        ['hoover.dim',  fmHoover,       { vel: 0.8, hit: { push: 60, reach: 500, lift: 50, swirl: 1, centre: true } }],
-        ['stab.dim.d',  fmStab([293.66, 349.23, 415.3, 493.88]), { vel: 0.8, hit: { push: 110, reach: 280, scatter: true } }],
-        ['stab.dim.e♭', fmStab([311.13, 369.99, 440.0, 523.25]), { vel: 0.8, hit: { push: 110, reach: 280, scatter: true } }],
-        ['data.burst',    rule.dataBurst,    { vel: 0.8, hit: { push: 120, reach: 300, scatter: true } }],
-        ['grain.cloud',   rule.grainCloud,   { vel: 0.8, hit: { push: 40, reach: 400, scatter: true } }],
-        ['formant.shift', rule.formantShift, { vel: 0.8, hit: { push: 60, reach: 350, swirl: -1, centre: true } }],
-        ['bit.rain',      r30.bitRain,       { vel: 0.8, hit: { push: 50, reach: 400, scatter: true } }],
-        ['cold.pad.d',    coldPad([146.83, 174.61, 207.65, 246.94]), { hit: { push: 12, lift: 40 } }],
-        ['glass.pad',     harmonicPad(146.83, [5, 7, 9, 11], 0.05),   { hit: { push: 10, lift: 40 } }],
+        ['growl.g♯1', fmGrowl(51.91), { look: ['fold', 'pulse-small'], vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
+        ['growl.a1',  fmGrowl(55.0),  { look: ['fold', 'pulse-small'], vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
+        ['growl.b1',  fmGrowl(61.74), { look: ['fold', 'pulse-small'], vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
+        ['growl.d2',  fmGrowl(73.42), { look: ['fold', 'pulse-small'], vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
+        ['growl.e♭2', fmGrowl(77.78), { look: ['fold', 'pulse-small'], vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
+        ['growl.f2',  fmGrowl(87.31), { look: ['fold', 'pulse-small'], vel: 0.8, hit: { push: 80, twirl: 1.5 } }],
+        ['sub.d2',      subTone(73.42), { look: ['pulse-big', 'fill'], hit: { push: 90 } }],
+        ['hoover.dim',  fmHoover,       { look: ['flip', 'ring-big'], vel: 0.8, hit: { push: 60, reach: 500, lift: 50, swirl: 1, centre: true } }],
+        ['stab.dim.d',  fmStab([293.66, 349.23, 415.3, 493.88]), { look: ['flip', 'fill-small'], vel: 0.8, hit: { push: 110, reach: 280, scatter: true } }],
+        ['stab.dim.e♭', fmStab([311.13, 369.99, 440.0, 523.25]), { look: ['flip', 'fill-small'], vel: 0.8, hit: { push: 110, reach: 280, scatter: true } }],
+        ['data.burst',    rule.dataBurst,    { look: ['jitter-big'], vel: 0.8, hit: { push: 120, reach: 300, scatter: true } }],
+        ['grain.cloud',   rule.grainCloud,   { look: ['jitter', 'ring'], vel: 0.8, hit: { push: 40, reach: 400, scatter: true } }],
+        ['formant.shift', rule.formantShift, { look: ['spin-big'], vel: 0.8, hit: { push: 60, reach: 350, swirl: -1, centre: true } }],
+        ['bit.rain',      r30.bitRain,       { look: ['jitter'], vel: 0.8, hit: { push: 50, reach: 400, scatter: true } }],
+        ['cold.pad.d',    coldPad([146.83, 174.61, 207.65, 246.94]), { look: ['breathe'], hit: { push: 12, lift: 40 } }],
+        ['glass.pad',     harmonicPad(146.83, [5, 7, 9, 11], 0.05),   { look: ['breathe', 'ring'], hit: { push: 10, lift: 40 } }],
     ],
-    // ring 3: kicks and the big clang in the corners, snares mid-side, hats and ticks by the corners, metal and debris between
     3: [
-        ['kick.fm',      fm({ freq: 90, to: 45, glide: 0.08, ratio: 1.6, index: 400, indexTo: 1, indexTime: 0.05, peak: 0.6, len: 0.3 }), { vel: 0.8, hit: { push: 160 } }],
-        ['hat.fm1',      fm({ freq: 7000, ratio: 1.43, index: 6000, peak: 0.3, len: 0.04 }), { vel: 0.5 }],
-        ['clang.2',      fm({ freq: 587.33, ratio: 2.76, index: 1500, indexTo: 20, indexTime: 0.4, peak: 0.3, len: 0.6 }), { vel: 0.7, hit: { push: 140, reach: 260, scatter: true } }],
-        ['snare.fm',     fmSnare,          { vel: 0.85, hit: { push: -95 } }],
-        ['gear',         r30.gear,         { vel: 0.7, hit: { push: 30, reach: 300, twirl: 7 } }],
-        ['hat.fm2',      fm({ freq: 5200, ratio: 2.71, index: 5000, peak: 0.3, len: 0.06 }), { vel: 0.5 }],
-        ['kick.punch',   dnb.kickPunch,    { vel: 0.72, hit: { push: 170 } }],
-        ['hat.noise',    hat(9000, 0.03, 0.35), { vel: 0.5 }],
-        ['rim.fm',       fm({ freq: 1400, ratio: 2.3, index: 1500, indexTo: 10, indexTime: 0.02, peak: 0.32, len: 0.03 }), { vel: 0.6, hit: { push: -30 } }],
-        ['snare.gate',   rule.snareGate,   { vel: 0.8, hit: { push: -80 } }],
-        ['crunch',       rule.crunch,      { vel: 0.8, hit: { push: 250, reach: 210, scatter: true } }],
-        ['hat.ring',     rule.hatRing,     { vel: 0.5, hit: { push: 20, reach: 180, scatter: true } }],
-        ['kick.sub',     dnb.kickSub,      { vel: 0.85, hit: { push: 150 } }],
+        ['kick.fm',      fm({ freq: 90, to: 45, glide: 0.08, ratio: 1.6, index: 400, indexTo: 1, indexTime: 0.05, peak: 0.6, len: 0.3 }), { look: ['pulse', 'fill-small'], vel: 0.8, hit: { push: 160 } }],
+        ['hat.fm1',      fm({ freq: 7000, ratio: 1.43, index: 6000, peak: 0.3, len: 0.04 }), { look: ['jitter-small'], vel: 0.5 }],
+        ['clang.2',      fm({ freq: 587.33, ratio: 2.76, index: 1500, indexTo: 20, indexTime: 0.4, peak: 0.3, len: 0.6 }), { look: ['flip', 'fill'], vel: 0.7, hit: { push: 140, reach: 260, scatter: true } }],
+        ['snare.fm',     fmSnare,          { look: ['squash', 'shrink-small'], vel: 0.85, hit: { push: -95 } }],
+        ['gear',         r30.gear,         { look: ['spin-big'], vel: 0.7, hit: { push: 30, reach: 300, twirl: 7 } }],
+        ['hat.fm2',      fm({ freq: 5200, ratio: 2.71, index: 5000, peak: 0.3, len: 0.06 }), { look: ['jitter-small'], vel: 0.5 }],
+        ['kick.punch',   dnb.kickPunch,    { look: ['pulse', 'fill'], vel: 0.72, hit: { push: 170 } }],
+        ['hat.noise',    hat(9000, 0.03, 0.35), { look: ['jitter-small'], vel: 0.5 }],
+        ['rim.fm',       fm({ freq: 1400, ratio: 2.3, index: 1500, indexTo: 10, indexTime: 0.02, peak: 0.32, len: 0.03 }), { look: ['squash-small'], vel: 0.6, hit: { push: -30 } }],
+        ['snare.gate',   rule.snareGate,   { look: ['squash'], vel: 0.8, hit: { push: -80 } }],
+        ['crunch',       rule.crunch,      { look: ['jitter-big', 'fill'], vel: 0.8, hit: { push: 250, reach: 210, scatter: true } }],
+        ['hat.ring',     rule.hatRing,     { look: ['spin-small'], vel: 0.5, hit: { push: 20, reach: 180, scatter: true } }],
+        ['kick.sub',     dnb.kickSub,      { look: ['pulse-big', 'fill'], vel: 0.85, hit: { push: 150 } }],
         ['ride.fm',      (ctx, out, t) => {
                              fmHit(ctx, out, t, { freq: 3200, ratio: 1.47, index: 3000, indexTo: 200, peak: 0.1, len: 0.8 });
                              noiseHit(ctx, out, t, { type: 'highpass', freq: 7000, peak: 0.06, len: 0.4 });
-                         }, { vel: 0.5 }],
-        ['buzz',         rule.buzz,        { vel: 0.7, hit: { push: 90, reach: 260, scatter: true } }],
-        ['clap.digital', rule.clapDigital, { vel: 0.7, hit: { push: 100, reach: 240, scatter: true } }],
-        ['zap.fm',       fm({ freq: 3000, to: 200, glide: 0.08, ratio: 1.5, index: 2000, indexTo: 100, peak: 0.2, len: 0.1 }), { vel: 0.6, hit: { plane: [-1, 0], push: 90 } }],
-        ['click.sample', (ctx, out, t) => noiseHit(ctx, out, t, { type: 'highpass', freq: 12000, peak: 0.6, len: 0.002 }), { vel: 0.6, hit: { push: 40, reach: 150, scatter: true } }],
-        ['clang.big',    fm({ freq: 196.0, ratio: 1.414, index: 1800, indexTo: 20, indexTime: 0.8, peak: 0.42, len: 1.3 }), { vel: 0.8, hit: { push: 440, reach: 380 } }],
-        ['snare.ghost',  fm({ freq: 220, ratio: 6.1, index: 1200, indexTo: 50, peak: 0.12, len: 0.05 }), { vel: 0.5, hit: { push: -15 } }],
-        ['stutter',      idm.stutter,      { vel: 0.6, hit: { push: 70, reach: 400, spin: 3, scatter: true } }],
-        ['snare.crush',  crushed(fmSnare, 4), { vel: 0.75, hit: { push: 110, reach: 220, scatter: true } }],
-        ['reverse.fm',   rule.reverseFm,   { vel: 0.8, hit: { push: -130, reach: 400 } }],
-        ['tine',         fm({ freq: 2349, ratio: 3.5, index: 3000, indexTo: 5, indexTime: 0.1, peak: 0.22, len: 0.4 }), { vel: 0.6, hit: { push: 15 } }],
+                         }, { look: ['shear-small', 'ring-small'], vel: 0.5 }],
+        ['buzz',         rule.buzz,        { look: ['jitter'], vel: 0.7, hit: { push: 90, reach: 260, scatter: true } }],
+        ['clap.digital', rule.clapDigital, { look: ['squash', 'jitter'], vel: 0.7, hit: { push: 100, reach: 240, scatter: true } }],
+        ['zap.fm',       fm({ freq: 3000, to: 200, glide: 0.08, ratio: 1.5, index: 2000, indexTo: 100, peak: 0.2, len: 0.1 }), { look: ['shear', 'spin-small'], vel: 0.6, hit: { plane: [-1, 0], push: 90 } }],
+        ['click.sample', (ctx, out, t) => noiseHit(ctx, out, t, { type: 'highpass', freq: 12000, peak: 0.6, len: 0.002 }), { look: ['jitter-small'], vel: 0.6, hit: { push: 40, reach: 150, scatter: true } }],
+        ['clang.big',    fm({ freq: 196.0, ratio: 1.414, index: 1800, indexTo: 20, indexTime: 0.8, peak: 0.42, len: 1.3 }), { look: ['fill-long', 'pulse-big', 'ring-big'], vel: 0.8, hit: { push: 440, reach: 380 } }],
+        ['snare.ghost',  fm({ freq: 220, ratio: 6.1, index: 1200, indexTo: 50, peak: 0.12, len: 0.05 }), { look: ['squash-small'], vel: 0.5, hit: { push: -15 } }],
+        ['stutter',      idm.stutter,      { look: ['jitter-big', 'spin'], vel: 0.6, hit: { push: 70, reach: 400, spin: 3, scatter: true } }],
+        ['snare.crush',  crushed(fmSnare, 4), { look: ['squash-small', 'jitter'], vel: 0.75, hit: { push: 110, reach: 220, scatter: true } }],
+        ['reverse.fm',   rule.reverseFm,   { look: ['shrink-big'], vel: 0.8, hit: { push: -130, reach: 400 } }],
+        ['tine',         fm({ freq: 2349, ratio: 3.5, index: 3000, indexTo: 5, indexTime: 0.1, peak: 0.22, len: 0.4 }), { look: ['ring', 'shear-small'], vel: 0.6, hit: { push: 15 } }],
     ],
 };
 
@@ -3176,26 +3197,23 @@ const SONGS = [
             const { rng, pick, chance } = seeded(30);
             const ca = automaton(rng);
 
-            // the chimes walk the inner ring in jumps of `stride`, one every `period` steps
             const CHIMES = ['chime.d4', 'chime.e♭4', 'chime.f4', 'chime.f♯4', 'chime.g♯4', 'chime.a4', 'chime.b4', 'chime.c5'];
             let chimeTurn = 0;
             const chimes = (b, period, stride, v, offset = 0) => {
                 for (let st = 0; st < 16; st++) if ((b * 16 + st - offset) % period === 0) hit(b, st, CHIMES[(chimeTurn++ * stride) % 8], 2, v);
             };
 
-            // the ghost-snare pattern is a gene: each bar a few of its steps flip, so the break slowly evolves
             const gene = [0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0];
             const mutate = n => {
                 for (let i = 0; i < n; i++) { const j = 1 + Math.floor(rng() * 15); if (j !== 8) gene[j] ^= 1; }
             };
             const ghosts = (b, v) => gene.forEach((on, st) => { if (on) hit(b, st, 'snare.ghost', 1, v * (0.6 + 0.4 * rng())); });
 
-            // the bass moves round D's own minor-third axis, two bars on each: D, F, G-sharp, B
             const ROOTS = ['growl.d2', 'growl.f2', 'growl.g♯1', 'growl.b1'];
             const PASS = { 'growl.d2': 'growl.e♭2', 'growl.f2': 'growl.e♭2', 'growl.g♯1': 'growl.a1', 'growl.b1': 'growl.a1' };
             const GROWLS = ['......x...x.x...', '...x....x....x..', '......x..x....x.', '..x.....x.x.....'];
-            const bassBar = (b, k, v) => {
-                const root = ROOTS[Math.floor(k / 2) % 4];
+            const bassBar = (b, k, v, turn = 0) => {
+                const root = ROOTS[(Math.floor(k / 2) + turn) % 4];
                 hit(b, 0, root, 6, v);
                 [...pick(GROWLS)].forEach((c, st) => { if (c === 'x') hit(b, st, chance(0.35) ? PASS[root] : root, 2, v); });
             };
@@ -3210,19 +3228,17 @@ const SONGS = [
             const METAL = ['clang.2', 'tine', 'rim.fm', 'click.sample'];
             const TICKS = ['click.sample', 'tine'];
 
-            // half-time: kick on one, snare on three; the gene and the automaton fill in around them
-            const half = (b, k, heat) => {
+            const half = (b, k, heat, rule = 30) => {
                 grid(b, 'kick.punch', pick(['x...............', 'x.........x.....', 'x......x........']));
                 hit(b, 8, 'snare.fm');
                 mutate(1 + Math.round(heat * 2));
                 ghosts(b, 0.5);
                 euclid(b, HATS, 5 + (k % 4), 16, k, 0.45);
-                ca.evolve(30);
+                ca.evolve(rule);
                 ca.hits(b, METAL, 0.45 * (0.5 + heat), heat > 0.6 ? 1 : 2);
                 if (k % 4 === 3) ratchet(b, pick([12, 14]), 'snare.crush', pick([4, 6]), 2, 0.3, 0.85);
             };
-            // double-time: the full two-step frame
-            const double = (b, k, heat) => {
+            const double = (b, k, heat, rule = 30) => {
                 grid(b, 'kick.punch', 'x.........x.....');
                 if (chance(0.5)) euclid(b, 'kick.fm', 2, 16, k * 5 + 3, 0.7);
                 grid(b, 'snare.fm', '....x.......x...');
@@ -3230,12 +3246,12 @@ const SONGS = [
                 mutate(2);
                 ghosts(b, 0.45);
                 euclid(b, HATS, 9 + (k % 4), 16, k * 2, 0.45);
-                ca.evolve(30);
+                ca.evolve(rule);
                 ca.hits(b, METAL, 0.5 * (0.5 + heat), heat > 0.7 ? 1 : 2);
                 if (k % 4 === 3) ratchet(b, pick([12, 14]), 'snare.crush', pick([6, 8]), 2, 0.3, 0.95);
             };
 
-            section('seed', 8, (b, k) => {                                   // a glassy pad, chimes, a gear turning
+            section('seed', 8, (b, k) => {
                 if (k === 0) hit(b, 0, 'glass.pad', 24, 0.8);
                 if (k === 4) hit(b, 0, 'cold.pad.d', 24, 0.8);
                 chimes(b, 11, 3, 0.5);
@@ -3254,7 +3270,7 @@ const SONGS = [
                 }
             });
 
-            section('halftime', 16, (b, k) => {                              // heavy half-time; the growl twists the tiles
+            section('halftime', 16, (b, k) => {
                 if (k === 0) line(b, [[0,'clang.big',8], [0,'kick.sub',4], [0,'crunch']]);
                 half(b, k, k < 8 ? 0.35 : 0.6);
                 bassBar(b, k);
@@ -3269,7 +3285,7 @@ const SONGS = [
                 if (k === 15) hit(b, 10, 'reverse.fm', 6);
             });
 
-            section('cascade', 8, (b, k) => {                                // rule 30 runs on its own: chaos in the metal
+            section('cascade', 8, (b, k) => {
                 if (k % 2 === 0) line(b, [[0,'sub.d2',16,0.8], [0,'kick.sub',1,0.7]]);
                 if (k === 0) hit(b, 0, 'cold.pad.d', 24, 0.8);
                 if (k === 4) hit(b, 0, 'glass.pad', 24, 0.8);
@@ -3284,7 +3300,7 @@ const SONGS = [
                 if (k === 7) hit(b, 8, 'stutter', 4);
             });
 
-            section('build', 4, (b, k) => {                                  // the half-time folds into double-time
+            section('build', 4, (b, k) => {
                 grid(b, 'kick.punch', 'x...x...x...x...', 0.8);
                 euclid(b, 'snare.gate', [4, 6, 8, 12][k], 16, 0, 0.4 + 0.15 * k);
                 if (k === 0 || k === 2) hit(b, 0, 'growl.d2', 8, 0.8);
@@ -3293,7 +3309,7 @@ const SONGS = [
                 if (k === 3) { ratchet(b, 12, 'snare.crush', 8, 4, 0.4, 1); hit(b, 10, 'reverse.fm', 6); }
             });
 
-            section('doubletime', 16, (b, k) => {                            // full two-step, getting hotter
+            section('doubletime', 16, (b, k) => {
                 const heat = 0.6 + 0.4 * k / 15;
                 if (k === 0) line(b, [[0,'clang.big',8], [0,'kick.sub',4], [0,'crunch']]);
                 if (k === 8) hit(b, 0, 'crunch');
@@ -3310,7 +3326,115 @@ const SONGS = [
                 if (k % 2 === 1) hit(b, 14, 'hat.ring', 1, 0.5);
             });
 
-            section('decay', 8, (b, k) => {                                  // back to half-time, thinning to a last chime
+            section('drift', 24, (b, k) => {
+                if (k % 8 === 0) hit(b, 0, 'cold.pad.d', 24, 0.7);
+                if (k % 8 === 4) hit(b, 0, 'glass.pad', 24, 0.75);
+                if (k % 4 === 0) hit(b, 0, 'sub.d2', 16, 0.6);
+                chimes(b, k < 12 ? 5 : 3, k < 12 ? 3 : 5, 0.5);
+                ca.evolve(90);
+                ca.hits(b, ['tine', 'click.sample', 'rim.fm'], 0.3, 2);
+                euclid(b, HATS, 3, 13, k, 0.25);
+                if (k % 6 === 2) hit(b, 0, 'bit.rain', 12, 0.6);
+                if (k === 4 || k === 16) hit(b, 0, 'hoover.dim', 8, 0.6);
+                if (k === 8 || k === 20) hit(b, 8, 'gear');
+                if (k === 10) hit(b, 0, 'formant.shift', 12);
+                if (k === 14) hit(b, 4, 'grain.cloud', 8);
+                if (k >= 16) { grid(b, 'kick.sub', 'x...............', 0.55); hit(b, 8, 'snare.gate', 1, 0.45); }
+                if (k === 23) { hit(b, 10, 'reverse.fm', 6); ratchet(b, 12, 'snare.crush', 6, 4, 0.3, 0.8); }
+            });
+
+            section('mutation', 24, (b, k) => {
+                if (k === 0) line(b, [[0,'clang.2'], [0,'kick.sub',4]]);
+                half(b, k, 0.45 + 0.35 * k / 23, k % 8 < 4 ? 30 : 110);
+                mutate(1);
+                bassBar(b, k, 1, 1);
+                pads(b, k, 0.45);
+                if (k % 8 < 4) chimes(b, 2, 5, 0.45); else { stabs(b, k, 0.65); chimes(b, 3, 7, 0.4); }
+                if (k % 8 === 6) hit(b, 12, 'gear');
+                if (k === 8 || k === 20) hit(b, 0, 'hoover.dim', 8);
+                if (k === 12) hit(b, 8, 'data.burst', 4);
+                if (k % 4 === 3) hit(b, 15, 'zap.fm', 1, 0.5);
+                if (k === 16) hit(b, 0, 'crunch');
+                if (k % 2 === 1) hit(b, 14, 'hat.ring', 1, 0.5);
+            });
+
+            section('lift', 8, (b, k) => {
+                grid(b, 'kick.punch', k < 4 ? 'x.......x.......' : 'x...x...x...x...', 0.8);
+                euclid(b, 'snare.gate', [2, 3, 4, 5, 6, 8, 10, 12][k], 16, 0, 0.35 + 0.08 * k);
+                if (k % 2 === 0) hit(b, 0, 'growl.d2', 8, 0.7);
+                chimes(b, 4 - Math.floor(k / 3), 3, 0.5);
+                euclid(b, HATS, 4 + k, 16, k, 0.35);
+                if (k === 2) hit(b, 0, 'bit.rain', 12, 0.6);
+                if (k === 4) hit(b, 0, 'hoover.dim', 8, 0.8);
+                if (k === 6) hit(b, 0, 'data.burst', 4);
+                if (k === 7) { ratchet(b, 8, 'snare.crush', 12, 8, 0.35, 1); hit(b, 10, 'reverse.fm', 6); }
+            });
+
+            section('doubletime.ii', 32, (b, k) => {
+                const heat = 0.65 + 0.35 * Math.min(1, k / 24);
+                if (k === 0 || k === 16) line(b, [[0,'clang.big',8], [0,'kick.sub',4], [0,'crunch']]);
+                if (k === 8 || k === 24) hit(b, 0, 'crunch');
+                double(b, k, heat, k % 8 < 4 ? 30 : 110);
+                bassBar(b, k, 1, k < 16 ? 1 : 2);
+                pads(b, k, 0.45);
+                grid(b, 'ride.fm', k < 16 ? 'x...x...x...x...' : 'x.x.x.x.x.x.x.x.', 0.35);
+                const phase = Math.floor(k / 8);
+                if (phase === 0) chimes(b, 2, 3, 0.5);
+                if (phase === 1) { stabs(b, k, 0.7); chimes(b, 3, 5, 0.45); }
+                if (phase === 2) chimes(b, 2, 7, 0.5);
+                if (phase === 3) { stabs(b, k, 0.75); chimes(b, 2, 5, 0.5); }
+                if (k % 8 === 4) hit(b, 0, 'hoover.dim', 8);
+                if (k % 4 === 1) hit(b, 10, 'buzz', 2);
+                if (k % 8 === 2) hit(b, 4, 'zap.fm');
+                if (k % 8 === 6) hit(b, 12, 'gear');
+                if (k === 12 || k === 28) hit(b, 0, 'formant.shift', 12);
+                if (k === 20) hit(b, 8, 'data.burst', 4);
+                if (k % 2 === 1) hit(b, 14, 'hat.ring', 1, 0.5);
+                if (k === 31) hit(b, 10, 'reverse.fm', 6);
+            });
+
+            section('cascade.ii', 16, (b, k) => {
+                if (k % 2 === 0) line(b, [[0,'sub.d2',16,0.75], [0,'kick.sub',1,0.7]]);
+                if (k % 8 === 0) hit(b, 0, k === 0 ? 'glass.pad' : 'cold.pad.d', 24, 0.8);
+                hit(b, 8, 'snare.gate', 1, 0.5);
+                ca.evolve(k % 2 ? 90 : 30);
+                ca.hits(b, ['clang.2', 'tine', 'rim.fm', 'click.sample', 'gear', 'stutter'], 0.4);
+                euclid(b, HATS, 5 + (k % 3), 13, k, 0.3);
+                chimes(b, 3, k < 8 ? 5 : 7, 0.5);
+                if (k >= 8) bassBar(b, k, 0.6, 2);
+                if (k === 3) hit(b, 0, 'bit.rain', 12);
+                if (k === 6) hit(b, 0, 'formant.shift', 12);
+                if (k === 10) hit(b, 4, 'grain.cloud', 8);
+                if (k === 12) hit(b, 0, 'hoover.dim', 8, 0.7);
+                if (k === 15) { hit(b, 8, 'stutter', 4); ratchet(b, 12, 'snare.crush', 8, 4, 0.4, 1); }
+            });
+
+            section('gap', 1, b => {
+                line(b, [[0,'stutter',4,0.6], [8,'reverse.fm',6], [8,'data.burst',4,0.5]]);
+            });
+
+            section('final.run', 24, (b, k) => {
+                const heat = k < 20 ? 1 : 1 - (k - 19) * 0.15;
+                if (k === 0) line(b, [[0,'clang.big',8], [0,'kick.sub',4], [0,'crunch'], [0,'hoover.dim',8]]);
+                if (k === 12) hit(b, 0, 'crunch');
+                double(b, k, heat, 30);
+                bassBar(b, k);
+                pads(b, k, 0.5);
+                grid(b, 'ride.fm', 'x.x.x.x.x.x.x.x.', 0.35);
+                if (k < 8) { stabs(b, k, 0.75); chimes(b, 2, 3, 0.5); }
+                else if (k < 16) chimes(b, 2, 5, 0.55);
+                else { stabs(b, k, 0.6); chimes(b, 2, 7, 0.5); }
+                if (k % 8 === 4) hit(b, 0, 'hoover.dim', 8);
+                if (k % 4 === 1) hit(b, 10, 'buzz', 2);
+                if (k % 4 === 2) hit(b, 4, 'zap.fm');
+                if (k % 8 === 6) hit(b, 12, 'gear');
+                if (k === 10) hit(b, 8, 'data.burst', 4);
+                if (k === 18) hit(b, 0, 'formant.shift', 12);
+                if (k % 2 === 1) hit(b, 14, 'hat.ring', 1, 0.5);
+                if (k === 23) hit(b, 10, 'reverse.fm', 6);
+            });
+
+            section('decay', 8, (b, k) => {
                 if (k < 4) { half(b, k, 0.35 - k * 0.07); bassBar(b, k, 0.8); }
                 if (k === 0) hit(b, 0, 'cold.pad.d', 24, 0.7);
                 if (k === 4) hit(b, 0, 'glass.pad', 24, 0.7);
@@ -3391,7 +3515,7 @@ const ringOrder = { 1: [], 2: [], 3: [] };
 for (let k = 1; k <= 3; k++) {
     ringCells(k).forEach(([r, c]) => {
         const t = {
-            id: '', voice: null, vel: 1, hitDef: null,     // filled in by the current song's kit
+            id: '', voice: null, vel: 1, hitDef: null,
             r, c, ring: k,
             hx: (c - MID) * PITCH, hy: (r - MID) * PITCH,
             ghost: svgEl('rect', { class: 'ghost' }, ghostsG),
@@ -3399,14 +3523,13 @@ for (let k = 1; k <= 3; k++) {
             hit: svgEl('rect', {
                 class: 'hit', tabindex: 0, role: 'button', 'data-tile': tiles.length,
             }, hitsG),
-            // position offset, depth, tilt, shear: each a spring with a velocity
             dx: 0, dy: 0, z: 0, vx: 0, vy: 0, vz: 0,
             rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0,
             shear: 0, vs: 0, amp: 0, ink: 0,
             loose: false, looseSince: 0, recallUntil: 0,
             manual: false, keyUntil: 0, songUntil: -1, lastSound: 0,
+            sc: 0, vsc: 0, sq: 0, vsq: 0, jit: 0, fillv: 0, fillTau: 0.25, look: ['shear'],
             resting: true, pts: [[0, 0], [0, 0], [0, 0], [0, 0]],
-            // callout: label visibility, on-screen position, measured width, which margin it uses
             glow: 0, shown: false, lx: 0, ly: 0, tx: 0, ty: 0, w: 0, side: '', row: null,
             note: Object.assign(document.createElement('p'), { className: 'callout' }),
             line: svgEl('line', { class: 'lead' }, leadsG),
@@ -3417,11 +3540,10 @@ for (let k = 1; k <= 3; k++) {
     });
 }
 
-// give every tile its sound, name and behaviour from a song's kit
 function applyKit(song) {
     for (const k of [1, 2, 3]) ringOrder[k].forEach((t, i) => {
         const [id, voice, opts = {}] = song.kit[k][i];
-        Object.assign(t, { id, voice, vel: opts.vel ?? 1, hitDef: opts.hit || null });
+        Object.assign(t, { id, voice, vel: opts.vel ?? 1, hitDef: opts.hit || null, look: opts.look || ['shear'] });
         t.note.textContent = id;
         t.hit.setAttribute('aria-label', `Play ${id}`);
     });
@@ -3435,15 +3557,11 @@ const playBase  = svgEl('rect', { class: 'play-base' }, playG);
 const playTrace = svgEl('rect', { class: 'play-trace' }, playG);
 const playWord  = svgEl('text', { class: 'play-word' }, playG);
 playWord.textContent = 'play';
+const playIcon  = svgEl('path', { class: 'play-icon' }, playG);
 const playHit = svgEl('rect', {
     class: 'hit', tabindex: 0, role: 'button', 'data-play': '1',
 }, hitsG);
 
-// ─────────────────────────────────────────────
-//  DISTURBANCES
-//  The only things that move tiles: a struck tile shears itself, and
-//  its hit sends a wave out from where it sits. Nothing else is scripted.
-// ─────────────────────────────────────────────
 const waves = [];
 
 function emitWave(w) {
@@ -3469,16 +3587,16 @@ function applyWaves(nowS, prevS, nowMs) {
                 if (d < 1) continue;
                 ux = ex / d; uy = ey / d;
             }
-            if (d <= r0 || d > r1) continue;            // the wavefront reaches this tile now
-            if (w.scatter) { const a = rand(0, Math.PI * 2); ux = Math.cos(a); uy = Math.sin(a); }   // splinter: each tile shoved its own way
-            if (w.swirl) { const sx = -uy * Math.sign(w.swirl), sy = ux * Math.sign(w.swirl); ux = sx; uy = sy; }   // swirl: pushed around the source, not away
+            if (d <= r0 || d > r1) continue;
+            if (w.scatter) { const a = rand(0, Math.PI * 2); ux = Math.cos(a); uy = Math.sin(a); }
+            if (w.swirl) { const sx = -uy * Math.sign(w.swirl), sy = ux * Math.sign(w.swirl); ux = sx; uy = sy; }
             const imp = w.push * (w.plane ? 1 : Math.exp(-d / w.reach));
             t.vx += ux * imp; t.vy += uy * imp;
             t.wy += ux * imp * 0.01; t.wx -= uy * imp * 0.01;
             t.vs += imp * 0.3;
             if (w.lift) t.vz += w.lift * rand(0.5, 1);
             if (w.spin) { t.wy += w.spin; t.wx += w.spin * 0.35; }
-            if (w.twirl) t.wz += w.twirl * (w.plane ? 1 : Math.exp(-d / w.reach));     // twirl: turned in place, like a cog
+            if (w.twirl) t.wz += w.twirl * (w.plane ? 1 : Math.exp(-d / w.reach));
             if (!t.loose && Math.abs(imp) > BREAK_FORCE) breakLoose(t, Math.abs(imp), ux, uy, nowMs);
             t.resting = false;
         }
@@ -3496,19 +3614,39 @@ function breakLoose(t, force, ux, uy, nowMs) {
     t.wz += sign() * force * rand(0.003, 0.008);
 }
 
-// ─────────────────────────────────────────────
-//  STRIKING A TILE
-// ─────────────────────────────────────────────
+const LOOKS = {
+    shear:   (t, g, k) => { t.amp = SHEAR_MAX * g * k * MOTION; t.vs += t.amp * 12; },
+    pulse:   (t, g, k) => { t.vsc += 4.5 * g * k * MOTION; },
+    shrink:  (t, g, k) => { t.vsc -= 4 * g * k * MOTION; },
+    squash:  (t, g, k) => { t.vsq += 6.5 * g * k * MOTION; },
+    flip:    (t, g, k) => { t.wy += 15 * g * k * MOTION * sign(); },
+    fold:    (t, g, k) => { t.wx += 7 * g * k * MOTION * sign(); },
+    spin:    (t, g, k) => { t.wz += 11 * g * k * MOTION * sign(); },
+    jitter:  (t, g, k) => { if (!reduceMotion) t.jit = Math.max(t.jit, 5 * g * k); },
+    fill:    (t, g, k, size) => {
+        t.fillv = Math.max(t.fillv, Math.min(0.9, 0.7 * g * k));
+        t.fillTau = size === 'long' ? 0.9 : 0.25;
+    },
+    breathe: (t, g) => { t.wx += 2.5 * sign() * MOTION; t.fillv = Math.max(t.fillv, 0.22 * g); t.fillTau = 1.6; },
+    ring:    (t, g, k) => spawnRing(t, 0, k, g),
+    echo:    (t, g) => { spawnRing(t, 0, 1, g); spawnRing(t, 3 * cur.step * 1000, 1, g * 0.7); },
+};
+
 function strike(t, gain) {
-    t.amp = SHEAR_MAX * Math.min(1, Math.max(0.35, gain)) * MOTION;
-    t.vs += t.amp * 12;             // a kick of velocity so repeated hits visibly jolt
+    const g = Math.min(1, Math.max(0.35, gain));
+    t.amp = 0;
     t.ink = 1;
     t.resting = false;
-    tilesG.appendChild(t.poly);     // the struck tile draws on top
+    tilesG.appendChild(t.poly);
+    for (const look of t.look) {
+        const [name, size] = look.split('-');
+        const k = size === 'small' ? 0.5 : size === 'big' ? 1.6 : 1;
+        (LOOKS[name] || LOOKS.shear)(t, g, k, size);
+    }
 
     const h = t.hitDef;
     if (h) {
-        const k = gain / t.vel;     // a ghost note disturbs less than a full hit
+        const k = gain / t.vel;
         if (h.plane) {
             emitWave({ plane: h.plane, x: -h.plane[0] * 320, y: -h.plane[1] * 320, push: h.push * k, lift: h.lift });
         } else {
@@ -3519,6 +3657,35 @@ function strike(t, gain) {
     wake();
 }
 
+const ringsG = $('rings');
+const ringPool = [], rings = [];
+function spawnRing(t, delayMs, k, g) {
+    if (rings.length > 60) return;
+    const el = ringPool.pop() || svgEl('polygon', { class: 'ring' }, ringsG);
+    el.style.display = 'none';
+    rings.push({
+        el, cx: (t.pts[0][0] + t.pts[2][0]) / 2, cy: (t.pts[0][1] + t.pts[2][1]) / 2, rz: t.rz,
+        start: performance.now() + delayMs, life: 520 * (0.7 + 0.3 * k), grow: 1.4 * k, peak: 0.55 * g, half: HALF * S,
+    });
+    wake();
+}
+function stepRings(nowMs) {
+    for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i], p = (nowMs - r.start) / r.life;
+        if (p < 0) continue;
+        if (p >= 1) { r.el.style.display = 'none'; ringPool.push(r.el); rings.splice(i, 1); continue; }
+        const h = r.half * (1 + r.grow * (1 - (1 - p) * (1 - p)));
+        const c = Math.cos(r.rz), sn = Math.sin(r.rz);
+        r.el.setAttribute('points', CORNERS.map(([x, y]) => {
+            const lx = x / HALF * h, ly = y / HALF * h;
+            return `${(r.cx + lx * c - ly * sn).toFixed(1)},${(r.cy + lx * sn + ly * c).toFixed(1)}`;
+        }).join(' '));
+        r.el.style.display = '';
+        r.el.style.opacity = (r.peak * (1 - p)).toFixed(3);
+    }
+    return rings.length > 0;
+}
+
 const COOLDOWN = 90;
 function soundTile(t) {
     const now = performance.now();
@@ -3527,11 +3694,6 @@ function soundTile(t) {
     playSound(t.id);
 }
 
-// ─────────────────────────────────────────────
-//  DRAWING
-//  Each tile is a square in 3D: sheared in its own plane, tilted, pushed in
-//  depth, then projected with a little perspective about the grid's centre.
-// ─────────────────────────────────────────────
 let S = 1, CX = 0, CY = 0, wide = true, playPerimeter = 4 * CELL;
 const CORNERS = [[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]];
 
@@ -3539,14 +3701,16 @@ function drawTile(t) {
     const cz = Math.cos(t.rz), sz = Math.sin(t.rz);
     const cxr = Math.cos(t.rx), sxr = Math.sin(t.rx);
     const cyr = Math.cos(t.ry), syr = Math.sin(t.ry);
+    const sx = 1 + t.sc + t.sq * 0.6, sy = 1 + t.sc - t.sq;
+    const jx = t.jit ? (Math.random() * 2 - 1) * t.jit : 0, jy = t.jit ? (Math.random() * 2 - 1) * t.jit : 0;
     let attr = '';
     for (let i = 0; i < 4; i++) {
-        const [lx, ly] = CORNERS[i];
-        const x = lx + t.shear * (ly / CELL), y = ly;       // top edge slides left, bottom right
+        const lx = CORNERS[i][0] * sx, ly = CORNERS[i][1] * sy;
+        const x = lx + t.shear * (ly / CELL), y = ly;
         const x1 = x * cz - y * sz, y1 = x * sz + y * cz;
         const y2 = y1 * cxr, z2 = y1 * sxr;
         const x3 = x1 * cyr + z2 * syr, z3 = -x1 * syr + z2 * cyr;
-        const wx = t.hx + t.dx + x3, wy = t.hy + t.dy + y2, wz = t.z + z3;
+        const wx = t.hx + t.dx + jx + x3, wy = t.hy + t.dy + jy + y2, wz = t.z + z3;
         const p = FOCAL / Math.max(150, FOCAL - wz);
         const X = CX + wx * p * S, Y = CY + wy * p * S;
         t.pts[i][0] = X; t.pts[i][1] = Y;
@@ -3556,22 +3720,16 @@ function drawTile(t) {
     const c = Math.round(255 - 235 * t.ink);
     t.poly.style.stroke = `rgb(${c},${c},${c})`;
     t.poly.style.strokeWidth = (1.5 + 0.6 * t.ink).toFixed(2);
+    t.poly.style.fill = t.fillv > 0.01 ? `rgba(20, 20, 20, ${(t.fillv * 0.85).toFixed(3)})` : 'none';
 
-    // the tile's empty home shows as a dashed ghost once it has wandered off
     const disp = Math.hypot(t.dx, t.dy) + Math.abs(t.z) * 0.3 + (Math.abs(t.rx) + Math.abs(t.ry) + Math.abs(t.rz)) * 30;
     t.ghost.style.opacity = Math.min(0.75, Math.max(0, (disp - 8) / 45)).toFixed(2);
 }
 
-// ─────────────────────────────────────────────
-//  CALLOUTS
-//  Every sounding tile gets its own label and leader line, so notes that
-//  play together are all pointed out together. Wide screens stack labels in
-//  a column either side of the grid; narrow screens use rows above and below.
-// ─────────────────────────────────────────────
 const transportEl = $('transport');
 const statusMain = $('statusMain'), statusSub = $('statusSub');
 const hintTiles = $('hintTiles');
-const SLOT = 19;                    // vertical spacing between stacked labels
+const SLOT = 19;
 const geo = { left: 0, right: 0, top: { left: 0, right: 0 }, bottom: 0, gridTop: 0, gridBottom: 0, minX: 0, maxX: 0, topRows: 3 };
 
 function idleSoundText() {
@@ -3595,7 +3753,6 @@ function placeNote(el, x, y, align) {
 const centreX = t => (t.pts[0][0] + t.pts[1][0] + t.pts[2][0] + t.pts[3][0]) / 4;
 const centreY = t => (t.pts[0][1] + t.pts[1][1] + t.pts[2][1] + t.pts[3][1]) / 4;
 
-// the nearest corner or edge midpoint of a tile, as it is drawn right now
 function anchorOn(t, ax, ay) {
     let best = t.pts[0], bd = Infinity;
     for (let i = 0; i < 4; i++) {
@@ -3608,26 +3765,23 @@ function anchorOn(t, ax, ay) {
     return best;
 }
 
-// wide: a column beside the grid, each label as close to its tile's height as the others allow
 function placeColumn(list, side) {
-    const top = geo.top[side];                     // the right column starts below the song list
+    const top = geo.top[side];
     list.forEach(t => { t.want = Math.min(geo.bottom, Math.max(top, centreY(t))); });
-    // labels already on screen keep their order, so two labels can never slide through each other
     list.sort((a, b) => (a.shown ? a.ly : a.want) - (b.shown ? b.ly : b.want));
     let y = -Infinity;
     for (const t of list) { t.ty = Math.max(t.want, y + SLOT); y = t.ty; }
     let limit = geo.bottom;
     for (let i = list.length - 1; i >= 0; i--) { list[i].ty = Math.min(list[i].ty, limit); limit = list[i].ty - SLOT; }
-    for (const t of list) t.tx = side === 'left' ? geo.left - t.w : geo.right;
+    for (const t of list) t.tx = Math.max(4, Math.min(window.innerWidth - 4 - t.w, side === 'left' ? geo.left - t.w : geo.right));
 }
 
-// narrow: rows above or below the grid, each label as close to its tile's column as the others allow
 function packRow(row) {
     let cursor = geo.minX;
     for (const t of row) { t.tx = Math.max(t.want - t.w / 2, cursor); cursor = t.tx + t.w + 10; }
     let limit = geo.maxX;
     for (let i = row.length - 1; i >= 0; i--) { row[i].tx = Math.min(row[i].tx, limit - row[i].w); limit = row[i].tx - 10; }
-    let floor = geo.minX;                                  // never push a label off the left edge
+    let floor = geo.minX;
     for (const t of row) { t.tx = Math.max(t.tx, floor); floor = t.tx + t.w + 10; }
 }
 function placeRows(list, side) {
@@ -3635,11 +3789,10 @@ function placeRows(list, side) {
     const rows = [[], [], []];
     const room = geo.maxX - geo.minX;
     const used = r => rows[r].reduce((sum, t) => sum + t.w + 10, 0);
-    // a label keeps its row while it is showing; a new one takes the nearest row with space
     for (const t of list) if (t.shown && t.row != null) rows[t.row].push(t);
     for (const t of list) {
         if (t.shown && t.row != null) continue;
-        const lastRow = (side === 'top' ? geo.topRows : 3) - 1;   // rows above the grid stop short of the song list
+        const lastRow = (side === 'top' ? geo.topRows : 3) - 1;
         let r = 0;
         while (r < lastRow && used(r) + t.w + 10 > room) r++;
         t.row = r;
@@ -3657,7 +3810,7 @@ function drawCallout(t) {
     t.note.style.transform = `translate(${t.lx.toFixed(1)}px, ${t.ly.toFixed(1)}px)`;
     const o = Math.min(1, t.glow * 1.6);
     t.note.style.opacity = o.toFixed(2);
-    let ex, ey;                                       // where the line meets the label
+    let ex, ey;
     if (t.side === 'left')       { ex = t.lx + t.w + 8; ey = t.ly; }
     else if (t.side === 'right') { ex = t.lx - 8;       ey = t.ly; }
     else if (t.side === 'top')   { ex = t.lx + t.w / 2; ey = t.ly + 10; }
@@ -3684,7 +3837,7 @@ function stepCallouts(dt) {
         const list = groups[side];
         if (wide) placeColumn(list, side); else placeRows(list, side);
         for (const t of list) {
-            if (!t.shown) {                           // a new label appears in place; others glide aside
+            if (!t.shown) {
                 t.shown = true;
                 t.lx = t.tx; t.ly = t.ty;
                 t.note.style.visibility = 'visible';
@@ -3704,9 +3857,6 @@ function measureCallouts() {
     for (const t of tiles) t.w = t.note.offsetWidth;
 }
 
-// ─────────────────────────────────────────────
-//  ANIMATION
-// ─────────────────────────────────────────────
 let rafId = null, lastFrame = 0, lastWaveTime = 0;
 const visualQueue = [];
 
@@ -3717,7 +3867,7 @@ function wake() {
     rafId = requestAnimationFrame(frame);
 }
 
-function spring(t, p, v, w, z, h) {           // every spring pulls toward home (0)
+function spring(t, p, v, w, z, h) {
     t[v] += (-w * w * t[p] - 2 * z * w * t[v]) * h;
     t[p] += t[v] * h;
 }
@@ -3726,7 +3876,6 @@ function stepTile(t, dt, audioNow, nowMs) {
     const held = t.manual || nowMs < t.keyUntil || audioNow < t.songUntil;
     if (t.resting && !held) return false;
 
-    // a loose tile re-attaches once it has drifted back close to home and stopped tumbling
     if (t.loose && nowMs - t.looseSince > 700) {
         const near = Math.hypot(t.dx, t.dy) < 10 && Math.abs(t.z) < 12 && Math.hypot(t.vx, t.vy) < 40
                   && Math.abs(t.rx) + Math.abs(t.ry) + Math.abs(t.rz) < 0.25;
@@ -3735,7 +3884,6 @@ function stepTile(t, dt, audioNow, nowMs) {
     }
     const recalling = nowMs < t.recallUntil;
 
-    // loose tiles hang on a slack spring; attached tiles are held taut
     const pw = t.loose ? 1.8 : recalling ? 6 : 13, pz = t.loose ? 0.35 : recalling ? 0.8 : 0.32;
     const aw = t.loose ? 1.3 : recalling ? 5 : 11,  az = t.loose ? 0.35 : recalling ? 0.8 : 0.45;
     const sw = held ? 38 : 15, sz = held ? 0.62 : 0.4;
@@ -3748,23 +3896,29 @@ function stepTile(t, dt, audioNow, nowMs) {
         spring(t, 'rx', 'wx', aw, az, h);
         spring(t, 'ry', 'wy', aw, az, h);
         spring(t, 'rz', 'wz', aw, az, h);
-        // shear springs toward the held amount while the note sounds
+        spring(t, 'sc', 'vsc', 16, 0.28, h);
+        spring(t, 'sq', 'vsq', 20, 0.3, h);
         const target = held ? t.amp : 0;
         t.vs += (sw * sw * (target - t.shear) - 2 * sz * sw * t.vs) * h;
         t.shear += t.vs * h;
     }
     t.ink = held ? 1 : t.ink * Math.exp(-dt / 0.09);
-    t.glow = held ? 1 : t.glow * Math.exp(-dt / 0.22);   // the label lingers a moment after the note
+    t.glow = held ? 1 : t.glow * Math.exp(-dt / 0.22);
+    t.jit *= Math.exp(-dt / 0.12);
+    t.fillv *= Math.exp(-dt / t.fillTau);
 
     if (!held && !t.loose && !recalling && t.glow < 0.03
         && Math.abs(t.dx) < 0.05 && Math.abs(t.dy) < 0.05 && Math.abs(t.z) < 0.05
         && Math.abs(t.vx) < 0.5 && Math.abs(t.vy) < 0.5 && Math.abs(t.vz) < 0.5
         && Math.abs(t.rx) < 5e-4 && Math.abs(t.ry) < 5e-4 && Math.abs(t.rz) < 5e-4
         && Math.abs(t.wx) < 5e-3 && Math.abs(t.wy) < 5e-3 && Math.abs(t.wz) < 5e-3
-        && Math.abs(t.shear) < 0.05 && Math.abs(t.vs) < 0.5 && t.ink < 0.01) {
+        && Math.abs(t.shear) < 0.05 && Math.abs(t.vs) < 0.5 && t.ink < 0.01
+        && Math.abs(t.sc) < 0.002 && Math.abs(t.vsc) < 0.02 && Math.abs(t.sq) < 0.002 && Math.abs(t.vsq) < 0.02
+        && t.jit < 0.05 && t.fillv < 0.01) {
         t.dx = t.dy = t.z = t.vx = t.vy = t.vz = 0;
         t.rx = t.ry = t.rz = t.wx = t.wy = t.wz = 0;
         t.shear = t.vs = t.ink = t.glow = 0;
+        t.sc = t.vsc = t.sq = t.vsq = t.jit = t.fillv = 0;
         t.resting = true;
     } else {
         t.resting = false;
@@ -3781,7 +3935,7 @@ function frame(nowMs) {
 
     while (visualQueue.length && visualQueue[0].t <= audioNow) {
         const v = visualQueue.shift();
-        if (audioNow > v.until) continue;            // missed while the tab was hidden
+        if (audioNow > v.until) continue;
         v.tile.songUntil = v.until;
         strike(v.tile, v.gain);
     }
@@ -3791,6 +3945,7 @@ function frame(nowMs) {
     let busy = waves.length > 0;
 
     for (const t of tiles) busy = stepTile(t, dt, audioNow, nowMs) || busy;
+    busy = stepRings(nowMs) || busy;
     busy = stepCallouts(dt) || busy;
 
     if (player.playing) { updateReadout(audioNow); busy = true; }
@@ -3799,10 +3954,6 @@ function frame(nowMs) {
     rafId = busy ? requestAnimationFrame(frame) : null;
 }
 
-// ─────────────────────────────────────────────
-//  PLAYING BY HAND
-//  Mouse: hover. Touch: press and slide across tiles.
-// ─────────────────────────────────────────────
 let manualTile = null;
 let pressing = false;
 
@@ -3855,20 +4006,15 @@ hitsG.addEventListener('keydown', e => {
     playByHand(t);
 });
 
-// ─────────────────────────────────────────────
-//  WAKING AND MUTING AUDIO
-// ─────────────────────────────────────────────
 const soundBtn = $('soundBtn'), soundLabel = $('soundLabel');
 let wakingPress = false;
 
 function refreshSoundStatus() {
-    soundLabel.textContent = !audioReady ? 'click.to.wake.audio' : muted ? 'sound.off' : 'sound.on';
+    soundLabel.textContent = !audioReady ? (touchy ? 'tap.to.wake.audio' : 'click.to.wake.audio') : muted ? 'sound.off' : 'sound.on';
     soundBtn.classList.toggle('on', audioReady && !muted);
     soundBtn.setAttribute('aria-pressed', String(audioReady && !muted));
 }
 
-// iPhones mute web audio when the ringer switch is on silent, unless a media element is playing.
-// A looping, silent clip puts the page in "media playback" mode so the instrument can always be heard.
 let silentClip = null;
 function startSilentClip() {
     try {
@@ -3879,7 +4025,7 @@ function startSilentClip() {
         }
         const p = silentClip.play();
         if (p && p.catch) p.catch(() => {});
-    } catch (e) { /* ignore */ }
+    } catch (e) { }
 }
 
 function unlockAudio() {
@@ -3897,7 +4043,6 @@ function unlockAudio() {
     document.addEventListener(evt, unlockAudio, { passive: true })
 );
 
-// the press that wakes audio shouldn't also mute it
 ['pointerdown', 'keydown'].forEach(evt => soundBtn.addEventListener(evt, () => { wakingPress = !audioReady; }));
 soundBtn.addEventListener('click', () => {
     if (wakingPress) { wakingPress = false; return; }
@@ -3906,11 +4051,6 @@ soundBtn.addEventListener('click', () => {
     refreshSoundStatus();
 });
 
-// ─────────────────────────────────────────────
-//  SONG PLAYER
-//  Audio is scheduled a little ahead on the audio clock; each note's own
-//  tile strikes on the animation frame where that note is actually heard.
-// ─────────────────────────────────────────────
 const hintSpace = $('hintSpace');
 const player = { playing: false, starting: false, startTime: 0, endTime: 0, idx: 0, bus: null, timer: null };
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -3944,23 +4084,31 @@ function updateReadout(audioNow) {
     const elapsed = Math.min(cur.length, Math.max(0, audioNow - player.startTime));
     const bar = Math.min(cur.bars - 1, Math.floor(elapsed / cur.barLen));
     const sec = cur.sections.find(s => bar >= s.from && bar < s.to);
-    const text = `${sec.name}|${fmt(elapsed)} / ${fmt(cur.length)}`;
+    const text = `${sec ? sec.name : ''}|${fmt(elapsed)} / ${fmt(cur.length)}`;
     if (text !== lastReadout) {
         lastReadout = text;
-        statusMain.textContent = cur.title;                // the track name stays; the section and time sit beneath it
-        statusSub.textContent = `${sec.name}  ${fmt(elapsed)} / ${fmt(cur.length)}`;
+        statusMain.textContent = cur.title;
+        statusSub.textContent = `${sec ? sec.name : ''}  ${fmt(elapsed)} / ${fmt(cur.length)}`;
     }
     playTrace.style.strokeDasharray = `${(elapsed / cur.length * playPerimeter).toFixed(2)} ${playPerimeter.toFixed(2)}`;
+}
+
+function drawPlayIcon() {
+    const r = Math.max(3, HALF * S * 0.32), on = stageEl.classList.contains('playing');
+    playIcon.setAttribute('d', on
+        ? `M${CX - r * 0.8} ${CY - r * 0.8}h${r * 1.6}v${r * 1.6}h${-r * 1.6}z`
+        : `M${CX - r * 0.7} ${CY - r}L${CX + r} ${CY}L${CX - r * 0.7} ${CY + r}z`);
 }
 
 function setPlayingUI(on) {
     stageEl.classList.toggle('playing', on);
     playWord.textContent = on ? 'stop' : 'play';
+    drawPlayIcon();
     playHit.setAttribute('aria-label', on ? `Stop ${cur.title}` : `Play ${cur.title}`);
     hintSpace.textContent = on ? 'press.space.to.stop' : 'press.space.to.play';
     if (!on) {
         statusMain.textContent = cur.title;
-        statusSub.textContent = `${cur.meta}, ${fmt(cur.length)}`;
+        statusSub.textContent = `${cur.meta ? cur.meta + ', ' : (cur.bpm ? cur.bpm + ' bpm, ' : '')}${fmt(cur.length)}`;
         playTrace.style.strokeDasharray = '';
         lastReadout = '';
     }
@@ -3971,7 +4119,7 @@ async function play() {
     player.starting = true;
     unlockAudio();
     const ctx = getCtx();
-    try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) { /* ignore */ }
+    try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) { }
     player.starting = false;
 
     player.bus = ctx.createGain();
@@ -3989,7 +4137,6 @@ async function play() {
     wake();
 }
 
-// keep the phone's screen on while a track plays
 let wakeLock = null;
 async function holdScreen(on) {
     try {
@@ -4003,7 +4150,6 @@ async function holdScreen(on) {
     } catch (e) { wakeLock = null; }
 }
 
-// coming back to the page (after locking the phone or switching apps): wake the audio and the screen lock again
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) { if (silentClip) silentClip.pause(); return; }
     if (audioReady) {
@@ -4020,11 +4166,11 @@ function halt() {
     player.playing = false;
 }
 
-function stop() {                                    // stopped by the listener
+function stop() {
     if (!player.playing) return;
     halt();
     const bus = player.bus;
-    bus.gain.setTargetAtTime(0, getCtx().currentTime, 0.02);   // silence notes already scheduled
+    bus.gain.setTargetAtTime(0, getCtx().currentTime, 0.02);
     setTimeout(() => bus.disconnect(), 400);
     visualQueue.length = 0;
     tiles.forEach(t => { t.songUntil = -1; });
@@ -4032,7 +4178,7 @@ function stop() {                                    // stopped by the listener
     wake();
 }
 
-function finish() {                                  // reached the end of the song
+function finish() {
     halt();
     const bus = player.bus;
     setTimeout(() => bus.disconnect(), 1500);
@@ -4041,11 +4187,6 @@ function finish() {                                  // reached the end of the s
 
 function toggle() { player.playing ? stop() : play(); }
 
-// ─────────────────────────────────────────────
-//  CHOOSING A SONG
-//  Each song re-tunes all 48 tiles to its own kit, marked by a ripple
-//  running out from the centre.
-// ─────────────────────────────────────────────
 const songsNav = $('songs');
 SONGS.forEach((song, i) => {
     const b = document.createElement('button');
@@ -4087,11 +4228,12 @@ sheetEl.addEventListener('click', e => { if (e.target === sheetEl) closeSheet();
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
 const stepTrack = d => selectSong(SONGS.indexOf(cur) + d);
+document.documentElement.classList.toggle('single', SONGS.length < 2);
+if (SONGS.length < 2) $('trackNow').setAttribute('aria-label', 'Track details and instructions');
 $('prevTrack').addEventListener('click', () => stepTrack(-1));
 $('nextTrack').addEventListener('click', () => stepTrack(1));
 $('trackNow').addEventListener('click', () => { if (!swipedRecently()) openSheet(); });
 
-// swipe left or right anywhere off the grid to change track
 let swipe = null, lastSwipe = 0;
 const swipedRecently = () => performance.now() - lastSwipe < 400;
 document.addEventListener('pointerdown', e => {
@@ -4162,29 +4304,40 @@ document.addEventListener('keydown', e => {
     toggle();
 });
 
-// ─────────────────────────────────────────────
-//  LAYOUT
-//  The grid sits dead centre. On wide screens the song label sits to its left
-//  and the sound label to its right; on narrow screens above and below.
-// ─────────────────────────────────────────────
+const rootEl = document.documentElement;
+const hintEl = document.querySelector('.hint'), wordmarkEl = document.querySelector('.wordmark');
+const smallOrTouch = matchMedia('(max-width: 759px), (max-height: 560px), (pointer: coarse)');
+const force = { compact: false, tight: false };
+
 function layout() {
     const vw = window.innerWidth, vh = window.innerHeight;
-    wide = vw >= 760;
-    const padX = Math.max(18, Math.min(96, vw * 0.06));
-    const padY = wide ? Math.max(14, Math.min(80, vh * 0.07)) : Math.max(14, Math.min(40, vh * 0.035));
-    document.documentElement.style.setProperty('--pad-x', `${padX}px`);
-    document.documentElement.style.setProperty('--pad-y', `${padY}px`);
+    const gw = 2 * GRID_HALF;
+
+    const tight = force.tight || vw < 640 || vh < 440;
+    rootEl.classList.toggle('tight', tight);
+    const hintRoom = tight ? 0 : hintEl.offsetHeight + 12;
+
+    const padYR = Math.max(12, Math.min(40, vh * 0.035));
+    const aboveR = padYR + 105;
+    const belowR = 122 + hintRoom + padYR;
+    const SR = Math.min((vw - 40) / gw, (vh / 2 - Math.max(aboveR, belowR)) / GRID_HALF, 1.1);
+
+    const padXC = Math.max(14, Math.min(96, vw * 0.06)), padYC = Math.max(12, Math.min(80, vh * 0.07));
+    const col = Math.min(220, Math.max(130, vw * 0.17));
+    const SC = Math.min((vw - 2 * padXC - 2 * col) / gw, (vh / 2 - (padYC + 58)) / GRID_HALF, 1.25);
+
+    wide = SC >= SR;
+    const compact = force.compact || smallOrTouch.matches || !wide;
+    rootEl.classList.toggle('compact', compact);
+
+    const padX = wide ? padXC : Math.max(14, Math.min(40, vw * 0.05));
+    const padY = wide ? padYC : padYR;
+    rootEl.style.setProperty('--pad-x', `${padX}px`);
+    rootEl.style.setProperty('--pad-y', `${padY}px`);
     stageEl.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
 
     CX = vw / 2; CY = vh / 2;
-    const gw = 2 * GRID_HALF;
-    // room needed below the grid: the transport (and on phones the label rows and the corner text)
-    const short = wide && vh < 560;                         // a phone held sideways
-    const below = wide ? (short ? padY + 50 : padY + 70) : padY + 74 + 60 + 34;
-    S = wide
-        ? Math.min((vw - 2 * padX - 2 * 220) / gw, (vh / 2 - below) / GRID_HALF, 1.25)
-        : Math.min((vw - 56) / gw, (vh / 2 - below) / GRID_HALF, 1);
-    S = Math.max(0.35, S);
+    S = Math.max(0.2, wide ? SC : SR);
 
     const g = GRID_HALF * S, h = HALF * S, cell = CELL * S, pitch = PITCH * S;
     for (const t of tiles) {
@@ -4197,9 +4350,12 @@ function layout() {
     setRect(playHit, CX - pitch / 2, CY - pitch / 2, pitch, pitch);
     playWord.setAttribute('x', CX.toFixed(1));
     playWord.setAttribute('y', (CY + 4.5).toFixed(1));
+    const tiny = true;
+    playWord.style.display = tiny ? 'none' : '';
+    playIcon.style.display = tiny ? 'block' : 'none';
+    drawPlayIcon();
     playPerimeter = 4 * cell;
 
-    // registration marks just outside the grid's four corners
     marksG.innerHTML = '';
     const m = g + (wide ? 16 : 11), arm = wide ? 5 : 4;
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
@@ -4207,34 +4363,65 @@ function layout() {
         svgEl('path', { class: 'mark', d: `M${x - arm} ${y}H${x + arm}M${x} ${y - arm}V${y + arm}` }, marksG);
     }
 
-    // the transport sits just clear of the grid (and of the label rows on phones); the margins belong to the callouts
-    transportEl.style.top = `${wide ? CY + g + (short ? 26 : 44) : CY + g + 104}px`;
+    transportEl.style.top = `${wide ? CY + g + 36 : CY + g + 100}px`;
+
+    const navBottom = compact ? 0 : songsNav.getBoundingClientRect().bottom;
+    const soundBottom = compact ? soundBtn.getBoundingClientRect().bottom : 0;
+    const topBar = Math.max(wordmarkEl.getBoundingClientRect().bottom, soundBottom, navBottom);
     Object.assign(geo, {
         left: CX - g - 48, right: CX + g + 48,
-        top: { left: padY + 34, right: Math.max(padY + 34, songsNav.getBoundingClientRect().bottom + 16) },
+        top: { left: Math.max(padY + 20, wordmarkEl.getBoundingClientRect().bottom + 16), right: Math.max(padY + 34, navBottom + 16, soundBottom + 16) },
         bottom: vh - padY - 34,
         gridTop: CY - g, gridBottom: CY + g,
-        minX: 12, maxX: vw - 12,
+        minX: 8, maxX: vw - 8,
     });
-    geo.topRows = Math.max(1, Math.min(3, Math.floor((CY - g - 24 - (songsNav.getBoundingClientRect().bottom + 12)) / 20) + 1));
+    geo.topRows = Math.max(1, Math.min(3, Math.floor((CY - g - 24 - (topBar + 10)) / 20) + 1));
     for (const t of tiles) {
         t.side = wide ? (t.hx < 0 || (t.hx === 0 && t.hy > 0) ? 'left' : 'right')
                       : (t.hy < 0 || (t.hy === 0 && t.hx < 0) ? 'top' : 'bottom');
-        t.shown = false; t.row = null;                // re-place every callout at the new size
+        t.shown = false; t.row = null;
     }
     measureCallouts();
     tiles.forEach(drawTile);
     stepCallouts(0);
 }
 
-// ─────────────────────────────────────────────
-//  START
-// ─────────────────────────────────────────────
+function collisions() {
+    const box = el => el.getBoundingClientRect();
+    const shown = el => getComputedStyle(el).display !== 'none';
+    const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const g = GRID_HALF * S;
+    const grid = { left: CX - g, top: CY - g, right: CX + g, bottom: CY + g };
+    const tr = box(transportEl), sound = box(soundBtn), word = box(wordmarkEl);
+    const needs = { compact: false, tight: false };
+    if (shown(hintEl)) {
+        const hint = box(hintEl);
+        if (hit(hint, tr) || hit(hint, sound) || hit(hint, grid) || hit(hint, word)) needs.tight = true;
+    }
+    if (hit(sound, tr) || hit(sound, grid) || hit(sound, word)) needs.compact = true;
+    if (shown(songsNav)) {
+        const nav = box(songsNav);
+        if (hit(nav, grid) || hit(nav, tr) || hit(nav, word) || nav.bottom > window.innerHeight) needs.compact = true;
+    }
+    return needs;
+}
+function relayout() {
+    force.compact = false; force.tight = false;
+    layout();
+    for (let pass = 0; pass < 3; pass++) {
+        const needs = collisions();
+        if (!needs.compact && !needs.tight) break;
+        force.compact = force.compact || needs.compact;
+        force.tight = force.tight || needs.tight;
+        layout();
+    }
+}
+
 hintTiles.textContent = idleSoundText();
 refreshSoundStatus();
 refreshNav();
 setPlayingUI(false);
-layout();
+relayout();
 if (window.__INITIAL_TRACK__) {
     selectSongBySlug(window.__INITIAL_TRACK__, false);
 } else {
@@ -4244,9 +4431,9 @@ if (window.__INITIAL_TRACK__) {
         if (trackParam) selectSongBySlug(trackParam, false);
     } catch (e) {}
 }
-window.addEventListener('resize', layout);
-window.addEventListener('orientationchange', () => setTimeout(layout, 120));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureCallouts);
+window.addEventListener('resize', relayout);
+window.addEventListener('orientationchange', () => setTimeout(relayout, 120));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 </script>
 </body>
 </html>
