@@ -87,16 +87,6 @@
     .songs button[aria-current="true"] i { background: var(--ink); border-color: var(--ink); }
     .songs button:focus-visible { outline: 1px dashed var(--ink); outline-offset: 1px; }
     .songs button .name { margin-left: -2px; }
-    html.compact .songs { display: none; }
-    html.compact .sound {
-        top: calc(var(--pad-y) - 7px + env(safe-area-inset-top, 0px)); bottom: auto;
-        left: auto; right: calc(var(--pad-x) - 6px);
-    }
-    html.tight .hint { display: none; }
-    html.single .songs, html.single .nav-hint { display: none !important; }
-    html.single .transport .step { visibility: hidden; }
-    .wordmark, .hint, .play-word, #soundLabel { display: none !important; }
-    .transport .now { cursor: default; }
 
     /* ——— transport: previous · the track (tap for the list) · next ——— */
     .transport {
@@ -112,6 +102,7 @@
     .transport .now {
         min-height: 44px; min-width: 0; padding: 3px 10px;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
+        cursor: pointer;
     }
     .transport .now .main, .transport .now .sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .transport .now .main { font-size: 15px; line-height: 20px; }
@@ -4304,40 +4295,29 @@ document.addEventListener('keydown', e => {
     toggle();
 });
 
-const rootEl = document.documentElement;
-const hintEl = document.querySelector('.hint'), wordmarkEl = document.querySelector('.wordmark');
-const smallOrTouch = matchMedia('(max-width: 759px), (max-height: 560px), (pointer: coarse)');
-const force = { compact: false, tight: false };
-
+// ─────────────────────────────────────────────
+//  LAYOUT
+//  The grid sits dead centre. On wide screens the song label sits to its left
+//  and the sound label to its right; on narrow screens above and below.
+// ─────────────────────────────────────────────
 function layout() {
     const vw = window.innerWidth, vh = window.innerHeight;
-    const gw = 2 * GRID_HALF;
-
-    const tight = force.tight || vw < 640 || vh < 440;
-    rootEl.classList.toggle('tight', tight);
-    const hintRoom = tight ? 0 : hintEl.offsetHeight + 12;
-
-    const padYR = Math.max(12, Math.min(40, vh * 0.035));
-    const aboveR = padYR + 105;
-    const belowR = 122 + hintRoom + padYR;
-    const SR = Math.min((vw - 40) / gw, (vh / 2 - Math.max(aboveR, belowR)) / GRID_HALF, 1.1);
-
-    const padXC = Math.max(14, Math.min(96, vw * 0.06)), padYC = Math.max(12, Math.min(80, vh * 0.07));
-    const col = Math.min(220, Math.max(130, vw * 0.17));
-    const SC = Math.min((vw - 2 * padXC - 2 * col) / gw, (vh / 2 - (padYC + 58)) / GRID_HALF, 1.25);
-
-    wide = SC >= SR;
-    const compact = force.compact || smallOrTouch.matches || !wide;
-    rootEl.classList.toggle('compact', compact);
-
-    const padX = wide ? padXC : Math.max(14, Math.min(40, vw * 0.05));
-    const padY = wide ? padYC : padYR;
-    rootEl.style.setProperty('--pad-x', `${padX}px`);
-    rootEl.style.setProperty('--pad-y', `${padY}px`);
+    wide = vw >= 760;
+    const padX = Math.max(18, Math.min(96, vw * 0.06));
+    const padY = wide ? Math.max(14, Math.min(80, vh * 0.07)) : Math.max(14, Math.min(40, vh * 0.035));
+    document.documentElement.style.setProperty('--pad-x', `${padX}px`);
+    document.documentElement.style.setProperty('--pad-y', `${padY}px`);
     stageEl.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
 
     CX = vw / 2; CY = vh / 2;
-    S = Math.max(0.2, wide ? SC : SR);
+    const gw = 2 * GRID_HALF;
+    // room needed below the grid: the transport (and on phones the label rows and the corner text)
+    const short = wide && vh < 560;                         // a phone held sideways
+    const below = wide ? (short ? padY + 50 : padY + 70) : padY + 74 + 60 + 34;
+    S = wide
+        ? Math.min((vw - 2 * padX - 2 * 220) / gw, (vh / 2 - below) / GRID_HALF, 1.25)
+        : Math.min((vw - 56) / gw, (vh / 2 - below) / GRID_HALF, 1);
+    S = Math.max(0.35, S);
 
     const g = GRID_HALF * S, h = HALF * S, cell = CELL * S, pitch = PITCH * S;
     for (const t of tiles) {
@@ -4350,12 +4330,11 @@ function layout() {
     setRect(playHit, CX - pitch / 2, CY - pitch / 2, pitch, pitch);
     playWord.setAttribute('x', CX.toFixed(1));
     playWord.setAttribute('y', (CY + 4.5).toFixed(1));
-    const tiny = true;
-    playWord.style.display = tiny ? 'none' : '';
-    playIcon.style.display = tiny ? 'block' : 'none';
-    drawPlayIcon();
+    playWord.style.display = '';
+    if (playIcon) playIcon.style.display = 'none';
     playPerimeter = 4 * cell;
 
+    // registration marks just outside the grid's four corners
     marksG.innerHTML = '';
     const m = g + (wide ? 16 : 11), arm = wide ? 5 : 4;
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
@@ -4363,65 +4342,34 @@ function layout() {
         svgEl('path', { class: 'mark', d: `M${x - arm} ${y}H${x + arm}M${x} ${y - arm}V${y + arm}` }, marksG);
     }
 
-    transportEl.style.top = `${wide ? CY + g + 36 : CY + g + 100}px`;
-
-    const navBottom = compact ? 0 : songsNav.getBoundingClientRect().bottom;
-    const soundBottom = compact ? soundBtn.getBoundingClientRect().bottom : 0;
-    const topBar = Math.max(wordmarkEl.getBoundingClientRect().bottom, soundBottom, navBottom);
+    // the transport sits just clear of the grid (and of the label rows on phones); the margins belong to the callouts
+    transportEl.style.top = `${wide ? CY + g + (short ? 26 : 44) : CY + g + 104}px`;
     Object.assign(geo, {
         left: CX - g - 48, right: CX + g + 48,
-        top: { left: Math.max(padY + 20, wordmarkEl.getBoundingClientRect().bottom + 16), right: Math.max(padY + 34, navBottom + 16, soundBottom + 16) },
+        top: { left: padY + 34, right: Math.max(padY + 34, songsNav.getBoundingClientRect().bottom + 16) },
         bottom: vh - padY - 34,
         gridTop: CY - g, gridBottom: CY + g,
-        minX: 8, maxX: vw - 8,
+        minX: 12, maxX: vw - 12,
     });
-    geo.topRows = Math.max(1, Math.min(3, Math.floor((CY - g - 24 - (topBar + 10)) / 20) + 1));
+    geo.topRows = Math.max(1, Math.min(3, Math.floor((CY - g - 24 - (songsNav.getBoundingClientRect().bottom + 12)) / 20) + 1));
     for (const t of tiles) {
         t.side = wide ? (t.hx < 0 || (t.hx === 0 && t.hy > 0) ? 'left' : 'right')
                       : (t.hy < 0 || (t.hy === 0 && t.hx < 0) ? 'top' : 'bottom');
-        t.shown = false; t.row = null;
+        t.shown = false; t.row = null;                // re-place every callout at the new size
     }
     measureCallouts();
     tiles.forEach(drawTile);
     stepCallouts(0);
 }
 
-function collisions() {
-    const box = el => el.getBoundingClientRect();
-    const shown = el => getComputedStyle(el).display !== 'none';
-    const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-    const g = GRID_HALF * S;
-    const grid = { left: CX - g, top: CY - g, right: CX + g, bottom: CY + g };
-    const tr = box(transportEl), sound = box(soundBtn), word = box(wordmarkEl);
-    const needs = { compact: false, tight: false };
-    if (shown(hintEl)) {
-        const hint = box(hintEl);
-        if (hit(hint, tr) || hit(hint, sound) || hit(hint, grid) || hit(hint, word)) needs.tight = true;
-    }
-    if (hit(sound, tr) || hit(sound, grid) || hit(sound, word)) needs.compact = true;
-    if (shown(songsNav)) {
-        const nav = box(songsNav);
-        if (hit(nav, grid) || hit(nav, tr) || hit(nav, word) || nav.bottom > window.innerHeight) needs.compact = true;
-    }
-    return needs;
-}
-function relayout() {
-    force.compact = false; force.tight = false;
-    layout();
-    for (let pass = 0; pass < 3; pass++) {
-        const needs = collisions();
-        if (!needs.compact && !needs.tight) break;
-        force.compact = force.compact || needs.compact;
-        force.tight = force.tight || needs.tight;
-        layout();
-    }
-}
-
+// ─────────────────────────────────────────────
+//  START
+// ─────────────────────────────────────────────
 hintTiles.textContent = idleSoundText();
 refreshSoundStatus();
 refreshNav();
 setPlayingUI(false);
-relayout();
+layout();
 if (window.__INITIAL_TRACK__) {
     selectSongBySlug(window.__INITIAL_TRACK__, false);
 } else {
@@ -4431,9 +4379,9 @@ if (window.__INITIAL_TRACK__) {
         if (trackParam) selectSongBySlug(trackParam, false);
     } catch (e) {}
 }
-window.addEventListener('resize', relayout);
-window.addEventListener('orientationchange', () => setTimeout(relayout, 120));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 120));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureCallouts);
 </script>
 </body>
 </html>
