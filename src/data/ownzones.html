@@ -1553,7 +1553,7 @@ const KIT_UNDERTOW = {
 
 
 // Track 6, "Symbol Hg": generative, Autechre-minded. Patterns come from rules (Euclidean rhythms,
-// a cellular automaton), pitches from the octatonic scale, and nearly every sound is FM.
+// a cellular automaton), pitches from the octatonic scale, and gritty FM throughout.
 
 // two-operator FM: a modulator wobbles a carrier's pitch; `index` sets how metallic it sounds
 function fmHit(ctx, out, t, { freq, to, glide = 0, ratio, index, indexTo = 1, indexTime, peak, len }) {
@@ -1574,13 +1574,6 @@ const fm = opts => (ctx, out, t) => fmHit(ctx, out, t, opts);
 const ping = freq => (ctx, out, t) => {                 // a struck FM tine with a tiny click
     fmHit(ctx, out, t, { freq, ratio: 3.5, index: freq * 4, indexTo: 1, indexTime: 0.06, peak: 0.32, len: 0.7 });
     noiseHit(ctx, out, t, { type: 'bandpass', freq: freq * 4, Q: 8, peak: 0.1, len: 0.008 });
-};
-
-const fmBass = freq => (ctx, out, t) => {               // a rubbery FM bass, modulated an octave below itself
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 900;
-    lp.connect(out);
-    fmHit(ctx, lp, t, { freq, ratio: 0.5, index: freq * 3, indexTo: freq * 0.5, indexTime: 0.25, peak: 0.32, len: 0.6 });
 };
 
 const coldPad = freqs => (ctx, out, t) => {             // a hollow pad whose filter breathes slowly
@@ -1716,65 +1709,161 @@ const rule = {
 };
 function pickFrom(list) { return list[Math.floor(Math.random() * list.length)]; }
 
+// Grit: soft-clipping saturation (and, if asked, bit-crushing and a low-pass), wrapped round any sound
+const satCache = new Map();
+function satCurve(amount) {
+    if (!satCache.has(amount)) {
+        const n = 2048, c = new Float32Array(n), norm = Math.tanh(amount);
+        for (let i = 0; i < n; i++) c[i] = Math.tanh((i / (n - 1) * 2 - 1) * amount) / norm;
+        satCache.set(amount, c);
+    }
+    return satCache.get(amount);
+}
+function grit(voice, { drive = 4, bits = 0, tone = 0, trim = 0.5 } = {}) {        // trim offsets the loudness saturation adds
+    return (ctx, out, t) => {
+        const head = ctx.createGain(), sh = ctx.createWaveShaper(), level = ctx.createGain();
+        sh.curve = satCurve(drive); sh.oversample = '2x';
+        head.connect(sh);
+        let tail = sh;
+        if (bits) { const cr = crusher(ctx, bits); tail.connect(cr); tail = cr; }
+        if (tone) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = tone; tail.connect(lp); tail = lp; }
+        level.gain.value = trim;
+        tail.connect(level); level.connect(out);
+        voice(ctx, head, t);
+    };
+}
+const gritPing = freq => grit(ping(freq), { drive: 3, bits: 24, tone: 5000 });
+
+// Sub bass: a pure sine you feel (with a small pitch punch at the front), plus a driven copy an octave up
+// so the line can still be heard on laptop and phone speakers
+const subGrit = freq => (ctx, out, t) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * 1.5, t);
+    o.frequency.exponentialRampToValueAtTime(freq, t + 0.03);
+    g.gain.value = 0;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.42, t + 0.008);
+    g.gain.setTargetAtTime(0.3, t + 0.05, 0.2);
+    g.gain.setTargetAtTime(0, t + 0.75, 0.08);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + 1.3);
+    const h = ctx.createOscillator(), sh = ctx.createWaveShaper(), lp = ctx.createBiquadFilter(), hg = decay(ctx, t, 0.11, 0.5);
+    h.type = 'sine'; h.frequency.value = freq * 2;
+    sh.curve = satCurve(8);
+    lp.type = 'lowpass'; lp.frequency.value = 1100;
+    h.connect(sh); sh.connect(lp); lp.connect(hg); hg.connect(out);
+    h.start(t); h.stop(t + 0.55);
+};
+// a pad with grit, and a sub two octaves under its root
+const dirtPad = freqs => (ctx, out, t) => {
+    grit(coldPad(freqs), { drive: 4, tone: 2200, trim: 0.4 })(ctx, out, t);
+    const g = swell(ctx, t, 0.12, 1.5, 3, 2), o = ctx.createOscillator();
+    g.connect(out);
+    o.type = 'sine'; o.frequency.value = freqs[0] / 4;
+    o.connect(g); o.start(t); o.stop(t + 7);
+};
+
+const sub = {
+    drop: (ctx, out, t) => {                             // an 808-style boom falling to the floor
+        toneHit(ctx, out, t, { freq: 110, to: 30, glide: 1.1, peak: 0.38, len: 1.8 });
+        grit((c, o, tt) => toneHit(c, o, tt, { freq: 220, to: 60, glide: 1.1, peak: 0.25, len: 1.2 }), { drive: 10, tone: 1500, trim: 0.3 })(ctx, out, t);
+        noiseHit(ctx, out, t, { type: 'lowpass', freq: 2000, peak: 0.2, len: 0.02 });
+    },
+    phase: (ctx, out, t) => {                            // two subs a fraction apart: a slow throb
+        const g = swell(ctx, t, 0.24, 1.2, 1.5, 1.4);
+        g.connect(out);
+        [32.7, 33.35].forEach(freq => {
+            const o = ctx.createOscillator();
+            o.type = 'sine'; o.frequency.value = freq;
+            o.connect(g); o.start(t); o.stop(t + 4.2);
+        });
+        const h = ctx.createOscillator(), sh = ctx.createWaveShaper(), lp = ctx.createBiquadFilter(), hg = swell(ctx, t, 0.07, 1.2, 1.5, 1.4);
+        h.type = 'sine'; h.frequency.value = 65.41;
+        sh.curve = satCurve(6);
+        lp.type = 'lowpass'; lp.frequency.value = 700;
+        h.connect(sh); sh.connect(lp); lp.connect(hg); hg.connect(out);
+        h.start(t); h.stop(t + 4.2);
+    },
+    drone: (ctx, out, t) => {                            // the comb drone, dirtied, over a deep sine
+        grit(rule.combDrone, { drive: 3, tone: 2500, trim: 0.3 })(ctx, out, t);
+        const g = swell(ctx, t, 0.2, 1.5, 2.5, 2), o = ctx.createOscillator();
+        g.connect(out);
+        o.type = 'sine'; o.frequency.value = 32.7;
+        o.connect(g); o.start(t); o.stop(t + 6.1);
+    },
+    kick: (ctx, out, t) => {                             // a long sub kick with a driven knock on top
+        toneHit(ctx, out, t, { freq: 130, to: 36, glide: 0.14, peak: 0.6, len: 0.7 });
+        grit((c, o, tt) => toneHit(c, o, tt, { freq: 260, to: 70, glide: 0.08, peak: 0.3, len: 0.18 }), { drive: 8, trim: 0.35 })(ctx, out, t);
+    },
+    clang: (ctx, out, t) => {                            // the big clang, rusted, with a sub boom underneath
+        grit(fm({ freq: 330, ratio: 1.414, index: 1500, indexTo: 20, indexTime: 0.6, peak: 0.42, len: 1.0 }), { drive: 5, bits: 10 })(ctx, out, t);
+        toneHit(ctx, out, t, { freq: 65, to: 30, glide: 0.8, peak: 0.3, len: 1.2 });
+    },
+};
+
 const KIT_RULE = {
-    // ring 1: FM pings on the octatonic scale (half step, whole step, repeating) round the centre
+    // ring 1: gritty FM pings on the octatonic scale (half step, whole step, repeating) round the centre
     1: [
-        ['ping.c4', ping(261.63)], ['ping.d♭4', ping(277.18)], ['ping.e♭4', ping(311.13)], ['ping.e4', ping(329.63)],
-        ['ping.f♯4', ping(369.99)], ['ping.g4', ping(392.0)], ['ping.a4', ping(440.0)], ['ping.b♭4', ping(466.16)],
-    ].map(([id, voice]) => [id, voice, { vel: 0.85 }]),
-    // ring 2: FM bass in minor thirds along the top, textures down the right and bottom, pads up the left
+        ['ping.c4', gritPing(261.63)], ['ping.d♭4', gritPing(277.18)], ['ping.e♭4', gritPing(311.13)], ['ping.e4', gritPing(329.63)],
+        ['ping.f♯4', gritPing(369.99)], ['ping.g4', gritPing(392.0)], ['ping.a4', gritPing(440.0)], ['ping.b♭4', gritPing(466.16)],
+    ].map(([id, voice]) => [id, voice, { look: ['shear', 'ring-small'], vel: 0.8 }]),
+    // ring 2: sub bass in minor thirds along the top, gritty textures down the right and bottom, sub sounds and dirty pads up the left
     2: [
-        ['fmbass.c2',  fmBass(65.41),  { hit: { push: 75 } }],
-        ['fmbass.e♭2', fmBass(77.78),  { hit: { push: 75 } }],
-        ['fmbass.f♯2', fmBass(92.5),   { hit: { push: 75 } }],
-        ['fmbass.a2',  fmBass(110.0),  { hit: { push: 75 } }],
-        ['data.burst',    rule.dataBurst,    { vel: 0.8, hit: { push: 120, reach: 300, scatter: true } }],
-        ['grain.cloud',   rule.grainCloud,   { vel: 0.8, hit: { push: 40, reach: 400, scatter: true } }],
-        ['comb.drone',    rule.combDrone,    { vel: 0.8, hit: { push: 10, lift: 30 } }],
-        ['glass.harm',    rule.glassHarm,    { vel: 0.8, hit: { push: 10, lift: 40 } }],
-        ['reso.sweep',    rule.resoSweep,    { vel: 0.8, hit: { plane: [1, 0], push: 80 } }],
-        ['formant.shift', rule.formantShift, { vel: 0.8, hit: { push: 60, reach: 350, swirl: -1, centre: true } }],
-        ['pluck.metal',   metal(311.13, [1, 2.32, 4.25, 6.63], 0.16, 0.9), { vel: 0.8, hit: { push: 40 } }],
-        ['fm.bell.low',   fm({ freq: 130.81, ratio: 1.4, index: 400, indexTo: 20, peak: 0.25, len: 2 }), { vel: 0.8, hit: { push: 60, lift: 30 } }],
-        ['bit.choir',     crushed(choir([130.81, 155.56, 185.0]), 6), { vel: 0.8, hit: { push: 12, lift: 45 } }],
-        ['phase.tone',    rule.phaseTone,    { vel: 0.8, hit: { push: 80, reach: 500, swirl: 1, centre: true } }],
-        ['cold.pad.1',    coldPad([130.81, 155.56, 185.0, 220.0]),  { hit: { push: 12, lift: 40 } }],
-        ['cold.pad.2',    coldPad([138.59, 164.81, 196.0, 233.08]), { hit: { push: 12, lift: 40 } }],
+        ['sub.c1',  subGrit(32.70), { cam: { zoom: 0.04 }, look: ['pulse-big', 'fill'], vel: 0.85, hit: { push: 120, reach: 380 } }],
+        ['sub.e♭1', subGrit(38.89), { cam: { zoom: 0.04 }, look: ['pulse-big', 'fill'], vel: 0.85, hit: { push: 120, reach: 380 } }],
+        ['sub.f♯1', subGrit(46.25), { cam: { zoom: 0.04 }, look: ['pulse-big', 'fill'], vel: 0.85, hit: { push: 120, reach: 380 } }],
+        ['sub.a1',  subGrit(55.00), { cam: { zoom: 0.04 }, look: ['pulse-big', 'fill'], vel: 0.85, hit: { push: 120, reach: 380 } }],
+        ['data.burst',   grit(rule.dataBurst, { drive: 8, bits: 5, trim: 0.4 }), { look: ['jitter-big'], vel: 0.8, hit: { push: 120, reach: 300, scatter: true } }],
+        ['grit.cloud',   grit(rule.grainCloud, { drive: 6, bits: 8 }), { look: ['jitter', 'ring'], vel: 0.8, hit: { push: 40, reach: 400, scatter: true } }],
+        ['sub.drone',    sub.drone, { look: ['breathe', 'spin-small'], vel: 0.8, hit: { push: 10, lift: 30 } }],
+        ['glass.crush',  crushed(rule.glassHarm, 8), { look: ['ring', 'flip-small'], vel: 0.8, hit: { push: 10, lift: 40 } }],
+        ['reso.grit',    grit(rule.resoSweep, { drive: 7 }), { look: ['spin', 'shear-small'], vel: 0.8, hit: { plane: [1, 0], push: 80 } }],
+        ['formant.grit', grit(rule.formantShift, { drive: 6 }), { look: ['spin-big'], vel: 0.8, hit: { push: 60, reach: 350, swirl: -1, centre: true } }],
+        ['pluck.rust',   grit(metal(311.13, [1, 2.32, 4.25, 6.63], 0.16, 0.9), { drive: 4, bits: 10 }), { look: ['flip', 'ring-small'], vel: 0.8, hit: { push: 40 } }],
+        ['sub.drop',     sub.drop, { cam: { zoom: -0.1 }, look: ['shrink-big', 'fill-long', 'ring-big'], vel: 0.85, hit: { push: 300, reach: 420, lift: 40 } }],
+        ['bit.choir',    crushed(choir([130.81, 155.56, 185.0]), 4), { look: ['breathe', 'jitter-small'], vel: 0.8, hit: { push: 12, lift: 45 } }],
+        ['sub.phase',    sub.phase, { look: ['breathe', 'pulse-small'], vel: 0.8, hit: { push: 80, reach: 500, swirl: 1, centre: true } }],
+        ['dirt.pad.1',   dirtPad([130.81, 155.56, 185.0, 220.0]),  { look: ['breathe'], hit: { push: 12, lift: 40 } }],
+        ['dirt.pad.2',   dirtPad([138.59, 164.81, 196.0, 233.08]), { look: ['breathe'], hit: { push: 12, lift: 40 } }],
     ],
-    // ring 3: kicks and the big clang in the corners, snares mid-side, hats and ticks by the corners, FM metal and debris between
+    // ring 3: kicks and the rusted clang in the corners, snares mid-side, crushed hats and ticks by the corners, dirty FM metal between
     3: [
-        ['kick.round',   kick(110, 50, 0.06, 0.65, 0.22), { hit: { push: 150 } }],
-        ['hat.fm1',      fm({ freq: 7000, ratio: 1.43, index: 6000, peak: 0.3, len: 0.04 }), { vel: 0.5 }],
-        ['clang.2',      fm({ freq: 523.25, ratio: 2.76, index: 1500, indexTo: 20, indexTime: 0.4, peak: 0.33, len: 0.7 }), { vel: 0.7, hit: { push: 140, reach: 260, scatter: true } }],
-        ['snare.fm',     (ctx, out, t) => {
+        ['kick.sub',     sub.kick, { cam: { zoom: 0.06 }, look: ['pulse', 'fill', 'launch-small'], hit: { push: 170, reach: 320 } }],
+        ['hat.crush1',   grit(fm({ freq: 7000, ratio: 1.43, index: 6000, peak: 0.3, len: 0.04 }), { bits: 6 }), { look: ['jitter-small'], vel: 0.5 }],
+        ['clang.2',      grit(fm({ freq: 523.25, ratio: 2.76, index: 1500, indexTo: 20, indexTime: 0.4, peak: 0.33, len: 0.7 }), { drive: 4, bits: 16 }), { cam: { yaw: 0.12 }, look: ['flip', 'fill'], vel: 0.7, hit: { push: 140, reach: 260, scatter: true } }],
+        ['snare.grit',   grit((ctx, out, t) => {
                              fmHit(ctx, out, t, { freq: 180, ratio: 7.3, index: 2000, indexTo: 100, indexTime: 0.15, peak: 0.35, len: 0.18 });
                              noiseHit(ctx, out, t, { type: 'highpass', freq: 3000, peak: 0.2, len: 0.1 });
-                         }, { vel: 0.8, hit: { push: 110, reach: 230, scatter: true } }],
-        ['clang.3',      fm({ freq: 196.0, ratio: 3.17, index: 1200, indexTo: 20, indexTime: 0.5, peak: 0.37, len: 0.9 }), { vel: 0.7, hit: { push: 160, reach: 300, spin: 2 } }],
-        ['hat.fm2',      fm({ freq: 5200, ratio: 2.71, index: 5000, peak: 0.3, len: 0.06 }), { vel: 0.5 }],
-        ['kick.fm',      fm({ freq: 90, to: 45, glide: 0.08, ratio: 1.6, index: 400, indexTo: 1, indexTime: 0.05, peak: 0.7, len: 0.3 }), { hit: { push: 170, reach: 300 } }],
-        ['hat.noise',    hat(9000, 0.03, 0.35), { vel: 0.5 }],
-        ['wood.fm',      fm({ freq: 600, ratio: 1, index: 800, indexTo: 1, indexTime: 0.02, peak: 0.36, len: 0.05 }), { vel: 0.6, hit: { push: -20 } }],
-        ['snare.noise',  (ctx, out, t) => noiseHit(ctx, out, t, { type: 'bandpass', freq: 1800, Q: 0.5, peak: 0.4, len: 0.12 }), { vel: 0.75, hit: { push: -70 } }],
-        ['crunch',       rule.crunch,      { vel: 0.8, hit: { push: 250, reach: 210, scatter: true } }],
-        ['hat.ring',     rule.hatRing,     { vel: 0.5, hit: { push: 20, reach: 180, scatter: true } }],
-        ['kick.click',   (ctx, out, t) => {
+                         }, { drive: 6, bits: 16 }), { cam: { shake: 5 }, look: ['squash', 'shrink-small'], vel: 0.8, hit: { push: 110, reach: 230, scatter: true } }],
+        ['clang.3',      grit(fm({ freq: 196.0, ratio: 3.17, index: 1200, indexTo: 20, indexTime: 0.5, peak: 0.37, len: 0.9 }), { drive: 4, bits: 16 }), { cam: { pitch: 0.1 }, look: ['flip', 'fill-small', 'launch-small'], vel: 0.7, hit: { push: 160, reach: 300, spin: 2 } }],
+        ['hat.crush2',   grit(fm({ freq: 5200, ratio: 2.71, index: 5000, peak: 0.3, len: 0.06 }), { bits: 5 }), { look: ['jitter-small'], vel: 0.5 }],
+        ['kick.dist',    grit(fm({ freq: 90, to: 45, glide: 0.08, ratio: 1.6, index: 400, indexTo: 1, indexTime: 0.05, peak: 0.7, len: 0.3 }), { drive: 9, tone: 3000, trim: 0.85 }), { cam: { zoom: 0.04 }, look: ['pulse', 'fill-small'], hit: { push: 170, reach: 300 } }],
+        ['hat.dirt',     grit(hat(9000, 0.03, 0.35), { drive: 8, trim: 0.25 }), { look: ['jitter-small'], vel: 0.5 }],
+        ['wood.fm',      grit(fm({ freq: 600, ratio: 1, index: 800, indexTo: 1, indexTime: 0.02, peak: 0.36, len: 0.05 }), { drive: 5 }), { look: ['squash-small', 'spin-small'], vel: 0.6, hit: { push: -20 } }],
+        ['snare.crush',  crushed((ctx, out, t) => noiseHit(ctx, out, t, { type: 'bandpass', freq: 1800, Q: 0.5, peak: 0.4, len: 0.12 }), 5), { cam: { shake: 5 }, look: ['squash', 'jitter-small'], vel: 0.75, hit: { push: -70 } }],
+        ['crunch',       grit(rule.crunch, { drive: 4 }), { cam: { shake: 8 }, look: ['jitter-big', 'fill'], vel: 0.8, hit: { push: 250, reach: 210, scatter: true } }],
+        ['hat.ring',     grit(rule.hatRing, { drive: 4 }), { look: ['spin-small'], vel: 0.5, hit: { push: 20, reach: 180, scatter: true } }],
+        ['kick.crush',   crushed((ctx, out, t) => {
                              toneHit(ctx, out, t, { freq: 200, to: 60, glide: 0.02, peak: 0.75, len: 0.08 });
                              noiseHit(ctx, out, t, { type: 'highpass', freq: 5000, peak: 0.25, len: 0.004 });
-                         }, { vel: 0.85, hit: { push: 110 } }],
-        ['tine',         fm({ freq: 2093, ratio: 3.5, index: 3000, indexTo: 5, indexTime: 0.1, peak: 0.22, len: 0.4 }), { vel: 0.6, hit: { push: 15 } }],
-        ['grain.hit',    rule.grainHit,    { vel: 0.7, hit: { push: 50, reach: 300, scatter: true } }],
-        ['snare.gate',   rule.snareGate,   { vel: 0.8, hit: { push: -90 } }],
-        ['buzz',         rule.buzz,        { vel: 0.7, hit: { push: 90, reach: 260, scatter: true } }],
-        ['click.sample', (ctx, out, t) => noiseHit(ctx, out, t, { type: 'highpass', freq: 12000, peak: 0.6, len: 0.002 }), { vel: 0.6, hit: { push: 40, reach: 150, scatter: true } }],
-        ['clang.1',      fm({ freq: 330, ratio: 1.414, index: 1500, indexTo: 20, indexTime: 0.6, peak: 0.42, len: 1.0 }), { vel: 0.8, hit: { push: 260, reach: 240, scatter: true } }],
-        ['tick.sine',    (ctx, out, t) => toneHit(ctx, out, t, { freq: 3500, peak: 0.3, len: 0.01 }), { vel: 0.6 }],
-        ['zap.fm',       fm({ freq: 3000, to: 200, glide: 0.08, ratio: 1.5, index: 2000, indexTo: 100, peak: 0.2, len: 0.1 }), { vel: 0.6, hit: { plane: [-1, 0], push: 90 } }],
-        ['clap.digital', rule.clapDigital, { vel: 0.7, hit: { push: 100, reach: 240, scatter: true } }],
-        ['reverse.fm',   rule.reverseFm,   { vel: 0.8, hit: { push: -130, reach: 400 } }],
-        ['rim.fm',       fm({ freq: 1400, ratio: 2.3, index: 1500, indexTo: 10, indexTime: 0.02, peak: 0.32, len: 0.03 }), { vel: 0.6, hit: { push: -30 } }],
+                         }, 6), { cam: { zoom: 0.02 }, look: ['pulse-small'], vel: 0.85, hit: { push: 110 } }],
+        ['tine.crush',   crushed(fm({ freq: 2093, ratio: 3.5, index: 3000, indexTo: 5, indexTime: 0.1, peak: 0.22, len: 0.4 }), 8), { look: ['ring', 'shear-small'], vel: 0.6, hit: { push: 15 } }],
+        ['grain.hit',    crushed(rule.grainHit, 6), { look: ['jitter', 'squash-small'], vel: 0.7, hit: { push: 50, reach: 300, scatter: true } }],
+        ['snare.gate',   grit(rule.snareGate, { drive: 5 }), { cam: { shake: 3 }, look: ['squash'], vel: 0.8, hit: { push: -90 } }],
+        ['buzz',         grit(rule.buzz, { drive: 5 }), { look: ['jitter'], vel: 0.7, hit: { push: 90, reach: 260, scatter: true } }],
+        ['click.sample', (ctx, out, t) => noiseHit(ctx, out, t, { type: 'highpass', freq: 12000, peak: 0.6, len: 0.002 }), { look: ['jitter-small'], vel: 0.6, hit: { push: 40, reach: 150, scatter: true } }],
+        ['clang.rust',   sub.clang, { cam: { zoom: -0.15, roll: 0.2 }, look: ['fill-long', 'pulse-big', 'ring-big', 'launch'], vel: 0.8, hit: { push: 420, reach: 360, lift: 60 } }],
+        ['tick.crush',   crushed((ctx, out, t) => toneHit(ctx, out, t, { freq: 3500, peak: 0.3, len: 0.01 }), 4), { look: ['flip-small'], vel: 0.6 }],
+        ['zap.fm',       grit(fm({ freq: 3000, to: 200, glide: 0.08, ratio: 1.5, index: 2000, indexTo: 100, peak: 0.2, len: 0.1 }), { drive: 6 }), { cam: { roll: 0.08 }, look: ['shear', 'spin-small'], vel: 0.6, hit: { plane: [-1, 0], push: 90 } }],
+        ['clap.digital', grit(rule.clapDigital, { drive: 5, bits: 4 }), { cam: { shake: 6 }, look: ['squash', 'jitter'], vel: 0.7, hit: { push: 100, reach: 240, scatter: true } }],
+        ['reverse.fm',   grit(rule.reverseFm, { drive: 6, bits: 12 }), { look: ['shrink-big'], vel: 0.8, hit: { push: -130, reach: 400 } }],
+        ['rim.fm',       grit(fm({ freq: 1400, ratio: 2.3, index: 1500, indexTo: 10, indexTime: 0.02, peak: 0.32, len: 0.03 }), { drive: 5 }), { look: ['squash-small'], vel: 0.6, hit: { push: -30 } }],
     ],
 };
+// the gritty kit runs hot; one level for every sound keeps the mix out of the limiter (and taps on tiles match the song)
+const atLevel = (voice, level) => (ctx, out, t) => { const g = ctx.createGain(); g.gain.value = level; g.connect(out); voice(ctx, g, t); };
+for (const k of [1, 2, 3]) KIT_RULE[k] = KIT_RULE[k].map(([id, voice, opts]) => [id, atLevel(voice, 0.5), opts]);
 
 
 // Shared with Skoodu: a short FM chord stab and an FM snare
@@ -2905,9 +2994,12 @@ const SONGS = [
         },
     },
     {
-        title: 'Symbol Hg', meta: 'octatonic on c, 104 bpm, generative', bpm: 104, swing: 0, tail: 3,
-        room: { seconds: 2.2, shape: 3, wet: 0.16, tone: 0.5 },
+        title: 'Symbol Hg', meta: 'octatonic on c, 104 bpm, generative, gritty sub', bpm: 104, swing: 0, tail: 4, tight: true,   // tight: the grid holds its shape; tiles flip in place
+        room: { seconds: 2.4, shape: 3, wet: 0.15, tone: 0.4 },
         kit: KIT_RULE,
+        // A system boots up out of the depths, runs its rules, overloads and recedes again.
+        // Rhythms come from Euclidean patterns and cellular automata; stage cues ride on notes.
+        // The grid never breaks formation: tiles flip like cards, and the automaton paints its generations on them.
         write({ hit, line, section, seeded }) {
             const { rng } = seeded(90);
 
@@ -2916,13 +3008,21 @@ const SONGS = [
             // lists of tiles are played in turn, each list keeping its own place
             const turns = new Map();
             const next = list => { const i = (turns.get(list) ?? -1) + 1; turns.set(list, i); return list[i % list.length]; };
-            // lay a pattern of length n across the bar, counted from the song's start, so it drifts against the 16-step bar;
+            // a pattern of length n laid across the bar, counted from the song's start, so it drifts against the 16-step bar;
             // `lean` nudges the off-beats early or late
             const euclid = (b, ids, k, n, rot, v, lean = 0) => {
                 const pat = pattern(k, n), list = Array.isArray(ids) ? ids : [ids];
                 for (let st = 0; st < 16; st++) {
                     if (pat[((b * 16 + st + rot) % n + n) % n]) hit(b, st + (st % 2 ? lean : 0), next(list), 1, v);
                 }
+            };
+            // a hit every `period` steps counted across bars: threes, fours and fives drift against each other
+            const cycle = (b, id, period, offset, v) => {
+                for (let st = 0; st < 16; st++) if ((b * 16 + st - offset) % period === 0) hit(b, st, id, 1, v);
+            };
+            // n hits spread across `span` steps, swelling from v0 to v1
+            const roll = (b, step, id, n, span, v0, v1) => {
+                for (let i = 0; i < n; i++) hit(b, step + span * i / n, id, 1, v0 + (v1 - v0) * (n > 1 ? i / (n - 1) : 1));
             };
 
             // a row of 16 cells; each bar is the next generation of a cellular automaton.
@@ -2931,18 +3031,17 @@ const SONGS = [
             cells[8] = 1;
             const evolve = r => {
                 cells = cells.map((_, i) => (r >> ((cells[(i + 15) % 16] << 2) | (cells[i] << 1) | cells[(i + 1) % 16])) & 1);
-                // on a ring of 16, rule 90 eventually cancels itself out; when the row dies, a few new cells are seeded
-                if (!cells.some(Boolean)) {
+                if (!cells.some(Boolean)) {                                   // when the row dies out, a few new cells are seeded
                     cells = cells.map(() => (rng() < 0.2 ? 1 : 0));
                     cells[Math.floor(rng() * 16)] = 1;
                 }
             };
             const cellHits = (b, list, v, lean = 0) => cells.forEach((on, st) => {
-                if (on) hit(b, st + (st % 2 ? lean : 0), list[(Math.floor(st / 2) + b) % list.length], 1, v * (0.6 + 0.4 * rng()));   // the cell-to-tile mapping rotates each bar
+                if (on) hit(b, st + (st % 2 ? lean : 0), list[(Math.floor(st / 2) + b) % list.length], 1, v * (0.6 + 0.4 * rng()));
             });
-
-            // micro-timing that sways slowly ahead of and behind the grid
-            const leanAt = (b, depth) => depth * Math.sin(b * 0.7);
+            const leanAt = (b, depth) => depth * Math.sin(b * 0.7);           // micro-timing that sways ahead of and behind the grid
+            // paint the current generation onto one row of the grid: live cells flip to their ink side
+            const paint = (b, row, gap = 0.5, axis = 'x') => hit(b, 0, 'click.sample', 1, 0.25, { flip: { pattern: 'row', row, cells: [...cells], gap, dur: 2, axis } });
 
             // the pings walk the inner ring in jumps of `stride`, one every `period` steps
             const PINGS = ['ping.c4', 'ping.d♭4', 'ping.e♭4', 'ping.e4', 'ping.f♯4', 'ping.g4', 'ping.a4', 'ping.b♭4'];
@@ -2950,98 +3049,205 @@ const SONGS = [
             const pings = (b, period, stride, v, offset = 0) => {
                 for (let st = 0; st < 16; st++) if ((b * 16 + st - offset) % period === 0) hit(b, st, PINGS[(pingTurn++ * stride) % 8], 2, v);
             };
-            const BASSES = ['fmbass.c2', 'fmbass.e♭2', 'fmbass.f♯2', 'fmbass.a2'];     // minor thirds: the scale's own symmetry
-            const HATS_A = ['hat.fm1', 'hat.fm2', 'hat.noise'];
-            const HATS_B = ['hat.fm1', 'hat.fm2', 'hat.noise', 'hat.ring'];
-            const TICKS = ['click.sample', 'tick.sine'];
+            const SUBS = ['sub.c1', 'sub.e♭1', 'sub.f♯1', 'sub.a1'];          // minor thirds: the scale's own symmetry
+            const HATS_A = ['hat.crush1', 'hat.crush2', 'hat.dirt'];
+            const HATS_B = ['hat.crush1', 'hat.crush2', 'hat.dirt', 'hat.ring'];
+            const TICKS = ['click.sample', 'tick.crush'];
+            const METAL_A = ['clang.2', 'wood.fm', 'rim.fm', 'tine.crush'];
+            const METAL_B = ['clang.2', 'clang.3', 'wood.fm', 'rim.fm', 'tine.crush', 'grain.hit'];
 
-            section('init', 6, (b, k) => {                                   // the system boots: pads, pings, ticks
-                if (k === 0) hit(b, 0, 'cold.pad.1', 24, 0.8);
-                if (k === 3) hit(b, 0, 'comb.drone', 24, 0.8);
-                pings(b, 13, 3, 0.55);
+            // 1 ── init: the system boots. The grid comes into focus out of a deep tunnel.
+            section('init', 8, (b, k) => {
+                if (k === 0) line(b, [[0, 'dirt.pad.1', 24, 0.8, { form: { tunnel: 1 }, over: 0, energy: 0.15, flip: { pattern: 'all', mode: 'back', dur: 0.2 } }], [0, 'sub.drone', 24, 0.8]]);
+                if (k === 1) hit(b, 0, 'tick.crush', 1, 0.4, { form: { tunnel: 0 }, over: 7, flip: { pattern: 'random', spread: 96, dur: 3, mode: 'front' } });
+                if (k === 4) hit(b, 0, 'dirt.pad.2', 24, 0.7);
+                pings(b, 13, 3, 0.5);
                 euclid(b, TICKS, 3, 11, k, 0.4);
-                if (k === 1) hit(b, 4, 'glass.harm', 16);
-                if (k === 4) hit(b, 8, 'grain.cloud', 8);
-                if (k === 5) line(b, [[0,'reso.sweep',8], [12,'reverse.fm',4]]);
+                if (k === 2) hit(b, 4, 'glass.crush', 16);
+                if (k === 3) hit(b, 0, 'sub.phase', 16, 0.8);
+                if (k === 5) hit(b, 8, 'grit.cloud', 8);
+                if (k >= 6) hit(b, 0, 'kick.sub', 1, 0.7);
+                if (k === 7) line(b, [[0, 'reso.grit', 8], [12, 'reverse.fm', 4]]);
             });
 
-            section('lattice', 8, (b, k) => {                                // rules running: rule 90 drives the metal
+            // 2 ── lattice: rule 90 drives the metal; the sub line enters, then the snares. A ripple runs through the grid.
+            section('lattice', 16, (b, k) => {
                 const lean = leanAt(b, 0.2);
                 evolve(90);
-                if (k % 4 === 0) hit(b, 0, 'cold.pad.1', 24, 0.6);
-                euclid(b, 'kick.round', 3, 8, 0, 1, lean);
-                euclid(b, 'snare.fm', 2, 7, 3, 0.8, lean);
-                euclid(b, HATS_A, 7, 12, k, 0.5, lean);
-                cellHits(b, ['clang.2', 'wood.fm', 'rim.fm', 'tine'], 0.5, lean);
-                euclid(b, BASSES, 5, 16, 2, 0.85, lean);
-                pings(b, 3, 3, 0.6);
-                if (k === 0) hit(b, 0, 'clang.1');                            // strong enough to crack its neighbours
-                if (k === 4) hit(b, 0, 'phase.tone', 16);                     // sets the lattice turning
+                if (k >= 2 && k < 15) paint(b, (k - 2) % 7);
+                if (k % 4 === 0) hit(b, 0, 'dirt.pad.1', 24, 0.55);
+                euclid(b, 'kick.sub', 3, 8, 0, 0.95, lean);
+                if (k >= 8) euclid(b, 'snare.grit', 2, 7, 3, 0.8, lean);
+                euclid(b, HATS_A, 7, 12, k, 0.45, lean);
+                cellHits(b, METAL_A, 0.5, lean);
+                if (k >= 4) euclid(b, SUBS, 3, 16, 2, 0.85, lean);
+                pings(b, 3, 3, 0.55);
+                if (k === 0) hit(b, 0, 'clang.rust', 1, 0.9, { energy: 0.4, over: 2 });
+                if (k === 6) hit(b, 0, 'sub.phase', 16, 0.7);
+                if (k === 8) hit(b, 0, 'snare.gate', 1, 0.7, { energy: 0.5, over: 2, flip: { pattern: 'diag', gap: 0.5, dur: 3, mode: 'spin', axis: 'y' } });
+                if (k === 12) hit(b, 4, 'grit.cloud', 8);
+                if (k === 15) hit(b, 0, 'reverse.fm', 4, 0.8, { flip: { pattern: 'rings', reverse: true, gap: 2, dur: 3, mode: 'front' } });
                 if (k % 2 === 1) hit(b, 15, 'hat.ring', 1, 0.5);
             });
 
-            section('mutation', 8, (b, k) => {                               // rule 30: the patterns turn chaotic and dense
+            // 3 ── pressure: half-time and sub-heavy. Every sub drop forces the grid's doors open; the sub line closes them.
+            section('pressure', 12, (b, k) => {
+                const lean = leanAt(b, 0.15);
+                evolve(90);
+                if (k === 0) hit(b, 0, 'dirt.pad.2', 24, 0.55, { energy: 0.6, over: 1 });
+                if (k === 6) hit(b, 0, 'dirt.pad.1', 24, 0.55);
+                hit(b, 0, 'kick.sub', 1, 1);
+                hit(b, 10, 'kick.sub', 1, 0.7);
+                hit(b, 8, k % 2 ? 'snare.crush' : 'snare.grit', 1, 0.85);
+                if (k % 2 === 0) hit(b, 0, 'sub.drop', 8, 0.85, { flip: { pattern: 'rings', gap: 1, dur: 3, mode: 'spin', axis: 'x' } });
+                else [[0, 0], [6, 1], [12, 2]].forEach(([st, i]) => hit(b, st, SUBS[((k >> 1) + i) % 4], 4, 0.8, st === 0 ? { flip: { pattern: 'checker', odd: k % 4 === 1, dur: 2, mode: 'toggle', axis: 'y' } } : undefined));
+                euclid(b, HATS_A, 5, 16, k * 3, 0.4, lean);
+                cellHits(b, ['rim.fm', 'wood.fm', 'tick.crush'], 0.4, lean);
+                pings(b, 7, 5, 0.45);
+                if (k === 3 || k === 9) hit(b, 0, 'formant.grit', 12, 0.8);
+                if (k === 5) hit(b, 8, 'buzz', 2);
+                if (k === 11) line(b, [[0, 'crunch'], [8, 'data.burst', 4], [12, 'reverse.fm', 4, undefined, { flip: { pattern: 'sweepX', gap: 0.5, dur: 2, mode: 'front' } }]]);
+            });
+
+            // 4 ── mutation: rule 30 turns everything chaotic and dense. The grid scatters, then goes into orbit.
+            section('mutation', 16, (b, k) => {
                 const lean = leanAt(b, 0.35);
                 evolve(30);
-                euclid(b, k % 2 ? 'kick.fm' : 'kick.round', 3 + (k >> 1), 8 + (k % 3), 0, 1, lean);
-                euclid(b, ['snare.fm', 'snare.noise'], 2 + (k % 3), 7, k, 0.8, lean);
-                euclid(b, HATS_B, 5 + k, 13, 2 * k, 0.5, lean);
-                cellHits(b, ['clang.2', 'clang.3', 'wood.fm', 'rim.fm', 'tine', 'grain.hit'], 0.55, lean);
-                euclid(b, BASSES, 5 + (k % 3), 16, k, 0.85, lean);
-                pings(b, 5, 3, 0.6, 1);
-                if (k % 4 === 0) hit(b, 0, 'cold.pad.2', 24, 0.55);
-                if (k === 0) hit(b, 0, 'data.burst', 4);
-                if (k === 2) hit(b, 8, 'grain.cloud', 8);
-                if (k === 3) hit(b, 4, 'reso.sweep', 8);
-                if (k === 4) hit(b, 0, 'formant.shift', 12);                  // turns the lattice the other way
-                if (k === 5) hit(b, 0, 'crunch');
-                if (k === 6) hit(b, 10, 'buzz', 2);
-                if (k === 7) line(b, [[0,'data.burst',4], [12,'reverse.fm',4], [15,'crunch']]);
+                paint(b, (k * 3) % 7, 0.25, k % 2 ? 'y' : 'x');
+                euclid(b, k % 2 ? 'kick.dist' : 'kick.sub', 3 + ((k % 8) >> 1), 8 + (k % 3), 0, 0.72, lean);
+                euclid(b, ['snare.grit', 'snare.crush'], 2 + (k % 3), 7, k, 0.7, lean);
+                euclid(b, HATS_B, 5 + (k % 8), 13, 2 * k, 0.45, lean);
+                cellHits(b, METAL_B, 0.45, lean);
+                euclid(b, SUBS, 4 + (k % 3), 16, k, 0.55, lean);
+                pings(b, 5, 3, 0.55, 1);
+                if (k % 4 === 0) hit(b, 0, 'dirt.pad.2', 24, 0.5);
+                if (k === 0) hit(b, 0, 'data.burst', 4, 0.9, { energy: 0.8, flip: { pattern: 'random', spread: 4, dur: 1.5, mode: 'toggle' } });
+                if (k === 1) hit(b, 0, 'kick.dist', 1, 0.9);
+                if (k === 2 || k === 10) hit(b, 8, 'grit.cloud', 8);
+                if (k === 3 || k === 11) hit(b, 4, 'reso.grit', 8);
+                if (k === 4 || k === 12) hit(b, 0, 'formant.grit', 12);
+                if (k === 5 || k === 13) hit(b, 0, 'crunch');
+                if (k === 6 || k === 14) hit(b, 10, 'buzz', 2);
+                if (k === 8) hit(b, 0, 'sub.drop', 8, 0.9, { flip: { pattern: 'rings', gap: 1.5, dur: 4, mode: 'spin', axis: 'x' } });
+                if (k === 15) line(b, [[0, 'data.burst', 4], [12, 'reverse.fm', 4, 0.9, { flip: { pattern: 'sweepX', gap: 0.5, dur: 2, mode: 'front' } }], [15, 'crunch']]);
             });
 
-            section('degrade', 6, (b, k) => {                                // the layers fall away one at a time
+            // 5 ── degrade: the layers fall away one at a time; the grid coils into a slow spiral
+            section('degrade', 8, (b, k) => {
                 const lean = leanAt(b, 0.4);
                 evolve(30);
-                if (k < 4) euclid(b, 'kick.click', 3, 8, k, 0.9, lean);
-                if (k < 3) euclid(b, 'snare.gate', 2, 9, 1, 0.8, lean);
-                if (k < 5) cellHits(b, ['tick.sine', 'click.sample', 'grain.hit'], 0.45 - k * 0.05, lean);
-                if (k < 2) euclid(b, BASSES, 4, 16, 0, 0.8, lean);
-                pings(b, 7 - (k % 3), 5, 0.55);
-                if (k === 0) hit(b, 0, 'bit.choir', 24, 0.7);
-                if (k === 1) hit(b, 4, 'formant.shift', 12);
-                if (k === 2) for (let i = 0; i < 5; i++) hit(b, 8 + i / 3, 'tick.sine', 1, 0.3 + i * 0.1);   // a triplet stutter
-                if (k === 3) hit(b, 0, 'fm.bell.low', 8);
-                if (k === 4) hit(b, 0, 'cold.pad.2', 24, 0.6);
-                if (k === 5) line(b, [[0,'zap.fm'], [8,'reverse.fm',8], [12,'clap.digital']]);
+                if (k === 0) hit(b, 0, 'bit.choir', 24, 0.7, { energy: 0.3, over: 2, flip: { pattern: 'random', spread: 104, dur: 6, mode: 'back', axis: 'x' } });
+                if (k < 5) euclid(b, 'kick.crush', 3, 8, k, 0.85, lean);
+                if (k < 4) euclid(b, 'snare.gate', 2, 9, 1, 0.75, lean);
+                if (k < 7) cellHits(b, ['tick.crush', 'click.sample', 'grain.hit'], 0.45 - k * 0.04, lean);
+                if (k < 3) euclid(b, SUBS, 3, 16, 0, 0.75, lean);
+                pings(b, 7 - (k % 3), 5, 0.5);
+                if (k === 2) hit(b, 4, 'formant.grit', 12, 0.7);
+                if (k === 3) for (let i = 0; i < 5; i++) hit(b, 8 + i / 3, 'tick.crush', 1, 0.3 + i * 0.1);   // a triplet stutter
+                if (k === 4) hit(b, 0, 'sub.drop', 8, 0.7);
+                if (k === 5) hit(b, 0, 'dirt.pad.2', 24, 0.55);
+                if (k === 7) line(b, [[0, 'zap.fm'], [8, 'reverse.fm', 8, 0.8, { flip: { pattern: 'diag', reverse: true, gap: 1, dur: 3, mode: 'front' } }], [12, 'clap.digital']]);
             });
 
-            section('re.assembly', 8, (b, k) => {                            // everything returns, rotated into new places
+            // 6 ── sub.terrain: underground. The sub throbs, the pings answer each other in canon,
+            //      wood, rim and ticks cycle in threes, fives and fours. The grid slowly orbits.
+            section('sub.terrain', 16, (b, k) => {
                 const lean = leanAt(b, 0.25);
-                evolve(k < 4 ? 90 : 30);
-                if (k % 4 === 0) hit(b, 0, 'cold.pad.1', 24, 0.6);
-                euclid(b, ['kick.round', 'kick.fm'], 5, 12, 1, 1, lean);
-                euclid(b, ['snare.fm', 'snare.gate', 'clap.digital'], 3, 8, 4, 0.8, lean);
-                euclid(b, ['hat.fm2', 'hat.noise', 'hat.fm1'], 9, 16, k, 0.5, lean);
-                cellHits(b, ['clang.2', 'clang.3', 'wood.fm', 'rim.fm', 'tine', 'pluck.metal'], 0.55, lean);
-                euclid(b, BASSES, 7, 16, 3, 0.85, lean);
-                pings(b, 3, 5, 0.65);
-                if (k === 0) hit(b, 0, 'clang.1');
-                if (k === 2) hit(b, 0, 'fm.bell.low', 8);
-                if (k === 4) hit(b, 0, 'phase.tone', 16);
-                if (k === 5) hit(b, 0, 'data.burst', 4);
-                if (k === 6) line(b, [[0,'crunch'], [8,'buzz',2]]);
-                if (k === 7) {
-                    for (let i = 0; i < 8; i++) hit(b, 8 + i * 0.5, 'snare.gate', 1, 0.3 + i * 0.09);
-                    hit(b, 12, 'reverse.fm', 4);
-                }
+                evolve(90);
+                if (k === 0) line(b, [[0, 'sub.phase', 16, 0.85, { energy: 0.45, over: 2, flip: { pattern: 'spiral', gap: 4, dur: 8, mode: 'spin', axis: 'y' } }], [0, 'sub.drone', 24, 0.6]]);
+                if (k % 4 === 0 && k > 0) hit(b, 0, 'sub.phase', 16, 0.75, { flip: { pattern: 'spiral', reverse: k % 8 === 4, gap: 4, dur: 8, mode: 'spin', axis: k % 8 === 4 ? 'x' : 'y' } });
+                if (k === 8) hit(b, 0, 'sub.drone', 24, 0.6);
+                if (k % 8 === 4) hit(b, 0, 'dirt.pad.1', 24, 0.5);
+                cycle(b, 'wood.fm', 3, 0, 0.5);
+                if (k >= 4) cycle(b, 'rim.fm', 5, 2, 0.45);
+                if (k >= 8) cycle(b, 'tick.crush', 4, 1, 0.35);
+                pings(b, 6, 3, 0.5);                                          // the call
+                if (k >= 2) pings(b, 6, 5, 0.4, 3);                           // the answer: three steps later, a different stride
+                if (k >= 6) { hit(b, 0, 'kick.sub', 1, 0.85); hit(b, 10, 'kick.sub', 1, 0.6); }
+                if (k >= 10) { hit(b, 8, 'snare.gate', 1, 0.7); euclid(b, HATS_A, 5, 12, k, 0.4, lean); euclid(b, SUBS, 2, 16, 4, 0.75, lean); }
+                if (k === 12) hit(b, 0, 'glass.crush', 16, 0.8, { flip: { pattern: 'checker', dur: 6, mode: 'back', axis: 'x' } });
+                if (k === 14) hit(b, 4, 'grit.cloud', 8);
             });
 
-            section('halt', 4, (b, k) => {                                   // the system winds down to a last click
-                pings(b, 4 + k, 3, 0.6 - k * 0.08);
-                if (k === 0) line(b, [[0,'cold.pad.1',24,0.7], [0,'comb.drone',24,0.6]]);
-                if (k < 2) euclid(b, TICKS, 3, 11, k, 0.35);
-                if (k === 2) hit(b, 0, 'glass.harm', 16, 0.8);
-                if (k === 3) line(b, [[0,'pluck.metal'], [8,'click.sample',1,0.6]]);
+            // 7 ── fracture: the build. Crushed snares fill in and the grid stretches into a tunnel.
+            section('fracture', 8, (b, k) => {
+                const lean = leanAt(b, 0.1);
+                evolve(30);
+                if (k === 0) hit(b, 0, 'reso.grit', 8, 0.8, { form: { tunnel: 1 }, over: 8, energy: 0.8, flip: { pattern: 'all', mode: 'front', dur: 2 } });
+                hit(b, 0, 'kick.dist', 1, 0.9, k > 0 ? { flip: { pattern: k % 2 ? 'sweepX' : 'sweepY', reverse: k % 4 >= 2, gap: 2 - k * 0.2, dur: 2 - k * 0.15, mode: 'spin', axis: k % 2 ? 'y' : 'x' } } : undefined);
+                if (k >= 4) hit(b, 8, 'kick.dist', 1, 0.8);
+                euclid(b, 'snare.crush', [2, 3, 4, 5, 6, 8, 10, 12][k], 16, 0, 0.4 + 0.07 * k);
+                euclid(b, HATS_B, 6 + k, 16, k, 0.4, lean);
+                cellHits(b, ['grain.hit', 'tick.crush', 'clang.3'], 0.4, lean);
+                if (k % 2 === 0) hit(b, 0, SUBS[(k >> 1) % 4], 8, 0.8);
+                pings(b, 4 - (k >> 2), 3, 0.5);
+                if (k === 2) hit(b, 0, 'data.burst', 4);
+                if (k === 4) hit(b, 0, 'formant.grit', 12);
+                if (k === 6) hit(b, 0, 'buzz', 2);
+                if (k === 7) { roll(b, 0, 'snare.gate', 16, 12, 0.35, 1); hit(b, 12, 'reverse.fm', 4); }
+            });
+
+            // 8 ── re.assembly: everything returns, rotated into new places. The rusted clang blows the grid apart;
+            //      it rebuilds in a wave, then a spiral. Rule 90 and rule 30 take turns every four bars.
+            section('re.assembly', 24, (b, k) => {
+                const lean = leanAt(b, 0.25);
+                evolve(Math.floor(k / 4) % 2 ? 30 : 90);
+                if (k >= 2 && k !== 8 && k !== 16) paint(b, k % 7, Math.floor(k / 4) % 2 ? 0.25 : 0.5, Math.floor(k / 4) % 2 ? 'y' : 'x');
+                if (k === 0) hit(b, 0, 'clang.rust', 1, 1, { form: { tunnel: 0 }, over: 0.5, energy: 0.95, cam: { zoom: -0.3, roll: 0.5 }, flip: { pattern: 'rings', gap: 0.5, dur: 2, mode: 'spin', axis: 'x' } });
+                if (k === 1) hit(b, 0, 'sub.drop', 8, 0.85);
+                if (k % 4 === 0 && k > 0) hit(b, 0, 'dirt.pad.1', 24, 0.5);
+                euclid(b, ['kick.sub', 'kick.dist'], 5, 12, 1, 0.85, lean);
+                euclid(b, ['snare.grit', 'snare.gate', 'clap.digital'], 3, 8, 4, 0.8, lean);
+                euclid(b, ['hat.crush2', 'hat.dirt', 'hat.crush1'], 9, 16, k, 0.45, lean);
+                cellHits(b, ['clang.2', 'clang.3', 'wood.fm', 'rim.fm', 'tine.crush', 'pluck.rust'], 0.5, lean);
+                euclid(b, SUBS, 5, 16, 3, 0.62, lean);
+                pings(b, 3, 5, 0.6);
+                if (k === 6) hit(b, 0, 'pluck.rust', 1, 0.8);
+                if (k === 8) hit(b, 0, 'sub.phase', 16, 0.7, { flip: { pattern: 'diag', gap: 0.5, dur: 2, mode: 'spin', axis: 'y' } });
+                if (k === 12) hit(b, 0, 'data.burst', 4, 0.8, { flip: { pattern: 'random', spread: 6, dur: 1.5, mode: 'toggle' } });
+                if (k === 16) hit(b, 0, 'clang.rust', 1, 0.9, { cam: { shake: 10 }, flip: { pattern: 'spiral', gap: 1, dur: 2, mode: 'spin', axis: 'x' } });
+                if (k === 22) hit(b, 0, 'formant.grit', 12, 0.8, { flip: { pattern: 'sweepY', gap: 1, dur: 3, mode: 'front' } });
+                if (k === 10 || k === 18) line(b, [[0, 'crunch'], [8, 'buzz', 2]]);
+                if (k === 14) hit(b, 0, 'grit.cloud', 8);
+                if (k === 20) hit(b, 4, 'reso.grit', 8);
+                if (k === 23) { for (let i = 0; i < 8; i++) hit(b, 8 + i * 0.5, 'snare.gate', 1, 0.3 + i * 0.09); hit(b, 12, 'reverse.fm', 4); }
+            });
+
+            // 9 ── collapse: the system overloads. Dense and crushed, the grid spinning in rings;
+            //      then everything drops away but the sub.
+            section('collapse', 12, (b, k) => {
+                const lean = leanAt(b, 0.35);
+                evolve(30);
+                if (k === 0) hit(b, 0, 'crunch', 1, 1, { energy: 1, cam: { shake: 12 }, flip: { pattern: 'checker', dur: 1, mode: 'toggle', axis: 'y' } });
+                if (k < 8) {
+                    euclid(b, ['kick.dist', 'kick.sub'], 6, 12, k, 0.92, lean);
+                    euclid(b, ['snare.crush', 'clap.digital', 'snare.grit'], 4, 9, k, 0.85, lean);
+                    euclid(b, HATS_B, 11, 16, k, 0.45, lean);
+                    cellHits(b, ['grain.hit', 'clang.2', 'clang.3', 'tick.crush', 'buzz'], 0.55, lean);
+                    euclid(b, SUBS, 6, 16, k, 0.72, lean);
+                    pings(b, 2, 3, 0.5);
+                    if (k % 2 === 1) hit(b, 0, 'data.burst', 4, 0.7);
+                    if (k % 4 === 2) hit(b, 0, 'sub.drop', 8, 0.8);
+                    if (k !== 4) hit(b, 8, 'click.sample', 1, 0.25, { flip: { pattern: 'random', spread: 8, dur: 1, mode: 'toggle', axis: k % 2 ? 'x' : 'y' } });
+                }
+                if (k === 4) hit(b, 0, 'clang.rust', 1, 0.9, { flip: { pattern: 'all', dur: 1.5, mode: 'spin', axis: 'x' } });
+                if (k === 5) hit(b, 0, 'kick.dist', 1, 0.9);
+                if (k === 7) roll(b, 0, 'snare.crush', 24, 16, 0.4, 1);
+                if (k === 8) line(b, [[0, 'sub.drop', 8, 1, { energy: 0.25, over: 2, cam: { zoom: -0.25 }, flip: { pattern: 'rings', reverse: true, gap: 3, dur: 4, mode: 'back' } }], [0, 'bit.choir', 24, 0.6]]);
+                if (k >= 9) { hit(b, 0, SUBS[k % 4], 8, 0.75); pings(b, 8, 3, 0.4); }
+                if (k === 10) hit(b, 0, 'sub.phase', 16, 0.7);
+            });
+
+            // 10 ── halt: the system winds down to a last click, receding into the depths it came from
+            section('halt', 10, (b, k) => {
+                pings(b, 4 + (k >> 1), 3, 0.55 - k * 0.04);
+                if (k === 0) line(b, [[0, 'dirt.pad.1', 24, 0.7, { form: { tunnel: 1 }, over: 9, energy: 0.1, flip: { pattern: 'random', spread: 64, dur: 4, mode: 'front', axis: 'y' } }], [0, 'sub.drone', 24, 0.6]]);
+                if (k === 4) line(b, [[0, 'dirt.pad.2', 24, 0.55], [0, 'sub.phase', 16, 0.5]]);
+                if (k < 4) euclid(b, TICKS, 3, 11, k, 0.35);
+                if (k < 3) hit(b, 0, 'kick.sub', 1, 0.6 - k * 0.12);
+                if (k === 2) hit(b, 0, 'glass.crush', 16, 0.7);
+                if (k === 6) hit(b, 4, 'formant.grit', 12, 0.4, { flip: { pattern: 'random', spread: 48, dur: 4, mode: 'back', axis: 'x' } });
+                if (k === 9) line(b, [[0, 'pluck.rust'], [8, 'click.sample', 1, 0.6]]);
             });
         },
     },
@@ -3685,6 +3891,7 @@ for (let k = 1; k <= 3; k++) {
             loose: false, looseSince: 0, recallUntil: 0,
             manual: false, keyUntil: 0, songUntil: -1, lastSound: 0,
             sc: 0, vsc: 0, sq: 0, vsq: 0, jit: 0, fillv: 0, fillTau: 0.25, look: ['shear'],
+            fa: 0, fv: 0, fT: null, fw: 8, fAxis: 'y',
             resting: true, pts: [[0, 0], [0, 0], [0, 0], [0, 0]],
             glow: 0, shown: false, lx: 0, ly: 0, tx: 0, ty: 0, w: 0, side: '', row: null,
             note: Object.assign(document.createElement('p'), { className: 'callout' }),
@@ -3743,17 +3950,21 @@ function applyWaves(nowS, prevS, nowMs) {
                 if (d < 1) continue;
                 ux = ex / d; uy = ey / d;
             }
-            if (d <= r0 || d > r1) continue;
-            if (w.scatter) { const a = rand(0, Math.PI * 2); ux = Math.cos(a); uy = Math.sin(a); }
-            if (w.swirl) { const sx = -uy * Math.sign(w.swirl), sy = ux * Math.sign(w.swirl); ux = sx; uy = sy; }
+            if (d <= r0 || d > r1) continue;            // the wavefront reaches this tile now
+            const before = cur.tight ? KICK_CHANNELS.map(c => t[c]) : null;
+            if (w.scatter) { const a = rand(0, Math.PI * 2); ux = Math.cos(a); uy = Math.sin(a); }   // splinter: each tile shoved its own way
+            if (w.swirl) { const sx = -uy * Math.sign(w.swirl), sy = ux * Math.sign(w.swirl); ux = sx; uy = sy; }   // swirl: pushed around the source, not away
             const imp = w.push * (w.plane ? 1 : Math.exp(-d / w.reach));
-            t.vx += ux * imp; t.vy += uy * imp;
-            t.wy += ux * imp * 0.01; t.wx -= uy * imp * 0.01;
+            const hold = cur.tight ? 0.22 : 1;          // a tight grid barely shifts: the wave turns tiles rather than moving them
+            t.vx += ux * imp * hold; t.vy += uy * imp * hold;
+            const turn = cur.tight ? 0.5 : 1;
+            t.wy += ux * imp * 0.01 * turn; t.wx -= uy * imp * 0.01 * turn;
             t.vs += imp * 0.3;
             if (w.lift) t.vz += w.lift * rand(0.5, 1);
             if (w.spin) { t.wy += w.spin; t.wx += w.spin * 0.35; }
-            if (w.twirl) t.wz += w.twirl * (w.plane ? 1 : Math.exp(-d / w.reach));
-            if (!t.loose && Math.abs(imp) > BREAK_FORCE) breakLoose(t, Math.abs(imp), ux, uy, nowMs);
+            if (w.twirl) t.wz += w.twirl * (w.plane ? 1 : Math.exp(-d / w.reach));     // twirl: turned in place, like a cog
+            if (!cur.tight && !t.loose && Math.abs(imp) > BREAK_FORCE) breakLoose(t, Math.abs(imp), ux, uy, nowMs);
+            if (before) deferKicks(t, before);
             t.resting = false;
         }
         if (r0 > 1000) waves.splice(i, 1);
@@ -3775,20 +3986,47 @@ const LOOKS = {
     pulse:   (t, g, k) => { t.vsc += 4.5 * g * k * MOTION; },                           // swells outward and bounces back
     shrink:  (t, g, k) => { t.vsc -= 4 * g * k * MOTION; },                             // pulls inward
     squash:  (t, g, k) => { t.vsq += 6.5 * g * k * MOTION; },                           // flattens and springs back up
-    flip:    (t, g, k) => { t.wy += 15 * g * k * MOTION * sign(); },                    // turns edge-on and back
+    flip:    (t, g, k) => { if (cur.tight) return cardTurn(t, Math.random() < 0.5 ? 'x' : 'y', 0.45 + 0.2 * k); t.wy += 15 * g * k * MOTION * sign(); },   // turns edge-on and back (a whole card turn in a tight grid)
     fold:    (t, g, k) => { t.wx += 7 * g * k * MOTION * sign(); },                     // tips forward
     spin:    (t, g, k) => { t.wz += 11 * g * k * MOTION * sign(); },                    // turns in place
-    jitter:  (t, g, k) => { if (!reduceMotion) t.jit = Math.max(t.jit, 5 * g * k); },   // shakes like a bad signal
+    jitter:  (t, g, k) => { if (cur.tight) { t.wz += 1.6 * g * k * MOTION * sign(); return; } if (!reduceMotion) t.jit = Math.max(t.jit, 5 * g * k); },   // shakes like a bad signal (a small twist in a tight grid)
     fill:    (t, g, k, size) => {                                                       // floods with ink, then drains
         t.fillv = Math.max(t.fillv, Math.min(0.9, 0.7 * g * k));
         t.fillTau = size === 'long' ? 0.9 : 0.25;
     },
     breathe: (t, g) => { t.wx += 2.5 * sign() * MOTION; t.fillv = Math.max(t.fillv, 0.22 * g); t.fillTau = 1.6; },
-    launch:  (t, g, k) => { t.vz += 2600 * g * k * MOTION; },                           // leaps toward you and drops back
-    tumble:  (t, g, k) => { t.wx += 10 * g * k * MOTION * sign(); t.wy += 10 * g * k * MOTION * sign(); t.wz += 8 * g * k * MOTION * sign(); },
+    launch:  (t, g, k) => { t.vz += (cur.tight ? 1100 : 2600) * g * k * MOTION; },     // leaps toward you and drops back
+    tumble:  (t, g, k) => { if (cur.tight) return cardTurn(t, 'x', 0.6); t.wx += 10 * g * k * MOTION * sign(); t.wy += 10 * g * k * MOTION * sign(); t.wz += 8 * g * k * MOTION * sign(); },
     ring:    (t, g, k) => spawnRing(t, 0, k, g),                                        // an outline ripples outward
     echo:    (t, g) => { spawnRing(t, 0, 1, g); spawnRing(t, 3 * cur.step * 1000, 1, g * 0.7); },   // a second ring on the echo
 };
+
+// in a tight grid, a hit that would tumble a tile turns its card over once instead, smoothly
+function cardTurn(t, axis, dur) { startFlip(t, { mode: 'spin', axis: t.fT === null ? axis : t.fAxis, dur, turns: 1 }, performance.now() / 1000); }
+
+// A sudden kick (speed from nothing to full in one frame) reads as a jolt. In a tight grid the kicks
+// from hits and waves are held back and fed in over about 50 ms, so every move accelerates smoothly.
+const KICK_CHANNELS = ['vx', 'vy', 'vz', 'wx', 'wy', 'wz', 'vsc', 'vsq', 'vs'];
+const KICK_TIME = 0.05;
+function deferKicks(t, before) {
+    KICK_CHANNELS.forEach((c, i) => {
+        const d = t[c] - before[i];
+        if (!d) return;
+        t[c] = before[i];
+        t.pend = t.pend || {};
+        t.pend[c] = (t.pend[c] || 0) + d;
+    });
+}
+function feedKicks(t, h) {
+    const share = 1 - Math.exp(-h / KICK_TIME * 2.2);
+    let left = 0;
+    for (const c in t.pend) {
+        const give = t.pend[c] * share;
+        t[c] += give; t.pend[c] -= give;
+        if (Math.abs(t.pend[c]) < 1e-4) delete t.pend[c]; else left++;
+    }
+    if (!left) t.pend = null;
+}
 
 function strike(t, gain) {
     const drama = 0.75 + 0.6 * stage.energy;           // calm passages move gently, the drops throw tiles about
@@ -3798,11 +4036,13 @@ function strike(t, gain) {
     t.ink = 1;
     t.resting = false;
     tilesG.appendChild(t.poly);     // the struck tile draws on top
+    const before = cur.tight ? KICK_CHANNELS.map(c => t[c]) : null;
     for (const look of t.look) {
         const [name, size] = look.split('-');
         const k = size === 'small' ? 0.5 : size === 'big' ? 1.6 : 1;
         (LOOKS[name] || LOOKS.shear)(t, g, k, size);
     }
+    if (before) deferKicks(t, before);
 
     const h = t.hitDef;
     if (h) {
@@ -3856,11 +4096,13 @@ function soundTile(t) {
 
 let S = 1, CX = 0, CY = 0, wide = true, playPerimeter = 4 * CELL;
 const CORNERS = [[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]];
+const FRONT_SIGN = Math.sign(CORNERS.reduce((sum, a, i) => { const b = CORNERS[(i + 1) % 4]; return sum + a[0] * b[1] - b[0] * a[1]; }, 0));
 
 function drawTile(t) {
     const cz = Math.cos(t.rz), sz = Math.sin(t.rz);
-    const cxr = Math.cos(t.rx), sxr = Math.sin(t.rx);
-    const cyr = Math.cos(t.ry), syr = Math.sin(t.ry);
+    const ax = t.rx + (t.fAxis === 'x' ? t.fa : 0), ay = t.ry + (t.fAxis === 'y' ? t.fa : 0);   // a flip turns the card about x or y
+    const cxr = Math.cos(ax), sxr = Math.sin(ax);
+    const cyr = Math.cos(ay), syr = Math.sin(ay);
     const sx = 1 + t.sc + t.sq * 0.6, sy = 1 + t.sc - t.sq;          // swell, and squash (wider as it flattens)
     const jx = t.jit ? (Math.random() * 2 - 1) * t.jit : 0, jy = t.jit ? (Math.random() * 2 - 1) * t.jit : 0;
     let attr = '';
@@ -3884,7 +4126,12 @@ function drawTile(t) {
     const c = Math.round(255 - 235 * t.ink);
     t.poly.style.stroke = `rgb(${c},${c},${c})`;
     t.poly.style.strokeWidth = (1.5 + 0.6 * t.ink).toFixed(2);
-    t.poly.style.fill = t.fillv > 0.01 ? `rgba(20, 20, 20, ${(t.fillv * 0.85).toFixed(3)})` : 'none';
+    // which way the card faces: its outline runs the other way round on screen when it shows its back
+    let area = 0;
+    for (let i = 0; i < 4; i++) { const a = t.pts[i], b = t.pts[(i + 1) % 4]; area += a[0] * b[1] - b[0] * a[1]; }
+    const back = area * FRONT_SIGN < 0;
+    const fill = back ? Math.max(0.82, t.fillv) : t.fillv;
+    t.poly.style.fill = fill > 0.01 ? `rgba(20, 20, 20, ${(fill * 0.85).toFixed(3)})` : 'none';
 
     // the tile's empty home shows as a dashed ghost once it has wandered off
     const disp = Math.hypot(t.dx, t.dy) + Math.abs(t.z) * 0.3 + (Math.abs(t.rx) + Math.abs(t.ry) + Math.abs(t.rz)) * 30;
@@ -4054,8 +4301,10 @@ function rampForm(kind, to, secs, nowS) {
     const f = stage.forms[kind];
     stage.forms[kind] = { from: f ? formWeight(f, nowS) : 0, to, t0: nowS, dur: secs };
 }
-function releaseStage(secs) {
+function releaseStage(secs, keepFlips) {
     const nowS = performance.now() / 1000;
+    flipQueue.length = 0;
+    if (!keepFlips) queueFlips({ pattern: 'random', spread: 6, dur: 3, mode: 'front' }, nowS);
     for (const kind in stage.forms) rampForm(kind, 0, secs, nowS);
     stage.eFrom = energyAt(nowS); stage.eTo = 0.3; stage.eT0 = nowS; stage.eDur = secs;
     if (secs === 0) {
@@ -4064,7 +4313,10 @@ function releaseStage(secs) {
         for (const g of [ghostsG, marksG, playG]) g.removeAttribute('transform');
         stage.active = false;
         ghostsG.classList.remove('moving');
-        for (const t of tiles) { t.fx = 0; t.fy = 0; t.fz = 0; }
+        for (const t of tiles) {
+            t.fx = 0; t.fy = 0; t.fz = 0;
+            t.fa = 0; t.fv = 0; t.fT = null; t.pend = null;
+        }
     }
 }
 
@@ -4075,6 +4327,7 @@ function applyFx(fx, nowS) {
     if (fx.spin !== undefined) stage.spin = fx.spin;
     if (fx.energy !== undefined) { stage.eFrom = energyAt(nowS); stage.eTo = fx.energy; stage.eT0 = nowS; stage.eDur = secs; }
     if (fx.cam) kickCamera(fx.cam, 1, true);
+    if (fx.flip) [].concat(fx.flip).forEach(f => queueFlips(f, nowS));
     wake();
 }
 
@@ -4086,7 +4339,10 @@ function kickCamera(c, scale, fromScore) {
     if (c.roll)  cam.vroll  += c.roll * 3.6 * e * sign();
     if (c.pitch) cam.vpitch += c.pitch * 4.2 * e * sign();
     if (c.yaw)   cam.vyaw   += c.yaw * 4.2 * e * sign();
-    if (c.shake) { cam.vsx += c.shake * 28 * e * sign(); cam.vsy += c.shake * 20 * e * sign(); }
+    if (c.shake) {
+        const sway = cur.tight ? 0.3 : 1;
+        cam.vsx += c.shake * 28 * e * sign() * sway; cam.vsy += c.shake * 20 * e * sign() * sway;
+    }
     wake();
 }
 
@@ -4156,8 +4412,8 @@ function stepStage(dt, nowS) {
         camSpring(c, 'roll', 'vroll', 3.6, 0.42, h);
         camSpring(c, 'pitch', 'vpitch', 4.2, 0.38, h);
         camSpring(c, 'yaw', 'vyaw', 4.2, 0.38, h);
-        camSpring(c, 'sx', 'vsx', 28, 0.22, h);
-        camSpring(c, 'sy', 'vsy', 28, 0.22, h);
+        camSpring(c, 'sx', 'vsx', cur.tight ? 8 : 28, cur.tight ? 0.75 : 0.22, h);
+        camSpring(c, 'sy', 'vsy', cur.tight ? 8 : 28, cur.tight ? 0.75 : 0.22, h);
     }
     c.zoom = Math.max(-0.45, Math.min(0.6, c.zoom));
     c.roll = Math.max(-1.2, Math.min(1.2, c.roll));
@@ -4208,6 +4464,93 @@ function stepTrails(nowMs) {
     return trails.length > 0;
 }
 
+// ─────────────────────────────────────────────
+//  FLIPS
+//  Every tile is a two-sided card: its back face is solid ink. A score cue
+//  ({ flip: { pattern, mode, axis, gap, dur, ... } }) flips cards across the grid in a
+//  pattern, each card starting `gap` steps after the one before; the grid itself never moves.
+//    pattern: all, sweepX, sweepY, rings, diag, checker, spiral, random, row (driven by `cells`), col
+//    mode:    toggle (default), back, front, spin (a full turn, same face)
+// ─────────────────────────────────────────────
+const TAU = Math.PI * 2;
+const flipQueue = [];
+
+function flipOrder(t, f) {                         // when this card flips, in units of `gap` (null: not part of the pattern)
+    const r = t.r, c = t.c;
+    switch (f.pattern) {
+        case 'all':     return 0;
+        case 'sweepX':  return f.reverse ? 6 - c : c;
+        case 'sweepY':  return f.reverse ? 6 - r : r;
+        case 'rings':   return f.reverse ? 3 - t.ring : t.ring - 1;
+        case 'diag':    return f.reverse ? 12 - (r + c) : r + c;
+        case 'checker': return (r + c) % 2 === (f.odd ? 1 : 0) ? 0 : null;
+        case 'spiral':  return (f.reverse ? 47 - t.order : t.order) / 6;
+        case 'random':  return Math.random() * (f.spread ?? 8);
+        case 'row':     return r === f.row ? c : null;
+        case 'col':     return c === f.col ? r : null;
+    }
+    return 0;
+}
+function queueFlips(f, nowS) {
+    if (!stage.ready) initStage();
+    const stepS = cur.step;
+    for (const t of tiles) {
+        const o = flipOrder(t, f);
+        if (o === null || !isFinite(o)) continue;
+        // a row cue paints a generation of the automaton: live cells face down (ink), dead cells face up
+        const mode = f.cells ? (f.cells[Math.min(15, Math.round(t.c * 15 / 6))] ? 'back' : 'front') : (f.mode || 'toggle');
+        flipQueue.push({ t, at: nowS + o * (f.gap ?? 1) * stepS, dur: (f.dur ?? 2) * stepS, mode, axis: f.axis || 'y', turns: f.turns || 1 });
+    }
+    flipQueue.sort((a, b) => a.at - b.at);
+    wake();
+}
+function flipTarget(t, mode, turns) {              // the angle a flip ends on: always flat, face up or face down
+    // measured from where the card is heading (a flip already under way), so it never ends tilted
+    const base = t.fT !== null ? t.fT : Math.round(t.fa / Math.PI) * Math.PI;
+    const back = Math.cos(base) < 0, extra = turns > 1 ? TAU : 0;
+    switch (mode) {
+        case 'back':  return back ? base + extra : base + Math.PI + extra;
+        case 'front': return back ? base + Math.PI + extra : base + extra;
+        case 'spin':  return base + TAU;
+        default:      return base + Math.PI + extra;    // toggle
+    }
+}
+function startFlip(t, q, nowS) {
+    if (t.fT === null && q.axis !== t.fAxis) {     // at rest, a card can change axis: its back looks the same either way
+        t.fa = Math.cos(t.fa) < 0 ? Math.PI : 0;
+        t.fAxis = q.axis;
+    }
+    const to = flipTarget(t, q.mode, q.turns);
+    if (Math.abs(to - t.fa) < 1e-3 && t.fT === null) return;
+    if (reduceMotion) { t.fa = ((to % TAU) + TAU) % TAU; t.fv = 0; t.fT = null; t.resting = false; return; }
+    t.fT = to;
+    // a longer flip is a softer spring; very short flips are lengthened so nothing snaps
+    t.fw = Math.max(4, Math.min(11, 5.5 / Math.max(0.3, q.dur)));
+    t.resting = false;
+}
+function stepFlips(nowS) {
+    let n = 0;
+    while (n < flipQueue.length && flipQueue[n].at <= nowS) { startFlip(flipQueue[n].t, flipQueue[n], nowS); n++; }
+    if (n) flipQueue.splice(0, n);
+    let any = flipQueue.length > 0;
+    const dt = Math.min(0.05, Math.max(0.001, nowS - (stepFlips.last || nowS)));
+    stepFlips.last = nowS;
+    const substeps = Math.max(1, Math.ceil(dt * 240)), h = dt / substeps;
+    for (const t of tiles) {
+        if (t.fT === null) continue;
+        for (let i = 0; i < substeps; i++) {                 // a nearly critically damped spring: it eases in, eases out, overshoots only a hair
+            t.fv += (-t.fw * t.fw * (t.fa - t.fT) - 2 * 0.86 * t.fw * t.fv) * h;
+            t.fa += t.fv * h;
+        }
+        if (Math.abs(t.fa - t.fT) < 2e-3 && Math.abs(t.fv) < 2e-2) {
+            const wrap = Math.floor(t.fT / TAU) * TAU;   // settle exactly, and keep the numbers small
+            t.fa = t.fT - wrap; t.fv = 0; t.fT = null;
+        } else any = true;
+        t.resting = false;
+    }
+    return any;
+}
+
 function springTo(t, p, v, target, w, z, h) {   // like spring, but toward a target instead of home
     t[v] += (-w * w * (t[p] - target) - 2 * z * w * t[v]) * h;
     t[p] += t[v] * h;
@@ -4232,20 +4575,21 @@ function stepTile(t, dt, audioNow, nowMs) {
     const recalling = nowMs < t.recallUntil;
 
     // loose tiles hang on a slack spring; attached tiles are held taut
-    const pw = t.loose ? 1.8 : recalling ? 6 : 13, pz = t.loose ? 0.35 : recalling ? 0.8 : 0.32;
-    const aw = t.loose ? 1.3 : recalling ? 5 : 11,  az = t.loose ? 0.35 : recalling ? 0.8 : 0.45;
-    const sw = held ? 38 : 15, sz = held ? 0.62 : 0.4;
+    const pw = t.loose ? 1.8 : recalling ? 6 : cur.tight ? 22 : 13, pz = t.loose ? 0.35 : recalling ? 0.8 : cur.tight ? 0.5 : 0.32;
+    const aw = t.loose ? 1.3 : recalling ? 5 : cur.tight ? 9 : 11,  az = t.loose ? 0.35 : recalling ? 0.8 : cur.tight ? 0.75 : 0.45;
+    const sw = held ? (cur.tight ? 15 : 38) : (cur.tight ? 11 : 15), sz = held ? (cur.tight ? 0.9 : 0.62) : (cur.tight ? 0.85 : 0.4);
 
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
     for (let i = 0; i < n; i++) {
+        if (t.pend) feedKicks(t, h);
         springTo(t, 'dx', 'vx', t.fx || 0, pw, pz, h);      // home, or wherever the formation wants this tile
         springTo(t, 'dy', 'vy', t.fy || 0, pw, pz, h);
         springTo(t, 'z',  'vz', t.fz || 0, pw, pz, h);
         spring(t, 'rx', 'wx', aw, az, h);
         spring(t, 'ry', 'wy', aw, az, h);
         spring(t, 'rz', 'wz', aw, az, h);
-        spring(t, 'sc', 'vsc', 16, 0.28, h);           // swell and shrink bounce back
-        spring(t, 'sq', 'vsq', 20, 0.3, h);            // so does a squash
+        spring(t, 'sc', 'vsc', cur.tight ? 11 : 16, cur.tight ? 0.6 : 0.28, h);   // swell and shrink bounce back (settle calmly in a tight grid)
+        spring(t, 'sq', 'vsq', cur.tight ? 13 : 20, cur.tight ? 0.6 : 0.3, h);    // so does a squash
         // shear springs toward the held amount while the note sounds
         const target = held ? t.amp : 0;
         t.vs += (sw * sw * (target - t.shear) - 2 * sz * sw * t.vs) * h;
@@ -4263,7 +4607,7 @@ function stepTile(t, dt, audioNow, nowMs) {
         && Math.abs(t.wx) < 5e-3 && Math.abs(t.wy) < 5e-3 && Math.abs(t.wz) < 5e-3
         && Math.abs(t.shear) < 0.05 && Math.abs(t.vs) < 0.5 && t.ink < 0.01
         && Math.abs(t.sc) < 0.002 && Math.abs(t.vsc) < 0.02 && Math.abs(t.sq) < 0.002 && Math.abs(t.vsq) < 0.02
-        && t.jit < 0.05 && t.fillv < 0.01) {
+        && t.jit < 0.05 && t.fillv < 0.01 && t.fT === null && !t.pend) {
         t.dx = t.dy = t.z = t.vx = t.vy = t.vz = 0;
         t.rx = t.ry = t.rz = t.wx = t.wy = t.wz = 0;
         t.shear = t.vs = t.ink = t.glow = 0;
@@ -4293,6 +4637,7 @@ function frame(nowMs) {
     applyWaves(nowS, lastWaveTime, nowMs);
     lastWaveTime = nowS;
     let busy = stepStage(dt, nowS);
+    busy = stepFlips(nowS) || busy;
     busy = waves.length > 0 || busy;
 
     for (const t of tiles) busy = stepTile(t, dt, audioNow, nowMs) || busy;
@@ -4481,6 +4826,8 @@ async function play() {
     player.endTime = player.startTime + cur.length + cur.tail;
     player.idx = 0;
     player.playing = true;
+    flipQueue.length = 0;
+    queueFlips({ pattern: 'all', mode: 'front', dur: 2 }, performance.now() / 1000);   // every card starts face up
     holdScreen(true);
     setPlayingUI(true);
 
@@ -4535,7 +4882,7 @@ function finish() {
     halt();
     const bus = player.bus;
     setTimeout(() => bus.disconnect(), 1500);
-    releaseStage(2.5);
+    releaseStage(2.5, true);                         // the song's last flips stay where it left them
     setPlayingUI(false);
     wake();
 }
