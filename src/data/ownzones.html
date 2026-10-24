@@ -1502,52 +1502,52 @@ const KIT_UNDERTOW = {
     1: [
         ['ash.c4', ashBell(261.63)], ['ash.d♭4', ashBell(277.18)], ['ash.e♭4', ashBell(311.13)], ['ash.f4', ashBell(349.23)],
         ['ash.g4', ashBell(392.0)], ['ash.a♭4', ashBell(415.3)], ['ash.b♭4', ashBell(466.16)], ['ash.c5', ashBell(523.25)],
-    ].map(([id, voice]) => [id, voice, { vel: 0.9 }]),
+    ].map(([id, voice]) => [id, voice, { look: ['shear', 'echo'], vel: 0.9 }]),   // ash bells: shear, and rings on the echo
     // ring 2: sludge bass along the top and down the right, glitch-tonal round the bottom, drones and choir up the left
     2: [
-        ['sludge.g1',   sludge(49.0),  { hit: { push: 80 } }],
-        ['sludge.a♭1',  sludge(51.91), { hit: { push: 80 } }],
-        ['sludge.c2',   sludge(65.41), { hit: { push: 80 } }],
-        ['sludge.d♭2',  sludge(69.3),  { hit: { push: 80 } }],
-        ['sludge.e♭2',  sludge(77.78), { hit: { push: 80 } }],
-        ['sludge.f2',   sludge(87.31), { hit: { push: 80 } }],
-        ['bit.drone',     darkTones.bitDrone,     { vel: 0.8, hit: { push: 120, reach: 320, scatter: true } }],
-        ['granule',       darkTones.granule,      { vel: 0.8, hit: { push: 40, reach: 400, lift: 20, scatter: true } }],
-        ['tape.drag',     darkTones.tapeDrag,     { vel: 0.9, hit: { plane: [0, 1], push: 160 } }],
-        ['reverse.swell', darkTones.reverseSwell, { vel: 0.8, hit: { push: -90, reach: 420 } }],
-        ['dark.stab',     darkTones.darkStab,     { vel: 0.8, hit: { push: 130, reach: 320, scatter: true } }],
-        ['vox.ghost',     darkTones.voxGhost,     { vel: 0.8, hit: { push: 20, lift: 50 } }],
-        ['drone.c',   drone([65.41, 98.0], 0.24),   { vel: 0.9, hit: { push: 10, lift: 35 } }],
-        ['drone.d♭',  drone([69.3, 103.83], 0.22),  { vel: 0.9, hit: { push: 10, lift: 35 } }],
-        ['choir.cm',  choir([130.81, 155.56, 196.0, 261.63]), { vel: 0.9, hit: { push: 12, lift: 45 } }],
-        ['choir.d♭',  choir([138.59, 174.61, 207.65]),        { vel: 0.9, hit: { push: 12, lift: 45 } }],
+        ['sludge.g1',   sludge(49.0),  { cam: { zoom: 0.03 }, look: ['fold', 'pulse', 'fill-small'], hit: { push: 80 } }],
+        ['sludge.a♭1',  sludge(51.91), { cam: { zoom: 0.03 }, look: ['fold', 'pulse', 'fill-small'], hit: { push: 80 } }],
+        ['sludge.c2',   sludge(65.41), { cam: { zoom: 0.03 }, look: ['fold', 'pulse', 'fill-small'], hit: { push: 80 } }],
+        ['sludge.d♭2',  sludge(69.3),  { cam: { zoom: 0.03 }, look: ['fold', 'pulse', 'fill-small'], hit: { push: 80 } }],
+        ['sludge.e♭2',  sludge(77.78), { cam: { zoom: 0.03 }, look: ['fold', 'pulse', 'fill-small'], hit: { push: 80 } }],
+        ['sludge.f2',   sludge(87.31), { cam: { zoom: 0.03 }, look: ['fold', 'pulse', 'fill-small'], hit: { push: 80 } }],
+        ['bit.drone',     darkTones.bitDrone,     { look: ['jitter', 'fill-small'], vel: 0.8, hit: { push: 120, reach: 320, scatter: true } }],
+        ['granule',       darkTones.granule,      { look: ['jitter', 'ring'], vel: 0.8, hit: { push: 40, reach: 400, lift: 20, scatter: true } }],
+        ['tape.drag',     darkTones.tapeDrag,     { cam: { pitch: 0.1 }, look: ['shrink-big', 'fold'], vel: 0.9, hit: { plane: [0, 1], push: 160 } }],
+        ['reverse.swell', darkTones.reverseSwell, { look: ['shrink', 'breathe'], vel: 0.8, hit: { push: -90, reach: 420 } }],
+        ['dark.stab',     darkTones.darkStab,     { sweep: true, cam: { yaw: 0.1 }, look: ['flip', 'fill'], vel: 0.8, hit: { push: 130, reach: 320, scatter: true } }],
+        ['vox.ghost',     darkTones.voxGhost,     { look: ['breathe', 'spin-small'], vel: 0.8, hit: { push: 20, lift: 50 } }],
+        ['drone.c',   drone([65.41, 98.0], 0.24),   { look: ['breathe'], vel: 0.9, hit: { push: 10, lift: 35 } }],
+        ['drone.d♭',  drone([69.3, 103.83], 0.22),  { look: ['breathe'], vel: 0.9, hit: { push: 10, lift: 35 } }],
+        ['choir.cm',  choir([130.81, 155.56, 196.0, 261.63]), { look: ['breathe', 'ring-small'], vel: 0.9, hit: { push: 12, lift: 45 } }],
+        ['choir.d♭',  choir([138.59, 174.61, 207.65]),        { look: ['breathe', 'ring-small'], vel: 0.9, hit: { push: 12, lift: 45 } }],
     ],
     // ring 3: kicks, rumble and the void in the corners, snares mid-side, hats and small sounds by the corners, metal and wood between
     3: [
-        ['kick.dirt',     dark.kickDirt,    { hit: { push: 180, reach: 460 } }],
-        ['hat.chain',     dark.hatChain,    { vel: 0.6, hit: { push: 25, reach: 180, scatter: true } }],
-        ['anvil',         dark.anvil,       { vel: 0.7, hit: { push: 230, reach: 230, scatter: true } }],
-        ['snare.ash',     dark.snareAsh,    { vel: 0.85, hit: { push: -100 } }],
-        ['crush.low',     dark.crushLow,    { vel: 0.8, hit: { push: 240, reach: 200, scatter: true } }],
-        ['hat.tick',      dark.hatTick,     { vel: 0.5 }],
-        ['kick.hollow',   dark.kickHollow,  { vel: 0.8, hit: { push: 110 } }],
-        ['hat.sand',      dark.hatSand,     { vel: 0.5 }],
-        ['pipe',          dark.pipe,        { vel: 0.7, hit: { push: 90, lift: 40 } }],
-        ['snare.metal',   dark.snareMetal,  { vel: 0.7, hit: { push: 120, reach: 240, scatter: true } }],
-        ['stutter.slow',  dark.stutterSlow, { vel: 0.7, hit: { push: 70, reach: 400, spin: 2, scatter: true } }],
-        ['hat.open',      dark.hatOpen,     { vel: 0.45 }],
-        ['rumble',        dark.rumble,      { vel: 0.8, hit: { push: 140, reach: 600, lift: 80 } }],
-        ['click.dark',    dark.clickDark,   { vel: 0.6, hit: { push: 40, reach: 150, scatter: true } }],
-        ['scrape',        dark.scrape,      { vel: 0.7, hit: { plane: [1, 0], push: 90 } }],
-        ['clap.rust',     dark.clapRust,    { vel: 0.7, hit: { push: -70 } }],
-        ['kick.gate',     dark.kickGate,    { vel: 0.85, hit: { push: 150 } }],
-        ['bleep.low',     dark.bleepLow,    { vel: 0.6, hit: { push: 20, reach: 200, scatter: true } }],
-        ['drop.void',     dark.dropVoid,    { hit: { push: 500, reach: 400 } }],
-        ['static.dark',   dark.staticDark,  { vel: 0.6, hit: { push: 80, reach: 300, scatter: true } }],
-        ['creak',         dark.creak,       { vel: 0.7, hit: { push: 20, reach: 300, spin: 2.5 } }],
-        ['snare.ghost',   dark.snareGhost,  { vel: 0.5, hit: { push: -15 } }],
-        ['reverse.hit',   dark.reverseHit,  { vel: 0.8, hit: { push: -120, reach: 380 } }],
-        ['knock',         dark.knock,       { vel: 0.6, hit: { push: -20 } }],
+        ['kick.dirt',     dark.kickDirt,    { cam: { zoom: 0.06 }, look: ['pulse-big', 'fill'], hit: { push: 180, reach: 460 } }],
+        ['hat.chain',     dark.hatChain,    { look: ['jitter-small'], vel: 0.6, hit: { push: 25, reach: 180, scatter: true } }],
+        ['anvil',         dark.anvil,       { sweep: true, cam: { pitch: 0.12 }, look: ['flip', 'fill', 'ring-big'], vel: 0.7, hit: { push: 230, reach: 230, scatter: true } }],
+        ['snare.ash',     dark.snareAsh,    { cam: { shake: 5 }, look: ['squash', 'jitter-small'], vel: 0.85, hit: { push: -100 } }],
+        ['crush.low',     dark.crushLow,    { sweep: true, cam: { shake: 6 }, look: ['jitter-big', 'fill'], vel: 0.8, hit: { push: 240, reach: 200, scatter: true } }],
+        ['hat.tick',      dark.hatTick,     { look: ['jitter-small'], vel: 0.5 }],
+        ['kick.hollow',   dark.kickHollow,  { cam: { zoom: 0.03 }, look: ['pulse', 'fill-small'], vel: 0.8, hit: { push: 110 } }],
+        ['hat.sand',      dark.hatSand,     { look: ['jitter-small'], vel: 0.5 }],
+        ['pipe',          dark.pipe,        { cam: { zoom: 0.02 }, look: ['ring-big', 'pulse-small'], vel: 0.7, hit: { push: 90, lift: 40 } }],
+        ['snare.metal',   dark.snareMetal,  { cam: { shake: 4 }, look: ['squash', 'flip-small'], vel: 0.7, hit: { push: 120, reach: 240, scatter: true } }],
+        ['stutter.slow',  dark.stutterSlow, { look: ['jitter-big', 'spin'], vel: 0.7, hit: { push: 70, reach: 400, spin: 2, scatter: true } }],
+        ['hat.open',      dark.hatOpen,     { look: ['jitter', 'ring-small'], vel: 0.45 }],
+        ['rumble',        dark.rumble,      { cam: { pitch: 0.08 }, look: ['breathe', 'pulse-small', 'fill-long'], vel: 0.8, hit: { push: 140, reach: 600, lift: 80 } }],
+        ['click.dark',    dark.clickDark,   { look: ['flip-small'], vel: 0.6, hit: { push: 40, reach: 150, scatter: true } }],
+        ['scrape',        dark.scrape,      { look: ['shear', 'spin-small'], vel: 0.7, hit: { plane: [1, 0], push: 90 } }],
+        ['clap.rust',     dark.clapRust,    { cam: { shake: 5 }, look: ['squash', 'jitter'], vel: 0.7, hit: { push: -70 } }],
+        ['kick.gate',     dark.kickGate,    { cam: { zoom: 0.04 }, look: ['pulse', 'fill'], vel: 0.85, hit: { push: 150 } }],
+        ['bleep.low',     dark.bleepLow,    { look: ['flip-small'], vel: 0.6, hit: { push: 20, reach: 200, scatter: true } }],
+        ['drop.void',     dark.dropVoid,    { sweep: true, cam: { zoom: -0.2, pitch: 0.2 }, look: ['fill-long', 'shrink-big', 'ring-big', 'tumble'], hit: { push: 500, reach: 400 } }],
+        ['static.dark',   dark.staticDark,  { look: ['jitter'], vel: 0.6, hit: { push: 80, reach: 300, scatter: true } }],
+        ['creak',         dark.creak,       { look: ['spin', 'shear-small'], vel: 0.7, hit: { push: 20, reach: 300, spin: 2.5 } }],
+        ['snare.ghost',   dark.snareGhost,  { look: ['squash-small'], vel: 0.5, hit: { push: -15 } }],
+        ['reverse.hit',   dark.reverseHit,  { look: ['shrink-big'], vel: 0.8, hit: { push: -120, reach: 380 } }],
+        ['knock',         dark.knock,       { look: ['squash-small'], vel: 0.6, hit: { push: -20 } }],
     ],
 };
 
@@ -2871,7 +2871,7 @@ const SONGS = [
         },
     },
     {
-        title: 'Torque Region', meta: 'c phrygian, 84 bpm, dark half-time', bpm: 84, swing: 0.15, tail: 6,
+        title: 'Torque Region', meta: 'c phrygian, 84 bpm, dark half-time', bpm: 84, swing: 0.15, tail: 6, smooth: true,   // smooth: every move eases, but the grid can still break
         room: { seconds: 4.5, shape: 2.2, wet: 0.2, tone: 0.18 },       // a large, dark space
         kit: KIT_UNDERTOW,
         write({ hit, grid, line, section, chaser, ratchet, cycle, seeded }) {
@@ -2911,51 +2911,84 @@ const SONGS = [
                 for (let i = 0; i < 1 + Math.floor(heat * 2); i++) hit(b, halfStep(), pick(TEXTURE.slice(0, heat > 0.5 ? 8 : 5)), 1, 0.4 + rng() * 0.3);
             };
 
-            section('descent', 6, (b, k) => {                                // sinking into the dark: drone, rumble, bells
+            // the bells answering themselves: the same phrase a few steps later, quieter
+            const bellEcho = (b, k, v, shift) => BELLS[k % 4].forEach(([st, id, len]) => { if (st + shift < 16) hit(b, st + shift, id, len, v); });
+
+            // 1 ── descent: sinking into the dark. Drone, rumble, bells; the D-flat choir darkens it before the beat.
+            section('descent', 8, (b, k) => {
                 if (k % 2 === 0) droneOn(b, 'c', 0.9);
-                if (k === 0) line(b, [[0,'rumble',16], [4,'granule',8]]);
+                if (k === 0) line(b, [[0,'rumble',16,undefined,{ energy: 0.25 }], [4,'granule',8]]);   // energy: how hard everything moves
                 if (k === 1) { bells(b, 0, 0.7); hit(b, 8, 'creak'); }
                 if (k === 2) { hit(b, 0, 'choir.cm', 32, 0.8); bells(b, 1, 0.7); hit(b, 12, 'knock'); }
                 if (k === 3) { bells(b, 2, 0.7); hit(b, 0, 'static.dark', 4, 0.4); }
                 if (k === 4) { hit(b, 0, 'vox.ghost', 16); bells(b, 3, 0.7); hit(b, 8, 'granule', 8); }
-                if (k === 5) {
+                if (k === 5) { bells(b, 0, 0.65, 0.3); hit(b, 4, 'pipe', 1, 0.6); hit(b, 12, 'creak', 1, 0.6); }
+                if (k === 6) { hit(b, 0, 'choir.d♭', 32, 0.75); bells(b, 1, 0.65, 0.3); cycle(b, 'click.dark', 5, 0, 0.3); }
+                if (k === 7) {
                     line(b, [[0,'pipe'], [4,'reverse.swell',12]]);
                     grid(b, 'hat.sand', '..x...x...x...x.', 0.4);
                     ratchet(b, 13, 'click.dark', 4, 3, 0.3, 0.6);
                 }
             });
 
-            section('trudge', 8, (b, k) => {                                 // the beat, heavy and slow
+            // 2 ── trudge: the beat, heavy and slow
+            section('trudge', 12, (b, k) => {
                 const ch = CH[k % 4];
                 if (k % 2 === 0) droneOn(b, ch, 0.7);
                 riff(b, ch, k);
-                trudge(b, 0.25);
-                if (k >= 2) bells(b, k, 0.8);
-                if (k === 0) hit(b, 0, 'anvil');                             // strong enough to crack its neighbours
+                trudge(b, 0.25 + 0.02 * k);
+                if (k >= 2) bells(b, k, 0.8, k >= 8 ? 0.15 : 0);
+                if (k === 0) hit(b, 0, 'anvil', 1, undefined, { energy: 0.55 });   // strong enough to crack its neighbours
                 if (k === 1) hit(b, 7, 'kick.hollow', 1, 0.7);
                 if (k >= 4) hit(b, 8, 'clap.rust', 1, 0.6);
                 if (k % 4 === 3) hit(b, 14, 'hat.open');
                 cycle(b, 'hat.sand', 3, 1, 0.25);
+                if (k === 6) hit(b, 0, 'vox.ghost', 16, 0.7);
+                if (k === 8) hit(b, 0, 'anvil', 1, 0.8);
+                if (k === 10) hit(b, 0, 'choir.cm', 32, 0.6);
+                if (k === 11) { hit(b, 10, 'reverse.hit', 4); ratchet(b, 12, 'snare.ghost', 4, 4, 0.3, 0.7); }
             });
 
-            section('fracture', 6, (b, k) => {                               // the glitches break through
+            // 3 ── sink: the snare drops out. Only the sludge and the kick grind on, sinking from C to D-flat;
+            //      the grid stretches down into a tunnel
+            section('sink', 8, (b, k) => {
+                const ch = k < 4 ? 'c' : 'd♭';
+                if (k === 0) line(b, [[0,'drone.c',32,0.8,{ form: { tunnel: 0.8 }, over: 6, energy: 0.4 }], [0,'tape.drag',12,0.8]]);
+                if (k === 4) hit(b, 0, 'drone.d♭', 32, 0.8);
+                riff(b, ch, k, 0.9);
+                grid(b, 'kick.dirt', k % 2 ? 'x.......x.......' : 'x.........x.....', 0.8);
+                if (k >= 2) hit(b, 8, 'kick.gate', 1, 0.5);
+                cycle(b, 'hat.tick', 5, k, 0.25);
+                if (k % 2 === 1) hit(b, 12, 'creak', 1, 0.5);
+                if (k === 2) hit(b, 0, 'vox.ghost', 16, 0.75);
+                if (k === 3 || k === 6) bells(b, k, 0.55, 0.5);
+                if (k === 5) hit(b, 4, 'granule', 8);
+                if (k === 6) hit(b, 0, 'choir.d♭', 32, 0.7);
+                if (k === 7) line(b, [[4,'reverse.swell',12], [12,'reverse.hit',4,0.8,{ form: { tunnel: 0 }, over: 0.5 }]]);
+            });
+
+            // 4 ── fracture: the glitches break through
+            section('fracture', 8, (b, k) => {
                 const ch = k % 2 ? 'c' : 'd♭';
                 if (k % 2 === 0) droneOn(b, 'd♭', 0.7);
                 riff(b, ch, k);
                 trudge(b, 0.7);
                 bells(b, k, 0.7, 0.35);                                       // the melody, pieces missing
                 if (k % 3 === 0) hit(b, 0, 'bit.drone', 8);
-                if (k % 2 === 1) { hit(b, 6, 'dark.stab'); hit(b, 10.5, 'dark.stab', 1, 0.6); }
-                if (k === 0) hit(b, 3, 'bleep.low');
+                if (k % 2 === 1) { hit(b, 6, 'dark.stab', 1, undefined, { pulse: { fault: k % 4 === 1 ? 0.8 : -0.8 }, attack: 0.04, hold: 0.1, release: 0.35 }); hit(b, 10.5, 'dark.stab', 1, 0.6); }
+                if (k === 0) hit(b, 3, 'bleep.low', 1, undefined, { energy: 0.75, over: 1, sweep: { angle: -0.55 } });
                 if (k === 1) hit(b, 15, 'crush.low');
                 if (k === 2) hit(b, 8, 'stutter.slow', 4);
                 if (k === 3) hit(b, 0, 'granule', 8);
                 if (k === 4) hit(b, 7, 'crush.low');
                 if (k === 5) hit(b, 4, 'scrape', 6);
+                if (k === 6) { hit(b, 2, 'static.dark', 4, 0.6); hit(b, 12, 'stutter.slow', 4, 0.8); }
+                if (k === 7) { hit(b, 4, 'crush.low'); ratchet(b, 12, 'snare.metal', 6, 4, 0.3, 0.9); }
             });
 
-            section('void', 4, (b, k) => {                                   // the floor gives way
-                if (k === 0) line(b, [[0,'drop.void',16], [0,'tape.drag',12], [0,'choir.d♭',32]]);
+            // 5 ── void: the floor gives way
+            section('void', 4, (b, k) => {
+                if (k === 0) line(b, [[0,'drop.void',16,undefined,{ energy: 0.5, over: 2 }], [0,'tape.drag',12], [0,'choir.d♭',32]]);
                 if (k > 0) hit(b, 0, 'kick.gate');
                 if (k === 1) line(b, [[8,'pipe'], [4,'vox.ghost',16], [12,'static.dark',4,0.5]]);
                 if (k === 2) line(b, [[0,'choir.cm',32], [8,'granule',8], [10,'kick.gate',1,0.6]]);
@@ -2965,31 +2998,96 @@ const SONGS = [
                 }
             });
 
-            section('trudge.again', 6, (b, k) => {                           // the heaviest pass
+            // 6 ── undercurrent: currents in the dark. Pipe, knock, anvil and creak cycle in sevens, threes, elevens
+            //      and fives against each other; the bells answer themselves; the beat slowly comes back. The grid rolls.
+            section('undercurrent', 16, (b, k) => {
+                if (k === 0) line(b, [[0,'rumble',16,0.7,{ form: { wave: 0.55 }, over: 4, energy: 0.35 }], [0,'drone.c',32,0.7]]);
+                if (k % 4 === 0 && k > 0) droneOn(b, k % 8 === 4 ? 'd♭' : 'c', 0.7);
+                cycle(b, 'pipe', 7, 0, 0.45);
+                cycle(b, 'knock', 3, 1, 0.4);
+                if (k >= 2) cycle(b, 'anvil', 11, 4, 0.35);
+                if (k >= 4) cycle(b, 'creak', 5, 2, 0.4);
+                bells(b, k, 0.6, 0.4);                                        // the call
+                if (k >= 2) bellEcho(b, k, 0.4, 3);                           // the answer
+                if (k >= 6) hit(b, 0, 'kick.gate', 1, 0.6);
+                if (k >= 10) hit(b, 8, 'snare.ash', 1, 0.5);
+                if (k >= 8) riff(b, CH[k % 4], k, 0.7);
+                if (k >= 12) { hats(b, 'x.x.x.x.x.x.x.x.', 0.3); hit(b, 8, 'clap.rust', 1, 0.5); }
+                if (k === 3) hit(b, 0, 'vox.ghost', 16, 0.7);
+                if (k === 5) hit(b, 4, 'granule', 8);
+                if (k === 7) hit(b, 0, 'choir.cm', 32, 0.6);
+                if (k === 9) hit(b, 0, 'bit.drone', 8, 0.6);
+                if (k === 12) hit(b, 0, 'tape.drag', 12, 0.6, { form: { wave: 0 }, over: 3, energy: 0.6 });
+                if (k === 15) { line(b, [[0,'scrape',6], [8,'reverse.swell',8], [12,'reverse.hit',4]]); ratchet(b, 12, 'snare.metal', 6, 4, 0.3, 0.9); }
+            });
+
+            // 7 ── trudge.again: the heaviest pass so far
+            section('trudge.again', 8, (b, k) => {
                 const ch = CH[k % 4];
                 if (k % 2 === 0) droneOn(b, ch, 0.75);
                 riff(b, ch, k);
-                trudge(b, 0.6 + 0.08 * k);
-                hit(b, 8, 'clap.rust', 1, 0.7);
+                trudge(b, 0.6 + 0.05 * k);
+                hit(b, 8, 'clap.rust', 1, 0.7, { pulse: { press: 0.35 }, attack: 0.03, release: 0.3 });   // the press comes down
                 bells(b, k, 0.85);
                 grid(b, 'hat.chain', 'x.xxx.xxx.xxx.xx', 0.3);
                 hit(b, 14, 'hat.open', 1, 0.4);
-                if (k === 0) line(b, [[0,'rumble',16], [0,'anvil']]);
+                if (k === 0) line(b, [[0,'rumble',16], [0,'anvil',1,undefined,{ energy: 0.85, sweep: { angle: Math.PI - 0.35, dur: 1.5 } }]]);
                 if (k === 3) hit(b, 0, 'anvil', 1, 0.8);
                 if (k % 2 === 0) hit(b, 12, 'dark.stab', 1, 0.7);
                 if (k === 4) hit(b, 0, 'bit.drone', 8);
+                if (k === 6) hit(b, 8, 'stutter.slow', 4);
+                if (k === 7) { hit(b, 4, 'scrape', 6); ratchet(b, 12, 'snare.metal', 6, 4, 0.3, 0.9); }
             });
 
-            section('sediment', 4, (b, k) => {                               // everything settles to the bottom
-                droneOn(b, 'c', 0.8);
-                bells(b, k, 0.7);
-                if (k < 2) {
-                    hit(b, 0, 'kick.dirt', 1, 0.6);
-                    hit(b, 8, 'snare.ash', 1, 0.5);
+            // 8 ── torque: the climax, the whole machine under strain. Dark stabs every bar, extra kicks. The grid is wrung like a cloth,
+            //      its columns pump like pistons, halfway through it is wrenched the other way, then presses and faults hit it
+            section('torque', 16, (b, k) => {
+                const ch = k % 8 < 4 ? CH[k % 4] : (k % 2 ? 'c' : 'd♭');
+                if (k === 0) line(b, [[0,'drop.void',16,0.7,{ form: { twist: 0.8 }, over: 2, energy: 0.95, sweep: { angle: Math.PI / 2 + 0.25, dur: 1.6 } }], [0,'anvil']]);
+                if (k % 2 === 0) droneOn(b, ch, 0.75);
+                riff(b, ch, k);
+                trudge(b, 0.85);
+                grid(b, 'kick.hollow', '......x.......x.', 0.7);
+                hit(b, 8, 'clap.rust', 1, 0.9, k >= 10 ? { pulse: { press: 0.3 }, attack: 0.03, release: 0.3 } : undefined);
+                if (k === 2) hit(b, 0, 'pipe', 1, 0.6, { form: { pistons: 0.75 }, over: 1 });
+                grid(b, 'hat.chain', 'x.xxx.xxx.xxx.xx', 0.32);
+                bells(b, k, 0.85);
+                if (k % 2 === 0) hit(b, 6, 'dark.stab', 1, 0.9, k >= 12 ? { pulse: { fault: k % 4 === 0 ? 0.9 : -0.9 }, attack: 0.04, hold: 0.1, release: 0.35 } : undefined); else hit(b, 10.5, 'dark.stab', 1, 0.75);
+                if (k % 4 === 1) hit(b, 0, 'bit.drone', 8, 0.6);
+                if (k % 4 === 3) hit(b, 12, 'crush.low');
+                if (k === 4 || k === 12) hit(b, 4, 'scrape', 6);
+                if (k === 6 || k === 14) hit(b, 8, 'stutter.slow', 4);
+                if (k === 8) line(b, [[0,'anvil',1,undefined,{ form: { twist: -0.8 }, over: 2, sweep: { angle: -Math.PI / 2 - 0.4, dur: 1.6 } }], [0,'rumble',16,0.7]]);   // wrenched the other way
+                if (k === 10) hit(b, 0, 'vox.ghost', 16, 0.6);
+                if (k === 13) hit(b, 0, 'choir.d♭', 32, 0.6);
+                if (k === 15) { hit(b, 0, 'tape.drag', 12, 0.9, { form: { twist: 0, pistons: 0 }, over: 1 }); ratchet(b, 8, 'snare.metal', 8, 8, 0.3, 1); }
+            });
+
+            // 9 ── abyss: the floor gives way again, further down; the grid is blown apart and slowly falls back together
+            section('abyss', 4, (b, k) => {
+                if (k === 0) line(b, [[0,'drop.void',16,1,{ form: { cloud: 0.8 }, over: 0, energy: 0.45, cam: { zoom: -0.25, pitch: 0.3 }, sweep: { angle: 0.3, dur: 2, strength: 0.7 } }], [0,'choir.cm',32], [0,'rumble',16]]);
+                if (k === 1) line(b, [[0,'kick.gate',1,0.8,{ form: { cloud: 0 }, over: 3 }], [4,'vox.ghost',16], [12,'static.dark',4,0.5]]);
+                if (k === 2) line(b, [[0,'granule',8], [8,'pipe'], [10,'kick.gate',1,0.6]]);
+                if (k === 3) line(b, [[2,'reverse.swell',14], [12,'reverse.hit',4]]);
+            });
+
+            // 10 ── sediment: everything settles to the bottom, layer by layer, ending on C; the grid itself sinks into strata
+            section('sediment', 12, (b, k) => {
+                if (k % 2 === 0) droneOn(b, k >= 4 && k < 8 ? 'd♭' : 'c', 0.8 - k * 0.03);
+                bells(b, k, 0.7 - k * 0.03, k >= 6 ? 0.3 + (k - 6) * 0.1 : 0);
+                if (k < 6) {
+                    hit(b, 0, 'kick.dirt', 1, 0.6 - k * 0.05);
+                    hit(b, 8, 'snare.ash', 1, 0.5 - k * 0.05);
                     cycle(b, 'hat.chain', 5, 0, 0.3);
                 }
+                if (k < 4) riff(b, 'c', k, 0.6);
+                if (k === 0) hit(b, 0, 'anvil', 1, 0.6, { energy: 0.3, over: 2 });
+                if (k === 1) hit(b, 4, 'creak', 1, 0.5, { form: { settle: 0.85 }, over: 10 });
                 if (k === 2) line(b, [[0,'choir.cm',32,0.7], [4,'granule',8]]);
-                if (k === 3) line(b, [[0,'rumble',16,0.6], [8,'tape.drag',8,0.8], [8,'static.dark',4,0.3]]);
+                if (k === 5) hit(b, 0, 'vox.ghost', 16, 0.5);
+                if (k === 7) line(b, [[0,'choir.d♭',32,0.55], [8,'creak',1,0.4]]);
+                if (k === 9) line(b, [[0,'rumble',16,0.6], [8,'tape.drag',8,0.8], [8,'static.dark',4,0.3]]);
+                if (k === 11) line(b, [[0,'pipe',1,0.5], [8,'knock',1,0.4]]);
             });
         },
     },
@@ -3877,7 +3975,7 @@ const ringOrder = { 1: [], 2: [], 3: [] };
 for (let k = 1; k <= 3; k++) {
     ringCells(k).forEach(([r, c]) => {
         const t = {
-            id: '', voice: null, vel: 1, hitDef: null,
+            id: '', voice: null, vel: 1, hitDef: null,     // filled in by the current song's kit
             r, c, ring: k,
             hx: (c - MID) * PITCH, hy: (r - MID) * PITCH,
             ghost: svgEl('rect', { class: 'ghost' }, ghostsG),
@@ -3885,14 +3983,16 @@ for (let k = 1; k <= 3; k++) {
             hit: svgEl('rect', {
                 class: 'hit', tabindex: 0, role: 'button', 'data-tile': tiles.length,
             }, hitsG),
+            // position offset, depth, tilt, shear: each a spring with a velocity
             dx: 0, dy: 0, z: 0, vx: 0, vy: 0, vz: 0,
             rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0,
             shear: 0, vs: 0, amp: 0, ink: 0,
             loose: false, looseSince: 0, recallUntil: 0,
             manual: false, keyUntil: 0, songUntil: -1, lastSound: 0,
-            sc: 0, vsc: 0, sq: 0, vsq: 0, jit: 0, fillv: 0, fillTau: 0.25, look: ['shear'],
-            fa: 0, fv: 0, fT: null, fw: 8, fAxis: 'y',
+            sc: 0, vsc: 0, sq: 0, vsq: 0, jit: 0, fillv: 0, fillTau: 0.25, look: ['shear'],   // swell, squash, jitter, ink fill
+            fa: 0, fv: 0, fT: null, fw: 8, fAxis: 'y',          // flip: the card's angle, its speed, the angle it is heading for, and how briskly
             resting: true, pts: [[0, 0], [0, 0], [0, 0], [0, 0]],
+            // callout: label visibility, on-screen position, measured width, which margin it uses
             glow: 0, shown: false, lx: 0, ly: 0, tx: 0, ty: 0, w: 0, side: '', row: null,
             note: Object.assign(document.createElement('p'), { className: 'callout' }),
             line: svgEl('line', { class: 'lead' }, leadsG),
@@ -3903,10 +4003,11 @@ for (let k = 1; k <= 3; k++) {
     });
 }
 
+// give every tile its sound, name and behaviour from a song's kit
 function applyKit(song) {
     for (const k of [1, 2, 3]) ringOrder[k].forEach((t, i) => {
         const [id, voice, opts = {}] = song.kit[k][i];
-        Object.assign(t, { id, voice, vel: opts.vel ?? 1, hitDef: opts.hit || null, look: opts.look || ['shear'], cam: opts.cam || null });
+        Object.assign(t, { id, voice, vel: opts.vel ?? 1, hitDef: opts.hit || null, look: opts.look || ['shear'], cam: opts.cam || null, accent: !!opts.sweep, sheen: 0 });
         t.note.textContent = id;
         t.hit.setAttribute('aria-label', `Play ${id}`);
     });
@@ -3951,13 +4052,13 @@ function applyWaves(nowS, prevS, nowMs) {
                 ux = ex / d; uy = ey / d;
             }
             if (d <= r0 || d > r1) continue;            // the wavefront reaches this tile now
-            const before = cur.tight ? KICK_CHANNELS.map(c => t[c]) : null;
+            const before = smoothOn() ? KICK_CHANNELS.map(c => t[c]) : null;
             if (w.scatter) { const a = rand(0, Math.PI * 2); ux = Math.cos(a); uy = Math.sin(a); }   // splinter: each tile shoved its own way
             if (w.swirl) { const sx = -uy * Math.sign(w.swirl), sy = ux * Math.sign(w.swirl); ux = sx; uy = sy; }   // swirl: pushed around the source, not away
             const imp = w.push * (w.plane ? 1 : Math.exp(-d / w.reach));
             const hold = cur.tight ? 0.22 : 1;          // a tight grid barely shifts: the wave turns tiles rather than moving them
             t.vx += ux * imp * hold; t.vy += uy * imp * hold;
-            const turn = cur.tight ? 0.5 : 1;
+            const turn = smoothOn() ? 0.5 : 1;
             t.wy += ux * imp * 0.01 * turn; t.wx -= uy * imp * 0.01 * turn;
             t.vs += imp * 0.3;
             if (w.lift) t.vz += w.lift * rand(0.5, 1);
@@ -3981,22 +4082,27 @@ function breakLoose(t, force, ux, uy, nowMs) {
     t.wz += sign() * force * rand(0.003, 0.008);
 }
 
+// ─────────────────────────────────────────────
+//  STRIKING A TILE
+// ─────────────────────────────────────────────
+// How a tile moves when its own sound plays. Each tile has a list of these in its kit entry;
+// a "-small" or "-big" suffix scales the move, and "fill-long" lets the ink linger.
 const LOOKS = {
     shear:   (t, g, k) => { t.amp = SHEAR_MAX * g * k * MOTION; t.vs += t.amp * 12; },   // slides into a parallelogram while held
     pulse:   (t, g, k) => { t.vsc += 4.5 * g * k * MOTION; },                           // swells outward and bounces back
     shrink:  (t, g, k) => { t.vsc -= 4 * g * k * MOTION; },                             // pulls inward
     squash:  (t, g, k) => { t.vsq += 6.5 * g * k * MOTION; },                           // flattens and springs back up
-    flip:    (t, g, k) => { if (cur.tight) return cardTurn(t, Math.random() < 0.5 ? 'x' : 'y', 0.45 + 0.2 * k); t.wy += 15 * g * k * MOTION * sign(); },   // turns edge-on and back (a whole card turn in a tight grid)
+    flip:    (t, g, k) => { if (smoothOn()) return cardTurn(t, Math.random() < 0.5 ? 'x' : 'y', 0.45 + 0.2 * k); t.wy += 15 * g * k * MOTION * sign(); },   // turns edge-on and back (a whole card turn in a tight grid)
     fold:    (t, g, k) => { t.wx += 7 * g * k * MOTION * sign(); },                     // tips forward
     spin:    (t, g, k) => { t.wz += 11 * g * k * MOTION * sign(); },                    // turns in place
-    jitter:  (t, g, k) => { if (cur.tight) { t.wz += 1.6 * g * k * MOTION * sign(); return; } if (!reduceMotion) t.jit = Math.max(t.jit, 5 * g * k); },   // shakes like a bad signal (a small twist in a tight grid)
+    jitter:  (t, g, k) => { if (smoothOn()) { t.wz += 1.6 * g * k * MOTION * sign(); return; } if (!reduceMotion) t.jit = Math.max(t.jit, 5 * g * k); },   // shakes like a bad signal (a small twist in a tight grid)
     fill:    (t, g, k, size) => {                                                       // floods with ink, then drains
         t.fillv = Math.max(t.fillv, Math.min(0.9, 0.7 * g * k));
         t.fillTau = size === 'long' ? 0.9 : 0.25;
     },
     breathe: (t, g) => { t.wx += 2.5 * sign() * MOTION; t.fillv = Math.max(t.fillv, 0.22 * g); t.fillTau = 1.6; },
-    launch:  (t, g, k) => { t.vz += (cur.tight ? 1100 : 2600) * g * k * MOTION; },     // leaps toward you and drops back
-    tumble:  (t, g, k) => { if (cur.tight) return cardTurn(t, 'x', 0.6); t.wx += 10 * g * k * MOTION * sign(); t.wy += 10 * g * k * MOTION * sign(); t.wz += 8 * g * k * MOTION * sign(); },
+    launch:  (t, g, k) => { t.vz += (smoothOn() ? 1100 : 2600) * g * k * MOTION; },     // leaps toward you and drops back
+    tumble:  (t, g, k) => { if (smoothOn()) return cardTurn(t, 'x', 0.6); t.wx += 10 * g * k * MOTION * sign(); t.wy += 10 * g * k * MOTION * sign(); t.wz += 8 * g * k * MOTION * sign(); },
     ring:    (t, g, k) => spawnRing(t, 0, k, g),                                        // an outline ripples outward
     echo:    (t, g) => { spawnRing(t, 0, 1, g); spawnRing(t, 3 * cur.step * 1000, 1, g * 0.7); },   // a second ring on the echo
 };
@@ -4008,6 +4114,7 @@ function cardTurn(t, axis, dur) { startFlip(t, { mode: 'spin', axis: t.fT === nu
 // from hits and waves are held back and fed in over about 50 ms, so every move accelerates smoothly.
 const KICK_CHANNELS = ['vx', 'vy', 'vz', 'wx', 'wy', 'wz', 'vsc', 'vsq', 'vs'];
 const KICK_TIME = 0.05;
+const smoothOn = () => !!(cur.tight || cur.smooth);   // a tight grid is always smooth; a smooth one can still break apart
 function deferKicks(t, before) {
     KICK_CHANNELS.forEach((c, i) => {
         const d = t[c] - before[i];
@@ -4029,6 +4136,7 @@ function feedKicks(t, h) {
 }
 
 function strike(t, gain) {
+    if (t.accent && player.playing) sweepOnAccent(performance.now() / 1000);
     const drama = 0.75 + 0.6 * stage.energy;           // calm passages move gently, the drops throw tiles about
     const g = Math.min(1, Math.max(0.35, gain)) * drama;
     if (t.cam) kickCamera(t.cam, Math.min(1, gain / t.vel));
@@ -4036,7 +4144,7 @@ function strike(t, gain) {
     t.ink = 1;
     t.resting = false;
     tilesG.appendChild(t.poly);     // the struck tile draws on top
-    const before = cur.tight ? KICK_CHANNELS.map(c => t[c]) : null;
+    const before = smoothOn() ? KICK_CHANNELS.map(c => t[c]) : null;
     for (const look of t.look) {
         const [name, size] = look.split('-');
         const k = size === 'small' ? 0.5 : size === 'big' ? 1.6 : 1;
@@ -4125,17 +4233,18 @@ function drawTile(t) {
     t.poly.setAttribute('points', attr);
     const c = Math.round(255 - 235 * t.ink);
     t.poly.style.stroke = `rgb(${c},${c},${c})`;
-    t.poly.style.strokeWidth = (1.5 + 0.6 * t.ink).toFixed(2);
+    t.poly.style.strokeWidth = (1.5 + 0.6 * t.ink + 0.7 * t.sheen).toFixed(2);
     // which way the card faces: its outline runs the other way round on screen when it shows its back
     let area = 0;
     for (let i = 0; i < 4; i++) { const a = t.pts[i], b = t.pts[(i + 1) % 4]; area += a[0] * b[1] - b[0] * a[1]; }
     const back = area * FRONT_SIGN < 0;
     const fill = back ? Math.max(0.82, t.fillv) : t.fillv;
-    t.poly.style.fill = fill > 0.01 ? `rgba(20, 20, 20, ${(fill * 0.85).toFixed(3)})` : 'none';
+    if (fill > 0.01) t.poly.style.fill = `rgba(20, 20, 20, ${(fill * (0.85 - (back ? 0.25 * t.sheen : 0))).toFixed(3)})`;
+    else t.poly.style.fill = t.sheen > 0.01 ? `rgba(255, 255, 255, ${(0.2 * t.sheen).toFixed(3)})` : 'none';   // the sweep's light on a face-up card
 
     // the tile's empty home shows as a dashed ghost once it has wandered off
     const disp = Math.hypot(t.dx, t.dy) + Math.abs(t.z) * 0.3 + (Math.abs(t.rx) + Math.abs(t.ry) + Math.abs(t.rz)) * 30;
-    t.ghost.style.opacity = Math.min(0.75, Math.max(0, (disp - 8) / 45)).toFixed(2);
+    t.ghost.style.opacity = Math.min(0.75, Math.max(0, (disp - 8) / 45, 0.45 * t.sheen)).toFixed(2);
 }
 
 const transportEl = $('transport');
@@ -4288,12 +4397,15 @@ function wake() {
 const stage = {
     forms: {},                          // formation → { from, to, t0, dur }: its weight, easing from one value to another
     phase: 0, spin: 0.35,               // rings and spirals turn at `spin` radians a second
+    later: [],                          // formations a pulse cue will let go of
     energy: 0.3, eFrom: 0.3, eTo: 0.3, eT0: 0, eDur: 0,
     cam: { zoom: 0, vzoom: 0, roll: 0, vroll: 0, pitch: 0, vpitch: 0, yaw: 0, vyaw: 0, sx: 0, vsx: 0, sy: 0, vsy: 0 },
     active: false, camWasMoving: false, ready: false,
 };
 const CAM = { cr: 1, sr: 0, cp: 1, sp: 0, cy: 1, sy: 0, k: 1, shx: 0, shy: 0 };
 const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+// where we are in the music, in beats (so the pistons pump in time)
+const beatNow = () => (player.playing && audioCtx ? audioCtx.currentTime - player.startTime : performance.now() / 1000) / (60 / cur.bpm);
 const formWeight = (f, nowS) => f.from + (f.to - f.from) * smooth(f.dur > 0 ? (nowS - f.t0) / f.dur : 1);
 const energyAt = nowS => stage.eFrom + (stage.eTo - stage.eFrom) * smooth(stage.eDur > 0 ? (nowS - stage.eT0) / stage.eDur : 1);
 
@@ -4303,11 +4415,13 @@ function rampForm(kind, to, secs, nowS) {
 }
 function releaseStage(secs, keepFlips) {
     const nowS = performance.now() / 1000;
+    stage.later.length = 0;
     flipQueue.length = 0;
     if (!keepFlips) queueFlips({ pattern: 'random', spread: 6, dur: 3, mode: 'front' }, nowS);
     for (const kind in stage.forms) rampForm(kind, 0, secs, nowS);
     stage.eFrom = energyAt(nowS); stage.eTo = 0.3; stage.eT0 = nowS; stage.eDur = secs;
     if (secs === 0) {
+        sweeps.length = 0;
         for (const k in stage.cam) stage.cam[k] = 0;
         CAM.cr = 1; CAM.sr = 0; CAM.cp = 1; CAM.sp = 0; CAM.cy = 1; CAM.sy = 0; CAM.k = 1; CAM.shx = 0; CAM.shy = 0;
         for (const g of [ghostsG, marksG, playG]) g.removeAttribute('transform');
@@ -4316,6 +4430,7 @@ function releaseStage(secs, keepFlips) {
         for (const t of tiles) {
             t.fx = 0; t.fy = 0; t.fz = 0;
             t.fa = 0; t.fv = 0; t.fT = null; t.pend = null;
+            t.sheen = 0; t.sheenDirty = false;
         }
     }
 }
@@ -4328,6 +4443,13 @@ function applyFx(fx, nowS) {
     if (fx.energy !== undefined) { stage.eFrom = energyAt(nowS); stage.eTo = fx.energy; stage.eT0 = nowS; stage.eDur = secs; }
     if (fx.cam) kickCamera(fx.cam, 1, true);
     if (fx.flip) [].concat(fx.flip).forEach(f => queueFlips(f, nowS));
+    if (fx.sweep) startSweep(nowS, fx.sweep === true ? {} : fx.sweep);
+    // { pulse: { press: 0.4 }, attack, hold, release }: in fast, held a moment, out again (times in bars)
+    if (fx.pulse) for (const kind in fx.pulse) {
+        const up = (fx.attack ?? 0.05) * cur.barLen;
+        rampForm(kind, fx.pulse[kind], up, nowS);
+        stage.later.push({ at: nowS + up + (fx.hold ?? 0) * cur.barLen, kind, dur: (fx.release ?? 0.4) * cur.barLen });
+    }
     wake();
 }
 
@@ -4340,7 +4462,7 @@ function kickCamera(c, scale, fromScore) {
     if (c.pitch) cam.vpitch += c.pitch * 4.2 * e * sign();
     if (c.yaw)   cam.vyaw   += c.yaw * 4.2 * e * sign();
     if (c.shake) {
-        const sway = cur.tight ? 0.3 : 1;
+        const sway = smoothOn() ? 0.3 : 1;        // a tight grid sways gently rather than shaking
         cam.vsx += c.shake * 28 * e * sign() * sway; cam.vsy += c.shake * 20 * e * sign() * sway;
     }
     wake();
@@ -4380,6 +4502,23 @@ function formTarget(kind, t, nowS) {
             return [t.hx, t.hy + 70 * Math.sin(ph), 110 * Math.cos(ph)];
         }
         case 'cloud':  return t.cloud;                                           // blown apart
+        case 'twist': {                                                          // wrung like a cloth: each row turned a little further, top and bottom opposite
+            const a = (t.hy / GRID_HALF) * 0.95;
+            return [t.hx * Math.cos(a), t.hy, t.hx * Math.sin(a) * 1.2];
+        }
+        case 'pistons': {                                                        // columns pumping toward you and away, neighbours opposite, on the beat
+            const ph = beatNow() * Math.PI + (t.c % 2) * Math.PI;
+            return [t.hx, t.hy, 150 * Math.sin(ph)];
+        }
+        case 'press':  return [t.hx * 1.06, t.hy * 0.55, -60];                   // squeezed flat: the rows crushed together
+        case 'fault': {                                                          // split along a diagonal fault, the halves sliding past each other
+            const side = (t.hx + t.hy >= 0 ? 1 : -1) * 55;
+            return [t.hx + side, t.hy - side, 0];
+        }
+        case 'settle': {                                                         // everything sinks to the floor of the grid, in layers
+            const layer = 6 - t.r;
+            return [t.hx * 1.05, GRID_HALF - 32 - layer * 22, -layer * 18];
+        }
     }
     return [t.hx, t.hy, 0];
 }
@@ -4390,12 +4529,16 @@ function stepStage(dt, nowS) {
     if (!stage.ready) initStage();
     stage.phase += stage.spin * dt;
     stage.energy = energyAt(nowS);
+    for (let i = stage.later.length - 1; i >= 0; i--) {
+        const l = stage.later[i];
+        if (l.at <= nowS) { rampForm(l.kind, 0, l.dur, nowS); stage.later.splice(i, 1); }
+    }
 
     const live = [];
     for (const kind in stage.forms) {
         const f = stage.forms[kind], w = formWeight(f, nowS);
         if (f.to === 0 && nowS - f.t0 >= f.dur) { delete stage.forms[kind]; continue; }
-        if (Math.abs(w) > 0.0005) live.push([kind, w * MOTION]);
+        if (Math.abs(w) > 0.0005 || nowS - f.t0 < f.dur) live.push([kind, w * MOTION]);   // a ramp still under way counts, even from zero
     }
     for (const t of tiles) {
         let ox = 0, oy = 0, oz = 0;
@@ -4412,8 +4555,8 @@ function stepStage(dt, nowS) {
         camSpring(c, 'roll', 'vroll', 3.6, 0.42, h);
         camSpring(c, 'pitch', 'vpitch', 4.2, 0.38, h);
         camSpring(c, 'yaw', 'vyaw', 4.2, 0.38, h);
-        camSpring(c, 'sx', 'vsx', cur.tight ? 8 : 28, cur.tight ? 0.75 : 0.22, h);
-        camSpring(c, 'sy', 'vsy', cur.tight ? 8 : 28, cur.tight ? 0.75 : 0.22, h);
+        camSpring(c, 'sx', 'vsx', smoothOn() ? 8 : 28, smoothOn() ? 0.75 : 0.22, h);
+        camSpring(c, 'sy', 'vsy', smoothOn() ? 8 : 28, smoothOn() ? 0.75 : 0.22, h);
     }
     c.zoom = Math.max(-0.45, Math.min(0.6, c.zoom));
     c.roll = Math.max(-1.2, Math.min(1.2, c.roll));
@@ -4551,6 +4694,43 @@ function stepFlips(nowS) {
     return any;
 }
 
+// ─────────────────────────────────────────────
+//  SWEEPS
+//  At moments of intensity a soft band of light passes over the grid: each tile it crosses
+//  takes a faint sheen, and the empty grid glows under it. Nothing moves; it is only light.
+//  A sweep comes from a heavy accent when the energy is high (kit option sweep: true),
+//  or from a score cue (fx.sweep).
+// ─────────────────────────────────────────────
+const sweeps = [];
+const SWEEP_ANGLES = [-0.55, Math.PI - 0.35, Math.PI / 2 + 0.25, -Math.PI / 2 - 0.4, 0.3, Math.PI + 0.6];   // each one from somewhere else
+let sweepTurn = 0, lastSweep = -100;
+function startSweep(nowS, o = {}) {
+    if (sweeps.length >= 3) return;
+    sweeps.push({ t0: nowS, dur: o.dur ?? 1.2, angle: o.angle ?? SWEEP_ANGLES[sweepTurn++ % SWEEP_ANGLES.length], strength: o.strength ?? 1 });
+    lastSweep = nowS;
+    wake();
+}
+function sweepOnAccent(nowS) {
+    // only when the music is intense, and not too often
+    if (stage.energy >= 0.7 && nowS - lastSweep > 4.5) startSweep(nowS, { strength: 0.8 });
+}
+function stepSweeps(nowS) {
+    for (let i = sweeps.length - 1; i >= 0; i--) if (nowS - sweeps[i].t0 > sweeps[i].dur) sweeps.splice(i, 1);
+    const reach = GRID_HALF * 1.45;
+    for (const t of tiles) {
+        let light = 0;
+        for (const w of sweeps) {
+            const p = (nowS - w.t0) / w.dur, front = -1.35 + 2.7 * smooth(p);          // the band crosses from edge to edge, easing in and out
+            const u = (t.hx * Math.cos(w.angle) + t.hy * Math.sin(w.angle)) / reach;    // where this tile sits along the sweep
+            const fade = Math.min(1, p * 6, (1 - p) * 6);                               // no light pops in or out
+            light = Math.max(light, w.strength * fade * Math.exp(-Math.pow((u - front) / 0.24, 2)));
+        }
+        t.sheenDirty = Math.abs(light - t.sheen) > 0.004 || (light === 0 && t.sheen !== 0);
+        t.sheen = light < 0.004 ? 0 : light;
+    }
+    return sweeps.length > 0;
+}
+
 function springTo(t, p, v, target, w, z, h) {   // like spring, but toward a target instead of home
     t[v] += (-w * w * (t[p] - target) - 2 * z * w * t[v]) * h;
     t[p] += t[v] * h;
@@ -4576,8 +4756,8 @@ function stepTile(t, dt, audioNow, nowMs) {
 
     // loose tiles hang on a slack spring; attached tiles are held taut
     const pw = t.loose ? 1.8 : recalling ? 6 : cur.tight ? 22 : 13, pz = t.loose ? 0.35 : recalling ? 0.8 : cur.tight ? 0.5 : 0.32;
-    const aw = t.loose ? 1.3 : recalling ? 5 : cur.tight ? 9 : 11,  az = t.loose ? 0.35 : recalling ? 0.8 : cur.tight ? 0.75 : 0.45;
-    const sw = held ? (cur.tight ? 15 : 38) : (cur.tight ? 11 : 15), sz = held ? (cur.tight ? 0.9 : 0.62) : (cur.tight ? 0.85 : 0.4);
+    const aw = t.loose ? 1.3 : recalling ? 5 : smoothOn() ? 9 : 11,  az = t.loose ? 0.35 : recalling ? 0.8 : smoothOn() ? 0.75 : 0.45;
+    const sw = held ? (smoothOn() ? 15 : 38) : (smoothOn() ? 11 : 15), sz = held ? (smoothOn() ? 0.9 : 0.62) : (smoothOn() ? 0.85 : 0.4);
 
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
     for (let i = 0; i < n; i++) {
@@ -4588,8 +4768,8 @@ function stepTile(t, dt, audioNow, nowMs) {
         spring(t, 'rx', 'wx', aw, az, h);
         spring(t, 'ry', 'wy', aw, az, h);
         spring(t, 'rz', 'wz', aw, az, h);
-        spring(t, 'sc', 'vsc', cur.tight ? 11 : 16, cur.tight ? 0.6 : 0.28, h);   // swell and shrink bounce back (settle calmly in a tight grid)
-        spring(t, 'sq', 'vsq', cur.tight ? 13 : 20, cur.tight ? 0.6 : 0.3, h);    // so does a squash
+        spring(t, 'sc', 'vsc', smoothOn() ? 11 : 16, smoothOn() ? 0.6 : 0.28, h);   // swell and shrink bounce back (settle calmly in a tight grid)
+        spring(t, 'sq', 'vsq', smoothOn() ? 13 : 20, smoothOn() ? 0.6 : 0.3, h);    // so does a squash
         // shear springs toward the held amount while the note sounds
         const target = held ? t.amp : 0;
         t.vs += (sw * sw * (target - t.shear) - 2 * sz * sw * t.vs) * h;
@@ -4638,9 +4818,11 @@ function frame(nowMs) {
     lastWaveTime = nowS;
     let busy = stepStage(dt, nowS);
     busy = stepFlips(nowS) || busy;
+    busy = stepSweeps(nowS) || busy;
     busy = waves.length > 0 || busy;
 
     for (const t of tiles) busy = stepTile(t, dt, audioNow, nowMs) || busy;
+    for (const t of tiles) if (t.sheenDirty && t.resting) drawTile(t);   // a still tile still catches the light
     busy = stepRings(nowMs) || busy;
     busy = stepTrails(nowMs) || busy;
     busy = stepCallouts(dt) || busy;
