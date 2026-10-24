@@ -185,6 +185,7 @@
     .play-icon { fill: var(--ink); stroke: none; pointer-events: none; display: none; }
     .ring { fill: none; stroke: var(--ink); stroke-width: 1; pointer-events: none; }
     .trail { fill: none; stroke: #fff; stroke-width: 1.4; pointer-events: none; }
+    .crack { fill: none; stroke: #fff; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
     /* while the stage is moving, the empty grid draws solid and fainter: dashes are expensive to repaint every frame */
     #ghosts.moving .ghost { stroke-dasharray: none; stroke-opacity: 0.5; }
 
@@ -218,6 +219,7 @@
     <g id="trails"></g>
     <g id="tiles"></g>
     <g id="rings"></g>
+    <g id="cracks"></g>
     <g id="play"></g>
     <g id="leads"></g>
     <g id="hits"></g>
@@ -1165,52 +1167,52 @@ const KIT_FAULT = {
     1: [
         ['glass.g4', glassPluck(392.0)], ['glass.a4', glassPluck(440.0)], ['glass.b♭4', glassPluck(466.16)], ['glass.c5', glassPluck(523.25)],
         ['glass.d5', glassPluck(587.33)], ['glass.e♭5', glassPluck(622.25)], ['glass.f5', glassPluck(698.46)], ['glass.g5', glassPluck(783.99)],
-    ].map(([id, voice]) => [id, voice, { vel: 0.9 }]),
+    ].map(([id, voice]) => [id, voice, { look: ['shear', 'echo'], vel: 0.9 }]),   // glass plucks: shear, and rings on the echo
     // ring 2: glitch-tonal along the top, sub, growl and acid down the right, reese round the bottom, pads up the left
     2: [
-        ['bit.stab',     crushedChord([392.0, 466.16, 587.33], 3), { vel: 0.8, hit: { push: 140, reach: 300, scatter: true } }],
-        ['stab.stutter', stutterChord([392.0, 466.16, 587.33]),    { vel: 0.8, hit: { push: 120, reach: 280, scatter: true } }],
-        ['vox.chop',     idm.grainVox,                              { vel: 0.8, hit: { push: 60, reach: 300, lift: 30, scatter: true } }],
-        ['tape.stop',    tapeStopOf([196.0, 293.66, 392.0]),        { vel: 0.9, hit: { plane: [0, 1], push: 140 } }],
-        ['sub.g1',       subTone(49.0),   { hit: { push: 90 } }],
-        ['growl.d2',     growl(73.42),    { vel: 0.8, hit: { push: 100, reach: 260, scatter: true } }],
-        ['acid.g2',      acid(98.0),      { vel: 0.8, hit: { push: 35 } }],
-        ['acid.d3',      acid(146.83),    { vel: 0.8, hit: { push: 35 } }],
-        ['reese.g1',     reese(49.0),     { vel: 0.8, hit: { push: 70 } }],
-        ['reese.a1',     reese(55.0),     { vel: 0.8, hit: { push: 70 } }],
-        ['reese.b♭1',    reese(58.27),    { vel: 0.8, hit: { push: 70 } }],
-        ['reese.c2',     reese(65.41),    { vel: 0.8, hit: { push: 70 } }],
-        ['reese.d2',     reese(73.42),    { vel: 0.8, hit: { push: 70 } }],
-        ['reese.e♭2',    reese(77.78),    { vel: 0.8, hit: { push: 70 } }],
-        ['pad.gm9',      warmPad([196.0, 233.08, 293.66, 349.23, 440.0]), { hit: { push: 12, lift: 40 } }],
-        ['pad.e♭maj7',   warmPad([155.56, 196.0, 233.08, 293.66]),        { hit: { push: 12, lift: 40 } }],
+        ['bit.stab',     crushedChord([392.0, 466.16, 587.33], 3), { sweep: true, cam: { yaw: 0.1 }, look: ['flip', 'fill-small'], vel: 0.8, hit: { push: 140, reach: 300, scatter: true } }],
+        ['stab.stutter', stutterChord([392.0, 466.16, 587.33]),    { look: ['jitter', 'flip-small'], vel: 0.8, hit: { push: 120, reach: 280, scatter: true } }],
+        ['vox.chop',     idm.grainVox,                              { look: ['jitter', 'ring-small'], vel: 0.8, hit: { push: 60, reach: 300, lift: 30, scatter: true } }],
+        ['tape.stop',    tapeStopOf([196.0, 293.66, 392.0]),        { cam: { pitch: 0.12 }, look: ['shrink-big', 'fold'], vel: 0.9, hit: { plane: [0, 1], push: 140 } }],
+        ['sub.g1',       subTone(49.0),   { cam: { zoom: 0.05 }, look: ['pulse-big', 'fill'], hit: { push: 90 } }],
+        ['growl.d2',     growl(73.42),    { cam: { zoom: 0.03 }, look: ['fold', 'jitter'], vel: 0.8, hit: { push: 100, reach: 260, scatter: true } }],
+        ['acid.g2',      acid(98.0),      { look: ['shear', 'pulse-small'], vel: 0.8, hit: { push: 35 } }],
+        ['acid.d3',      acid(146.83),    { look: ['shear', 'pulse-small'], vel: 0.8, hit: { push: 35 } }],
+        ['reese.g1',     reese(49.0),     { cam: { zoom: 0.025 }, look: ['fold', 'pulse', 'fill-small'], vel: 0.8, hit: { push: 70 } }],
+        ['reese.a1',     reese(55.0),     { cam: { zoom: 0.025 }, look: ['fold', 'pulse', 'fill-small'], vel: 0.8, hit: { push: 70 } }],
+        ['reese.b♭1',    reese(58.27),    { cam: { zoom: 0.025 }, look: ['fold', 'pulse', 'fill-small'], vel: 0.8, hit: { push: 70 } }],
+        ['reese.c2',     reese(65.41),    { cam: { zoom: 0.025 }, look: ['fold', 'pulse', 'fill-small'], vel: 0.8, hit: { push: 70 } }],
+        ['reese.d2',     reese(73.42),    { cam: { zoom: 0.025 }, look: ['fold', 'pulse', 'fill-small'], vel: 0.8, hit: { push: 70 } }],
+        ['reese.e♭2',    reese(77.78),    { cam: { zoom: 0.025 }, look: ['fold', 'pulse', 'fill-small'], vel: 0.8, hit: { push: 70 } }],
+        ['pad.gm9',      warmPad([196.0, 233.08, 293.66, 349.23, 440.0]), { look: ['breathe', 'ring-small'], hit: { push: 12, lift: 40 } }],
+        ['pad.e♭maj7',   warmPad([155.56, 196.0, 233.08, 293.66]),        { look: ['breathe', 'ring-small'], hit: { push: 12, lift: 40 } }],
     ],
     // ring 3: kicks, crash and impact in the corners, snares mid-side, hats and debris by the corners, effects between
     3: [
-        ['kick.break',   crushed(dnb.kickPunch, 16), { vel: 0.8, hit: { push: 170 } }],
-        ['hat.break',    crushed(hat(7000, 0.05, 0.45), 5), { vel: 0.5 }],
-        ['zap',          idm.zap,          { vel: 0.6, hit: { push: 60, reach: 200, scatter: true } }],
-        ['snare.amen',   crushed(dnb.snare, 10), { vel: 0.85, hit: { push: -90 } }],
-        ['crush',        idm.crush,        { vel: 0.8, hit: { push: 240, reach: 200, scatter: true } }],
-        ['hat.tick',     hat(8500, 0.022, 0.5), { vel: 0.5 }],
-        ['kick.sub',     dnb.kickSub,      { vel: 0.85, hit: { push: 150 } }],
-        ['hat.open',     hat(6500, 0.22, 0.28), { vel: 0.45 }],
-        ['stutter',      idm.stutter,      { vel: 0.7, hit: { push: 70, reach: 400, spin: 3, scatter: true } }],
-        ['snare.crush',  crushed(idm.snareCrack, 4), { vel: 0.75, hit: { push: 110, reach: 220, scatter: true } }],
-        ['metal.ping',   idm.metalPing,    { vel: 0.7, hit: { push: 40 } }],
-        ['ride.crunch',  crushed(dnb.ride, 5), { vel: 0.5 }],
-        ['crash.crush',  crushed(voices.crash, 4), { vel: 0.5, hit: { push: 250, reach: 230, scatter: true } }],
-        ['click',        idm.click,        { vel: 0.6, hit: { push: 40, reach: 150, scatter: true } }],
-        ['reverse',      dnb.reverse,      { vel: 0.8, hit: { push: -120, reach: 400 } }],
-        ['snare.ghost',  idm.snareGhost,   { vel: 0.5, hit: { push: -15 } }],
-        ['riser',        dnb.riser,        { vel: 0.8, hit: { plane: [0, -1], push: 60, lift: 60 } }],
-        ['blip',         idm.blip,         { vel: 0.6 }],
-        ['impact',       dnb.impact,       { hit: { push: 520, reach: 380 } }],
-        ['bleep',        idm.bleep,        { vel: 0.6, hit: { push: 20, reach: 200, scatter: true } }],
-        ['laser',        dnb.laser,        { vel: 0.6, hit: { plane: [1, 0], push: 90 } }],
-        ['rim.glitch',   voices.rim,       { vel: 0.6, hit: { push: -30 } }],
-        ['siren',        sirenVoice,        { vel: 0.6, hit: { plane: [1, 0], push: 70 } }],
-        ['static',       idm.static,       { vel: 0.6, hit: { push: 90, reach: 300, scatter: true } }],
+        ['kick.break',   crushed(dnb.kickPunch, 16), { cam: { zoom: 0.035 }, look: ['pulse', 'fill-small'], vel: 0.8, hit: { push: 170 } }],
+        ['hat.break',    crushed(hat(7000, 0.05, 0.45), 5), { look: ['jitter-small'], vel: 0.5 }],
+        ['zap',          idm.zap,          { cam: { yaw: 0.06 }, look: ['shear', 'spin-small'], vel: 0.6, hit: { push: 60, reach: 200, scatter: true } }],
+        ['snare.amen',   crushed(dnb.snare, 10), { cam: { shake: 5 }, look: ['squash', 'jitter-small'], vel: 0.85, hit: { push: -90 } }],
+        ['crush',        idm.crush,        { cam: { shake: 7 }, look: ['jitter-big', 'fill'], vel: 0.8, hit: { push: 240, reach: 200, scatter: true } }],
+        ['hat.tick',     hat(8500, 0.022, 0.5), { look: ['jitter-small'], vel: 0.5 }],
+        ['kick.sub',     dnb.kickSub,      { cam: { zoom: 0.05 }, look: ['pulse-big', 'fill'], vel: 0.85, hit: { push: 150 } }],
+        ['hat.open',     hat(6500, 0.22, 0.28), { look: ['jitter', 'ring-small'], vel: 0.45 }],
+        ['stutter',      idm.stutter,      { look: ['jitter-big', 'spin'], vel: 0.7, hit: { push: 70, reach: 400, spin: 3, scatter: true } }],
+        ['snare.crush',  crushed(idm.snareCrack, 4), { cam: { shake: 5 }, look: ['squash', 'jitter'], vel: 0.75, hit: { push: 110, reach: 220, scatter: true } }],
+        ['metal.ping',   idm.metalPing,    { look: ['ring', 'flip-small'], vel: 0.7, hit: { push: 40 } }],
+        ['ride.crunch',  crushed(dnb.ride, 5), { look: ['jitter-small', 'ring-small'], vel: 0.5 }],
+        ['crash.crush',  crushed(voices.crash, 4), { sweep: true, cam: { zoom: -0.06, pitch: 0.1 }, look: ['fill', 'ring-big', 'jitter'], vel: 0.5, hit: { push: 250, reach: 230, scatter: true } }],
+        ['click',        idm.click,        { look: ['flip-small'], vel: 0.6, hit: { push: 40, reach: 150, scatter: true } }],
+        ['reverse',      dnb.reverse,      { look: ['shrink-big'], vel: 0.8, hit: { push: -120, reach: 400 } }],
+        ['snare.ghost',  idm.snareGhost,   { look: ['squash-small'], vel: 0.5, hit: { push: -15 } }],
+        ['riser',        dnb.riser,        { cam: { pitch: -0.08 }, look: ['breathe', 'launch-small'], vel: 0.8, hit: { plane: [0, -1], push: 60, lift: 60 } }],
+        ['blip',         idm.blip,         { look: ['flip-small'], vel: 0.6 }],
+        ['impact',       dnb.impact,       { sweep: true, cam: { zoom: -0.18, pitch: 0.2 }, look: ['fill-long', 'pulse-big', 'ring-big', 'launch'], hit: { push: 520, reach: 380 } }],
+        ['bleep',        idm.bleep,        { look: ['flip-small'], vel: 0.6, hit: { push: 20, reach: 200, scatter: true } }],
+        ['laser',        dnb.laser,        { cam: { yaw: 0.08 }, look: ['shear', 'spin-small'], vel: 0.6, hit: { plane: [1, 0], push: 90 } }],
+        ['rim.glitch',   voices.rim,       { look: ['squash-small'], vel: 0.6, hit: { push: -30 } }],
+        ['siren',        sirenVoice,        { look: ['breathe', 'shear-small'], vel: 0.6, hit: { plane: [1, 0], push: 70 } }],
+        ['static',       idm.static,       { look: ['jitter'], vel: 0.6, hit: { push: 90, reach: 300, scatter: true } }],
     ],
 };
 
@@ -2720,7 +2722,7 @@ const SONGS = [
         },
     },
     {
-        title: 'Zones', meta: 'g minor, 174 bpm, drill & bass', bpm: 174, swing: 0, tail: 2,
+        title: 'Zones', meta: 'g minor, 174 bpm, drill & bass', bpm: 174, swing: 0, tail: 2, smooth: true,   // smooth: every move eases, but the grid can still break
         room: { seconds: 1.0, shape: 4, wet: 0.14 },
         kit: KIT_FAULT,
         write({ hit, grid, line, section, chaser, ratchet, cycle, seeded }) {
@@ -2740,7 +2742,8 @@ const SONGS = [
                 d:  [[[0,'reese.d2',6], [6,'reese.d2',4], [10,'reese.d2',6]],
                      [[0,'reese.d2',6], [6,'reese.a1',4], [10,'reese.d2',2], [12,'reese.c2',2], [14,'reese.a1',2]]],
             };
-            const bass = (b, k, v) => BASS[CH[k % 8]][k % 2].forEach(([st, id, len]) => hit(b, st, id, len, v));
+            const ZONE_OF = { gm: 0, eb: 1, cm: 2, d: 3 };                      // each chord has a zone of the grid
+            const bass = (b, k, v) => BASS[CH[k % 8]][k % 2].forEach(([st, id, len], i) => hit(b, st, id, len, v, i === 0 && k % 2 === 0 ? { zone: ZONE_OF[CH[k % 8]] } : undefined));
             const pads = (b, k, v) => {
                 const p = { 0: 'pad.gm9', 2: 'pad.e♭maj7', 4: 'pad.gm9', 6: 'pad.e♭maj7' }[k % 8];
                 if (p) hit(b, 0, p, 32, v);
@@ -2787,10 +2790,35 @@ const SONGS = [
                 for (let i = 0; i < n; i++) hit(b, halfStep(), pick(DEBRIS.slice(0, heat > 0.6 ? 8 : 6)), 1, 0.35 + rng() * 0.3);
             };
 
-            section('glass', 8, (b, k) => {                                  // plucks and pads, the beat at a distance
+            // ── more building blocks for the long form ──
+            const ROOT = { gm: 'reese.g1', eb: 'reese.e♭2', cm: 'reese.c2', d: 'reese.d2' };
+            const SHIFT = ['cm', 'cm', 'gm', 'gm', 'eb', 'eb', 'd', 'd'];            // the zone shift: the same chords in a new order
+            const PAD_OF = { gm: 'pad.gm9', eb: 'pad.e♭maj7', cm: 'pad.e♭maj7', d: 'pad.gm9' };
+            const bassOn = (b, k, v, prog = CH) => BASS[prog[k % 8]][k % 2].forEach(([st, id, len], i) => hit(b, st, id, len, v, i === 0 && k % 2 === 0 ? { zone: ZONE_OF[prog[k % 8]] } : undefined));
+            const padsOn = (b, k, v, prog) => { if (k % 2 === 0) hit(b, 0, PAD_OF[prog[k % 8]], 32, v); };
+            const arpOn = (b, k, v, prog, contour) => contour.forEach((n, i) => hit(b, i * 2, ARPS[prog[k % 8]][n], 2, v));
+            // drill: half-time kicks that skip, the snare on three, rolling triplet hats, sudden rolls
+            const drill = (b, k, heat, snareFx) => {
+                grid(b, 'kick.sub', ['x......x..x.....', 'x.........x..x..', 'x......x...x....', 'x.x.......x.....'][k % 4], 0.72);
+                hit(b, 8, 'snare.amen', 1, 0.85, snareFx);
+                grid(b, 'snare.ghost', '...o......o..o..', 0.35);
+                for (let i = 0; i < 12; i++) hit(b, i * 4 / 3, i % 3 === 0 ? 'hat.break' : 'hat.tick', 1, i % 3 === 0 ? 0.42 : 0.28);
+                if (chance(0.3 + 0.4 * heat)) ratchet(b, pick([5, 11, 13]), 'snare.crush', pick([3, 6]), 2, 0.3, 0.8);
+            };
+            const acidLine = b => line(b, [[8,'acid.g2'], [10,'acid.d3'], [11,'acid.g2',1,0.6], [14,'acid.d3']]);
+            // stage cues: a quake blows the grid apart and it falls back together; a crack slides it along a fault; a press flattens it
+            const quake = (b, o = {}) => {
+                line(b, [[0, 'impact', 8, o.v, { form: { cloud: o.cloud ?? 0.9, ...(o.form || {}) }, over: 0, energy: o.energy, sweep: true, cam: o.cam }], [0, 'crash.crush', 8, o.v ? o.v * 0.5 : undefined], [0, 'sub.g1', 8, o.v]]);
+                hit(b + 1, 0, 'kick.sub', 1, 0.7, { form: { cloud: 0 }, over: 1.5 });
+            };
+            const crack = (dir, amount = 0.8) => ({ pulse: { fault: dir * amount }, attack: 0.04, hold: 0.1, release: 0.4 });
+            const press = (amount = 0.35) => ({ pulse: { press: amount }, attack: 0.03, release: 0.35 });
+
+            // 1 ── glass: plucks and pads, the beat at a distance
+            section('glass', 8, (b, k) => {
                 pads(b, k, 0.8);
                 if (k < 4) lead(b, k, 0.7);
-                if (k === 0) hit(b, 0, 'static', 4, 0.4);
+                if (k === 0) hit(b, 0, 'static', 4, 0.4, { energy: 0.15 });
                 for (let i = 0; i < 2; i++) if (chance(0.7)) hit(b, halfStep(), pick(['click', 'blip']), 1, 0.35);
                 if (k === 2) hit(b, 10, 'zap');
                 if (k === 3) line(b, [[14,'blip'], [15,'bleep']]);
@@ -2800,6 +2828,23 @@ const SONGS = [
                     cycle(b, 'hat.tick', 5, 0, 0.35);
                 }
                 if (k === 5) hit(b, 8, 'vox.chop', 4);
+                if (k === 6) hit(b, 8, 'vox.chop', 4, 0.6);
+                if (k === 7) line(b, [[8,'metal.ping'], [12,'blip'], [14,'bleep']]);
+            });
+
+            // 2 ── tremor: the ground starts to move. Sub kick and long reese in half-time under glass arpeggios;
+            //      the first small cracks run through the grid on the rim
+            section('tremor', 8, (b, k) => {
+                pads(b, k, 0.6);
+                if (k === 0) hit(b, 0, 'sub.g1', 16, 0.7, { energy: 0.35, over: 4 });
+                grid(b, 'kick.sub', k < 4 ? 'x.........x.....' : 'x.........x..x..', 0.75);
+                hit(b, 8, 'rim.glitch', 1, 0.7, k % 2 ? crack(k % 4 === 1 ? 1 : -1, 0.45) : undefined);
+                if (k % 2 === 0) hit(b, 0, ROOT[CH[k % 8]], 12, 0.65);
+                arp(b, k, 0.45);
+                cycle(b, 'hat.tick', 3, 0, 0.3);
+                if (k >= 4) hats(b, '..x...x...x...x.', 0.35);
+                if (k === 2) hit(b, 4, 'vox.chop', 4);
+                if (k === 5) hit(b, 0, 'siren', 8, 0.5);
                 if (k === 6) hit(b, 0, 'riser', 16);
                 if (k === 7) {
                     hit(b, 4, 'reverse', 12);
@@ -2808,9 +2853,10 @@ const SONGS = [
                 }
             });
 
+            // 3, 7 ── the drops: a quake opens each; the stabs crack the grid along fault lines
             const drop = (name, second) => section(name, 16, (b, k) => {
-                if (k === 0) line(b, [[0,'impact',8], [0,'crash.crush',8], [0,'sub.g1',8]]);
-                if (k === 8) hit(b, 0, 'crash.crush', 8);
+                if (k === 0) quake(b, { energy: second ? 0.85 : 0.7, form: second ? { tunnel: 0 } : {} });
+                if (k === 8) hit(b, 0, 'crash.crush', 8, undefined, second ? undefined : { energy: 0.78, over: 1 });
                 breakBar(b, k, second ? 0.8 + 0.2 * (k / 15) : (k < 8 ? 0.4 : 0.7));
                 bass(b, k);
                 pads(b, k, second ? 0.45 : 0.5);
@@ -2818,9 +2864,9 @@ const SONGS = [
                 if (k % 2 === 1) hit(b, 14, 'hat.open');
                 const hookFirst = !second;
                 if ((k < 8) === hookFirst) lead(b, k, 0.8); else arp(b, k, 0.7);
-                if (k % 4 === 0 && (second || k >= 8)) hit(b, 0, 'bit.stab', 1, 0.75);
-                if (k % 4 === (second ? 1 : 2) && k >= (second ? 0 : 8)) hit(b, 6, 'stab.stutter', 1, 0.7);
-                if (k % 4 === (second ? 1 : 3)) line(b, [[8,'acid.g2'], [10,'acid.d3'], [11,'acid.g2',1,0.6], [14,'acid.d3']]);
+                if (k % 4 === 0 && (second || k >= 8)) hit(b, 0, 'bit.stab', 1, 0.75, k > 0 ? crack(k % 8 === 0 ? 1 : -1, 0.7) : undefined);
+                if (k % 4 === (second ? 1 : 2) && k >= (second ? 0 : 8)) hit(b, 6, 'stab.stutter', 1, 0.7, second ? press(0.3) : undefined);
+                if (k % 4 === (second ? 1 : 3)) acidLine(b);
                 if (k % (second ? 4 : 8) === (second ? 3 : 7)) hit(b, 12, 'growl.d2', 4);
                 if (k === 2 && !second) hit(b, 15, 'crush');
                 if (k === 4) hit(b, 8, 'laser', 4);
@@ -2829,9 +2875,10 @@ const SONGS = [
             });
             drop('fault', false);
 
-            section('splinter.break', 8, (b, k) => {                         // the break shatters into pure glitch
+            // 4 ── splinter.break: the break shatters into pure glitch
+            section('splinter.break', 8, (b, k) => {
                 pads(b, k, 0.8);
-                if (k % 2 === 0) hit(b, 0, 'sub.g1', 16, 0.8);
+                if (k % 2 === 0) hit(b, 0, 'sub.g1', 16, 0.8, k === 0 ? { energy: 0.45, over: 2 } : undefined);
                 lead(b, k, 0.6, 0.3);                                         // the melody, with pieces missing
                 cycle(b, 'hat.tick', 5, 0, 0.4);
                 cycle(b, 'hat.break', 7, 2, 0.3);
@@ -2844,28 +2891,173 @@ const SONGS = [
                 if (k === 3) hit(b, 6, 'metal.ping');
             });
 
-            section('build', 4, (b, k) => {                                  // rolls that keep pulling inward
+            // 5 ── drift.zone: a liquid zone. The beat falls to half-time, the glass melody floats over long pads,
+            //      a siren echoes, the ride rolls; the grid rolls in a slow wave
+            section('drift.zone', 20, (b, k) => {
+                if (k === 0) line(b, [[0, 'pad.gm9', 32, 0.75, { form: { wave: 0.5 }, over: 4, energy: 0.3 }], [0, 'sub.g1', 16, 0.7]]);
+                else pads(b, k, 0.7);
+                if (k >= 4) {
+                    grid(b, 'kick.sub', 'x.........x.....', 0.7);
+                    hit(b, 8, 'snare.amen', 1, 0.55);
+                    grid(b, 'snare.ghost', '..o....o.o....o.', 0.3);
+                }
+                if (k >= 8) grid(b, 'ride.crunch', 'x.x.x.x.x.x.x.x.', 0.3);
+                cycle(b, 'hat.tick', 3, 1, 0.25);
+                if (k >= 4 && k % 2 === 0) hit(b, 0, ROOT[CH[k % 8]], 12, 0.6);
+                lead(b, k, 0.55, 0.15);
+                if (k % 8 === 3) hit(b, 0, 'siren', 8, 0.45);
+                if (k % 8 === 6) hit(b, 4, 'vox.chop', 4, 0.6);
+                if (k === 10 || k === 14) acidLine(b);
+                if (k === 16) hit(b, 0, 'riser', 16, 0.7, { form: { wave: 0 }, over: 4, energy: 0.5 });
+                if (k === 19) { hit(b, 4, 'reverse', 12); ratchet(b, 12, 'snare.crush', 6, 4, 0.4, 0.9); }
+            });
+
+            // 6 ── build: rolls that keep pulling inward, the grid stretching into a tunnel
+            section('build', 4, (b, k) => {
                 pads(b, k, 0.7);
                 grid(b, 'kick.break', 'x...x...x...x...', 0.8);
                 const roll = ['....x.......x...', '..x...x...x...x.', 'x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxx....'][k];
                 [...roll].forEach((c, i) => { if (c === 'x') hit(b, i, 'snare.amen', 1, 0.35 + 0.15 * k + i * 0.012); });
                 [0, 4, 8, 12].forEach(st => { if (k >= 1 && chance(0.6)) ratchet(b, st + 2, 'snare.crush', 2 + k, 1, 0.3, 0.7); });
-                if (k === 0 || k === 2) hit(b, 0, 'reese.g1', 16, 0.8);
+                if (k === 0 || k === 2) hit(b, 0, 'reese.g1', 16, 0.8, k === 0 ? { form: { tunnel: 0.6 }, over: 4, energy: 0.6 } : undefined);
                 if (k === 2) hit(b, 0, 'riser', 16);
                 if (k === 3) { hit(b, 4, 'reverse', 12); hit(b, 12, 'tape.stop', 4); }
             });
 
             drop('fault.again', true);
 
-            section('outro', 8, (b, k) => {                                  // the break dissolves into clicks and glass
-                pads(b, k, 0.75);
-                if (k < 4) { breakBar(b, k, 0.5 - k * 0.1); bass(b, k, 0.8); }
-                if (k >= 4) {
-                    lead(b, k, 0.7);
-                    cycle(b, 'hat.tick', 5, 0, 0.25);
-                    if (chance(0.7)) hit(b, halfStep(), pick(['click', 'blip']), 1, 0.35);
+            // 8 ── zone.shift: the zone shifts. The same chords in a new order, drill drums with triplet hats;
+            //      the grid is wrung like a cloth one way, then wrenched the other; the stutter chords crack it
+            section('zone.shift', 24, (b, k) => {
+                const ch = SHIFT[k % 8];
+                if (k === 0) line(b, [[0, 'tape.stop', 8, 0.8, { form: { twist: 0.6 }, over: 4, energy: 0.7 }], [0, 'sub.g1', 16, 0.6]]);
+                drill(b, k, 0.4 + 0.4 * k / 23, k % 4 === 2 ? press(0.3) : undefined);
+                bassOn(b, k, 0.68, SHIFT);
+                padsOn(b, k, 0.45, SHIFT);
+                arpOn(b, k, 0.55, SHIFT, k < 12 ? [0, 2, 1, 3, 2, 0, 3, 1] : [3, 1, 2, 0, 3, 2, 1, 0]);
+                if (k % 4 === 0) hit(b, 0, 'bit.stab', 1, 0.75);
+                if (k % 4 === 1) hit(b, 6, 'stab.stutter', 1, 0.7, crack(k % 8 === 1 ? 1 : -1, 0.7));
+                if (k % 4 === 3) acidLine(b);
+                if (k % 8 === 7) hit(b, 12, 'growl.d2', 4);
+                if (k % 8 === 6) hit(b, 4, 'vox.chop', 4);
+                if (k === 8) hit(b, 0, 'crash.crush', 8, 0.6, { form: { twist: -0.6 }, over: 3 });   // wrenched the other way
+                if (k === 12) hit(b, 8, 'laser', 4);
+                if (k === 16) hit(b, 0, 'tape.stop', 4, 0.6, { form: { twist: 0 }, over: 4 });
+                if (k === 20) hit(b, 0, 'siren', 8);
+                if (k === 23) ratchet(b, 8, 'snare.crush', 8, 8, 0.4, 0.9);
+            });
+
+            // 9 ── sub.zone: underground. Almost nothing but sub kicks, reese and rim, the columns pumping like pistons
+            section('sub.zone', 16, (b, k) => {
+                if (k === 0) line(b, [[0, 'sub.g1', 16, 0.6, { form: { pistons: 0.7 }, over: 2, energy: 0.55 }], [0, 'growl.d2', 4, 0.7]]);
+                else if (k % 2 === 0) hit(b, 0, 'sub.g1', 16, 0.45);
+                grid(b, 'kick.sub', ['x.........x.....', 'x......x..x.....'][k % 2], 0.7);
+                hit(b, 8, 'rim.glitch', 1, 0.8);
+                if (k >= 4) hit(b, 8, 'snare.amen', 1, 0.5);
+                if (k % 2 === 0) hit(b, 0, ROOT[CH[k % 8]], 14, 0.55);
+                cycle(b, 'hat.tick', 5, k, 0.3);
+                if (k >= 8) grid(b, 'hat.open', '..x...x...x...x.', 0.3);
+                if (k % 4 === 3) acidLine(b);
+                if (k % 8 === 5) hit(b, 12, 'growl.d2', 4);
+                if (k === 6) hit(b, 0, 'vox.chop', 4);
+                if (k === 10) hit(b, 0, 'siren', 8, 0.5);
+                if (k === 12) hit(b, 0, 'riser', 16, 0.8, { form: { pistons: 0 }, over: 2, energy: 0.8 });
+                if (k >= 12) {
+                    grid(b, 'kick.break', 'x...x...x...x...', 0.5 + 0.08 * (k - 12));
+                    [...['....x.......x...', '..x...x...x...x.', 'x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxx....'][k - 12]].forEach((c, i) => { if (c === 'x') hit(b, i, 'snare.amen', 1, 0.35 + 0.1 * (k - 12)); });
                 }
-                if (k === 4) hit(b, 0, 'crash.crush', 8, 0.5);
+                if (k === 15) { hit(b, 4, 'reverse', 12); ratchet(b, 12, 'snare.crush', 6, 4, 0.5, 1); }
+            });
+
+            // 10 ── glitch.storm: the climax. The break at full splinter, cracks on every stutter chord, two quakes and a press
+            section('glitch.storm', 20, (b, k) => {
+                if (k === 0) quake(b, { energy: 1, cam: { zoom: -0.3, pitch: 0.3 } });
+                if (k === 10) quake(b, { cloud: 0.6, v: 0.7 });
+                breakBar(b, k, 1);
+                bassOn(b, k);
+                grid(b, 'ride.crunch', 'x.x.x.x.x.x.x.x.', 0.4);
+                if (k % 2 === 1) hit(b, 14, 'hat.open');
+                hit(b, 6, 'stab.stutter', 1, 0.65, crack(k % 2 ? 1 : -1, 0.7));
+                if (k % 2 === 0 && k !== 0 && k !== 10) hit(b, 0, 'bit.stab', 1, 0.8);
+                if (k % 8 < 4) arp(b, k, 0.65); else lead(b, k, 0.7, 0.25);
+                for (let i = 0; i < 3; i++) hit(b, halfStep(), pick(DEBRIS), 1, 0.4);
+                if (k % 4 === 3) ratchet(b, 12, 'snare.crush', 8, 4, 0.4, 1);
+                if (k % 4 === 1) acidLine(b);
+                if (k % 4 === 3) hit(b, 12, 'growl.d2', 4);
+                if (k === 6 || k === 14) hit(b, 0, 'tape.stop', 4, 0.6);
+                if (k === 8) line(b, [[0, 'crash.crush', 8, undefined, { pulse: { press: 0.45 }, attack: 0.03, release: 0.5 }], [0, 'stutter']]);
+                if (k === 16) hit(b, 0, 'siren', 8);
+                if (k === 19) { hit(b, 0, 'laser', 4); ratchet(b, 8, 'snare.crush', 16, 8, 0.4, 1); }
+            });
+
+            // 11 ── eye.zone: the eye of the storm. Only glass, pads and sub; the grid sinks into a tunnel
+            section('eye.zone', 12, (b, k) => {
+                if (k === 0) line(b, [[0, 'pad.e♭maj7', 32, 0.7, { form: { tunnel: 0.7 }, over: 6, energy: 0.15 }], [0, 'tape.stop', 8, 0.7]]);
+                else pads(b, k + 2, 0.65);
+                lead(b, k, 0.5, 0.35);
+                if (k % 2 === 0) hit(b, 0, 'sub.g1', 16, 0.5);
+                cycle(b, 'click', 7, 0, 0.3);
+                if (k % 4 === 2) hit(b, 8, 'metal.ping', 1, 0.5);
+                if (k === 5) hit(b, 4, 'vox.chop', 4, 0.5);
+                if (k === 8) hit(b, 0, 'siren', 8, 0.4);
+                if (k >= 8) grid(b, 'kick.sub', 'x...............', 0.55);
+            });
+
+            // 12 ── build.ii: the snare fills in faster each bar to a roll of thirty-seconds; the tunnel stretches all the way
+            section('build.ii', 8, (b, k) => {
+                if (k === 0) hit(b, 0, 'riser', 16, 0.8, { form: { tunnel: 1 }, over: 8, energy: 0.75 });
+                pads(b, k, 0.6);
+                grid(b, 'kick.break', k < 4 ? 'x.......x.......' : 'x...x...x...x...', 0.8);
+                if (k < 7) { const n = [2, 4, 4, 8, 8, 12, 16][k]; for (let i = 0; i < n; i++) hit(b, i * 16 / n, 'snare.amen', 1, 0.3 + 0.08 * k); }
+                else ratchet(b, 0, 'snare.amen', 32, 16, 0.35, 1);
+                if (k % 2 === 0) hit(b, 0, ROOT[CH[k % 8]], 12, 0.7);
+                arp(b, k, 0.35 + 0.04 * k);
+                if (k === 4) hit(b, 0, 'riser', 16, 0.8);
+                if (k === 6) hit(b, 0, 'siren', 8, 0.6);
+                if (k === 7) hit(b, 12, 'tape.stop', 4);
+            });
+
+            // 13 ── final.fault: the last drop, everything at once. Two quakes, fault cracks on the stabs, presses on the crashes
+            section('final.fault', 32, (b, k) => {
+                if (k === 0) quake(b, { energy: 1, form: { tunnel: 0 }, cam: { zoom: -0.4, pitch: 0.4 } });
+                if (k === 16) quake(b, { cloud: 0.8, v: 0.75 });
+                breakBar(b, k, 0.85 + 0.15 * Math.min(1, k / 16));
+                bassOn(b, k);
+                pads(b, k, 0.45);
+                grid(b, 'ride.crunch', 'x...x...x...x...', 0.4);
+                if (k % 2 === 1) hit(b, 14, 'hat.open');
+                if (k % 16 < 8) lead(b, k, 0.85); else arp(b, k, 0.75);
+                if (k % 4 === 0 && k % 16 !== 0) hit(b, 0, 'bit.stab', 1, 0.8, crack(k % 8 === 4 ? 1 : -1, 0.8));
+                if (k % 4 === 1) { hit(b, 6, 'stab.stutter', 1, 0.7); acidLine(b); }
+                if (k % 4 === 3) hit(b, 12, 'growl.d2', 4);
+                if (k % 8 === 6) hit(b, 4, 'vox.chop', 4);
+                if (k === 12 || k === 28) hit(b, 0, 'siren', 8);
+                if (k === 8 || k === 24) hit(b, 0, 'crash.crush', 8, 0.6, press(0.4));
+                if (k === 20) hit(b, 8, 'laser', 4);
+                if (k === 31) { hit(b, 4, 'reverse', 12); ratchet(b, 8, 'snare.crush', 8, 6, 0.4, 1); }
+            });
+
+            // 14 ── aftershock: the break thins and the quakes come smaller each time; the grid settles to the floor in layers
+            section('aftershock', 16, (b, k) => {
+                if (k === 0) line(b, [[0, 'impact', 8, 0.8, { energy: 0.5, over: 4 }], [0, 'crash.crush', 8, 0.5]]);
+                if (k < 10) breakBar(b, k, 0.5 - k * 0.04);
+                if (k < 8) bassOn(b, k, 0.85 - k * 0.04);
+                pads(b, k, 0.7);
+                if (k >= 4) lead(b, k, 0.6, 0.2);
+                if (k === 4 || k === 8 || k === 12) hit(b, 0, 'sub.g1', 8, 0.8 - (k - 4) * 0.08, crack(k === 8 ? -1 : 1, 0.6 - (k - 4) * 0.06));
+                if (k === 6) hit(b, 0, 'siren', 8, 0.4);
+                if (k === 9) hit(b, 4, 'vox.chop', 4, 0.5, { form: { settle: 0.75 }, over: 7, energy: 0.2 });
+                if (k >= 10) { cycle(b, 'hat.tick', 5, 0, 0.25); if (chance(0.7)) hit(b, halfStep(), pick(['click', 'blip']), 1, 0.35); }
+            });
+
+            // 15 ── outro: glass and clicks, and a last tape stop
+            section('outro', 8, (b, k) => {
+                pads(b, k, 0.7 - k * 0.04);
+                lead(b, k, 0.6 - k * 0.04, 0.2 + k * 0.05);
+                cycle(b, 'hat.tick', 5, 0, 0.22);
+                if (chance(0.6)) hit(b, halfStep(), pick(['click', 'blip']), 1, 0.3);
+                if (k % 2 === 0) hit(b, 0, 'sub.g1', 16, 0.45);
+                if (k === 4) hit(b, 0, 'crash.crush', 8, 0.35);
                 if (k === 7) line(b, [[8,'tape.stop',8,0.8], [8,'static',4,0.3]]);
             });
         },
@@ -4415,6 +4607,7 @@ function rampForm(kind, to, secs, nowS) {
 }
 function releaseStage(secs, keepFlips) {
     const nowS = performance.now() / 1000;
+    clearZone(nowS);
     stage.later.length = 0;
     flipQueue.length = 0;
     if (!keepFlips) queueFlips({ pattern: 'random', spread: 6, dur: 3, mode: 'front' }, nowS);
@@ -4422,6 +4615,9 @@ function releaseStage(secs, keepFlips) {
     stage.eFrom = energyAt(nowS); stage.eTo = 0.3; stage.eT0 = nowS; stage.eDur = secs;
     if (secs === 0) {
         sweeps.length = 0;
+        cracks.length = 0;
+        if (typeof crackPool !== 'undefined') for (const c of crackPool) c.style.display = 'none';
+        zone.to = -1; zone.from = -1;
         for (const k in stage.cam) stage.cam[k] = 0;
         CAM.cr = 1; CAM.sr = 0; CAM.cp = 1; CAM.sp = 0; CAM.cy = 1; CAM.sy = 0; CAM.k = 1; CAM.shx = 0; CAM.shy = 0;
         for (const g of [ghostsG, marksG, playG]) g.removeAttribute('transform');
@@ -4445,6 +4641,9 @@ function applyFx(fx, nowS) {
     if (fx.flip) [].concat(fx.flip).forEach(f => queueFlips(f, nowS));
     if (fx.sweep) startSweep(nowS, fx.sweep === true ? {} : fx.sweep);
     // { pulse: { press: 0.4 }, attack, hold, release }: in fast, held a moment, out again (times in bars)
+    if (fx.pulse && fx.pulse.fault) faultCrack(Math.sign(fx.pulse.fault));
+    if (fx.form && (fx.form.cloud || 0) >= 0.5) { shatterCracks(); startSweep(nowS, { radial: true, dur: 0.9, strength: 0.9 }); }
+    if (fx.zone !== undefined) setZone(fx.zone, nowS);
     if (fx.pulse) for (const kind in fx.pulse) {
         const up = (fx.attack ?? 0.05) * cur.barLen;
         rampForm(kind, fx.pulse[kind], up, nowS);
@@ -4507,7 +4706,7 @@ function formTarget(kind, t, nowS) {
             return [t.hx * Math.cos(a), t.hy, t.hx * Math.sin(a) * 1.2];
         }
         case 'pistons': {                                                        // columns pumping toward you and away, neighbours opposite, on the beat
-            const ph = beatNow() * Math.PI + (t.c % 2) * Math.PI;
+            const ph = beatNow() * Math.PI / (cur.bpm > 120 ? 2 : 1) + (t.c % 2) * Math.PI;   // once a bar at fast tempos, so they never get frantic
             return [t.hx, t.hy, 150 * Math.sin(ph)];
         }
         case 'press':  return [t.hx * 1.06, t.hy * 0.55, -60];                   // squeezed flat: the rows crushed together
@@ -4705,8 +4904,8 @@ const sweeps = [];
 const SWEEP_ANGLES = [-0.55, Math.PI - 0.35, Math.PI / 2 + 0.25, -Math.PI / 2 - 0.4, 0.3, Math.PI + 0.6];   // each one from somewhere else
 let sweepTurn = 0, lastSweep = -100;
 function startSweep(nowS, o = {}) {
-    if (sweeps.length >= 3) return;
-    sweeps.push({ t0: nowS, dur: o.dur ?? 1.2, angle: o.angle ?? SWEEP_ANGLES[sweepTurn++ % SWEEP_ANGLES.length], strength: o.strength ?? 1 });
+    if (sweeps.length >= 3 && !o.radial) return;
+    sweeps.push({ t0: nowS, dur: o.dur ?? 1.2, angle: o.angle ?? SWEEP_ANGLES[sweepTurn++ % SWEEP_ANGLES.length], strength: o.strength ?? 1, radial: !!o.radial });
     lastSweep = nowS;
     wake();
 }
@@ -4720,15 +4919,106 @@ function stepSweeps(nowS) {
     for (const t of tiles) {
         let light = 0;
         for (const w of sweeps) {
-            const p = (nowS - w.t0) / w.dur, front = -1.35 + 2.7 * smooth(p);          // the band crosses from edge to edge, easing in and out
-            const u = (t.hx * Math.cos(w.angle) + t.hy * Math.sin(w.angle)) / reach;    // where this tile sits along the sweep
-            const fade = Math.min(1, p * 6, (1 - p) * 6);                               // no light pops in or out
-            light = Math.max(light, w.strength * fade * Math.exp(-Math.pow((u - front) / 0.24, 2)));
+            const p = (nowS - w.t0) / w.dur, fade = Math.min(1, p * 6, (1 - p) * 6);   // no light pops in or out
+            if (w.radial) {                                                             // a ring of light racing outward from the centre
+                const u = Math.hypot(t.hx, t.hy) / (GRID_HALF * 1.42), front = -0.15 + 1.4 * (1 - Math.pow(1 - p, 2));
+                light = Math.max(light, w.strength * fade * Math.exp(-Math.pow((u - front) / 0.13, 2)));
+            } else {
+                const front = -1.35 + 2.7 * smooth(p);                                  // the band crosses from edge to edge, easing in and out
+                const u = (t.hx * Math.cos(w.angle) + t.hy * Math.sin(w.angle)) / reach;  // where this tile sits along the sweep
+                light = Math.max(light, w.strength * fade * Math.exp(-Math.pow((u - front) / 0.24, 2)));
+            }
         }
+        light = Math.max(light, zoneGlow(t, nowS));
         t.sheenDirty = Math.abs(light - t.sheen) > 0.004 || (light === 0 && t.sheen !== 0);
         t.sheen = light < 0.004 ? 0 : light;
     }
-    return sweeps.length > 0;
+    return sweeps.length > 0 || zoneBusy(nowS);
+}
+
+// ─────────────────────────────────────────────
+//  ZONES
+//  The grid is four zones, one for each chord of the progression. When the bass moves to a new chord,
+//  its zone takes a faint glow and the last one fades: the light travels round the grid with the harmony.
+// ─────────────────────────────────────────────
+const ZONE_DIRS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];          // g minor top left, e-flat top right, c minor bottom right, d bottom left
+const zone = { from: -1, to: -1, t0: 0, fade: 0.9, level: 0.8 };
+function setZone(i, nowS) { if (i === zone.to) return; zone.from = zone.to; zone.to = i; zone.t0 = nowS; wake(); }
+function clearZone(nowS) { if (zone.to < 0) return; zone.from = zone.to; zone.to = -1; zone.t0 = nowS; wake(); }
+function zoneShape(i, t) {                                        // how much of the zone's light this tile catches: strongest in its corner
+    if (i < 0) return 0;
+    const [dx, dy] = ZONE_DIRS[i];
+    return Math.max(0, (t.hx * dx + t.hy * dy) / (GRID_HALF * 1.45) + 0.12);
+}
+function zoneGlow(t, nowS) {
+    const p = Math.min(1, (nowS - zone.t0) / zone.fade), mix = smooth(p);
+    return zone.level * (zoneShape(zone.to, t) * mix + zoneShape(zone.from, t) * (1 - mix));
+}
+const zoneBusy = nowS => nowS - zone.t0 < zone.fade + 0.1;
+
+// ─────────────────────────────────────────────
+//  CRACKS
+//  When the grid cracks along a fault, a jagged line of light draws itself along the fault and fades.
+//  A quake sends cracks out from the centre in every direction.
+// ─────────────────────────────────────────────
+const cracksG = $('cracks');
+const cracks = [], crackPool = [];
+function project(wx, wy, wz = 0) {                                // a point on the grid, through the camera, to the screen
+    const xr = wx * CAM.cr - wy * CAM.sr, yr = wx * CAM.sr + wy * CAM.cr;
+    const yp = yr * CAM.cp - wz * CAM.sp, zp = yr * CAM.sp + wz * CAM.cp;
+    const xq = xr * CAM.cy + zp * CAM.sy, zq = -xr * CAM.sy + zp * CAM.cy;
+    const p = FOCAL / Math.max(150, FOCAL - zq) * CAM.k;
+    return [CX + CAM.shx + xq * p * S, CY + CAM.shy + yp * p * S];
+}
+function jagged(x0, y0, x1, y1, n, rough) {                       // a broken line between two points
+    const pts = [[x0, y0]], len = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+    for (let i = 1; i < n; i++) {
+        const f = i / n, off = (Math.random() * 2 - 1) * rough * Math.sin(Math.PI * f);
+        pts.push([x0 + (x1 - x0) * f + nx * off, y0 + (y1 - y0) * f + ny * off]);
+    }
+    pts.push([x1, y1]);
+    return pts;
+}
+function addCrack(pts, o = {}) {
+    if (cracks.length >= 14 || reduceMotion) return;
+    const el = crackPool.pop() || svgEl('polyline', { class: 'crack' }, cracksG);
+    el.style.display = '';
+    cracks.push({ el, pts, t0: performance.now() / 1000 + (o.delay || 0), draw: o.draw ?? 0.12, life: o.life ?? 0.95, width: o.width ?? 1.8, peak: o.peak ?? 0.85 });
+    wake();
+}
+function faultCrack(dir) {                                        // along the diagonal the grid slides on, with a few forks
+    const r = GRID_HALF * 1.12, main = jagged(-r, r, r, -r, 16, 16);
+    addCrack(main, { width: 2 });
+    for (let i = 0; i < 3; i++) {
+        const [x, y] = main[3 + Math.floor(Math.random() * 10)], a = Math.atan2(-1, 1) + (Math.random() < 0.5 ? 1 : -1) * (0.6 + Math.random() * 0.5) + (dir < 0 ? Math.PI : 0);
+        const L = 40 + Math.random() * 70;
+        addCrack(jagged(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, 5, 7), { width: 1.2, delay: 0.06, peak: 0.6 });
+    }
+}
+function shatterCracks() {                                         // a quake: cracks shoot out from the centre
+    const n = 6 + Math.floor(Math.random() * 3), base = Math.random() * Math.PI * 2;
+    for (let i = 0; i < n; i++) {
+        const a = base + i * (Math.PI * 2 / n) + (Math.random() - 0.5) * 0.5, L = GRID_HALF * (0.8 + Math.random() * 0.5);
+        addCrack(jagged(Math.cos(a) * 30, Math.sin(a) * 30, Math.cos(a) * L, Math.sin(a) * L, 10, 14), { width: 1.6, draw: 0.16, life: 1.1, delay: i * 0.015 });
+    }
+}
+function stepCracks(nowS) {
+    for (let i = cracks.length - 1; i >= 0; i--) {
+        const c = cracks[i], age = nowS - c.t0;
+        if (age < 0) { c.el.style.display = 'none'; continue; }
+        if (age >= c.life) { c.el.style.display = 'none'; crackPool.push(c.el); cracks.splice(i, 1); continue; }
+        const shown = Math.min(1, age / c.draw) * (c.pts.length - 1);  // it draws itself along its length, then fades
+        const whole = Math.floor(shown), pts = c.pts.slice(0, whole + 1);
+        if (whole < c.pts.length - 1) {
+            const f = shown - whole, [ax, ay] = c.pts[whole], [bx, by] = c.pts[whole + 1];
+            pts.push([ax + (bx - ax) * f, ay + (by - ay) * f]);
+        }
+        c.el.setAttribute('points', pts.map(([x, y]) => project(x, y).map(v => v.toFixed(1)).join(',')).join(' '));
+        c.el.style.display = '';
+        c.el.style.strokeWidth = c.width;
+        c.el.style.strokeOpacity = (c.peak * (1 - smooth((age - c.draw) / (c.life - c.draw)))).toFixed(3);
+    }
+    return cracks.length > 0;
 }
 
 function springTo(t, p, v, target, w, z, h) {   // like spring, but toward a target instead of home
@@ -4819,6 +5109,7 @@ function frame(nowMs) {
     let busy = stepStage(dt, nowS);
     busy = stepFlips(nowS) || busy;
     busy = stepSweeps(nowS) || busy;
+    busy = stepCracks(nowS) || busy;
     busy = waves.length > 0 || busy;
 
     for (const t of tiles) busy = stepTile(t, dt, audioNow, nowMs) || busy;
