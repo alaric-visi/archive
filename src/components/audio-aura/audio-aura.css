@@ -1,5 +1,5 @@
   .visualizer-container {
-    @apply relative w-full h-[100vh] bg-black overflow-hidden;
+    @apply relative w-full h-full bg-black overflow-hidden;
   }
 
   .controls-panel {
