@@ -89,7 +89,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
 
           <div className="flex gap-4 pointer-events-auto">
             <a 
-              href="https://notebook.mikehiggins.me.uk/notes/vantajs/about-vantajs/"
+              href="/notes/vantajs/about-vantajs/"
               className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer flex items-center justify-center"
             >
               About VantaJS
