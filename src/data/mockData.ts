@@ -30,7 +30,7 @@ export const navigationData = {
     { number: '13', title: 'Chromatophores', slug: 'chromatophores' },
     { number: '14', title: 'Conformal Maps', slug: 'conformal-maps' },
     { number: '15', title: 'Echo Logix', slug: 'echo-logix' },
-    { number: '16', title: 'Music 26', slug: 'music-26' },
+    { number: '16', title: 'Junkies for the 808', slug: 'junkies-for-the-808' },
     { number: '17', title: 'Colour Theory', slug: 'colour-theory' }
   ],
   blogPosts: [
@@ -285,10 +285,10 @@ export const submenuData = [
     ]
   },
   {
-    title: 'Music 26',
-    slug: 'music-26',
+    title: 'Junkies for the 808',
+    slug: 'junkies-for-the-808',
     items: [
-      { name: 'Junkies for the 808', slug: 'app' }
+      { name: 'Launch App', slug: 'app' }
     ]
   },
   {

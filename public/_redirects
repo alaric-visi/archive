@@ -1,5 +1,9 @@
-/notes/music/*              /notes/music-26/:splat          301
-/notes/music                /notes/music-26                 301
+/notes/music/*              /notes/junkies-for-the-808/:splat          301
+/notes/music                /notes/junkies-for-the-808                 301
+/notes/music-26/*           /notes/junkies-for-the-808/:splat          301
+/notes/music-26             /notes/junkies-for-the-808                 301
+/notes/junies-for-the-808/* /notes/junkies-for-the-808/:splat          301
+/notes/junies-for-the-808   /notes/junkies-for-the-808                 301
 /notes/games-26/chess       /notes/board-games/chess        301
 /notes/games-26/carrom      /notes/board-games/carrom       301
 /notes/games-26/connect-4   /notes/board-games/connect-4    301
