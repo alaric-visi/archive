@@ -39,7 +39,7 @@ export default function AudioAura() {
                         <div>
                             <h1
                                 className="text-hero font-display text-foreground leading-[0.9] tracking-tighter animate-hero-item">
-                                Reactive Audio
+                                Junkies for the 808
                             </h1>
                             <p
                                 className="text-lg md:text-2xl font-light text-foreground/70 mt-6 md:mt-12 max-w-3xl leading-relaxed animate-hero-item">

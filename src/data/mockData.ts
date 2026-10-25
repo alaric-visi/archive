@@ -288,7 +288,7 @@ export const submenuData = [
     title: 'Music 26',
     slug: 'music-26',
     items: [
-      { name: 'Launch App', slug: 'app' }
+      { name: 'Junkies for the 808', slug: 'app' }
     ]
   },
   {
