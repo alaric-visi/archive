@@ -53,15 +53,16 @@ const isEchoLogixProject = projectId === 'echo-logix';
 const isAppsProject = projectId === 'app-bundle-01';
 const isColourTheoryProject = projectId === 'colour-theory';
 const isCssInsectsProject = projectId === 'css-insects';
+const isMusicProject = projectId === 'music-26' || projectId === 'music';
 ---
 
 <Layout 
   title={`${project.title} | OBYS Archive`} 
-  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : isVantaProject ? "Interactive procedural GPU background shaders and reactive dynamic atmospheres with real-time WebGL canvas controls." : isCathedralsProject ? "Architectural WebGL procedural geometry shaders and intricate volumetric light fields engineered with real-time reactive kinematics." : isRetroscopicProject ? "Real-time procedural CRT analog visualization shaders and retroscope frequency explorations. Engineered with authentic phosphor bloom and scanline oscillations." : isGamesProject ? "Original interactive retro arcade games and algorithmic puzzle challenges engineered with custom audio synthesis and high-performance canvas pixel rendering." : isBoardGamesProject ? "Classic tabletop board games recreated in the browser featuring interactive 3D WebGL boards, custom sound effects, and intelligent gameplay." : isVoronoiProject ? "Real-time procedural WebGL Voronoi gradient flow fields engineered with custom algorithmic shaders and interactive gradient blending." : isTerrainProject ? "Real-time procedural WebGL Terrain generation and exploration." : isCritter01Project ? "Real-time wireframe WebGL procedural 3D model exploration of Critter Models 01." : isChromatophoresProject ? "Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms." : isConformalMapProject ? "Conformal mapping and recursive projection WebGL visualisations." : isEchoLogixProject ? "Echo Logix Video Deck." : isAppsProject || isAppBundle02Project ? "Interactive tools and utilities." : isCssInsectsProject ? "Pure CSS Insect Animations." : `Project archive entry ${project.number}: ${project.title}`}
+  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : isVantaProject ? "Interactive procedural GPU background shaders and reactive dynamic atmospheres with real-time WebGL canvas controls." : isCathedralsProject ? "Architectural WebGL procedural geometry shaders and intricate volumetric light fields engineered with real-time reactive kinematics." : isRetroscopicProject ? "Real-time procedural CRT analog visualization shaders and retroscope frequency explorations. Engineered with authentic phosphor bloom and scanline oscillations." : isGamesProject ? "Original interactive retro arcade games and algorithmic puzzle challenges engineered with custom audio synthesis and high-performance canvas pixel rendering." : isBoardGamesProject ? "Classic tabletop board games recreated in the browser featuring interactive 3D WebGL boards, custom sound effects, and intelligent gameplay." : isVoronoiProject ? "Real-time procedural WebGL Voronoi gradient flow fields engineered with custom algorithmic shaders and interactive gradient blending." : isTerrainProject ? "Real-time procedural WebGL Terrain generation and exploration." : isCritter01Project ? "Real-time wireframe WebGL procedural 3D model exploration of Critter Models 01." : isChromatophoresProject ? "Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms." : isConformalMapProject ? "Conformal mapping and recursive projection WebGL visualisations." : isEchoLogixProject ? "Echo Logix Video Deck." : isAppsProject || isAppBundle02Project ? "Interactive tools and utilities." : isCssInsectsProject ? "Pure CSS Insect Animations." : isMusicProject ? "Interactive reactive audio visualizer and algorithmic sound synthesis." : `Project archive entry ${project.number}: ${project.title}`}
 >
   <main class="flex-1 w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-clip text-primary dark:text-on-primary">
     <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceVisible={isRetroscopicProject || isGamesProject || isBoardGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isAppBundle02Project || isChromatophoresProject || isConformalMapProject || isEchoLogixProject || isAppsProject || isColourTheoryProject || isCssInsectsProject} darkWhenHidden={isEchoLogixProject} />
+    <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceVisible={isRetroscopicProject || isGamesProject || isBoardGamesProject || isVoronoiProject || isTerrainProject || isCritter01Project || isAppBundle02Project || isChromatophoresProject || isConformalMapProject || isEchoLogixProject || isAppsProject || isColourTheoryProject || isCssInsectsProject || isMusicProject} darkWhenHidden={isEchoLogixProject} />
 
     <!-- 70% Right Side: Content -->
     <section class={`w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 ${isEchoLogixProject || isAppBundle02Project ? 'static' : 'relative'}`}>
@@ -723,6 +724,29 @@ const isCssInsectsProject = projectId === 'css-insects';
               >
                 <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
                 CSS DRAGONFLY
+              </a>
+            </div>
+          </div>
+        </div>
+      ) : isMusicProject ? (
+        <div class="max-w-4xl relative z-10">
+          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
+            Project Ref // {project.number}
+          </span>
+          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
+            MUSIC 26
+          </h1>
+          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
+            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+              Interactive reactive audio visualizer and algorithmic sound synthesis.
+            </p>
+            <div class="mt-10 flex flex-wrap gap-3.5">
+              <a 
+                href="/notes/music-26/app" 
+                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
+              >
+                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
+                LAUNCH APP
               </a>
             </div>
           </div>
