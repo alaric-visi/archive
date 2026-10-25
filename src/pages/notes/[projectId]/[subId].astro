@@ -447,17 +447,10 @@ export function getStaticPaths() {
   const musicPaths = [
     {
       params: {
-        projectId: 'junkies-for-the-808',
-        subId: 'app',
+        projectId: 'music-26',
+        subId: 'junkies-for-the-808',
       },
-      props: { type: 'music', item: 'app' }
-    },
-    {
-      params: {
-        projectId: 'junies-for-the-808',
-        subId: 'app',
-      },
-      props: { type: 'music', item: 'app' }
+      props: { type: 'music', item: 'junkies-for-the-808' }
     },
     {
       params: {
@@ -469,6 +462,20 @@ export function getStaticPaths() {
     {
       params: {
         projectId: 'music',
+        subId: 'junkies-for-the-808',
+      },
+      props: { type: 'music', item: 'junkies-for-the-808' }
+    },
+    {
+      params: {
+        projectId: 'music',
+        subId: 'app',
+      },
+      props: { type: 'music', item: 'app' }
+    },
+    {
+      params: {
+        projectId: 'junkies-for-the-808',
         subId: 'app',
       },
       props: { type: 'music', item: 'app' }
