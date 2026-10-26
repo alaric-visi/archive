@@ -16,4 +16,5 @@
 /notes/games/connect-4      /notes/board-games/connect-4    301
 /notes/games/*              /notes/games-26/:splat          301
 /notes/games                /notes/games-26                 301
+/sitemap.xml                /sitemap-index.xml              200
 /*                          /404.html                       404

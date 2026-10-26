@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://notebook.mikehiggins.me.uk/sitemap-index.xml
+Sitemap: https://notebook.mikehiggins.me.uk/sitemap.xml

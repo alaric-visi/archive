@@ -47,8 +47,13 @@ function htmlFormatterIntegration() {
   };
 }
 
+import sitemap from '@astrojs/sitemap';
+
+const siteUrl = process.env.SITE_URL || process.env.URL || 'https://notebook.mikehiggins.me.uk';
+
 // https://astro.build/config
 export default defineConfig({
+  site: siteUrl,
   output: 'static',
   adapter: netlify(),
   integrations: [
@@ -56,6 +61,37 @@ export default defineConfig({
     tailwind({
       applyBaseStyles: false,
     }),
+    sitemap({
+      filter: (page) => !page.includes('/test-glitch'),
+    }),
+    {
+      name: 'sitemap-alias',
+      hooks: {
+        'astro:build:done': async ({ dir, logger }) => {
+          const outDir = fileURLToPath(dir);
+          const sitemapIndexPath = path.join(outDir, 'sitemap-index.xml');
+          const sitemap0Path = path.join(outDir, 'sitemap-0.xml');
+          const sitemapPath = path.join(outDir, 'sitemap.xml');
+          
+          try {
+            if (await fs.stat(sitemapIndexPath).then(() => true).catch(() => false)) {
+              await fs.copyFile(sitemapIndexPath, sitemapPath);
+              logger.info('Created `sitemap.xml` alias from `sitemap-index.xml`');
+            } else if (await fs.stat(sitemap0Path).then(() => true).catch(() => false)) {
+              await fs.copyFile(sitemap0Path, sitemapPath);
+              logger.info('Created `sitemap.xml` alias from `sitemap-0.xml`');
+            }
+            
+            const robotsPath = path.join(outDir, 'robots.txt');
+            const robotsContent = `User-agent: *\nAllow: /\n\nSitemap: ${new URL('/sitemap-index.xml', siteUrl).href}\nSitemap: ${new URL('/sitemap.xml', siteUrl).href}\n`;
+            await fs.writeFile(robotsPath, robotsContent, 'utf-8');
+            logger.info('Generated `robots.txt` pointing to sitemap');
+          } catch (e) {
+            logger.error('Failed to create sitemap alias or robots.txt: ' + e);
+          }
+        }
+      }
+    }
   ],
   vite: {
     resolve: {
