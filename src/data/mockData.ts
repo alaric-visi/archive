@@ -7,7 +7,7 @@ export const navigationData = {
     dark: 'Dark / Mode'
   },
   brand: {
-    name: "MIKE'S NOTEBOOK",
+    name: "ARCHIVE",
     url: '/'
   },
   contact: {
