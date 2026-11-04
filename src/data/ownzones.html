@@ -817,7 +817,8 @@ const KIT_DNB = {
 
 
 // Track 3, "All You Twin": 2000s IDM in E minor at 152 bpm. A warped music box and warm pads
-// over acid bass and drill-fast, scattered drums full of digital debris.
+// over acid bass and drill-fast, scattered drums full of digital debris; the music box
+// has a twin, a countermelody that sings in the melody's gaps.
 
 // a staircase waveshaper: quantises the signal to a few levels, like a low-bit sampler
 const crushCurves = {};
@@ -2613,13 +2614,53 @@ const SONGS = [
                 [[0,'box.f♯4',2], [2,'box.a4',2], [4,'box.b4',4], [8,'box.d5',2], [10,'box.b4',2], [12,'box.a4',4]],
                 [[0,'box.a4',4], [4,'box.f♯4',4], [8,'box.b4',8]],
             ];
-            const melody = (b, k, v) => MELODY[k % 8].forEach(([st, id, len]) => hit(b, st, id, len, v));
+            // `drop` leaves notes out at random: the melody in pieces
+            const melody = (b, k, v, drop = 0) => MELODY[k % 8].forEach(([st, id, len]) => { if (!drop || !chance(drop)) hit(b, st, id, len, v); });
+            // the melody at half speed: each of its bars spread across two
+            const slowMelody = (b, k, v) => MELODY[Math.floor(k / 2) % 8].forEach(([st, id, len]) => {
+                const half = st < 8 ? 0 : 1;
+                if (half === k % 2) hit(b, (st - 8 * half) * 2, id, len * 2, v);
+            });
+
+            // its twin: a countermelody that sings in the gaps where the melody holds a note
+            const COUNTER = [
+                [[10,'box.d5',2]],
+                [[2,'box.b4',2], [4,'box.d5',2], [10,'box.g4',2], [12,'box.b4',2], [14,'box.d5',2]],
+                [[10,'box.e5',2], [14,'box.c5',2]],
+                [[2,'box.e5',2], [4,'box.c5',2], [10,'box.e4',2], [12,'box.b4',2], [14,'box.c5',2]],
+                [[10,'box.e5',2]],
+                [[2,'box.c5',2], [4,'box.e5',2], [6,'box.d5',2], [10,'box.c5',2], [14,'box.b4',2]],
+                [[6,'box.e5',2], [14,'box.f♯4',2]],
+                [[2,'box.e5',2], [6,'box.d5',2], [10,'box.f♯4',2], [12,'box.a4',2], [14,'box.e5',2]],
+            ];
+            const counter = (b, k, v, drop = 0) => COUNTER[k % 8].forEach(([st, id, len]) => { if (!drop || !chance(drop)) hit(b, st, id, len, v); });
 
             const ACID = [
                 [[0,'acid.e2'], [2,'acid.e3'], [3,'acid.e2'], [6,'acid.g2'], [8,'acid.e2'], [10,'acid.b2'], [11,'acid.d3'], [14,'acid.e3']],
                 [[0,'acid.e2'], [1,'acid.e2'], [4,'acid.g3'], [6,'acid.e3'], [7,'acid.b2'], [10,'acid.a2'], [12,'acid.g2'], [14,'acid.b3']],
             ];
-            const acidBar = (b, k) => ACID[k % 2].forEach(([st, id], i) => hit(b, st, id, 1, i === 0 ? 0.95 : 0.5 + rng() * 0.35));
+            const acidBar = (b, k, scale = 1) => ACID[k % 2].forEach(([st, id], i) => hit(b, st, id, 1, (i === 0 ? 0.95 : 0.5 + rng() * 0.35) * scale));
+            // later the acid follows the chords (there is no acid C, so the Cmaj7 bars sit on G)
+            const ACID_FOLLOW = {
+                em9:   [[0,'acid.e2'], [3,'acid.e2'], [4,'acid.b2'], [6,'acid.e3'], [8,'acid.d3'], [10,'acid.e2'], [11,'acid.g2'], [14,'acid.b2']],
+                cmaj7: [[0,'acid.g2'], [2,'acid.g3'], [3,'acid.g2'], [6,'acid.b2'], [8,'acid.e3'], [10,'acid.g2'], [12,'acid.b3'], [14,'acid.e3']],
+                am9:   [[0,'acid.a2'], [3,'acid.a2'], [4,'acid.e3'], [6,'acid.g3'], [8,'acid.a2'], [10,'acid.b2'], [11,'acid.e3'], [14,'acid.g2']],
+                bsus:  [[0,'acid.b2'], [1,'acid.b2'], [4,'acid.e3'], [6,'acid.b2'], [7,'acid.a2'], [10,'acid.b3'], [12,'acid.a2'], [14,'acid.e3']],
+            };
+            const acidFollow = (b, k, scale = 1) => ACID_FOLLOW[CH[k % 8]].forEach(([st, id], i) => hit(b, st, id, 1, (i === 0 ? 0.95 : 0.5 + rng() * 0.35) * scale));
+            // at its hardest it runs sixteenths through the chord's notes
+            const RUN = {
+                em9:   ['acid.e2', 'acid.e3', 'acid.b2', 'acid.d3', 'acid.g2', 'acid.e3', 'acid.b3', 'acid.g3'],
+                cmaj7: ['acid.g2', 'acid.g3', 'acid.e3', 'acid.b2', 'acid.e2', 'acid.g3', 'acid.b3', 'acid.e3'],
+                am9:   ['acid.a2', 'acid.e3', 'acid.g3', 'acid.b2', 'acid.a2', 'acid.e3', 'acid.b3', 'acid.g2'],
+                bsus:  ['acid.b2', 'acid.e3', 'acid.a2', 'acid.b3', 'acid.e2', 'acid.b2', 'acid.e3', 'acid.a2'],
+            };
+            const acidRun = (b, k, v) => {
+                const notes = RUN[CH[k % 8]];
+                for (let st = 0; st < 16; st++) if (st % 4 === 0 || chance(0.7)) hit(b, st, notes[(st + k) % 8], 1, v * (st % 4 === 0 ? 1 : 0.55 + rng() * 0.3));
+            };
+            // and in half-time it crawls between the root and its octave
+            const ACID_PAIRS = { em9: ['acid.e2', 'acid.e3'], cmaj7: ['acid.g2', 'acid.g3'], am9: ['acid.a2', 'acid.e3'], bsus: ['acid.b2', 'acid.b3'] };
 
             const KICKS = ['x.....x...x.....', 'x..x......x..x..', 'x.......x.x.....', 'x..x..x.....x...', 'x.x.......x...x.', 'x.....x.x..x....'];
             const SNARES = ['....x.......x...', '....x.....x.....', '....x..x....x...', '.....x......x...'];
@@ -2640,19 +2681,22 @@ const SONGS = [
                 for (let i = 0; i < n; i++) hit(b, anyHalfStep(), pick(DEBRIS), 1, 0.4 + rng() * 0.3);
             };
 
-            section('lullaby', 8, (b, k) => {                                // a worn music box over warm pads
+            section('lullaby', 16, (b, k) => {                               // a worn music box over warm pads; its twin joins halfway
                 pads(b, k, 0.8);
                 melody(b, k, 0.9);
-                if (k === 0 || k === 4) hit(b, 0, 'static', 4, 0.4);
+                if (k >= 8) counter(b, k, 0.5);
+                if (k % 4 === 0 && k !== 8) hit(b, 0, 'static', 4, 0.4);
                 if (chance(0.6)) hit(b, Math.floor(rng() * 16), 'click.1', 1, 0.35);
-                if (k === 3) hit(b, 14, 'tick.wood', 1, 0.5);
-                if (k === 6) hit(b, 8, 'fm.bell', 8, 0.5);
-                if (k === 7) { hit(b, 12, 'reverse.snare', 4); ratchet(b, 14, 'blip', 4, 2, 0.3, 0.6); }
+                if (k === 3 || k === 11) hit(b, 14, 'tick.wood', 1, 0.5);
+                if (k === 6 || k === 14) hit(b, 8, 'fm.bell', 8, 0.5);
+                if (k >= 10) cycle(b, 'hat.tick', 5, 0, 0.15 + (k - 10) * 0.03);   // the first ticks of the beat, far off
+                if (k === 7) ratchet(b, 14, 'blip', 4, 2, 0.25, 0.5);
+                if (k === 15) { hit(b, 12, 'reverse.snare', 4); ratchet(b, 14, 'blip', 4, 2, 0.3, 0.6); }
             });
 
-            section('splinter', 8, (b, k) => {                               // the beat arrives in pieces
+            section('splinter', 16, (b, k) => {                              // the beat arrives in pieces
                 pads(b, k, 0.6);
-                if (k < 4) melody(b, k, 0.65);
+                if (k < 4 || (k >= 8 && k < 12)) melody(b, k, 0.65);
                 grid(b, 'kick.hard', pick(KICKS));
                 grid(b, 'snare.crack', pick(SNARES), 0.75);
                 cycle(b, 'hat.tick', 5, 0, 0.4);                              // fives against the four-beat bar
@@ -2660,22 +2704,41 @@ const SONGS = [
                 for (let i = 0; i < 2; i++) hit(b, anyHalfStep(), pick(['click.1', 'click.2']), 1, 0.45);
                 if (k >= 4) acidBar(b, k);
                 if (k % 2 === 1) ratchet(b, 14, 'snare.crack', 6, 2, 0.3, 0.9);
-                if (k === 0) hit(b, 0, 'crush');                              // the first splinter
-                if (k === 2 || k === 6) hit(b, 7, 'bleep');
-                if (k === 3) hit(b, 10, 'zap.small');
+                if (k === 0 || k === 8) hit(b, 0, 'crush');                   // the first splinters
+                if (k % 4 === 2) hit(b, 7, 'bleep');
+                if (k === 3 || k === 11) hit(b, 10, 'zap.small');
+                if (k >= 12) for (let st = 1; st < 16; st += 2) if (chance(0.5)) hit(b, st, 'hat.tick', 1, 0.25 + rng() * 0.2);   // the hats fill in
+                if (k === 15) { hit(b, 12, 'reverse.snare', 4); ratchet(b, 8, 'snare.crack', 8, 6, 0.2, 0.8); }
             });
 
-            section('drill', 12, (b, k) => {                                 // full drill'n'bass
+            section('drill', 16, (b, k) => {                                 // full drill'n'bass
                 pads(b, k, 0.5);
-                drill(b, k < 6 ? 1 : 2);
+                drill(b, k < 8 ? 1 : 2);
                 acidBar(b, k);
                 if (k % 4 === 0) hit(b, 0, 'bit.chord');
                 if (k % 4 === 3) { hit(b, 12, 'snare.808'); hit(b, 13.5, 'snare.808', 1, 0.6); }
                 if (k % 2 === 1) hit(b, 12, 'clap.glitch');
                 if (k % 4 === 2) hit(b, 14, 'hat.open');
-                if (k === 4 || k === 8) hit(b, 0, 'kick.808', 8);
-                if (k === 6) hit(b, 8, 'grain.vox', 4);
+                if (k % 4 === 0 && k > 0) hit(b, 0, 'kick.808', 8);
+                if (k === 6 || k === 14) hit(b, 8, 'grain.vox', 4);
                 if (k >= 8) melody(b, k, 0.55);
+            });
+
+            section('tangle', 24, (b, k) => {                                // the twin joins the drill, and the acid starts following the chords
+                pads(b, k, 0.5);
+                drill(b, k < 16 ? 1 : 2);
+                acidFollow(b, k);
+                melody(b, k, k < 8 ? 0.6 : 0.5);
+                if (k >= 8) counter(b, k, 0.5);
+                cycle(b, 'hat.shuffle', 7, 3, 0.3);                           // sevens
+                if (k % 8 === 0) hit(b, 0, 'bit.chord');
+                if (k % 4 === 3) { hit(b, 12, 'snare.808'); hit(b, 13.5, 'snare.808', 1, 0.6); }
+                if (k % 2 === 1) hit(b, 12, 'clap.glitch', 1, 0.7);
+                if (k % 8 === 4) hit(b, 0, 'kick.808', 8);
+                if (k === 10 || k === 18) hit(b, 4, 'grain.vox', 4, 0.7);
+                if (k === 12) hit(b, 8, 'stutter', 4);
+                if (k === 20) hit(b, 0, 'crush');
+                if (k === 23) { ratchet(b, 8, 'snare.crack', 12, 8, 0.25, 1); hit(b, 12, 'reverse.snare', 4); }
             });
 
             section('collapse', 4, (b, k) => {                               // the tape stops and the floor drops out
@@ -2690,34 +2753,147 @@ const SONGS = [
                 if (k === 3) { hit(b, 12, 'reverse.snare', 4); ratchet(b, 14, 'snare.crack', 8, 2, 0.3, 1); }
             });
 
-            section('rebuild', 12, (b, k) => {                               // the melody returns over the scattered beat
+            section('drift', 24, (b, k) => {                                 // the beat drifts apart: pads, bells, both melodies with pieces missing
+                pads(b, k, 0.85);
+                melody(b, k, 0.75, k < 8 ? 0.35 : 0.15);
+                if (k >= 8) counter(b, k, 0.4, 0.3);
+                cycle(b, 'hat.tick', 5, 0, 0.22);
+                if (k >= 8) cycle(b, 'click.2', 7, 2, 0.3);
+                if (k % 8 === 2) hit(b, 8, 'fm.bell', 8, 0.5);
+                if (k % 8 === 5) hit(b, 0, 'static', 4, 0.35);
+                if (k === 4 || k === 13) hit(b, 4, 'grain.vox', 4, 0.5);
+                if (chance(0.5)) hit(b, anyHalfStep(), pick(['click.1', 'blip', 'tick.wood', 'metal.ping']), 1, 0.35);
+                if (k >= 12) {                                                // a pulse comes back
+                    hit(b, 0, 'kick.short', 1, 0.45 + (k - 12) * 0.025);
+                    if (k % 2 === 1) hit(b, 10, 'kick.short', 1, 0.4);
+                }
+                if (k >= 16) {
+                    grid(b, 'snare.ghost', '....o.......o...');
+                    acidBar(b, k, 0.5 + (k - 16) * 0.04);
+                    cycle(b, 'hat.closed', 3, 1, 0.2);
+                }
+                if (k === 20) hit(b, 0, 'bit.chord', 1, 0.6);
+                if (k === 23) { hit(b, 12, 'reverse.snare', 4); ratchet(b, 14, 'snare.crack', 6, 2, 0.3, 0.9); }
+            });
+
+            section('undertow', 16, (b, k) => {                              // half-time and heavy: the 808 drags everything down, the twin sings alone
+                const [lo, hi] = ACID_PAIRS[CH[k % 8]];
+                if (k === 0) line(b, [[0,'sub.drop',12], [0,'crush']]);
+                pads(b, k, 0.6);
+                hit(b, 0, 'kick.808', 8, 0.85);
+                if (chance(0.5)) hit(b, pick([6, 10, 11]), 'kick.hard', 1, 0.6);
+                hit(b, 8, 'snare.808');
+                if (k % 2 === 1) hit(b, 14.5, 'snare.808', 1, 0.4);
+                grid(b, 'hat.shuffle', '..x...x...x...x.', 0.4);
+                cycle(b, 'hat.tick', 3, 0, 0.28);                             // threes against the half-time
+                line(b, [[0, lo, 1, 0.9], [3, lo, 1, 0.5], [6, hi, 1, 0.65], [10, lo, 1, 0.6], [13, hi, 1, 0.5]]);
+                if (k >= 4) counter(b, k, 0.6);
+                if (k === 6 || k === 14) hit(b, 4, 'grain.vox', 4, 0.6);
+                if (k >= 8) {                                                 // the debris starts piling up
+                    grid(b, 'snare.ghost', '.......o.o....o.');
+                    if (chance(0.5 + (k - 8) * 0.06)) ratchet(b, pick([10, 12, 14]), 'snare.crack', pick([3, 4, 6]), 2, 0.25, 0.8);
+                    for (let i = 0; i < (k < 12 ? 1 : 2); i++) hit(b, anyHalfStep(), pick(DEBRIS), 1, 0.4);
+                }
+                if (k === 12) hit(b, 0, 'bit.chord');
+                if (k === 15) { hit(b, 12, 'reverse.snare', 4); ratchet(b, 8, 'snare.crack', 16, 8, 0.2, 1); }
+            });
+
+            section('rebuild', 16, (b, k) => {                               // the melody returns over the scattered beat
                 pads(b, k, 0.55);
                 melody(b, k, 0.8);
                 drill(b, k % 2);
                 acidBar(b, k + 1);
                 cycle(b, 'hat.shuffle', 7, 3, 0.35);                          // sevens
                 if (k % 4 === 0) hit(b, 0, 'bit.chord', 1, 0.7);
-                if (k === 0) hit(b, 0, 'crush');
+                if (k === 0 || k === 8) hit(b, 0, 'crush');
                 if (k % 2 === 1) hit(b, 12, 'clap.glitch', 1, 0.6);
-                if (k === 6) hit(b, 0, 'kick.808', 8);
-                if (k === 11) {
+                if (k === 6 || k === 14) hit(b, 0, 'kick.808', 8);
+                if (k === 10) hit(b, 8, 'grain.vox', 4, 0.7);
+                if (k === 15) {
                     ratchet(b, 8, 'snare.crack', 12, 8, 0.25, 1);
                     hit(b, 12, 'reverse.snare', 4);
                     hit(b, 15, 'crush');
                 }
             });
 
-            section('lullaby.again', 8, (b, k) => {                          // the beat dissolves back into the music box
+            section('fracture', 24, (b, k) => {                              // the hardest stretch: rolls everywhere, the acid running sixteenths
+                pads(b, k, 0.45);
+                drill(b, k < 16 ? 2 : 3);
+                if (k % 4 === 3) acidFollow(b, k); else acidRun(b, k, 0.55 + 0.25 * k / 23);
+                melody(b, k, 0.55, 0.4);                                      // the melody in splinters
+                cycle(b, 'hat.closed', 3, 1, 0.3);
+                cycle(b, 'hat.shuffle', 7, 3, 0.3);
+                if (k % 4 === 0) hit(b, 0, 'bit.chord');
+                if (k % 2 === 1) hit(b, 12, 'clap.glitch', 1, 0.75);
+                if (k % 4 === 3) { hit(b, 12, 'snare.808'); hit(b, 13.5, 'snare.808', 1, 0.6); }
+                if (k % 8 === 0) hit(b, 0, 'kick.808', 8);
+                if (k % 8 === 6) hit(b, 8, 'stutter', 4);
+                if (k === 5 || k === 13 || k === 21) hit(b, 4, 'grain.vox', 4, 0.7);
+                if (k % 8 === 7) hit(b, 15, 'crush');
+                if (k === 23) line(b, [[8,'tape.stop',8,0.85], [12,'reverse.snare',4]]);
+            });
+
+            section('glass', 24, (b, k) => {                                 // the music box alone at half speed, then the beat creeping back
+                if (k < 16) {
+                    if (k % 2 === 0) hit(b, 0, `pad.${CH[Math.floor(k / 2) % 8]}`, 32, 0.7);   // the chords at half speed too
+                    slowMelody(b, k, 0.85);
+                    if (k % 4 === 1) hit(b, 8, 'fm.bell', 8, 0.4);
+                    if (k % 4 === 3) hit(b, 12, 'metal.ping', 1, 0.35);
+                    if (k === 0 || k === 8) hit(b, 0, 'static', 4, 0.35);
+                    if (chance(0.5)) hit(b, Math.floor(rng() * 16), 'click.1', 1, 0.3);
+                    if (k >= 8) cycle(b, 'hat.tick', 5, 0, 0.18);
+                    if (k === 15) hit(b, 12, 'reverse.snare', 4, 0.6);
+                } else {
+                    pads(b, k, 0.7);
+                    melody(b, k, 0.75);
+                    counter(b, k, 0.45);
+                    hit(b, 0, 'kick.short', 1, 0.55);
+                    if (k % 2 === 1) hit(b, 10, 'kick.short', 1, 0.45);
+                    cycle(b, 'hat.tick', 5, 0, 0.3);
+                    cycle(b, 'hat.closed', 3, 1, 0.2);
+                    if (k >= 20) { grid(b, 'snare.crack', '....x.......x...', 0.5); acidBar(b, k, 0.6); }
+                    if (k === 23) { hit(b, 12, 'reverse.snare', 4); ratchet(b, 8, 'snare.crack', 16, 8, 0.2, 1); }
+                }
+            });
+
+            section('twin', 32, (b, k) => {                                  // both melodies at full strength over everything
+                if (k === 0 || k === 16) line(b, [[0,'crush'], [0,'kick.808',8]]);
+                pads(b, k, 0.55);
+                drill(b, k < 16 ? 1 : 2);
+                if (k % 8 < 6) acidFollow(b, k); else acidRun(b, k, 0.7);
+                melody(b, k, 0.8);
+                counter(b, k, 0.65);
+                cycle(b, 'hat.shuffle', 7, 3, 0.3);
+                if (k % 4 === 0) hit(b, 0, 'bit.chord', 1, 0.75);
+                if (k % 2 === 1) hit(b, 12, 'clap.glitch', 1, 0.7);
+                if (k % 4 === 3) { hit(b, 12, 'snare.808'); hit(b, 13.5, 'snare.808', 1, 0.6); }
+                if (k % 8 === 4) hit(b, 0, 'kick.808', 8);
+                if (k % 8 === 2) hit(b, 8, 'grain.vox', 4, 0.6);
+                if (k === 15) { ratchet(b, 8, 'snare.crack', 12, 8, 0.25, 1); hit(b, 12, 'reverse.snare', 4); }
+                if (k >= 24) { cycle(b, 'hat.closed', 3, 1, 0.3); if (k % 2 === 0) hit(b, 8, 'stutter', 4, 0.6); }
+                if (k === 31) { ratchet(b, 0, 'snare.crack', 16, 12, 0.3, 1); hit(b, 12, 'reverse.snare', 4); hit(b, 15, 'crush'); }
+            });
+
+            section('collapse.again', 4, (b, k) => {                         // the tape stops again, for good this time
+                if (k === 0) line(b, [[0,'tape.stop',8], [0,'sub.drop',12], [10,'stutter',4]]);
+                if (k === 1) line(b, [[0,'pad.am9',32,0.7], [0,'kick.808',8,0.8], [4,'grain.vox',4,0.6]]);
+                if (k === 2) line(b, [[0,'pad.bsus',32,0.7], [6,'fm.bell',8,0.55], [12,'static',4,0.45]]);
+                if (k === 3) { hit(b, 0, 'kick.808', 8, 0.6); hit(b, 12, 'reverse.snare', 4, 0.6); }
+            });
+
+            section('lullaby.again', 16, (b, k) => {                         // the beat dissolves back into the music box and its twin
                 pads(b, k, 0.75);
                 melody(b, k, 0.85);
-                if (k < 4) {
+                if (k < 8) counter(b, k, 0.5 - k * 0.04);
+                if (k < 6) {
                     hit(b, 0, 'kick.short', 1, 0.5);
-                    cycle(b, 'hat.tick', 5, 0, 0.25 - k * 0.04);
+                    cycle(b, 'hat.tick', 5, 0, 0.25 - k * 0.03);
                     if (chance(0.7)) hit(b, anyHalfStep(), pick(['click.1', 'click.2', 'blip']), 1, 0.35);
                 }
-                if (k === 2) hit(b, 8, 'fm.bell', 8, 0.45);
-                if (k === 4) hit(b, 0, 'static', 4, 0.35);
-                if (k === 7) line(b, [[8,'tape.stop',8,0.8], [8,'static',4,0.3]]);   // and the tape winds down
+                if (k === 2 || k === 10) hit(b, 8, 'fm.bell', 8, 0.45);
+                if (k === 4 || k === 12) hit(b, 0, 'static', 4, 0.35);
+                if (k >= 8 && chance(0.4)) hit(b, Math.floor(rng() * 16), 'click.1', 1, 0.25);
+                if (k === 15) line(b, [[8,'tape.stop',8,0.8], [8,'static',4,0.3]]);   // and the tape winds down
             });
         },
     },
