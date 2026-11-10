@@ -609,6 +609,10 @@ const metal = (base, ratios, peak, len) => (ctx, out, t) => ratios.forEach((r, i
 // Track 2, "Numerous Under One": drum and bass at 174 bpm in F minor.
 const DNB_STEP = 60 / 174 / 4;
 
+// the plucks and the laser repeat on the dotted eighth; their waves across the grid repeat with them
+const PLUCK_ECHO = { repeats: 2, spacing: 3 * DNB_STEP, fall: 0.35 };
+const LASER_ECHO = { repeats: 2, spacing: 3 * DNB_STEP, fall: 0.4 };
+
 // a bright synth pluck with two quick echoes
 const pluck = freq => echoes((ctx, out, t) => {
     const lp = ctx.createBiquadFilter();
@@ -624,7 +628,7 @@ const pluck = freq => echoes((ctx, out, t) => {
         o.connect(og); og.connect(lp);
         o.start(t); o.stop(t + 0.4);
     });
-}, 2, 3 * DNB_STEP, 0.35);
+}, PLUCK_ECHO.repeats, PLUCK_ECHO.spacing, PLUCK_ECHO.fall);
 
 // reese: two saws detuned against each other, a filter that opens and closes, a clean sub underneath
 const reese = freq => (ctx, out, t) => {
@@ -758,7 +762,7 @@ const dnb = {
         src.start(t); vib.start(t); src.stop(t + 0.7); vib.stop(t + 0.7);
     },
     laser: echoes((ctx, out, t) =>
-        toneHit(ctx, out, t, { type: 'square', freq: 2000, to: 200, glide: 0.25, peak: 0.08, len: 0.28 }), 2, 3 * DNB_STEP, 0.4),
+        toneHit(ctx, out, t, { type: 'square', freq: 2000, to: 200, glide: 0.25, peak: 0.08, len: 0.28 }), LASER_ECHO.repeats, LASER_ECHO.spacing, LASER_ECHO.fall),
 };
 
 const KIT_DNB = {
@@ -766,7 +770,7 @@ const KIT_DNB = {
     1: [
         ['lead.f4', pluck(349.23)], ['lead.g4', pluck(392.0)], ['lead.a♭4', pluck(415.3)], ['lead.b♭4', pluck(466.16)],
         ['lead.c5', pluck(523.25)], ['lead.d♭5', pluck(554.37)], ['lead.e♭5', pluck(622.25)], ['lead.f5', pluck(698.46)],
-    ].map(([id, voice]) => [id, voice, { vel: 0.9 }]),
+    ].map(([id, voice]) => [id, voice, { vel: 0.9, hit: { push: 28, echo: PLUCK_ECHO } }]),
     // ring 2: pads along the top, stabs down the right, reese bass climbing round the bottom and left
     2: [
         ['pad.fm',  airPad([174.61, 207.65, 261.63, 311.13]), { hit: { push: 15, lift: 40 } }],
@@ -789,28 +793,28 @@ const KIT_DNB = {
     // ring 3: kicks, crash and impact in the corners, snares mid-side, hats round the corners, effects between
     3: [
         ['kick.punch',  dnb.kickPunch,  { hit: { push: 170 } }],
-        ['hat.1',       hat(8000, 0.03, 0.3),   { vel: 0.5 }],
-        ['tamb',        dnb.tamb,       { vel: 0.5 }],
+        ['hat.1',       hat(8000, 0.03, 0.3),   { vel: 0.5, hit: { orbit: 22 } }],
+        ['tamb',        dnb.tamb,       { vel: 0.5, hit: { orbit: -16 } }],
         ['snare.main',  dnb.snare,      { vel: 0.85, hit: { push: -90 } }],
         ['riser',       dnb.riser,      { vel: 0.8, hit: { plane: [0, -1], push: 60, lift: 60 } }],
-        ['hat.2',       hat(9000, 0.035, 0.28), { vel: 0.5 }],
+        ['hat.2',       hat(9000, 0.035, 0.28), { vel: 0.5, hit: { orbit: 22 } }],
         ['kick.sub',    dnb.kickSub,    { vel: 0.85, hit: { push: 150 } }],
-        ['hat.3',       hat(7500, 0.03, 0.3),   { vel: 0.5 }],
+        ['hat.3',       hat(7500, 0.03, 0.3),   { vel: 0.5, hit: { orbit: 22 } }],
         ['tom.high',    dnb.tom(260),   { vel: 0.8, hit: { push: 80 } }],
         ['snare.ghost', dnb.ghost,      { vel: 0.6, hit: { push: -20 } }],
         ['tom.low',     dnb.tom(170),   { vel: 0.85, hit: { push: 100 } }],
-        ['hat.4',       hat(10000, 0.03, 0.26), { vel: 0.5 }],
+        ['hat.4',       hat(10000, 0.03, 0.26), { vel: 0.5, hit: { orbit: 22 } }],
         ['crash',       voices.crash,   { vel: 0.7, hit: { push: 240, reach: 270 } }],
-        ['hat.5',       hat(8500, 0.04, 0.28),  { vel: 0.5 }],
+        ['hat.5',       hat(8500, 0.04, 0.28),  { vel: 0.5, hit: { orbit: 22 } }],
         ['reverse',     dnb.reverse,    { vel: 0.8, hit: { push: -120, reach: 400 } }],
         ['snare.clap',  voices.clap,    { vel: 0.7, hit: { push: -70 } }],
         ['downlifter',  dnb.downlifter, { vel: 0.8, hit: { plane: [0, 1], push: 120 } }],
-        ['hat.open',    hat(6500, 0.22, 0.28),  { vel: 0.45 }],
+        ['hat.open',    hat(6500, 0.22, 0.28),  { vel: 0.45, hit: { orbit: 40 } }],
         ['impact',      dnb.impact,     { hit: { push: 520, reach: 380 } }],
-        ['ride',        dnb.ride,       { vel: 0.5 }],
+        ['ride',        dnb.ride,       { vel: 0.5, hit: { orbit: -30 } }],
         ['vox.ah',      dnb.vox,        { vel: 0.7, hit: { push: 30, lift: 30 } }],
         ['snare.rim',   voices.rim,     { vel: 0.6, hit: { push: -30 } }],
-        ['laser',       dnb.laser,      { vel: 0.6, hit: { plane: [1, 0], push: 90 } }],
+        ['laser',       dnb.laser,      { vel: 0.6, hit: { plane: [1, 0], push: 90, echo: LASER_ECHO } }],
         ['shaker',      dnb.shaker,     { vel: 0.5 }],
     ],
 };
@@ -2451,11 +2455,12 @@ const SONGS = [
         },
     },
     {
-        title: 'Numerous Under One', meta: 'f minor, 174 bpm, drum & bass', bpm: 174, swing: 0.05, tail: 2.5,
+        title: 'Numerous Under One', meta: 'f minor, 174 bpm, drum & bass', bpm: 174, swing: 0.05, tail: 2.5, plate: true,
         room: { seconds: 1.6, shape: 3, wet: 0.18 },
         kit: KIT_DNB,
         write({ hit, grid, line, section, chaser }) {
             const hats = chaser(['hat.1', 'hat.2', 'hat.3', 'hat.4', 'hat.5']);
+            const soft = (notes, v) => notes.map(([s, id, len]) => [s, id, len, v]);   // a phrase played at one level
 
             // an eight-bar loop, two bars per chord: Fm, Db, Ab, Eb
             const CH = ['fm', 'fm', 'db', 'db', 'ab', 'ab', 'eb', 'eb'];
@@ -2472,18 +2477,34 @@ const SONGS = [
                      [[0,'reese.e♭2',6], [6,'reese.f2',4], [10,'reese.g1',2], [12,'reese.d♭2',2], [14,'reese.c2',2]]],
             };
             const bass  = (b, k, v) => BASS[chordOf(k)][k % 2].forEach(([s, id, len]) => hit(b, s, id, len, v));
+            // the rolling bass: shorter notes, pushed onto the off-beats
+            const ROLL = {
+                fm: [[0,'reese.f1',3], [3,'reese.f1',3], [6,'reese.f2',2], [8,'reese.f1',3], [11,'reese.a♭1',3], [14,'reese.c2',2]],
+                db: [[0,'reese.d♭2',3], [3,'reese.d♭2',3], [6,'reese.f2',2], [8,'reese.d♭2',3], [11,'reese.c2',3], [14,'reese.a♭1',2]],
+                ab: [[0,'reese.a♭1',3], [3,'reese.a♭1',3], [6,'reese.e♭2',2], [8,'reese.a♭1',3], [11,'reese.c2',3], [14,'reese.e♭2',2]],
+                eb: [[0,'reese.e♭2',3], [3,'reese.e♭2',3], [6,'reese.b♭1',2], [8,'reese.e♭2',3], [11,'reese.g1',3], [14,'reese.b♭1',2]],
+            };
+            const roll  = (b, k) => ROLL[chordOf(k)].forEach(([s, id, len], i) => hit(b, s, id, len, i % 3 === 0 ? 0.9 : 0.65));
             const pads  = (b, k, v) => { if (k % 2 === 0) hit(b, 0, `pad.${chordOf(k)}`, 32, v); };
             const stabs = (b, k, v) => grid(b, `stab.${chordOf(k)}`, '......x.......x.', v);
 
-            // two-step: kick on one and the and-of-three, snare on two and four, ghost snares between
-            const beat = (b, busy) => {
-                grid(b, 'kick.punch', busy ? 'x.x.......x.....' : 'x.........x.....');
+            // two-step: kick on one and the and-of-three, snare on two and four, ghost snares between;
+            // with heat, the kick doubles up and the ghost notes thicken
+            const KICKS     = ['x.........x.....', 'x.........x.....', 'x.........x.....', 'x.x.......x.....'];
+            const HOT_KICKS = ['x.........x.....', 'x.x.......x.....', 'x.........x..x..', 'x.x.......x.x...'];
+            const beat = (b, k, heat = 0) => {
+                grid(b, 'kick.punch', (heat ? HOT_KICKS : KICKS)[k % 4]);
                 grid(b, 'snare.main', '....x.......x...');
-                grid(b, 'snare.ghost', '.......o.o....o.');
+                grid(b, 'snare.ghost', heat ? '..o....o.o..o.o.' : '.......o.o....o.');
                 hats(b, 'o.x.o.x.o.x.o.x.');
             };
             const fill = b => line(b, [[12,'tom.high'], [13,'tom.high',1,0.7], [14,'tom.low'], [15,'tom.low',1,0.9]]);
+            const bigFill = b => {                                           // toms from the middle of the bar, snares flamming between them
+                line(b, [[8,'tom.high'], [10,'tom.high',1,0.8], [11,'tom.low',1,0.7], [12,'tom.high'], [13,'tom.low'], [14,'tom.low'], [15,'tom.low',1,0.9]]);
+                [12.5, 13.5, 14.5, 15.5].forEach((s, i) => hit(b, s, 'snare.main', 1, 0.4 + i * 0.12));
+            };
 
+            // the hook, and the phrase that answers it
             const HOOK = [
                 [[0,'lead.c5',4], [4,'lead.e♭5',2], [6,'lead.f5',4], [10,'lead.e♭5',2], [12,'lead.c5',4]],
                 [[0,'lead.a♭4',2], [2,'lead.b♭4',2], [4,'lead.c5',6], [12,'lead.b♭4',2], [14,'lead.a♭4',2]],
@@ -2494,6 +2515,27 @@ const SONGS = [
                 [[0,'lead.g4',4], [4,'lead.b♭4',2], [6,'lead.e♭5',4], [10,'lead.d♭5',2], [12,'lead.b♭4',4]],
                 [[0,'lead.g4',2], [2,'lead.a♭4',2], [4,'lead.b♭4',4], [8,'lead.c5',8]],
             ];
+            const ANSWER = [
+                [[0,'lead.f5',4], [4,'lead.e♭5',2], [6,'lead.c5',4], [10,'lead.e♭5',2], [12,'lead.f5',4]],
+                [[0,'lead.a♭4',2], [2,'lead.c5',2], [4,'lead.e♭5',6], [12,'lead.c5',2], [14,'lead.e♭5',2]],
+                [[0,'lead.f5',4], [4,'lead.d♭5',2], [6,'lead.a♭4',4], [10,'lead.c5',2], [12,'lead.d♭5',4]],
+                [[0,'lead.c5',6], [8,'lead.a♭4',4], [12,'lead.b♭4',4]],
+                [[0,'lead.c5',4], [4,'lead.e♭5',2], [6,'lead.f5',4], [10,'lead.e♭5',2], [12,'lead.c5',4]],
+                [[0,'lead.e♭5',2], [2,'lead.c5',2], [4,'lead.a♭4',4], [8,'lead.b♭4',4], [12,'lead.c5',4]],
+                [[0,'lead.b♭4',4], [4,'lead.e♭5',2], [6,'lead.g4',4], [10,'lead.b♭4',2], [12,'lead.d♭5',4]],
+                [[0,'lead.e♭5',2], [2,'lead.d♭5',2], [4,'lead.c5',4], [8,'lead.f5',8]],
+            ];
+            // a slow counter-melody for the breakdowns
+            const COUNTER = [
+                [[0,'lead.c5',8], [8,'lead.a♭4',8]],
+                [[0,'lead.g4',8], [8,'lead.f4',8]],
+                [[0,'lead.f4',8], [8,'lead.a♭4',8]],
+                [[0,'lead.c5',16]],
+                [[0,'lead.e♭5',8], [8,'lead.c5',8]],
+                [[0,'lead.b♭4',8], [8,'lead.c5',8]],
+                [[0,'lead.b♭4',8], [8,'lead.g4',8]],
+                [[0,'lead.b♭4',8], [8,'lead.d♭5',8]],
+            ];
             const ARPS = {
                 fm: ['lead.f4', 'lead.a♭4', 'lead.c5', 'lead.e♭5'],
                 db: ['lead.f4', 'lead.a♭4', 'lead.c5', 'lead.d♭5'],
@@ -2502,75 +2544,186 @@ const SONGS = [
             };
             const arp = (b, k, v) => [0, 1, 2, 3, 2, 1, 2, 3].forEach((n, i) => hit(b, i * 2, ARPS[chordOf(k)][n], 2, v));
 
-            section('intro', 8, (b, k) => {
+            // what the lead does in each eight-bar block of a drop
+            const LEAD = {
+                hook:        (b, k) => line(b, HOOK[k % 8]),
+                answer:      (b, k) => line(b, ANSWER[k % 8]),
+                arp:         (b, k) => { arp(b, k, 0.75); stabs(b, k, 0.7); },
+                answerStabs: (b, k) => { line(b, ANSWER[k % 8]); stabs(b, k, 0.6); },
+                hookStabs:   (b, k) => { line(b, HOOK[k % 8]); stabs(b, k, 0.65); },
+            };
+
+            const drop = (name, blocks, { ride = false, clap = false, heat = 0 } = {}) => section(name, blocks.length * 8, (b, k) => {
+                if (k === 0) line(b, [[0,'impact',8], [0,'crash',8]]);       // and blown apart
+                else if (k % 8 === 0) hit(b, 0, 'crash', 8);
+                if (heat && k === 16) hit(b, 0, 'impact', 8, 0.7);
+                beat(b, k, heat);
+                bass(b, k);
+                pads(b, k, 0.55);
+                if (ride) grid(b, 'ride', 'x...x...x...x...', 0.35);
+                if (clap) grid(b, 'snare.clap', '....x.......x...', 0.6);
+                if (heat) grid(b, 'tamb', '..x...x...x...x.', 0.35);
+                if (k >= 4) grid(b, 'shaker', '.o.o.o.o.o.o.o.o', 0.4);
+                if (k % 2 === 1) hit(b, 14, 'hat.open');
+                LEAD[blocks[k >> 3]](b, k);
+                if (k % 8 === 4) hit(b, 8, 'laser', 4);
+                if (k % 16 === 10 || k % 16 === 14) hit(b, 0, 'vox.ah', 4);
+                if (k % 8 === 7) (heat && k % 16 === 15 ? bigFill : fill)(b);
+            });
+
+            // a snare roll that keeps pulling inward, faster every two bars, finishing in thirty-seconds
+            const build = name => section(name, 8, (b, k) => {
+                pads(b, k, 0.7);
+                grid(b, 'kick.punch', 'x...x...x...x...', 0.8);
+                if (k % 2 === 0) hit(b, 0, 'reese.f1', 16, 0.8);
+                const pattern = ['....x.......x...', '..x...x...x...x.', 'x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx'][k >> 1];
+                const v = s => 0.35 + 0.075 * k + s * 0.006;
+                [...pattern].forEach((c, i) => { if (c === 'x') hit(b, i, 'snare.main', 1, v(i)); });
+                if (k === 7) for (let s = 8.5; s < 16; s++) hit(b, s, 'snare.main', 1, v(s));
+                if (k === 2 || k === 5) hit(b, 12, 'laser', 4);
+                if (k === 4 || k === 6) hit(b, 0, 'riser', 16);
+                if (k === 7) hit(b, 4, 'reverse', 12);
+            });
+
+            // the half-time section: Db, Eb, then four bars of Fm, with the snare on three
+            const HALF_CH = ['db', 'db', 'eb', 'eb', 'fm', 'fm', 'fm', 'fm'];
+            const HALF_BASS = {
+                db: [[0,'reese.d♭2',10], [10,'reese.a♭1',6]],
+                eb: [[0,'reese.e♭2',10], [10,'reese.b♭1',6]],
+                fm: [[0,'reese.f1',10], [10,'reese.f2',6]],
+            };
+            const HALF_LEAD = [
+                [[0,'lead.f5',6], [6,'lead.e♭5',4], [10,'lead.d♭5',6]],
+                [[0,'lead.c5',8], [8,'lead.a♭4',8]],
+                [[0,'lead.g4',6], [6,'lead.b♭4',4], [10,'lead.e♭5',6]],
+                [[0,'lead.d♭5',8], [8,'lead.b♭4',8]],
+                [[0,'lead.c5',6], [6,'lead.e♭5',4], [10,'lead.f5',6]],
+                [[0,'lead.e♭5',8], [8,'lead.c5',8]],
+                [[0,'lead.a♭4',6], [6,'lead.g4',4], [10,'lead.f4',6]],
+                [[0,'lead.c5',16]],
+            ];
+
+            // the shape of it:
+            //   0:00 intro · 0:22 drop · 1:06 roller · 1:28 break · 1:50 build · 2:01 drop.again
+            //   2:45 halftime · 3:07 drift · 3:29 build.again · 3:40 drop.last · 4:24 outro · 4:57 end
+
+            section('intro', 16, (b, k) => {
                 pads(b, k, 0.8);
-                if (k < 4) { grid(b, 'ride', 'x...x...x...x...', 0.35); grid(b, 'shaker', '.o.o.o.o.o.o.o.o'); }
-                if (k === 1 || k === 3) hit(b, 8, 'vox.ah', 4);
-                if (k >= 4) {
+                if (k >= 2 && k < 12) grid(b, 'ride', 'x...x...x...x...', 0.3);
+                if (k < 8) grid(b, 'shaker', '.o.o.o.o.o.o.o.o', 0.35);
+                if (k === 1 || k === 5 || k === 11) hit(b, 8, 'vox.ah', 4);
+                if (k >= 4 && k < 8) line(b, soft(COUNTER[k], 0.45));        // the melody, slowed, from a distance
+                if (k >= 8) {
                     hats(b, 'o.x.o.x.o.x.o.x.', 0.35);
                     grid(b, 'snare.rim', '....x.......x...');
                     grid(b, 'kick.sub', 'x.........x.....', 0.6);
+                    if (k < 14) line(b, soft(HOOK[k % 8], 0.4));
                 }
-                if (k === 5) grid(b, 'tamb', '..x...x...x...x.');
-                if (k === 6) hit(b, 0, 'riser', 16);
-                if (k === 7) {                                                 // the grid is drawn in before the drop
+                if (k >= 10 && k < 14) grid(b, 'tamb', '..x...x...x...x.');
+                if (k === 12) hit(b, 8, 'laser', 4, 0.5);
+                if (k === 14) hit(b, 0, 'riser', 16);
+                if (k === 15) {                                                // the grid is drawn in before the drop
                     hit(b, 4, 'reverse', 12);
                     [8, 9, 10, 11, 12, 13, 14, 15].forEach((s, i) => hit(b, s, 'snare.main', 1, 0.3 + i * 0.08));
                 }
             });
 
-            const drop = (name, second) => section(name, 16, (b, k) => {
-                if (k === 0) line(b, [[0,'impact',8], [0,'crash',8]]);       // and blown apart
-                if (k === 8) hit(b, 0, 'crash', 8);
-                beat(b, k % 4 === 3);
-                bass(b, k);
-                pads(b, k, 0.55);
-                if (second) { grid(b, 'ride', 'x...x...x...x...', 0.35); grid(b, 'snare.clap', '....x.......x...', 0.6); }
-                if (k >= 4) grid(b, 'shaker', '.o.o.o.o.o.o.o.o', 0.4);
-                if (k % 2 === 1) hit(b, 14, 'hat.open');
-                const hookFirst = !second;
-                if ((k < 8) === hookFirst) line(b, HOOK[k % 8]); else { arp(b, k, 0.75); stabs(b, k, 0.7); }
-                if (k === 4 || k === 12) hit(b, 8, 'laser', 4);
-                if (k === 10 || k === 14) hit(b, 0, 'vox.ah', 4);
-                if (k === 7 || k === 15) fill(b);
-            });
-            drop('drop', false);
+            drop('drop', ['hook', 'arp', 'answer', 'hook']);
 
-            section('break', 8, (b, k) => {                                  // drums out, pads and melody
+            section('roller', 16, (b, k) => {                                 // the lead steps back and the bass rolls
+                if (k === 0) hit(b, 0, 'crash', 8, 0.6);
+                beat(b, k, 1);
+                roll(b, k);
+                pads(b, k, 0.45);
+                grid(b, 'ride', 'x...x...x...x...', 0.3);
+                grid(b, 'tom.low', k % 2 ? '...x.........x..' : '...x......x.....', 0.5);
+                if (k >= 8) { stabs(b, k, 0.6); arp(b, k, 0.4); }
+                if (k % 4 === 2) hit(b, 12, 'laser', 4);
+                if (k === 6 || k === 14) hit(b, 0, 'vox.ah', 4);
+                if (k % 2 === 1) hit(b, 14, 'hat.open', 1, 0.35);
+                if (k % 8 === 7) fill(b);
+            });
+
+            section('break', 16, (b, k) => {                                  // drums out, pads and melody
                 if (k === 0) line(b, [[0,'downlifter',14], [0,'crash',8,0.5]]);
+                if (k === 8) hit(b, 0, 'crash', 8, 0.35);
                 pads(b, k, 1);
                 grid(b, 'ride', 'x...x...x...x...', 0.3);
                 if (k % 2 === 0) hit(b, 0, 'kick.sub', 1, 0.7);
-                line(b, HOOK[k].map(([s, id, len]) => [s, id, len, 0.6]));
-                if (k === 3 || k === 7) hit(b, 8, 'vox.ah', 4);
+                if (k < 8) line(b, soft(HOOK[k], 0.6));
+                else { line(b, soft(COUNTER[k % 8], 0.6)); arp(b, k, 0.3); }
+                if (k % 4 === 3) hit(b, 8, 'vox.ah', 4);
                 if (k >= 4) { grid(b, 'snare.rim', '....x.......x...', 0.5); hats(b, '..x...x...x...x.', 0.3); }
+                if (k >= 12) grid(b, 'shaker', '.o.o.o.o.o.o.o.o', 0.35);
             });
 
-            section('build', 4, (b, k) => {                                  // a snare roll that keeps pulling inward
-                pads(b, k, 0.7);
-                grid(b, 'kick.punch', 'x...x...x...x...', 0.8);
-                if (k === 0 || k === 2) hit(b, 0, 'reese.f1', 16, 0.8);
-                const roll = ['....x.......x...', '..x...x...x...x.', 'x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx'][k];
-                [...roll].forEach((c, i) => { if (c === 'x') hit(b, i, 'snare.main', 1, 0.35 + 0.15 * k + i * 0.012); });
-                if (k === 1) hit(b, 12, 'laser', 4);
-                if (k === 2) hit(b, 0, 'riser', 16);
-                if (k === 3) hit(b, 4, 'reverse', 12);
+            build('build');
+
+            drop('drop.again', ['arp', 'hook', 'answer', 'answerStabs'], { ride: true, clap: true });
+
+            section('halftime', 16, (b, k) => {                               // heavy half-time: everything at half speed but the hats
+                const ch = HALF_CH[k % 8];
+                if (k === 0) line(b, [[0,'impact',8,0.8], [0,'crash',8]]);
+                if (k === 8) hit(b, 0, 'crash', 8, 0.6);
+                grid(b, 'kick.punch', k % 2 ? 'x.....x.......x.' : 'x.........x.....');
+                hit(b, 8, 'snare.main');
+                grid(b, 'snare.ghost', '...o......o..o..');
+                hats(b, 'x.x.x.x.x.x.x.x.', 0.4);
+                grid(b, 'ride', 'x.......x.......', 0.3);
+                HALF_BASS[ch].forEach(([s, id, len]) => hit(b, s, id, len));
+                if (k % 2 === 0) hit(b, 0, `pad.${ch}`, 32, 0.6);
+                grid(b, `stab.${ch}`, '......x.......x.', 0.55);
+                if (k >= 8) { line(b, soft(HALF_LEAD[k % 8], 0.75)); grid(b, 'tamb', '..x...x...x...x.', 0.4); }
+                else if (k % 4 === 1) hit(b, 8, 'vox.ah', 4);
+                if (k % 4 === 3) { hit(b, 4, 'laser', 4); fill(b); }
             });
 
-            drop('drop.again', true);
-
-            section('outro', 8, (b, k) => {
-                pads(b, k, 0.8);
-                if (k < 4) {
-                    grid(b, 'kick.punch', 'x.........x.....', 0.7);
-                    grid(b, 'snare.main', '....x.......x...', 0.7);
-                    hats(b, 'o.x.o.x.o.x.o.x.', 0.35);
-                    bass(b, k, 0.8);
+            section('drift', 16, (b, k) => {                                  // the second breakdown: the counter-melody alone, then the arp
+                if (k === 0) line(b, [[0,'downlifter',14], [0,'crash',8,0.5]]);
+                pads(b, k, 0.9);
+                line(b, soft(COUNTER[k % 8], 0.6));
+                grid(b, 'ride', 'x...x...x...x...', 0.22);
+                if (k === 2 || k === 10) hit(b, 8, 'vox.ah', 4, 0.6);
+                if (k < 8 && k % 4 === 0) hit(b, 0, 'kick.sub', 1, 0.6);
+                if (k === 6) hit(b, 4, 'reverse', 12, 0.6);
+                if (k >= 8) {
+                    arp(b, k, 0.35);
+                    grid(b, 'snare.rim', '........x.......', 0.45);
+                    hats(b, '..x...x...x...x.', 0.25);
+                    grid(b, 'kick.sub', k >= 12 ? 'x.........x.....' : 'x...............', 0.6);
                 }
-                if (k === 4) line(b, [[0,'downlifter',14], [0,'crash',8,0.5]]);
-                if (k >= 4 && k < 7) grid(b, 'ride', 'x...x...x...x...', 0.25);
-                if (k === 6) hit(b, 8, 'vox.ah', 4, 0.5);
-                if (k === 7) line(b, [[0,'kick.sub',4], [0,'reese.f1',16,0.7], [0,'crash',8,0.4], [0,'pad.fm',32]]);
+                if (k >= 12) grid(b, 'shaker', '.o.o.o.o.o.o.o.o', 0.3);
+            });
+
+            build('build.again');
+
+            drop('drop.last', ['hook', 'answer', 'arp', 'hookStabs'], { ride: true, clap: true, heat: 1 });
+
+            section('outro', 24, (b, k) => {                                  // the beat thins out, then only the pads and the hook remain
+                pads(b, k, 0.8);
+                if (k < 8) {
+                    if (k === 0) hit(b, 0, 'crash', 8, 0.6);
+                    beat(b, k);
+                    bass(b, k, 0.8);
+                    grid(b, 'ride', 'x...x...x...x...', 0.3);
+                    line(b, soft(HOOK[k], 0.6));
+                    if (k % 2 === 1) hit(b, 14, 'hat.open', 1, 0.35);
+                    if (k === 7) fill(b);
+                } else if (k < 16) {
+                    if (k === 8) hit(b, 0, 'crash', 8, 0.4);
+                    grid(b, 'kick.punch', 'x.........x.....', 0.7 - (k - 8) * 0.04);
+                    grid(b, 'snare.main', '....x.......x...', 0.65 - (k - 8) * 0.04);
+                    hats(b, 'o.x.o.x.o.x.o.x.', 0.35 - (k - 8) * 0.02);
+                    if (k < 12) bass(b, k, 0.7);
+                    line(b, soft(COUNTER[k % 8], 0.55));
+                    if (k === 14) hit(b, 8, 'vox.ah', 4, 0.5);
+                } else {
+                    if (k === 16) line(b, [[0,'downlifter',14], [0,'crash',8,0.5]]);
+                    if (k < 22) grid(b, 'ride', 'x...x...x...x...', 0.25 - (k - 16) * 0.025);
+                    if (k < 23) line(b, soft(HOOK[k % 8], 0.5 - (k - 16) * 0.04));
+                    if (k === 19) hit(b, 8, 'vox.ah', 4, 0.45);
+                    if (k === 23) line(b, [[0,'kick.sub',4], [0,'reese.f1',16,0.7], [0,'crash',8,0.4], [0,'pad.fm',32], [8,'lead.f4',8,0.35]]);
+                }
             });
         },
     },
@@ -4346,7 +4499,8 @@ for (let k = 1; k <= 3; k++) {
             id: '', voice: null, vel: 1, hitDef: null,     // filled in by the current song's kit
             r, c, ring: k,
             hx: (c - MID) * PITCH, hy: (r - MID) * PITCH,
-            ghost: svgEl('rect', { class: 'ghost' }, ghostsG),
+            angle: Math.atan2(r - MID, c - MID), radius: Math.hypot(r - MID, c - MID) * PITCH,
+            ghost: svgEl('polygon', { class: 'ghost' }, ghostsG),
             poly: svgEl('polygon', { class: 'tile' }, tilesG),
             hit: svgEl('rect', {
                 class: 'hit', tabindex: 0, role: 'button', 'data-tile': tiles.length,
@@ -4395,10 +4549,12 @@ const playHit = svgEl('rect', {
 }, hitsG);
 
 const waves = [];
+const TAU = Math.PI * 2;
+const ORBIT_SPEED = TAU / 0.5;      // an orbit runs a full lap in half a second
 
 function emitWave(w) {
     if (reduceMotion) return;
-    w.t0 = performance.now() / 1000;
+    w.t0 = performance.now() / 1000 + (w.delay || 0);
     waves.push(w);
     wake();
 }
@@ -4406,6 +4562,9 @@ function emitWave(w) {
 function applyWaves(nowS, prevS, nowMs) {
     for (let i = waves.length - 1; i >= 0; i--) {
         const w = waves[i];
+        if (nowS < w.t0) continue;                      // an echo still waiting for its moment
+        if (w.flash) { echoFlash(w.flash); w.flash = null; }
+        if (w.orbit) { if (applyOrbit(w, nowS, prevS)) waves.splice(i, 1); continue; }
         const r0 = (prevS - w.t0) * WAVE_SPEED, r1 = (nowS - w.t0) * WAVE_SPEED;
         for (const t of tiles) {
             if (t === w.src) continue;
@@ -4440,6 +4599,32 @@ function applyWaves(nowS, prevS, nowMs) {
     }
 }
 
+// an orbit runs round the grid from the tile that sent it (clockwise, or anticlockwise
+// when negative), nudging each tile it passes along its ring and turning it a little,
+// like a cog; it is strongest close behind the source and in the source's own ring
+function applyOrbit(w, nowS, prevS) {
+    const a0 = (prevS - w.t0) * ORBIT_SPEED, a1 = (nowS - w.t0) * ORBIT_SPEED;
+    const dir = Math.sign(w.orbit), src = w.src;
+    for (const t of tiles) {
+        if (t === src) continue;
+        const d = (((t.angle - src.angle) * dir) % TAU + TAU) % TAU;   // how far round, in the direction of travel
+        if (d <= a0 || d > a1) continue;
+        const imp = Math.abs(w.orbit) * Math.exp(-d / 1.8) * Math.exp(-Math.abs(t.ring - src.ring) * 0.6);
+        t.vx -= (t.hy / t.radius) * dir * imp;
+        t.vy += (t.hx / t.radius) * dir * imp;
+        t.wz += dir * imp * 0.025;
+        t.resting = false;
+    }
+    return a0 > TAU;
+}
+
+// each echo of a sound flickers the tile that made it
+function echoFlash({ tile, amount }) {
+    tile.ink = Math.max(tile.ink, amount);
+    tile.vs += SHEAR_MAX * MOTION * 6 * amount;
+    tile.resting = false;
+}
+
 function breakLoose(t, force, ux, uy, nowMs) {
     t.loose = true;
     t.looseSince = nowMs;
@@ -4448,6 +4633,70 @@ function breakLoose(t, force, ux, uy, nowMs) {
     t.wx += sign() * force * rand(0.01, 0.025);
     t.wy += sign() * force * rand(0.01, 0.025);
     t.wz += sign() * force * rand(0.003, 0.008);
+}
+
+// ─────────────────────────────────────────────
+//  THE PLATE
+//  The grid rests on a plate balanced on a pivot at its centre. Each hit leans
+//  on it where it lands: a push presses that side away from you and sinks the
+//  plate a little, a pull lifts it. Kick and snare see-saw it with the beat,
+//  the bass rolls it from note to note, and the drops knock it hard.
+// ─────────────────────────────────────────────
+const plate = { rx: 0, ry: 0, z: 0, wx: 0, wy: 0, vz: 0, resting: true, cx: 1, sx: 0, cy: 1, sy: 0 };
+const PLATE_TILT = 0.0012;          // how sharply a hit tips the plate, per unit of push
+const PLATE_SINK = 0.5;             // how far a push sinks it (and a pull raises it)
+const PLATE_MAX = 0.17;             // it never tips past about ten degrees...
+const PLATE_DEPTH = 70;             // ...or rises or sinks further than this
+
+function leanOn(t, push) {
+    if (reduceMotion || !push) return;
+    plate.wx -= (t.hy / GRID_HALF) * push * PLATE_TILT;
+    plate.wy += (t.hx / GRID_HALF) * push * PLATE_TILT;
+    plate.vz -= push * PLATE_SINK;
+    plate.resting = false;
+    wake();
+}
+
+// a point on the plate (grid units from its centre, z toward you) to the screen
+function projectPlate(x, y, z, into) {
+    const y1 = y * plate.cx - z * plate.sx, z1 = y * plate.sx + z * plate.cx;
+    const x2 = x * plate.cy + z1 * plate.sy, z2 = -x * plate.sy + z1 * plate.cy + plate.z;
+    const p = FOCAL / Math.max(150, FOCAL - z2);
+    into[0] = CX + x2 * p * S;
+    into[1] = CY + y1 * p * S;
+}
+
+// true while the plate is moving, and on the frame it comes to rest
+function stepPlate(dt) {
+    if (plate.resting) return false;
+    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
+    for (let i = 0; i < n; i++) {
+        spring(plate, 'rx', 'wx', 4.5, 0.28, h);
+        spring(plate, 'ry', 'wy', 4.5, 0.28, h);
+        spring(plate, 'z',  'vz', 7, 0.4, h);
+    }
+    for (const [p, v, max] of [['rx', 'wx', PLATE_MAX], ['ry', 'wy', PLATE_MAX], ['z', 'vz', PLATE_DEPTH]]) {
+        if (Math.abs(plate[p]) > max) {                 // at its limit it bounces back softly
+            plate[p] = Math.sign(plate[p]) * max;
+            if (plate[v] * plate[p] > 0) plate[v] *= -0.3;
+        }
+    }
+    if (Math.abs(plate.rx) < 2e-4 && Math.abs(plate.ry) < 2e-4 && Math.abs(plate.z) < 0.05
+        && Math.abs(plate.wx) < 2e-3 && Math.abs(plate.wy) < 2e-3 && Math.abs(plate.vz) < 0.5) {
+        plate.rx = plate.ry = plate.z = plate.wx = plate.wy = plate.vz = 0;
+        plate.resting = true;
+    }
+    plate.cx = Math.cos(plate.rx); plate.sx = Math.sin(plate.rx);
+    plate.cy = Math.cos(plate.ry); plate.sy = Math.sin(plate.ry);
+    // the play square sits on the pivot, so it only rises and sinks with the plate
+    if (!stage.camWasMoving) {
+        if (plate.resting) playG.removeAttribute('transform');
+        else {
+            const s = FOCAL / (FOCAL - plate.z);
+            playG.setAttribute('transform', `translate(${CX.toFixed(1)} ${CY.toFixed(1)}) scale(${s.toFixed(4)}) translate(${(-CX).toFixed(1)} ${(-CY).toFixed(1)})`);
+        }
+    }
+    return true;
 }
 
 // ─────────────────────────────────────────────
@@ -4505,7 +4754,7 @@ function feedKicks(t, h) {
 
 function strike(t, gain) {
     if (t.accent && player.playing) sweepOnAccent(performance.now() / 1000);
-    const drama = 0.75 + 0.6 * stage.energy;           // calm passages move gently, the drops throw tiles about
+    const drama = cur.plate ? 1 : 0.75 + 0.6 * stage.energy;           // calm passages move gently, the drops throw tiles about
     const g = Math.min(1, Math.max(0.35, gain)) * drama;
     if (t.cam) kickCamera(t.cam, Math.min(1, gain / t.vel));
     t.amp = 0;
@@ -4523,11 +4772,20 @@ function strike(t, gain) {
     const h = t.hitDef;
     if (h) {
         const k = gain / t.vel;     // a ghost note disturbs less than a full hit
-        if (h.plane) {
-            emitWave({ plane: h.plane, x: -h.plane[0] * 320, y: -h.plane[1] * 320, push: h.push * k * drama, lift: h.lift });
-        } else {
-            emitWave({ x: h.centre ? 0 : t.hx, y: h.centre ? 0 : t.hy, push: h.push * k * drama, reach: h.reach || 420, lift: h.lift,
-                       scatter: h.scatter, swirl: h.swirl, spin: h.spin, twirl: h.twirl, src: h.centre ? null : t });
+        if (h.orbit) emitWave({ orbit: h.orbit * k, src: t });
+        if (h.push) {
+            const push = h.push * k * drama;
+            if (cur.plate) leanOn(t, push);
+            const wave = h.plane
+                ? { plane: h.plane, x: -h.plane[0] * 320, y: -h.plane[1] * 320, push, lift: h.lift }
+                : { x: h.centre ? 0 : t.hx, y: h.centre ? 0 : t.hy, push, reach: h.reach || 420, lift: h.lift,
+                    scatter: h.scatter, swirl: h.swirl, spin: h.spin, twirl: h.twirl, src: h.centre ? null : t };
+            emitWave(wave);
+            if (h.echo) for (let r = 1; r <= h.echo.repeats; r++) {     // the wave repeats with the sound's echoes, fading
+                const f = Math.pow(h.echo.fall, r);
+                emitWave({ ...wave, push: push * f, lift: wave.lift && wave.lift * f,
+                           delay: r * h.echo.spacing, flash: { tile: t, amount: f } });
+            }
         }
     }
     wake();
@@ -4573,6 +4831,7 @@ function soundTile(t) {
 let S = 1, CX = 0, CY = 0, wide = true, playPerimeter = 4 * CELL;
 const CORNERS = [[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]];
 const FRONT_SIGN = Math.sign(CORNERS.reduce((sum, a, i) => { const b = CORNERS[(i + 1) % 4]; return sum + a[0] * b[1] - b[0] * a[1]; }, 0));
+const HOME = [0, 0];
 
 function drawTile(t) {
     const cz = Math.cos(t.rz), sz = Math.sin(t.rz);
@@ -4581,14 +4840,18 @@ function drawTile(t) {
     const cyr = Math.cos(ay), syr = Math.sin(ay);
     const sx = 1 + t.sc + t.sq * 0.6, sy = 1 + t.sc - t.sq;          // swell, and squash (wider as it flattens)
     const jx = t.jit ? (Math.random() * 2 - 1) * t.jit : 0, jy = t.jit ? (Math.random() * 2 - 1) * t.jit : 0;
-    let attr = '';
+    let attr = '', home = '';
     for (let i = 0; i < 4; i++) {
-        const lx = CORNERS[i][0] * sx, ly = CORNERS[i][1] * sy;
+        const [rawX, rawY] = CORNERS[i];
+        const lx = rawX * sx, ly = rawY * sy;
         const x = lx + t.shear * (ly / CELL), y = ly;       // top edge slides left, bottom right
         const x1 = x * cz - y * sz, y1 = x * sz + y * cz;
         const y2 = y1 * cxr, z2 = y1 * sxr;
         const x3 = x1 * cyr + z2 * syr, z3 = -x1 * syr + z2 * cyr;
-        const wx = t.hx + t.dx + jx + x3, wy = t.hy + t.dy + jy + y2, wz = t.z + z3;
+        const wx0 = t.hx + t.dx + jx + x3, wy0 = t.hy + t.dy + jy + y2, wz0 = t.z + z3;
+        // carry on the plate (when active)
+        const wy = wy0 * plate.cx - wz0 * plate.sx, wz1 = wy0 * plate.sx + wz0 * plate.cx;
+        const wx = wx0 * plate.cy + wz1 * plate.sy, wz = -wx0 * plate.sy + wz1 * plate.cy + plate.z;
         // the camera rolls, pitches and swings the whole grid, then zooms and shakes it
         const xr = wx * CAM.cr - wy * CAM.sr, yr = wx * CAM.sr + wy * CAM.cr;
         const yp = yr * CAM.cp - wz * CAM.sp, zp = yr * CAM.sp + wz * CAM.cp;
@@ -4597,8 +4860,11 @@ function drawTile(t) {
         const X = CX + CAM.shx + xq * p * S, Y = CY + CAM.shy + yp * p * S;
         t.pts[i][0] = X; t.pts[i][1] = Y;
         attr += `${X.toFixed(1)},${Y.toFixed(1)} `;
+        projectPlate(t.hx + rawX, t.hy + rawY, 0, HOME);     // the tile's home, wherever the plate has carried it
+        home += `${HOME[0].toFixed(1)},${HOME[1].toFixed(1)} `;
     }
     t.poly.setAttribute('points', attr);
+    t.ghost.setAttribute('points', home);
     const c = Math.round(255 - 235 * t.ink);
     t.poly.style.stroke = `rgb(${c},${c},${c})`;
     t.poly.style.strokeWidth = (1.5 + 0.6 * t.ink + 0.7 * t.sheen).toFixed(2);
@@ -4790,6 +5056,9 @@ function releaseStage(secs, keepFlips) {
     for (const kind in stage.forms) rampForm(kind, 0, secs, nowS);
     stage.eFrom = energyAt(nowS); stage.eTo = 0.3; stage.eT0 = nowS; stage.eDur = secs;
     if (secs === 0) {
+        waves.length = 0;
+        plate.rx = plate.ry = plate.z = plate.wx = plate.wy = plate.vz = 0;
+        plate.resting = true; plate.cx = 1; plate.sx = 0; plate.cy = 1; plate.sy = 0;
         sweeps.length = 0;
         cracks.length = 0;
         if (typeof crackPool !== 'undefined') for (const c of crackPool) c.style.display = 'none';
@@ -4990,7 +5259,6 @@ function stepTrails(nowMs) {
 //    pattern: all, sweepX, sweepY, rings, diag, checker, spiral, random, row (driven by `cells`), col
 //    mode:    toggle (default), back, front, spin (a full turn, same face)
 // ─────────────────────────────────────────────
-const TAU = Math.PI * 2;
 const flipQueue = [];
 
 function flipOrder(t, f) {                         // when this card flips, in units of `gap` (null: not part of the pattern)
@@ -5207,9 +5475,9 @@ function spring(t, p, v, w, z, h) {           // every spring pulls toward home 
     t[p] += t[v] * h;
 }
 
-function stepTile(t, dt, audioNow, nowMs) {
+function stepTile(t, dt, audioNow, nowMs, plateMoved) {
     const held = t.manual || nowMs < t.keyUntil || audioNow < t.songUntil;
-    if (t.resting && !held && !stage.active) return false;
+    if (t.resting && !held && !stage.active) { if (plateMoved) drawTile(t); return false; }
 
     // a loose tile re-attaches once it has drifted back close to home and stopped tumbling
     if (t.loose && nowMs - t.looseSince > 700) {
@@ -5283,12 +5551,14 @@ function frame(nowMs) {
     applyWaves(nowS, lastWaveTime, nowMs);
     lastWaveTime = nowS;
     let busy = stepStage(dt, nowS);
+    const plateMoved = stepPlate(dt);
+    busy = plateMoved || busy;
     busy = stepFlips(nowS) || busy;
     busy = stepSweeps(nowS) || busy;
     busy = stepCracks(nowS) || busy;
     busy = waves.length > 0 || busy;
 
-    for (const t of tiles) busy = stepTile(t, dt, audioNow, nowMs) || busy;
+    for (const t of tiles) busy = stepTile(t, dt, audioNow, nowMs, plateMoved) || busy;
     for (const t of tiles) if (t.sheenDirty && t.resting) drawTile(t);   // a still tile still catches the light
     busy = stepRings(nowMs) || busy;
     busy = stepTrails(nowMs) || busy;
@@ -5521,6 +5791,8 @@ function stop() {
     bus.gain.setTargetAtTime(0, getCtx().currentTime, 0.02);
     setTimeout(() => bus.disconnect(), 400);
     visualQueue.length = 0;
+    const nowS = performance.now() / 1000;
+    for (let i = waves.length - 1; i >= 0; i--) if (waves[i].t0 > nowS) waves.splice(i, 1);     // no echoes after stop
     tiles.forEach(t => { t.songUntil = -1; });
     releaseStage(0.9);
     setPlayingUI(false);
@@ -5683,7 +5955,6 @@ function layout() {
     const g = GRID_HALF * S, h = HALF * S, cell = CELL * S, pitch = PITCH * S;
     for (const t of tiles) {
         const x = CX + t.hx * S, y = CY + t.hy * S;
-        setRect(t.ghost, x - h, y - h, cell, cell);
         setRect(t.hit, x - pitch / 2, y - pitch / 2, pitch, pitch);
     }
     setRect(playBase, CX - h, CY - h, cell, cell);
