@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tumbler Garden · OwnZones</title>
+<meta name="theme-color" content="#cbccd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OwnZones">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cbccd0'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Crect x='4' y='4' width='6' height='6'/%3E%3Crect x='13' y='4' width='6' height='6'/%3E%3Crect x='22' y='4' width='6' height='6'/%3E%3Crect x='4' y='13' width='6' height='6'/%3E%3Crect x='22' y='13' width='6' height='6'/%3E%3Crect x='4' y='22' width='6' height='6'/%3E%3Crect x='13' y='22' width='6' height='6'/%3E%3Crect x='22' y='22' width='6' height='6'/%3E%3C/g%3E%3Cpath d='M13 13h6l3 6h-6z' fill='none' stroke='%23141414' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Syne:wght@700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #cbccd0;      /* fog grey */
+        --chalk: #ffffff;   /* tiles at rest */
+        --ink: #141414;     /* struck tiles, annotation */
+        --soft: #55575c;    /* secondary text */
+        --muted: #808287;   /* hints */
+        --pad-x: 96px;
+        --pad-y: 80px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html, body { height: 100%; }
+    body {
+        background: var(--bg);
+        overflow: hidden;
+        color: var(--ink);
+        font-family: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: none;                 /* the page owns every gesture: tile slides */
+        overscroll-behavior: none;          /* no pull-to-refresh, no swipe-to-go-back */
+        user-select: none; -webkit-user-select: none;
+    }
+    html { overscroll-behavior: none; }
+    body::before {
+        content: '';
+        position: fixed; inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+        pointer-events: none; z-index: 100; opacity: 0.6;
+    }
+
+    /* ——— frame ——— */
+    .wordmark {
+        position: fixed;
+        top: calc(var(--pad-y) + env(safe-area-inset-top, 0px));
+        left: var(--pad-x);
+        font-family: 'Syne', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+        font-weight: 700; font-size: 14px; letter-spacing: 0.06em;
+        z-index: 7;
+    }
+    .sound {
+        position: fixed;
+        left: calc(var(--pad-x) - 6px);
+        bottom: calc(var(--pad-y) - 6px + env(safe-area-inset-bottom, 0px));
+        display: flex; align-items: center; gap: 10px;
+        background: none; border: 0; padding: 6px;
+        font: inherit; font-size: 12px; color: var(--soft);
+        cursor: pointer; z-index: 7;
+    }
+    .sound i { width: 8px; height: 8px; flex: none; border: 1px solid var(--ink); }
+    .sound.on i { background: var(--ink); }
+    .sound:focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+    /* compact (set by the layout): the sound toggle moves up top */
+    html.compact .sound {
+        top: calc(var(--pad-y) - 7px + env(safe-area-inset-top, 0px)); bottom: auto;
+        left: auto; right: calc(var(--pad-x) - 6px);
+    }
+    /* tight (set by the layout): no room for the instructions */
+    html.tight .hint { display: none; }
+
+    /* ——— status: the track, then its section and time while it plays ——— */
+    .status {
+        position: fixed; left: 50%; top: 0; z-index: 8;
+        transform: translate(-50%, -50%);
+        max-width: calc(100vw - 12px);
+        min-height: 44px; padding: 3px 10px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        pointer-events: none;
+    }
+    .status .main, .status .sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status .main { font-size: 15px; line-height: 20px; }
+    .status .sub { font-size: 11.5px; line-height: 15px; color: var(--soft); }
+
+    .hint {
+        position: fixed;
+        right: var(--pad-x);
+        bottom: calc(var(--pad-y) + env(safe-area-inset-bottom, 0px));
+        font-size: 12px; line-height: 1.5; color: var(--muted);
+        text-align: right;
+        z-index: 7;
+    }
+    .hint span { display: block; }
+    .hint .touch { display: none; }
+    @media (hover: none) { .hint .keys { display: none; } .hint .touch { display: block; } }
+
+    /* ——— the instrument ——— */
+    #stage {
+        position: fixed; inset: 0; width: 100%; height: 100%;
+        overflow: visible; touch-action: none; display: block; z-index: 2;
+    }
+    .tile  { fill: none; stroke: var(--chalk); stroke-width: 1.5; stroke-linejoin: miter; }
+    .ghost { fill: none; stroke: var(--chalk); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0; }
+    .mark  { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.3; }
+    .echo  { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0; }
+    .hit   { fill: transparent; stroke: none; cursor: pointer; outline: none; }
+    .hit:focus-visible { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
+    .play-base  { fill: none; stroke: var(--chalk); stroke-width: 1.5; opacity: 0; }
+    .play-trace { fill: none; stroke: var(--ink); stroke-width: 2; }
+    #stage.playing .play-base { opacity: 1; }
+    .play-word {
+        font-family: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+        font-size: 13px; fill: var(--ink); text-anchor: middle; pointer-events: none;
+    }
+    .lead { stroke: var(--ink); stroke-width: 1; visibility: hidden; }
+    .play-icon { fill: var(--ink); stroke: none; pointer-events: none; display: none; }
+
+    .note {
+        position: fixed; z-index: 6; pointer-events: none;
+        font-size: 15px; line-height: 20px; margin-top: -10px;
+        white-space: nowrap;
+    }
+    .note .sub { display: block; font-size: 11.5px; line-height: 15px; color: var(--soft); }
+    .note.right  { text-align: right; }
+
+    /* one callout per tile, shown while that tile is sounding */
+    .callout {
+        position: fixed; left: 0; top: 0; z-index: 6;
+        margin-top: -9px;
+        font-size: 13px; line-height: 18px; white-space: nowrap;
+        pointer-events: none; visibility: hidden;
+        will-change: transform, opacity;
+    }
+    .note.center { text-align: center; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+
+<p class="wordmark">OwnZones</p>
+
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" aria-label="Tile instrument">
+    <g id="ghosts"></g>
+    <g id="marks"></g>
+    <g id="echoes"></g>
+    <g id="tiles"></g>
+    <g id="play"></g>
+    <g id="leads"></g>
+    <g id="hits"></g>
+</svg>
+
+<div class="status" id="status"><span class="main" id="statusMain"></span><span class="sub" id="statusSub"></span></div>
+<div id="callouts" aria-hidden="true"></div>
+
+<button class="sound" id="soundBtn" type="button" aria-pressed="false"><i aria-hidden="true"></i><span id="soundLabel">click.to.wake.audio</span></button>
+<p class="hint"><span id="hintTiles">hover.any.tile</span><span class="keys" id="hintSpace">press.space.to.play</span><span class="touch">tap.play.in.the.centre</span></p>
+
+<script>
+// ─────────────────────────────────────────────
+//  AUDIO ENGINE
+// ─────────────────────────────────────────────
+let audioCtx = null;
+let audioReady = false;
+let muted = false;
+const MASTER_LEVEL = 0.88;         // a little headroom after the limiter
+
+function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+}
+
+function getMaster() {
+    const ctx = getCtx();
+    if (!getMaster._node) {
+        const lim = ctx.createDynamicsCompressor();
+        lim.threshold.value = -6;
+        lim.knee.value = 3;
+        lim.ratio.value = 12;
+        lim.attack.value = 0.001;
+        lim.release.value = 0.1;
+        const out = ctx.createGain();
+        out.gain.value = muted ? 0 : MASTER_LEVEL;
+        lim.connect(out); out.connect(ctx.destination);
+        getMaster._node = lim;
+        getMaster._out = out;
+    }
+    return getMaster._node;
+}
+
+// the whole track plays in a hall: a long, dark tail made from smoothed noise
+let roomNode = null;
+function getRoom() {
+    if (roomNode) return roomNode;
+    const ctx = getCtx();
+    const input = ctx.createGain(), conv = ctx.createConvolver(), wet = ctx.createGain();
+    const len = Math.floor(ctx.sampleRate * 3.4), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        let smooth = 0;
+        for (let i = 0; i < len; i++) {
+            smooth += 0.35 * ((Math.random() * 2 - 1) - smooth);
+            d[i] = smooth * Math.pow(1 - i / len, 2.6);
+        }
+    }
+    conv.buffer = buf;
+    wet.gain.value = 0.3;
+    input.connect(getMaster());
+    input.connect(conv); conv.connect(wet); wet.connect(getMaster());
+    roomNode = input;
+    return input;
+}
+
+// ─────────────────────────────────────────────
+//  SOUND KIT
+//  Small building blocks; every voice takes a start time `t`
+//  so the song can be scheduled ahead on the audio clock.
+// ─────────────────────────────────────────────
+const noiseCache = new WeakMap();
+function noiseSource(ctx) {
+    let buf = noiseCache.get(ctx);
+    if (!buf) {
+        buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        noiseCache.set(ctx, buf);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    return src;
+}
+
+function decay(ctx, t, peak, len) {
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    g.gain.setValueAtTime(peak, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    return g;
+}
+
+function toneHit(ctx, out, t, { type = 'sine', freq, to, glide = 0, peak, len }) {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + glide);
+    const g = decay(ctx, t, peak, len);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + len + 0.03);
+}
+
+function noiseHit(ctx, out, t, { type, freq, Q = 1, peak, len }) {
+    const src = noiseSource(ctx);
+    const f = ctx.createBiquadFilter();
+    f.type = type; f.frequency.value = freq; f.Q.value = Q;
+    const g = decay(ctx, t, peak, len);
+    src.connect(f); f.connect(g); g.connect(out);
+    src.start(t, Math.random() * Math.max(0, 1.9 - len));
+    src.stop(t + len + 0.03);
+}
+
+// ——— shared helpers ———
+// a gain that swells in, holds, then dies away
+function swell(ctx, t, peak, attack, hold, release) {
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + attack);
+    g.gain.setValueAtTime(peak, t + attack + hold);
+    g.gain.exponentialRampToValueAtTime(0.001, t + attack + hold + release);
+    return g;
+}
+// filtered noise that can run longer than the noise buffer
+function noiseBed(ctx, t, filter, g, stopAt) {
+    const src = noiseSource(ctx);
+    src.loop = true;
+    src.connect(filter); filter.connect(g);
+    src.start(t, Math.random() * 1.5); src.stop(stopAt);
+}
+// two-operator FM: a modulator wobbles a carrier's pitch; `index` sets how metallic it sounds
+function fmHit(ctx, out, t, { freq, ratio, index, indexTo = 1, indexTime, peak, len }) {
+    const car = ctx.createOscillator(), mod = ctx.createOscillator(), idx = ctx.createGain(), g = decay(ctx, t, peak, len);
+    car.frequency.value = freq; mod.frequency.value = freq * ratio;
+    idx.gain.setValueAtTime(index, t);
+    idx.gain.exponentialRampToValueAtTime(Math.max(1, indexTo), t + (indexTime || len));
+    mod.connect(idx); idx.connect(car.frequency); car.connect(g); g.connect(out);
+    car.start(t); mod.start(t); car.stop(t + len + 0.03); mod.stop(t + len + 0.03);
+}
+// pulse waves of any width, built from their harmonics
+const pulseWaveCache = new WeakMap();
+function pulseWave(ctx, duty) {
+    let byDuty = pulseWaveCache.get(ctx);
+    if (!byDuty) { byDuty = new Map(); pulseWaveCache.set(ctx, byDuty); }
+    if (!byDuty.has(duty)) {
+        const n = 48, real = new Float32Array(n), imag = new Float32Array(n);
+        for (let k = 1; k < n; k++) real[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
+        byDuty.set(duty, ctx.createPeriodicWave(real, imag));
+    }
+    return byDuty.get(duty);
+}
+
+// ─────────────────────────────────────────────
+//  SAMPLE BANK
+//  Some voices are rendered once, sample by sample, into audio buffers and
+//  then played back like recordings: a plucked harp string, a singing bowl,
+//  a church bell and a gong. Everything else is synthesised live.
+// ─────────────────────────────────────────────
+const bankByCtx = new WeakMap();
+function sample(ctx, key, seconds, render) {
+    let bank = bankByCtx.get(ctx);
+    if (!bank) { bank = new Map(); bankByCtx.set(ctx, bank); }
+    let buf = bank.get(key);
+    if (!buf) {
+        buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * seconds), ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        render(d, ctx.sampleRate);
+        const fade = Math.floor(d.length * 0.3);              // ease the last stretch down to silence, so nothing is cut off
+        for (let i = 0; i < fade; i++) d[d.length - 1 - i] *= 0.5 - 0.5 * Math.cos(Math.PI * i / fade);
+        let peak = 0;
+        for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+        if (peak > 0) for (let i = 0; i < d.length; i++) d[i] *= 0.9 / peak;
+        bank.set(key, buf);
+    }
+    return buf;
+}
+function playBuffer(ctx, out, t, buf, peak) {
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf;
+    g.gain.value = peak;
+    src.connect(g); g.connect(out);
+    src.start(t);
+}
+
+// Karplus–Strong: a burst of noise circling a delay line one period long,
+// softened a little on every pass, rings like a plucked string
+function renderString(freq, bright, sustain) {
+    return (d, sr) => {
+        const D = sr / freq - 0.5;                              // the two-point average adds half a sample
+        const loss = Math.pow(0.001, 1 / (freq * sustain));    // 60 dB down after `sustain` seconds
+        const start = Math.ceil(D) + 2;
+        let soft = 0, mean = 0;
+        for (let i = 0; i < start; i++) { soft += bright * ((Math.random() * 2 - 1) - soft); d[i] = soft; mean += soft / start; }
+        for (let i = 0; i < start; i++) d[i] -= mean;          // no offset, or the string thumps
+        for (let n = start; n < d.length; n++) {
+            const x = n - D, i = Math.floor(x), f = x - i;
+            d[n] = loss * 0.5 * (d[i - 1] * (1 - f) + d[i] * f + d[i] * (1 - f) + d[i + 1] * f);
+        }
+    };
+}
+
+// struck metal: each mode a pair of close sines that beat against each other,
+// swelling in over `attack` and dying away over `decay`
+function renderModes(base, modes) {
+    return (d, sr) => {
+        for (const [ratio, amp, decaySec, beat = 0, attack = 0.002] of modes) {
+            for (const f of [base * ratio, base * ratio + beat]) {
+                if (f >= sr / 2) continue;
+                const w = 2 * Math.PI * f / sr, c2 = 2 * Math.cos(w);
+                const fall = Math.exp(-1 / (decaySec * sr)), riseK = Math.exp(-1 / (attack * sr));
+                let a = 0, b = Math.sin(w), env = amp * 0.5, rise = 1;     // sin(0), sin(w): a sine by recurrence
+                for (let n = 0; n < d.length; n++) {
+                    d[n] += env * (1 - rise) * a;
+                    const next = c2 * b - a; a = b; b = next;
+                    env *= fall; rise *= riseK;
+                }
+            }
+        }
+    };
+}
+
+// a sampled voice, perhaps with something live layered on top; prepare() renders it ahead of time
+function struck(key, seconds, render, peak, extra) {
+    const voice = (ctx, out, t) => { playBuffer(ctx, out, t, sample(ctx, key, seconds, render), peak); if (extra) extra(ctx, out, t); };
+    voice.prepare = ctx => sample(ctx, key, seconds, render);
+    return voice;
+}
+const BOWL = renderModes(185.0, [[1, 1, 6, 0.8, 0.004], [2.71, 0.5, 4, 1.6, 0.004], [5.15, 0.28, 2.5, 2.4, 0.004], [8.5, 0.12, 1.4, 3.1, 0.003]]);
+const BELL = renderModes(554.37, [[0.5, 0.45, 4.5, 0.5], [1, 0.6, 3, 0.9], [1.19, 0.4, 2.4, 1.2], [1.5, 0.25, 2, 1.5],
+                                  [2, 0.45, 1.6, 2], [2.5, 0.15, 1.1, 2.4], [3, 0.12, 0.8, 2.8]]);
+// the gong blooms: its higher modes swell in after the strike
+const GONG = renderModes(69.3, [[1, 1, 7, 0.3, 0.01], [1.52, 0.7, 6, 0.5, 0.05], [2.03, 0.6, 5, 0.7, 0.15], [2.61, 0.5, 4.5, 1, 0.3],
+                                [3.2, 0.45, 4, 1.3, 0.5], [4.15, 0.35, 3.2, 1.8, 0.6], [5.3, 0.3, 2.6, 2.3, 0.7], [6.7, 0.2, 2, 3, 0.8]]);
+
+// the harp: one rendered string per note, longer-lived low down
+const harpBuffer = (ctx, freq) => sample(ctx, `harp.${freq}`, 3.6, renderString(freq, 0.6, 3.4 - (freq - 370) / 370 * 1.2));
+const harp = freq => {
+    const voice = (ctx, out, t) => playBuffer(ctx, out, t, harpBuffer(ctx, freq), 0.5);
+    voice.prepare = ctx => harpBuffer(ctx, freq);
+    return voice;
+};
+const harpArp = freqs => {
+    const voice = (ctx, out, t) => freqs.forEach((f, i) => playBuffer(ctx, out, t + i * 0.06, harpBuffer(ctx, f), 0.34 - i * 0.03));
+    voice.prepare = ctx => freqs.forEach(f => harpBuffer(ctx, f));
+    return voice;
+};
+
+// an electric piano by FM: a modulator at the note's own pitch gives the warm body,
+// a very high one gives the tine's clank; a slow tremolo over the chord
+function epNote(ctx, out, t, freq, peak, len) {
+    const car = ctx.createOscillator(), mod = ctx.createOscillator(), idx = ctx.createGain();
+    const tine = ctx.createOscillator(), tineIdx = ctx.createGain(), g = decay(ctx, t, peak, len);
+    car.frequency.value = freq; mod.frequency.value = freq; tine.frequency.value = freq * 14;
+    idx.gain.setValueAtTime(freq * 1.6, t);
+    idx.gain.exponentialRampToValueAtTime(freq * 0.15, t + 1.2);
+    tineIdx.gain.setValueAtTime(freq * 2.2, t);
+    tineIdx.gain.exponentialRampToValueAtTime(1, t + 0.06);
+    mod.connect(idx); idx.connect(car.frequency);
+    tine.connect(tineIdx); tineIdx.connect(car.frequency);
+    car.connect(g); g.connect(out);
+    [car, mod, tine].forEach(o => { o.start(t); o.stop(t + len + 0.05); });
+}
+const keys = freqs => (ctx, out, t) => {
+    const trem = ctx.createGain(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+    trem.gain.value = 0.8; lfo.frequency.value = 4.8; depth.gain.value = 0.2;
+    lfo.connect(depth); depth.connect(trem.gain); trem.connect(out);
+    freqs.forEach((f, i) => epNote(ctx, trem, t + i * 0.012, f, 0.13, 2.2));
+    lfo.start(t); lfo.stop(t + 2.4);
+};
+
+// a rubbery bass: a narrow pulse wave that slides into pitch through a closing filter, a clean sine beneath
+const pulseBass = freq => (ctx, out, t) => {
+    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = decay(ctx, t, 0.42, 0.7);
+    o.setPeriodicWave(pulseWave(ctx, 0.3));
+    o.frequency.setValueAtTime(freq * 1.02, t);
+    o.frequency.exponentialRampToValueAtTime(freq, t + 0.04);
+    lp.type = 'lowpass'; lp.Q.value = 5;
+    lp.frequency.setValueAtTime(1800, t);
+    lp.frequency.exponentialRampToValueAtTime(220, t + 0.3);
+    o.connect(lp); lp.connect(g); g.connect(out);
+    o.start(t); o.stop(t + 0.75);
+    toneHit(ctx, out, t, { freq, peak: 0.32, len: 0.6 });
+};
+
+// a slow pad whose filter opens and closes over six seconds
+const pad = freqs => (ctx, out, t) => {
+    const lp = ctx.createBiquadFilter(), g = swell(ctx, t, 0.12, 1.8, 2.4, 2.4);
+    lp.type = 'lowpass'; lp.Q.value = 0.7;
+    lp.frequency.setValueAtTime(350, t);
+    lp.frequency.linearRampToValueAtTime(1600, t + 2.5);
+    lp.frequency.linearRampToValueAtTime(500, t + 6.6);
+    lp.connect(g); g.connect(out);
+    freqs.forEach(f => [['sawtooth', -9], ['sawtooth', 9], ['triangle', 0]].forEach(([type, det]) => {
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = type; o.frequency.value = f; o.detune.value = det;
+        og.gain.value = 0.16;
+        o.connect(og); og.connect(lp);
+        o.start(t); o.stop(t + 6.7);
+    }));
+};
+
+// a choir singing "ah": buzzing saws through three vowel formants, with a little vibrato
+const choirAh = freqs => (ctx, out, t) => {
+    const g = swell(ctx, t, 0.35, 0.3, 0.7, 1.6);
+    g.connect(out);
+    const forms = [[650, 5, 1], [1080, 6, 0.55], [2650, 8, 0.25]].map(([f, Q, lvl]) => {
+        const bp = ctx.createBiquadFilter(), fg = ctx.createGain();
+        bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = Q;
+        fg.gain.value = lvl;
+        bp.connect(fg); fg.connect(g);
+        return bp;
+    });
+    const vib = ctx.createOscillator(), vd = ctx.createGain();
+    vib.frequency.value = 5.2; vd.gain.value = 6;
+    vib.connect(vd);
+    freqs.forEach(f => [-7, 7].forEach(det => {
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det;
+        vd.connect(o.detune);
+        og.gain.value = 0.5;
+        o.connect(og); forms.forEach(bp => og.connect(bp));
+        o.start(t); o.stop(t + 2.7);
+    }));
+    vib.start(t); vib.stop(t + 2.7);
+};
+
+const tones = {
+    bowl: struck('bowl', 9, BOWL, 0.5, (ctx, out, t) => noiseHit(ctx, out, t, { type: 'bandpass', freq: 2400, Q: 2, peak: 0.08, len: 0.02 })),
+    bell: struck('bell', 5.5, BELL, 0.4),
+    gong: struck('gong', 11, GONG, 0.7, (ctx, out, t) => {
+        toneHit(ctx, out, t, { freq: 90, to: 50, glide: 0.4, peak: 0.4, len: 0.9 });
+        noiseHit(ctx, out, t, { type: 'lowpass', freq: 1500, peak: 0.3, len: 0.12 });
+    }),
+    chime: (ctx, out, t) => {                        // a glass rod: FM at an inharmonic ratio
+        fmHit(ctx, out, t, { freq: 1479.98, ratio: 3.5, index: 2900, indexTo: 1, indexTime: 0.5, peak: 0.16, len: 2.2 });
+        toneHit(ctx, out, t, { freq: 1479.98 * 2.76, peak: 0.04, len: 0.7 });
+    },
+    vox: choirAh([185.0, 220.0, 277.18]),
+};
+
+// six square waves at clashing pitches, filtered high: the metallic drum-machine hi-hat
+const HAT_PITCHES = [205.3, 304.4, 369.6, 522.7, 540, 800];
+const metalHat = (tune, len, peak) => (ctx, out, t) => {
+    const bp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), g = decay(ctx, t, peak, len);
+    bp.type = 'bandpass'; bp.frequency.value = 10000; bp.Q.value = 0.8;
+    hp.type = 'highpass'; hp.frequency.value = 7000;
+    bp.connect(hp); hp.connect(g); g.connect(out);
+    HAT_PITCHES.forEach(f => {
+        const o = ctx.createOscillator();
+        o.type = 'square'; o.frequency.value = f * tune;
+        o.connect(bp); o.start(t); o.stop(t + len + 0.02);
+    });
+};
+
+const drums = {
+    kickRound: (ctx, out, t) => {
+        toneHit(ctx, out, t, { freq: 165, to: 50, glide: 0.07, peak: 0.85, len: 0.42 });
+        noiseHit(ctx, out, t, { type: 'highpass', freq: 2500, peak: 0.25, len: 0.012 });
+    },
+    kickSoft: (ctx, out, t) => {                    // a felted thump
+        toneHit(ctx, out, t, { freq: 95, to: 52, glide: 0.1, peak: 0.7, len: 0.32 });
+        noiseHit(ctx, out, t, { type: 'lowpass', freq: 320, peak: 0.35, len: 0.07 });
+    },
+    kickSub: (ctx, out, t) => {                     // a long, low boom
+        toneHit(ctx, out, t, { freq: 62, to: 44, glide: 0.5, peak: 0.75, len: 1.7 });
+        toneHit(ctx, out, t, { freq: 124, to: 88, glide: 0.2, peak: 0.12, len: 0.3 });
+        noiseHit(ctx, out, t, { type: 'lowpass', freq: 1200, peak: 0.2, len: 0.02 });
+    },
+    snareCrack: (ctx, out, t) => {
+        noiseHit(ctx, out, t, { type: 'highpass', freq: 1300, peak: 0.36, len: 0.22 });
+        toneHit(ctx, out, t, { freq: 185, peak: 0.28, len: 0.13 });
+        toneHit(ctx, out, t, { freq: 330, peak: 0.16, len: 0.08 });
+    },
+    snap: (ctx, out, t) => {                        // a finger snap
+        noiseHit(ctx, out, t, { type: 'bandpass', freq: 2600, Q: 3, peak: 0.6, len: 0.045 });
+        noiseHit(ctx, out, t + 0.004, { type: 'bandpass', freq: 1100, Q: 2, peak: 0.25, len: 0.03 });
+    },
+    brush: (ctx, out, t) => {                       // a brush swept across the snare
+        const bp = ctx.createBiquadFilter(), g = swell(ctx, t, 0.3, 0.03, 0.04, 0.18);
+        bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 0.7;
+        g.connect(out);
+        noiseBed(ctx, t, bp, g, t + 0.3);
+    },
+    stick: (ctx, out, t) => {                       // a cross-stick on the rim
+        toneHit(ctx, out, t, { type: 'square', freq: 1750, peak: 0.14, len: 0.025 });
+        noiseHit(ctx, out, t, { type: 'bandpass', freq: 2200, Q: 4, peak: 0.35, len: 0.03 });
+    },
+    conga: (from, to) => (ctx, out, t) => {
+        toneHit(ctx, out, t, { freq: from, to, glide: 0.04, peak: 0.5, len: 0.28 });
+        noiseHit(ctx, out, t, { type: 'bandpass', freq: 1800, Q: 1.5, peak: 0.22, len: 0.02 });
+    },
+    clave: (ctx, out, t) => toneHit(ctx, out, t, { type: 'triangle', freq: 2500, peak: 0.45, len: 0.06 }),
+    tabla: (ctx, out, t) => {                       // the bayan: a low drum whose pitch bends up as the palm presses
+        toneHit(ctx, out, t, { freq: 88, to: 150, glide: 0.25, peak: 0.6, len: 0.55 });
+        toneHit(ctx, out, t, { freq: 176, to: 300, glide: 0.25, peak: 0.12, len: 0.3 });
+        noiseHit(ctx, out, t, { type: 'bandpass', freq: 700, peak: 0.2, len: 0.02 });
+    },
+    shaker: (ctx, out, t) => {
+        const bp = ctx.createBiquadFilter(), g = swell(ctx, t, 0.22, 0.025, 0.01, 0.06);
+        bp.type = 'bandpass'; bp.frequency.value = 6500; bp.Q.value = 1;
+        g.connect(out);
+        noiseBed(ctx, t, bp, g, t + 0.12);
+    },
+    woodblock: (ctx, out, t) => {
+        toneHit(ctx, out, t, { freq: 1240, peak: 0.4, len: 0.05 });
+        toneHit(ctx, out, t, { freq: 1860, peak: 0.12, len: 0.03 });
+    },
+    drop: (ctx, out, t) => {                        // a water drop: a sine that leaps up as it falls silent
+        toneHit(ctx, out, t, { freq: 700, to: 2300, glide: 0.05, peak: 0.4, len: 0.09 });
+        toneHit(ctx, out, t + 0.11, { freq: 900, to: 2600, glide: 0.04, peak: 0.12, len: 0.06 });
+    },
+    reverse: (ctx, out, t) => {                     // a cymbal played backwards: swelling up for 1.5 s, then cut
+        const hp = ctx.createBiquadFilter(), g = ctx.createGain();
+        hp.type = 'highpass'; hp.frequency.value = 3800;
+        g.gain.value = 0;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.3, t + 1.5);
+        g.gain.linearRampToValueAtTime(0, t + 1.55);
+        g.connect(out);
+        noiseBed(ctx, t, hp, g, t + 1.6);
+    },
+};
+
+// ─────────────────────────────────────────────
+//  THE KIT: 48 sounds
+//  Laid out in rings around the play button, each listed clockwise from its
+//  top-left corner. Every tile has its own sound, its own mix level (vel),
+//  and its own way of disturbing the grid when it sounds (hit):
+//    push > 0 shoves neighbours away, push < 0 pulls them in,
+//    plane sweeps the grid in one direction, lift raises tiles toward you,
+//    flip turns the tile end over end ('x') or side over side ('y'),
+//    echo sends that many outlines rippling out from it,
+//    turn twists a ring of the grid like a gear,
+//    pulse makes the tile's own ring throb outward, shake jolts the camera.
+// ─────────────────────────────────────────────
+
+// "Tumbler Garden": F-sharp minor, a sampled harp, electric piano, a pulse bass, hand drums and metal
+const KIT = {
+    // ring 1: the harp, F-sharp minor climbing clockwise round the centre
+    1: [
+        ['harp.f#4', 369.99], ['harp.g#4', 415.3], ['harp.a4', 440.0], ['harp.b4', 493.88],
+        ['harp.c#5', 554.37], ['harp.d5', 587.33], ['harp.e5', 659.25], ['harp.f#5', 739.99],
+    ].map(([id, f]) => [id, harp(f), { vel: 0.9 }]),
+    // ring 2: bowl, glass, voice and bell along the top, electric-piano chords down the right,
+    // the bass climbing round the bottom and up the left, a pad to finish
+    2: [
+        ['bowl.f#3',   tones.bowl,  { vel: 0.9, hit: { push: 18, lift: 40, echo: 2 } }],
+        ['chime.f#6',  tones.chime, { vel: 0.7, hit: { echo: 1 } }],
+        ['vox.ah',     tones.vox,   { vel: 0.85, hit: { push: 15, lift: 50 } }],
+        ['arp.f#m',    harpArp([369.99, 440.0, 554.37, 739.99]), { vel: 0.85, hit: { push: 35, turn: 1 } }],
+        ['bell.c#5',   tones.bell,  { vel: 0.8, hit: { echo: 2, flip: 'x' } }],
+        ['keys.f#m9',  keys([185.0, 220.0, 277.18, 329.63, 415.3]),  { hit: { push: 25, lift: 40, flip: 'y' } }],
+        ['keys.dmaj9', keys([146.83, 185.0, 220.0, 277.18, 329.63]), { hit: { push: 25, lift: 40, flip: 'y' } }],
+        ['keys.amaj9', keys([220.0, 277.18, 329.63, 415.3, 493.88]), { hit: { push: 25, lift: 40, flip: 'y' } }],
+        ['keys.e6',    keys([164.81, 207.65, 246.94, 277.18]),        { hit: { push: 25, lift: 40, flip: 'y' } }],
+        ['bass.f#1',   pulseBass(46.25), { vel: 0.9, hit: { push: 55 } }],
+        ['bass.a1',    pulseBass(55.0),  { vel: 0.9, hit: { push: 55 } }],
+        ['bass.b1',    pulseBass(61.74), { vel: 0.9, hit: { push: 55 } }],
+        ['bass.c#2',   pulseBass(69.3),  { vel: 0.9, hit: { push: 55 } }],
+        ['bass.d2',    pulseBass(73.42), { vel: 0.9, hit: { push: 55 } }],
+        ['bass.e2',    pulseBass(82.41), { vel: 0.9, hit: { push: 55 } }],
+        ['pad.f#m',    pad([92.5, 138.59, 164.81, 220.0, 246.94]), { vel: 0.9, hit: { push: 12, lift: 45 } }],
+    ],
+    // ring 3: kicks and the gong in the corners, snares mid-side, metal hats either side of each corner,
+    // hand drums, wood and water between
+    3: [
+        ['kick.round',  drums.kickRound,             { hit: { push: 150, echo: 1, pulse: 0.03 } }],
+        ['hat.1',       metalHat(1.0, 0.045, 0.42),  { vel: 0.5 }],
+        ['conga.hi',    drums.conga(420, 340),       { vel: 0.7, hit: { push: 40, flip: 'x' } }],
+        ['snare.crack', drums.snareCrack,            { vel: 0.8, hit: { push: -75 } }],
+        ['conga.lo',    drums.conga(300, 230),       { vel: 0.7, hit: { push: 50, flip: 'x' } }],
+        ['hat.2',       metalHat(1.04, 0.05, 0.42),  { vel: 0.5 }],
+        ['kick.soft',   drums.kickSoft,              { vel: 0.9, hit: { push: 120, pulse: 0.02 } }],
+        ['hat.3',       metalHat(0.97, 0.04, 0.42),  { vel: 0.5 }],
+        ['clave',       drums.clave,                 { vel: 0.55, hit: { push: -25, echo: 1 } }],
+        ['snap',        drums.snap,                  { vel: 0.75, hit: { push: -55, flip: 'y' } }],
+        ['tabla',       drums.tabla,                 { vel: 0.8, hit: { push: 60, turn: 2 } }],
+        ['hat.4',       metalHat(1.08, 0.05, 0.4),   { vel: 0.5 }],
+        ['kick.sub',    drums.kickSub,               { hit: { push: 220, reach: 380, echo: 2, shake: 0.5 } }],
+        ['hat.5',       metalHat(0.94, 0.045, 0.42), { vel: 0.5 }],
+        ['shaker',      drums.shaker,                { vel: 0.5 }],
+        ['snare.brush', drums.brush,                 { vel: 0.7, hit: { push: -40 } }],
+        ['woodblock',   drums.woodblock,             { vel: 0.6, hit: { push: -20, flip: 'y' } }],
+        ['hat.6',       metalHat(1.12, 0.04, 0.4),   { vel: 0.5 }],
+        ['gong',        tones.gong,                  { hit: { push: 480, reach: 400, echo: 3, shake: 1 } }],
+        ['hat.7',       metalHat(0.9, 0.05, 0.42),   { vel: 0.5 }],
+        ['drop',        drums.drop,                  { vel: 0.6, hit: { push: 30, lift: 60, echo: 1 } }],
+        ['rim.stick',   drums.stick,                 { vel: 0.6, hit: { push: -30 } }],
+        ['reverse',     drums.reverse,               { vel: 0.8, hit: { push: -110, reach: 420 } }],
+        ['hat.open',    metalHat(1.0, 0.38, 0.34),   { vel: 0.45 }],
+    ],
+};
+
+function playSound(id) {
+    if (!audioReady) return;
+    const tile = TILE[id];
+    if (!tile) return;
+    try {
+        const ctx = getCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+        tile.voice(ctx, getRoom(), ctx.currentTime);
+    } catch (e) { /* ignore */ }
+}
+
+// ─────────────────────────────────────────────
+//  THE SONG
+//  Every note names the tile that plays it, written on a 16-step grid per bar.
+//  x = hit, o = ghost (softer) hit. Moves (flips, turns, ripples, drift)
+//  are written alongside the notes, so the grid's choreography lands on the beat.
+// ─────────────────────────────────────────────
+function makeWriter(velOf) {
+    const events = [], sections = [];
+    let cursor = 0;
+    const vel = id => velOf[id];
+    const hit  = (bar, step, id, len = 1, v) => events.push({ at: bar * 16 + step, id, len, v });
+    const grid = (bar, id, pattern, v) => [...pattern].forEach((c, i) => {
+        if (c === 'x') hit(bar, i, id, 1, v);
+        if (c === 'o') hit(bar, i, id, 1, (v ?? vel(id)) * 0.5);
+    });
+    const line = (bar, notes) => notes.forEach(([step, id, len, v]) => hit(bar, step, id, len, v));
+    const section = (name, bars, fn) => {
+        sections.push({ name, from: cursor, to: cursor + bars });
+        for (let k = 0; k < bars; k++) fn(cursor + k, k);
+        cursor += bars;
+    };
+    // plays a list of tiles in turn, one per hit, so a pattern walks across them
+    const chaser = list => {
+        let turn = 0;
+        return (bar, pattern, v) => [...pattern].forEach((c, i) => {
+            if (c === '.') return;
+            const id = list[turn++ % list.length];
+            hit(bar, i, id, 1, c === 'o' ? (v ?? vel(id)) * 0.5 : v);
+        });
+    };
+    // n hits spread evenly across `span` steps, swelling from v0 to v1: a roll
+    const ratchet = (bar, step, id, n, span, v0, v1) => {
+        for (let i = 0; i < n; i++) hit(bar, step + span * i / n, id, 1, v0 + (v1 - v0) * (n > 1 ? i / (n - 1) : 1));
+    };
+    // a hit every `period` steps counted across bars, so threes, fives and sevens drift against the bar
+    const cycle = (bar, id, period, offset, v) => {
+        for (let st = 0; st < 16; st++) if ((bar * 16 + st - offset) % period === 0) hit(bar, st, id, 1, v);
+    };
+    // a seeded random source: the music sounds improvised but plays identically every time
+    const seeded = start => {
+        let seed = start;
+        const rng = () => {
+            seed = (seed + 0x6D2B79F5) | 0;
+            let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        return { rng, pick: list => list[Math.floor(rng() * list.length)], chance: p => rng() < p };
+    };
+    // a move for the grid itself, with no sound
+    const move = (bar, step, kind, opts = {}) => events.push({ at: bar * 16 + step, move: { kind, ...opts } });
+    return {
+        hit, grid, line, section, chaser, ratchet, cycle, seeded, move,
+        done: () => ({ events: events.sort((a, b) => a.at - b.at), sections, bars: cursor }),
+    };
+}
+
+const SONG = {
+    title: 'Tumbler Garden', bpm: 90, tail: 6,
+    write({ hit, grid, line, section, chaser, ratchet, cycle, seeded, move }) {
+        const { rng, pick, chance } = seeded(4127);
+        const halfStep = () => Math.floor(rng() * 32) / 2;
+        // the closed hats are played in turn, so the beat walks round the edge
+        const hats = chaser(['hat.1', 'hat.2', 'hat.3', 'hat.4', 'hat.5', 'hat.6', 'hat.7']);
+        const HARP = ['harp.f#4', 'harp.g#4', 'harp.a4', 'harp.b4', 'harp.c#5', 'harp.d5', 'harp.e5', 'harp.f#5'];
+
+        // ——— harmony, in F-sharp minor ———
+        const P1 = ['F#m', 'D', 'A', 'E'];                                   // i, VI, III, VII: the garden
+        const P2 = ['D', 'E', 'F#m', 'F#m', 'Bm', 'C#m', 'D', 'E'];          // the bloom
+        const VAMP = ['F#m', 'E'];                                           // the market
+        const ROOT  = { 'F#m': 'bass.f#1', D: 'bass.d2', A: 'bass.a1', E: 'bass.e2', Bm: 'bass.b1', 'C#m': 'bass.c#2' };
+        const OTHER = { 'F#m': 'bass.c#2', D: 'bass.a1', A: 'bass.e2', E: 'bass.b1', Bm: 'bass.f#1', 'C#m': 'bass.e2' };
+        const BASSLINES = {
+            walk:   [[0, 'r', 3], [3, 'r', 3], [6, 'o', 4], [10, 'r', 3], [13, 'o', 3]],
+            broken: [[0, 'r', 3], [3, 'r', 2], [7, 'o', 3], [10, 'r', 2], [12, 'r', 1], [14, 'o', 2]],
+            pulse:  [[0, 'r', 2], [2, 'r', 2], [4, 'r', 2], [6, 'o', 2], [8, 'r', 2], [10, 'r', 2], [12, 'o', 2], [14, 'r', 2]],
+            half:   [[0, 'r', 8], [10, 'o', 6]],
+        };
+        const bass = (b, key, style, v) => BASSLINES[style].forEach(([s, which, len], i) =>
+            hit(b, s, which === 'r' ? ROOT[key] : OTHER[key], len, v === undefined ? undefined : v * (i ? 0.85 : 1)));
+        // the electric-piano chord for each key; B minor and C-sharp minor have none, so the harp carries them
+        const KEYS = { 'F#m': 'keys.f#m9', D: 'keys.dmaj9', A: 'keys.amaj9', E: 'keys.e6' };
+        const chord = (b, step, key, len, v) => { if (KEYS[key]) hit(b, step, KEYS[key], len, v); };
+        // chord notes as places on the harp ring (0 = F#4 … 7 = F#5), broken up and back down
+        const TONES = { 'F#m': [0, 2, 4, 7], D: [0, 2, 5, 7], A: [2, 4, 6], E: [1, 3, 6], Bm: [0, 3, 5, 7], 'C#m': [1, 4, 6] };
+        const arp = (b, key, pattern, v, shift = 0) => {
+            const tones = TONES[key], order = [...tones, ...tones.slice(1, -1).reverse()];
+            let i = shift;
+            [...pattern].forEach((c, st) => { if (c !== '.') hit(b, st, HARP[order[i++ % order.length]], 1, c === 'o' ? v * 0.55 : v); });
+        };
+        // a tune, bar by bar; `thin` drops notes at random, for half-remembered versions
+        const melody = (b, tune, k, v, thin = 0) => tune[k % tune.length].forEach(([s, id, len]) => {
+            if (!thin || !chance(thin)) hit(b, s, id, len, v);
+        });
+        // small weather: water drops, and now and then a star
+        const rain = (b, n, v) => { for (let i = 0; i < n; i++) hit(b, halfStep(), 'drop', 1, v * (0.6 + 0.4 * rng())); };
+        const stars = (b, p, v) => { if (chance(p)) hit(b, pick([0, 4, 8, 12]), pick(['chime.f#6', 'bell.c#5']), 4, v); };
+
+        // ——— the beats ———
+        const beat = {
+            // a light groove: soft kick, cross-stick on two and four, hats on the off-beats
+            light: (b, k) => {
+                grid(b, 'kick.soft', 'x.....x...x.....', 0.75);
+                grid(b, 'rim.stick', '....x.......x...', 0.55);
+                hats(b, '..x...x...x...x.', 0.3);
+                if (k % 2 === 1) grid(b, 'conga.lo', '.......x......x.', 0.45);
+            },
+            // the garden: a round kick, a crack on two and four, hats walking round the edge, congas talking
+            garden: (b, k, busy) => {
+                grid(b, 'kick.round', busy && k % 2 ? 'x.....x...x..x..' : 'x.....x...x.....');
+                grid(b, 'snare.crack', '....x.......x...');
+                hats(b, 'x.o.x.o.x.o.x.oo', 0.42);
+                grid(b, 'conga.hi', '...x.....x....x.', 0.45);
+                grid(b, 'conga.lo', '.......x.....x..', 0.5);
+                if (busy) {
+                    grid(b, 'shaker', '.x.x.x.x.x.x.x.x', 0.3);
+                    if (k % 2) hit(b, 14, 'hat.open', 1, 0.35);
+                }
+            },
+            // the market: broken kicks, a three-two clave, the tabla bending underneath
+            market: (b, k) => {
+                grid(b, 'kick.soft', k % 2 ? 'x..x......x.....' : 'x.....x..x......', 0.85);
+                grid(b, 'snap', '....x.......x...', 0.6);
+                grid(b, 'clave', k % 2 ? '....x...x.......' : 'x.....x.....x...', 0.5);
+                grid(b, 'tabla', k % 4 === 3 ? 'x..x..x...x.x...' : 'x.....x...x.....', 0.75);
+                grid(b, 'conga.hi', '..x..x..x.x..x.x', 0.42);
+                grid(b, 'conga.lo', 'x..x......x..x..', 0.5);
+                grid(b, 'shaker', 'oxoxoxoxoxoxoxox', 0.35);
+            },
+            // half time: the sub on one, a brush on three
+            half: (b, k) => {
+                grid(b, 'kick.sub', 'x...............', 0.7);
+                grid(b, 'kick.soft', '..........x.....', 0.5);
+                grid(b, 'snare.brush', '........x.......', 0.7);
+                grid(b, 'rim.stick', '...o.......o..o.', 0.5);
+                hats(b, '..x...x...x...x.', 0.3);
+            },
+            // double time: drum and bass at twice the pace, over the same slow chords
+            double: (b, k) => {
+                grid(b, 'kick.round', k % 4 === 3 ? 'x....x..x..x.x..' : 'x....x..x....x..');
+                grid(b, 'snare.crack', '..x...x...x...x.', 0.75);
+                grid(b, 'snap', '..x.......x.....', 0.45);
+                hats(b, 'xoxoxoxoxoxoxoxo', 0.4);
+                grid(b, 'shaker', '.x.x.x.x.x.x.x.x', 0.3);
+                if (k % 2 === 1) hit(b, 15, 'hat.open', 1, 0.35);
+            },
+        };
+        const fill = {
+            congas: b => line(b, [[12,'conga.hi',1,0.55], [13,'conga.hi',1,0.65], [14,'conga.lo',1,0.75], [15,'conga.lo',1,0.85]]),
+            tabla:  b => ratchet(b, 12, 'tabla', 4, 4, 0.5, 0.85),
+            snare:  b => ratchet(b, 8, 'snare.crack', 8, 8, 0.3, 0.95),
+        };
+        // the climb into a drop: kicks on every beat, the snare doubling up, each ripple bigger than the last
+        const ROLLS = ['................', '............x...', '....x.......x...', '..x...x...x...x.',
+                       'x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx', 'xxxxxxxxxxxxxxxx'];
+        const climb = (b, k, key) => {
+            grid(b, 'kick.round', k < 4 ? 'x.......x.......' : 'x...x...x...x...', 0.6 + k * 0.04);
+            hats(b, k < 4 ? '..x...x...x...x.' : 'x.x.x.x.x.x.x.x.', 0.28 + k * 0.02);
+            bass(b, key, 'pulse', 0.75);
+            chord(b, 0, key, 4, 0.5);
+            [...ROLLS[k]].forEach((c, i) => { if (c === 'x') hit(b, i, 'snare.crack', 1, 0.25 + k * 0.06 + i * 0.01); });
+            move(b, 0, 'ripple', { push: 15 + k * 8, lift: 20 + k * 8 });
+        };
+
+        // ——— tunes ———
+        // the garden tune, over F#m | D | A | E
+        const THEME_A = [
+            [[0,'harp.c#5',3], [3,'harp.e5',3], [6,'harp.f#5',4], [10,'harp.e5',2], [12,'harp.c#5',4]],
+            [[0,'harp.d5',3], [3,'harp.c#5',3], [6,'harp.a4',6], [12,'harp.b4',2], [14,'harp.c#5',2]],
+            [[0,'harp.e5',3], [3,'harp.c#5',3], [6,'harp.a4',4], [10,'harp.b4',2], [12,'harp.c#5',4]],
+            [[0,'harp.b4',6], [6,'harp.g#4',2], [8,'harp.e5',4], [12,'bell.c#5',4]],
+            [[0,'harp.c#5',3], [3,'harp.e5',3], [6,'harp.f#5',4], [10,'chime.f#6',2], [12,'harp.f#5',4]],
+            [[0,'harp.e5',2], [2,'harp.d5',2], [4,'harp.c#5',4], [8,'harp.a4',4], [12,'harp.f#4',4]],
+            [[0,'harp.a4',3], [3,'harp.b4',3], [6,'harp.c#5',4], [10,'harp.e5',2], [12,'harp.c#5',4]],
+            [[0,'harp.b4',4], [4,'harp.g#4',4], [8,'harp.f#4',8]],
+        ];
+        // its answer: lower and more syncopated, over the same chords
+        const ANSWER_A = [
+            [[0,'harp.f#4',2], [2,'harp.a4',2], [4,'harp.c#5',2], [7,'harp.b4',2], [10,'harp.a4',2], [12,'harp.f#4',4]],
+            [[0,'harp.a4',2], [2,'harp.d5',2], [4,'harp.f#5',4], [9,'harp.e5',3], [12,'harp.d5',4]],
+            [[0,'harp.c#5',2], [2,'harp.e5',2], [4,'harp.a4',2], [7,'harp.c#5',2], [10,'harp.b4',2], [12,'harp.a4',4]],
+            [[0,'harp.g#4',4], [4,'harp.b4',4], [8,'harp.e5',4], [12,'harp.d5',2], [14,'harp.c#5',2]],
+            [[0,'harp.c#5',4], [4,'harp.a4',2], [6,'harp.f#4',2], [8,'harp.a4',2], [10,'harp.c#5',2], [12,'harp.e5',4]],
+            [[0,'harp.f#5',4], [4,'harp.e5',2], [6,'harp.d5',2], [8,'harp.a4',8]],
+            [[0,'harp.e5',2], [3,'harp.c#5',2], [6,'harp.a4',2], [8,'harp.b4',4], [12,'harp.c#5',4]],
+            [[0,'harp.b4',8], [8,'chime.f#6',4], [12,'harp.g#4',4]],
+        ];
+        // the bloom tune, soaring, over D | E | F#m | F#m | Bm | C#m | D | E
+        const THEME_B = [
+            [[0,'harp.f#5',6], [6,'harp.e5',2], [8,'harp.d5',4], [12,'harp.a4',4]],
+            [[0,'harp.g#4',4], [4,'harp.b4',4], [8,'harp.e5',6], [14,'harp.d5',2]],
+            [[0,'harp.c#5',8], [8,'chime.f#6',4], [12,'harp.e5',4]],
+            [[0,'harp.f#5',4], [4,'harp.e5',4], [8,'harp.c#5',4], [12,'harp.a4',4]],
+            [[0,'harp.b4',4], [4,'harp.d5',4], [8,'harp.f#5',6], [14,'harp.e5',2]],
+            [[0,'harp.e5',4], [4,'harp.g#4',4], [8,'harp.c#5',8]],
+            [[0,'harp.d5',3], [3,'harp.f#5',3], [6,'harp.a4',4], [10,'harp.d5',2], [12,'harp.e5',4]],
+            [[0,'harp.g#4',4], [4,'harp.b4',4], [8,'bell.c#5',4], [12,'harp.b4',4]],
+        ];
+        // the market hook: a two-bar harp riff over F#m, then E
+        const HOOK = [
+            [[0,'harp.f#4',1], [3,'harp.a4',1], [6,'harp.c#5',1], [8,'harp.b4',1], [10,'harp.a4',1], [11,'harp.f#4',1], [14,'harp.e5',1]],
+            [[0,'harp.c#5',1], [3,'harp.b4',1], [6,'harp.a4',1], [8,'harp.g#4',1], [10,'harp.e5',1], [12,'harp.c#5',1], [14,'harp.b4',1]],
+        ];
+
+        // ═══ I. dawn ═══
+        section('sleep', 8, (b, k) => {                        // the grid asleep in layers, tilted away from you
+            if (k === 0) {
+                move(b, 0, 'camera', { rx: 0.55, ry: -0.2, zoom: 0.92, tau: 1.2 });
+                move(b, 0, 'strata', { depth: [60, 0, -70], scale: [1, 1.04, 1.08] });
+                move(b, 0, 'drift', { level: 0.6 });
+            }
+            if (k === 4) move(b, 0, 'camera', { rx: 0.3, ry: -0.08, zoom: 0.96, tau: 6 });
+            if (k % 4 === 0) hit(b, 0, 'bowl.f#3', 16, 0.8);
+            if (k === 0 || k === 4) hit(b, 2, 'pad.f#m', 32, 0.7);
+            if (k >= 2) rain(b, 1 + (k >> 2), 0.35);
+            if (k === 3) hit(b, 8, 'chime.f#6', 4, 0.4);
+            if (k === 5) line(b, [[0,'harp.c#5',4,0.4], [6,'harp.f#5',6,0.35]]);
+            if (k === 6) hit(b, 0, 'bass.f#1', 16, 0.5);
+            if (k === 7) { hit(b, 8, 'chime.f#6', 4, 0.45); move(b, 8, 'lap', { ring: 1, span: 8 }); }
+        });
+
+        section('harp.wakes', 8, (b, k) => {                   // the harp tries the tune, a few notes at a time
+            const key = P1[k % 4];
+            hit(b, 0, ROOT[key], 16, 0.55);
+            if (k % 4 === 0) hit(b, 0, 'pad.f#m', 32, 0.6);
+            melody(b, THEME_A, k, 0.55, k < 4 ? 0.5 : 0.25);
+            if (k % 2 === 1) chord(b, 8, key, 8, 0.35);
+            rain(b, 1, 0.3);
+            if (k === 0) move(b, 0, 'scan', { dir: [1, 0], span: 16 });
+            if (k === 4) {
+                move(b, 0, 'spin', { ring: 1, turns: 1, span: 16 });       // the first tumbler turns
+                move(b, 0, 'camera', { rx: 0.22, ry: 0.05, tau: 5 });
+            }
+            if (k === 7) hit(b, 0, 'bowl.f#3', 16, 0.7);
+        });
+
+        section('first.light', 8, (b, k) => {                  // the first pulse: shaker, a soft kick, the clave
+            const key = P1[k % 4];
+            bass(b, key, 'half', 0.65);
+            grid(b, 'kick.soft', 'x.........x.....', 0.55 + k * 0.03);
+            grid(b, 'shaker', k < 4 ? '..x...x...x...x.' : '.x.x.x.x.x.x.x.x', 0.3);
+            if (k >= 2) grid(b, 'clave', k % 2 ? '....x...x.......' : 'x.....x.....x...', 0.4);
+            chord(b, 0, key, 8, 0.45);
+            arp(b, key, 'x...x...x...x...', 0.4, k);
+            if (k % 4 === 0) hit(b, 0, 'pad.f#m', 32, 0.5);
+            if (k === 0) move(b, 0, 'strata', { depth: [30, 0, -30], scale: [1, 1.02, 1.04] });
+            if (k === 4) { move(b, 0, 'strata', { depth: [0, 0, 0], scale: [1, 1, 1] }); move(b, 0, 'drift', { level: 0.25 }); }
+            if (k === 6) move(b, 0, 'camera', { rx: 0, ry: 0, zoom: 1, tau: 4 });
+            if (k === 7) {
+                hit(b, 7, 'reverse', 9, 0.7);
+                ratchet(b, 12, 'conga.hi', 4, 4, 0.4, 0.7);
+                move(b, 0, 'spiral', { span: 16 });
+                move(b, 12, 'drift', { level: 0 });
+            }
+        });
+
+        section('stir', 8, (b, k) => {                         // the groove arrives, lightly
+            const key = P1[k % 4];
+            beat.light(b, k);
+            bass(b, key, 'walk', 0.7);
+            chord(b, 0, key, 4, 0.5);
+            if (k % 2 === 1) arp(b, key, '..x.x...x.x...x.', 0.4, k);
+            if (k === 0) { move(b, 0, 'ripple', { push: 50, lift: 50 }); move(b, 0, 'scan', { dir: [0, 1], span: 4 }); }
+            if (k === 4) move(b, 0, 'spin', { ring: 3, turns: -1, span: 16 });
+            if (k === 7) { fill.congas(b); move(b, 8, 'domino', { ring: 2, span: 8 }); }
+        });
+
+        // ═══ II. garden ═══
+        section('garden', 8, (b, k) => {
+            const key = P1[k % 4];
+            beat.garden(b, k, k >= 4);
+            bass(b, key, 'walk');
+            chord(b, 0, key, 4, 0.55);
+            if (k % 4 === 3) chord(b, 10, key, 2, 0.4);
+            if (k === 0) { hit(b, 0, 'gong', 16, 0.45); move(b, 0, 'cascade', { dir: [0, 1], span: 8 }); }
+            if (k === 2 || k === 6) hit(b, 8, 'arp.f#m', 4, 0.6);
+            if (k === 4) move(b, 0, 'spin', { ring: 2, turns: 1, span: 8 });
+            if (k === 7) { fill.congas(b); move(b, 0, 'lap', { ring: 3, span: 16 }); }
+        });
+
+        section('theme', 16, (b, k) => {                       // the tune, twice
+            const key = P1[k % 4];
+            beat.garden(b, k, k >= 8);
+            bass(b, key, 'walk');
+            melody(b, THEME_A, k, 0.85);
+            if (k % 2 === 0) chord(b, 0, key, 4, 0.5);
+            if (k >= 8 && k % 4 === 1) hit(b, 12, 'chime.f#6', 4, 0.45);
+            if (k === 0) move(b, 0, 'cascade', { dir: [1, 1], span: 8 });
+            if (k === 4) move(b, 0, 'turn', { ring: 2 });
+            if (k === 8) { hit(b, 0, 'bell.c#5', 8, 0.6); move(b, 0, 'spin', { ring: 1, turns: -1, span: 8 }); }
+            if (k === 12) move(b, 0, 'spin', { rings: [2, 3], turns: 1, alt: true, span: 8, stagger: 2 });
+            if (k === 15) { fill.congas(b); move(b, 0, 'domino', { ring: 3, span: 16 }); }
+        });
+
+        section('answer', 8, (b, k) => {
+            const key = P1[k % 4];
+            beat.garden(b, k, true);
+            grid(b, 'snap', '....x.......x...', 0.45);
+            bass(b, key, 'broken');
+            melody(b, ANSWER_A, k, 0.85);
+            chord(b, 0, key, 2, 0.5);
+            chord(b, 6, key, 2, 0.35);
+            if (k === 0) move(b, 0, 'scan', { dir: [-1, 0], span: 4 });
+            if (k === 2) move(b, 0, 'turn', { ring: 3, dir: -1 });
+            if (k === 4) move(b, 0, 'scan', { dir: [1, 0], span: 4 });
+            if (k === 6) move(b, 0, 'domino', { ring: 1, span: 12, dir: -1 });
+            if (k === 7) { hit(b, 7, 'reverse', 9, 0.5); fill.congas(b); }
+        });
+
+        section('tumblers', 8, (b, k) => {                     // the rings turn like the tumblers of a lock, one after another
+            const key = P1[k % 4], ring = 1 + (k >> 1) % 3;
+            beat.garden(b, k, false);
+            bass(b, key, 'pulse', 0.75);
+            chord(b, 0, key, 4, 0.55);
+            arp(b, key, 'x.x.x.x.x.x.x.x.', 0.45, k * 2);
+            if (k % 2 === 0) move(b, 0, 'spin', { ring, turns: k % 4 ? -1 : 1, span: 6 });
+            else move(b, 0, 'lap', { ring, span: 8 });
+            if (k === 7) { hit(b, 7, 'reverse', 9, 0.6); fill.congas(b); }
+        });
+
+        section('theme.bright', 8, (b, k) => {
+            const key = P1[k % 4];
+            beat.garden(b, k, true);
+            bass(b, key, 'walk');
+            melody(b, THEME_A, k, 0.9);
+            chord(b, 0, key, 4, 0.55);
+            if (k % 2 === 1) hit(b, 8, 'bell.c#5', 4, 0.5);
+            if (k === 0) { hit(b, 0, 'gong', 16, 0.6); move(b, 0, 'camera', { rz: 0.12, tau: 3 }); }
+            if (k === 4) { move(b, 0, 'camera', { rz: -0.12, tau: 3 }); move(b, 0, 'cascade', { dir: [-1, 1], span: 8 }); }
+            if (k === 7) { move(b, 0, 'camera', { rz: 0, tau: 2 }); fill.congas(b); }
+        });
+
+        section('garden.fade', 8, (b, k) => {                  // thinning out towards the market
+            const key = P1[k % 4];
+            if (k < 4) beat.garden(b, k, false); else beat.light(b, k);
+            bass(b, key, k < 4 ? 'walk' : 'half', 0.7);
+            arp(b, key, 'x..x..x..x..x.x.', 0.42, k);
+            if (k % 4 === 0) chord(b, 0, key, 8, 0.5);
+            if (k === 4) { hit(b, 0, 'vox.ah', 8, 0.6); move(b, 0, 'strata', { depth: [-30, 20, 0] }); }
+            if (k === 6) move(b, 0, 'strata', { depth: [0, 0, 0] });
+            if (k === 7) { ratchet(b, 8, 'tabla', 3, 6, 0.5, 0.8); move(b, 8, 'spiral', { span: 8, out: false }); }
+        });
+
+        // ═══ III. market ═══
+        section('market', 8, (b, k) => {                       // percussion takes over: tabla, congas, a three-two clave
+            const key = VAMP[k % 2];
+            beat.market(b, k);
+            bass(b, key, 'broken', 0.8);
+            melody(b, HOOK, k, 0.65);
+            if (k === 0) {
+                move(b, 0, 'camera', { ry: 0.25, tau: 2.5 });
+                move(b, 0, 'ripple', { x: -216, y: -216, push: 60, lift: 40 });   // two ripples from opposite corners, crossing
+                move(b, 0, 'ripple', { x: 216, y: 216, push: 60, lift: 40 });
+            }
+            if (k === 2) move(b, 0, 'camera', { ry: -0.25, tau: 2.5 });
+            if (k === 4) move(b, 0, 'camera', { ry: 0.25, tau: 2.5 });
+            if (k === 6) move(b, 0, 'camera', { ry: 0, tau: 2.5 });
+            if (k % 4 === 3) move(b, 8, 'turn', { ring: 2, dir: k === 3 ? 1 : -1 });
+        });
+
+        section('market.crowd', 8, (b, k) => {                 // a crowd of rhythms: woodblock in threes, drops in fives
+            const key = VAMP[k % 2];
+            beat.market(b, k);
+            hats(b, 'x.xxx.xxx.xxx.xx', 0.32);
+            cycle(b, 'woodblock', 3, 0, 0.4);
+            cycle(b, 'drop', 5, 2, 0.35);
+            bass(b, key, 'broken', 0.8);
+            melody(b, HOOK, k, 0.7);
+            if (k % 2 === 0) hit(b, 0, 'vox.ah', 4, 0.5);
+            if (k === 0) move(b, 0, 'spin', { ring: 3, axis: 'y', turns: 1, span: 8 });      // the outer ring turns over like a card
+            if (k === 4) move(b, 0, 'spin', { ring: 2, axis: 'x', turns: 1, span: 8 });
+            if (k === 6) move(b, 0, 'lap', { rings: [1, 3], span: 8, laps: 2 });
+            if (k === 7) fill.tabla(b);
+        });
+
+        section('haggle', 8, (b, k) => {                       // call and answer: the harp asks, the drums reply
+            const key = VAMP[k % 2];
+            if (k % 2 === 0) {
+                melody(b, HOOK, k, 0.8);
+                grid(b, 'shaker', '.x.x.x.x.x.x.x.x', 0.3);
+                hit(b, 0, ROOT[key], 8, 0.7);
+                move(b, 0, 'lap', { ring: 1, span: 16 });
+            } else {
+                grid(b, 'kick.soft', 'x.....x..x......', 0.85);
+                grid(b, 'tabla', 'x..x..x..x..x.x.', 0.7);
+                grid(b, 'conga.hi', '.x..x..x..x..x..', 0.5);
+                grid(b, 'conga.lo', '...x..x....x..x.', 0.55);
+                grid(b, 'snap', '....x.......x...', 0.55);
+                bass(b, key, 'broken', 0.8);
+                move(b, 0, 'spin', { ring: 1 + ((k >> 1) % 3), turns: k % 4 === 1 ? 1 : -1, span: 4 });
+            }
+            if (k === 7) hit(b, 7, 'reverse', 9, 0.6);
+        });
+
+        section('market.peak', 8, (b, k) => {                  // everything at once, the rings breathing out on the beat
+            const key = VAMP[k % 2];
+            beat.market(b, k);
+            hats(b, 'xxxxxxxxxxxxxxxx', 0.3);
+            grid(b, 'kick.round', 'x.........x.....', 0.7);
+            cycle(b, 'woodblock', 3, 0, 0.35);
+            bass(b, key, 'pulse', 0.8);
+            melody(b, HOOK, k, 0.8);
+            chord(b, 0, key, 4, 0.5);
+            move(b, 0, 'pulse', { rings: [1, 2], amount: 0.04 });
+            move(b, 8, 'pulse', { rings: [1, 2], amount: 0.03 });
+            if (k === 0) { hit(b, 0, 'kick.sub', 8, 0.8); move(b, 0, 'strata', { scale: [1.1, 1.06, 1.02] }); }
+            if (k === 4) move(b, 0, 'strata', { scale: [1, 1, 1] });
+            if (k === 7) {
+                hit(b, 7, 'reverse', 9, 0.7);
+                ratchet(b, 8, 'conga.hi', 8, 8, 0.4, 0.9);
+                move(b, 8, 'scan', { dir: [0, -1], span: 8 });
+            }
+        });
+
+        section('lull', 8, (b, k) => {                         // the stalls close: chords, arpeggios, two rings set at an angle
+            const key = P2[k];
+            grid(b, 'shaker', '..x...x...x...x.', 0.25);
+            hit(b, 0, ROOT[key], 16, 0.6);
+            chord(b, 0, key, 16, 0.5);
+            arp(b, key, 'x.x.x.x.x.x.x.x.', 0.38, k);
+            if (k === 0) {
+                move(b, 0, 'drift', { level: 0.5 });
+                move(b, 0, 'spin', { rings: [1, 3], turns: 0.5, span: 16, stagger: 4 });  // held half-way: diamonds
+            }
+            if (k === 2) hit(b, 0, 'bowl.f#3', 16, 0.6);
+            if (k === 4) move(b, 0, 'camera', { rx: 0.2, rz: 0.08, tau: 4 });
+            if (k === 6) move(b, 0, 'drift', { level: 0 });
+        });
+
+        // ═══ IV. bloom ═══
+        section('bloom.rise', 8, (b, k) => {                   // the climb: the rings come back square and the layers pull apart
+            const key = P2[k];
+            climb(b, k, key);
+            arp(b, key, 'x.x.x.x.x.x.x.x.', 0.4 + k * 0.02, k);
+            if (k === 0) {
+                move(b, 0, 'spin', { rings: [1, 3], turns: -0.5, span: 16, stagger: 4 });
+                move(b, 0, 'camera', { rx: 0, rz: 0, tau: 3 });
+            }
+            if (k === 4) move(b, 0, 'strata', { depth: [50, 0, -50] });
+            if (k === 6) { hit(b, 7, 'reverse', 9, 0.6); move(b, 0, 'strata', { depth: [90, 20, -80], scale: [1.05, 1, 0.97] }); }
+            if (k === 7) { hit(b, 7, 'reverse', 9, 0.8); move(b, 0, 'camera', { rx: 0.35, zoom: 0.94, tau: 1.5 }); }
+        });
+
+        section('bloom', 16, (b, k) => {                       // the second tune at double pace; the grid blows apart and comes back
+            const key = P2[k % 8];
+            beat.double(b, k);
+            bass(b, key, 'pulse');
+            melody(b, THEME_B, k, 0.9);
+            chord(b, 0, key, 4, 0.55);
+            if (k >= 8 && k % 2 === 0) hit(b, 8, 'bell.c#5', 4, 0.5);
+            if (k === 0) {
+                line(b, [[0,'gong',16,0.9], [0,'kick.sub',8]]);
+                move(b, 0, 'camera', { rx: 0, zoom: 1, tau: 0.6 });
+                move(b, 0, 'strata', { depth: [0, 0, 0], scale: [1, 1, 1] });
+                move(b, 0, 'scatter', { force: 420 });
+                move(b, 8, 'gather', { span: 16 });
+            }
+            if (k === 4) move(b, 0, 'spin', { rings: [1, 2, 3], turns: 1, alt: true, span: 8 });
+            if (k === 8) { hit(b, 0, 'gong', 16, 0.7); move(b, 0, 'cascade', { dir: [1, 1], span: 8 }); }
+            if (k === 12) move(b, 0, 'spiral', { span: 16 });
+            if (k === 15) { fill.snare(b); move(b, 0, 'lap', { rings: [1, 2, 3], span: 16 }); }
+        });
+
+        section('petals', 8, (b, k) => {                       // the answer at double pace, flips spiralling through the rings
+            const key = P1[k % 4];
+            beat.double(b, k);
+            bass(b, key, 'broken');
+            melody(b, ANSWER_A, k, 0.85);
+            chord(b, 0, key, 4, 0.5);
+            if (k % 2 === 0) move(b, 0, 'spiral', { span: 16, out: k % 4 === 0, dir: k % 4 === 0 ? 1 : -1 });
+            else move(b, 0, 'scan', { dir: k % 4 === 1 ? [1, 0] : [0, 1], span: 8 });
+            if (k === 7) fill.congas(b);
+        });
+
+        section('wilt', 8, (b, k) => {                         // double pace sinks back to half; the layers drift apart
+            const key = P1[k % 4];
+            if (k < 4) beat.double(b, k); else beat.half(b, k);
+            bass(b, key, k < 4 ? 'walk' : 'half', 0.75);
+            melody(b, THEME_A, k + 4, 0.6, 0.3);
+            chord(b, 0, key, 8, 0.5);
+            if (k === 4) {
+                move(b, 0, 'strata', { depth: [40, 0, -40] });
+                move(b, 0, 'camera', { orbit: 0.12, tau: 4 });             // the grid begins to wobble like a settling coin
+                move(b, 0, 'drift', { level: 0.4 });
+            }
+            if (k === 7) hit(b, 0, 'bowl.f#3', 16, 0.6);
+        });
+
+        // ═══ V. night ═══
+        section('dusk', 8, (b, k) => {                         // pads, the bowl, the choir
+            const key = P1[k % 4];
+            hit(b, 0, ROOT[key], 16, 0.55);
+            if (k % 4 === 0) hit(b, 0, 'pad.f#m', 32, 0.7);
+            if (k % 2 === 0) hit(b, 0, 'vox.ah', 8, 0.5);
+            if (k % 4 === 2) hit(b, 0, 'bowl.f#3', 16, 0.55);
+            melody(b, THEME_A, k, 0.5, 0.6);
+            rain(b, 2, 0.3);
+            if (k === 0) move(b, 0, 'drift', { level: 0.9 });
+            if (k === 4) move(b, 0, 'camera', { orbit: 0.22, rx: 0.12, tau: 5 });
+        });
+
+        section('night', 16, (b, k) => {                       // half time under the stars; the whole grid turns over like a card
+            const key = P2[k % 8];
+            beat.half(b, k);
+            bass(b, key, 'half', 0.7);
+            if (k % 2 === 0) chord(b, 0, key, 16, 0.5);
+            melody(b, THEME_B, k, 0.6, 0.35);
+            stars(b, 0.5, 0.4);
+            rain(b, 1, 0.25);
+            if (k === 4) move(b, 0, 'spin', { rings: [1, 2, 3], axis: 'y', turns: 1, span: 16, stagger: 1 });
+            if (k === 8) move(b, 0, 'spin', { ring: 2, turns: 0.5, span: 16 });
+            if (k === 12) move(b, 0, 'spin', { rings: [1, 3], axis: 'x', turns: 1, span: 16, stagger: 2 });
+            if (k === 14) move(b, 0, 'spin', { ring: 2, turns: -0.5, span: 16 });
+        });
+
+        section('moths', 8, (b, k) => {                        // small sounds circling the light in threes, fives and sevens
+            const key = P1[k % 4];
+            hit(b, 0, ROOT[key], 16, 0.5);
+            if (k % 4 === 0) hit(b, 0, 'pad.f#m', 32, 0.55);
+            cycle(b, 'clave', 3, 0, 0.35);
+            cycle(b, 'woodblock', 5, 1, 0.35);
+            cycle(b, 'drop', 7, 3, 0.4);
+            grid(b, 'shaker', '..x...x...x...x.', 0.22);
+            arp(b, key, 'x...x...x...x...', 0.4, k);
+            move(b, 0, 'lap', { ring: 1 + (k % 3), span: 16, dir: k % 2 ? -1 : 1 });
+            if (k === 0) move(b, 0, 'camera', { orbit: 0.3, tau: 4 });
+            if (k === 4) move(b, 0, 'spin', { ring: 3, turns: -1, span: 16 });
+        });
+
+        section('before.dawn', 8, (b, k) => {                  // the second climb: everything comes level and gathers inward
+            const key = P1[k % 4];
+            climb(b, k, key);
+            melody(b, THEME_A, k, 0.6 + k * 0.03);
+            if (k === 0) {
+                move(b, 0, 'camera', { orbit: 0, rx: 0, ry: 0, rz: 0, tau: 3 });
+                move(b, 0, 'drift', { level: 0 });
+                move(b, 0, 'strata', { depth: [0, 0, 0] });
+            }
+            if (k === 6) { hit(b, 7, 'reverse', 9, 0.6); move(b, 0, 'strata', { depth: [-60, 0, 60], scale: [0.96, 1, 1.03] }); }
+            if (k === 7) { hit(b, 7, 'reverse', 9, 0.8); move(b, 8, 'spiral', { span: 8, out: false }); }
+        });
+
+        // ═══ VI. return ═══
+        section('return', 16, (b, k) => {                      // the first tune comes home with everything behind it
+            const key = P1[k % 4];
+            beat.garden(b, k, true);
+            bass(b, key, 'walk');
+            melody(b, THEME_A, k, 0.95);
+            chord(b, 0, key, 4, 0.55);
+            if (k % 4 === 2) hit(b, 8, 'arp.f#m', 4, 0.55);
+            if (k >= 8 && k % 2 === 1) hit(b, 0, 'chime.f#6', 4, 0.45);
+            if (k === 0) {
+                line(b, [[0,'gong',16,1], [0,'kick.sub',8,0.9]]);
+                move(b, 0, 'strata', { depth: [0, 0, 0], scale: [1, 1, 1] });
+                move(b, 0, 'scatter', { force: 480 });
+                move(b, 6, 'gather', { span: 20, out: false });
+            }
+            if (k === 4) move(b, 0, 'cascade', { dir: [1, 1], span: 8 });
+            if (k === 8) { hit(b, 0, 'gong', 16, 0.7); move(b, 0, 'spin', { rings: [1, 2, 3], turns: 1, alt: true, span: 6, stagger: 2 }); }
+            if (k === 12) move(b, 0, 'spin', { rings: [3, 2, 1], turns: -1, alt: true, span: 6, stagger: 2 });
+            if (k === 15) { fill.congas(b); move(b, 0, 'domino', { ring: 3, span: 16 }); }
+        });
+
+        section('return.answer', 8, (b, k) => {
+            const key = P1[k % 4];
+            beat.garden(b, k, true);
+            grid(b, 'snap', '....x.......x...', 0.5);
+            bass(b, key, 'broken');
+            melody(b, ANSWER_A, k, 0.9);
+            chord(b, 0, key, 2, 0.55);
+            chord(b, 6, key, 2, 0.4);
+            hit(b, 0, k % 2 ? 'bell.c#5' : 'chime.f#6', 8, 0.4);
+            if (k % 2 === 0) move(b, 0, 'lap', { rings: [1, 2, 3], span: 8, dir: k % 4 ? -1 : 1 });
+            if (k === 4) move(b, 0, 'spin', { ring: 2, axis: 'y', turns: 1, span: 8 });
+            if (k === 7) { hit(b, 7, 'reverse', 9, 0.7); fill.snare(b); }
+        });
+
+        section('last.bloom', 8, (b, k) => {                   // the peak: every ring turns full circle, each at its own pace
+            const key = P2[k];
+            beat.double(b, k);
+            bass(b, key, 'pulse');
+            melody(b, THEME_B, k, 0.95);
+            chord(b, 0, key, 4, 0.55);
+            if (k % 2 === 0) hit(b, 8, 'bell.c#5', 4, 0.5);
+            if (k === 0) {
+                line(b, [[0,'gong',16,1], [0,'kick.sub',8]]);
+                move(b, 0, 'spin', { ring: 1, turns: 4, span: 16 });
+                move(b, 0, 'spin', { ring: 2, turns: -4, span: 24 });
+                move(b, 0, 'spin', { ring: 3, turns: 4, span: 32 });
+                move(b, 0, 'strata', { depth: [70, 10, -60] });
+                move(b, 0, 'camera', { rx: 0.3, zoom: 0.95, tau: 1.5 });
+            }
+            if (k === 4) {
+                move(b, 0, 'strata', { depth: [0, 0, 0] });
+                move(b, 0, 'camera', { rx: 0, zoom: 1, tau: 2 });
+                move(b, 0, 'cascade', { dir: [-1, -1], span: 8 });
+            }
+            if (k === 6) move(b, 0, 'spiral', { span: 16, out: false });
+            if (k === 7) fill.snare(b);
+        });
+
+        section('unwind', 8, (b, k) => {                       // the drums let go one by one
+            const key = P1[k % 4];
+            if (k < 2) beat.garden(b, k, true);
+            else if (k < 4) beat.garden(b, k, false);
+            else if (k < 6) beat.light(b, k);
+            bass(b, key, k < 4 ? 'walk' : 'half', 0.7);
+            chord(b, 0, key, 8, 0.5);
+            arp(b, key, 'x.x.x.x.x.x.x.x.', 0.42 - k * 0.02, k);
+            if (k % 2 === 0) move(b, 0, 'lap', { ring: 3 - (k >> 1) % 3, span: 16 });
+            if (k === 4) { move(b, 0, 'drift', { level: 0.4 }); move(b, 0, 'strata', { depth: [30, 0, -30] }); }
+            if (k === 6) hit(b, 0, 'bowl.f#3', 16, 0.6);
+        });
+
+        // ═══ VII. coda ═══
+        section('coda', 14, (b, k) => {                        // the harp alone again; the grid tilts back towards sleep
+            const key = P1[k % 4];
+            hit(b, 0, ROOT[key], 16, 0.5);
+            if (k % 4 === 0) hit(b, 0, 'pad.f#m', 32, 0.6);
+            melody(b, THEME_A, k, 0.55, k < 8 ? 0.2 : 0.5);
+            if (k % 2 === 1) chord(b, 8, key, 8, 0.35);
+            rain(b, 1, 0.28);
+            if (k === 0) move(b, 0, 'drift', { level: 0.6 });
+            if (k === 4) move(b, 0, 'camera', { rx: 0.3, ry: -0.1, zoom: 0.96, tau: 8 });
+            if (k === 8) move(b, 0, 'strata', { depth: [60, 0, -70], scale: [1, 1.04, 1.08] });
+            if (k === 10) move(b, 0, 'spin', { ring: 1, turns: -1, span: 16 });
+            if (k === 12) hit(b, 0, 'bowl.f#3', 16, 0.6);
+        });
+
+        section('sleep.again', 8, (b, k) => {                  // the last gong; the lock closes and the grid lies still
+            if (k === 0) line(b, [[0,'bass.f#1',16,0.5], [0,'pad.f#m',32,0.55], [8,'harp.c#5',4,0.4]]);
+            if (k === 1) line(b, [[0,'harp.f#5',8,0.4], [8,'chime.f#6',8,0.35]]);
+            if (k === 2) { hit(b, 0, 'gong', 32, 0.85); move(b, 0, 'lap', { rings: [3, 2, 1], span: 16 }); }
+            if (k === 3) hit(b, 0, 'bowl.f#3', 16, 0.5);
+            if (k === 4) {
+                line(b, [[0,'harp.a4',8,0.35], [8,'harp.f#4',8,0.35]]);
+                move(b, 0, 'strata', { depth: [0, 0, 0], scale: [1, 1, 1] });
+                move(b, 0, 'camera', { rx: 0, ry: 0, zoom: 1, tau: 6 });
+            }
+            if (k === 5) { rain(b, 2, 0.25); move(b, 0, 'home', { span: 12, stagger: 4 }); }   // every ring turns back to where it began
+            if (k === 6) { hit(b, 0, 'bowl.f#3', 16, 0.45); move(b, 0, 'drift', { level: 0 }); }
+            if (k === 7) hit(b, 0, 'harp.f#4', 16, 0.35);
+        });
+    },
+};
+
+// write the song once, up front
+{
+    const velOf = {};
+    for (const k of [1, 2, 3]) KIT[k].forEach(([id, , opts = {}]) => { velOf[id] = opts.vel ?? 1; });
+    const w = makeWriter(velOf);
+    SONG.write(w);
+    Object.assign(SONG, w.done());
+    SONG.step = 60 / SONG.bpm / 4;
+    SONG.barLen = SONG.step * 16;
+    SONG.length = SONG.bars * SONG.barLen;
+}
+const timeOf = at => at * SONG.step;
+
+// ─────────────────────────────────────────────
+//  BUILDING THE GRID
+// ─────────────────────────────────────────────
+const N = 7, MID = 3;
+const CELL = 64, GAP = 8, PITCH = CELL + GAP, HALF = CELL / 2;
+const GRID_HALF = (N * PITCH - GAP) / 2;
+const SHEAR_MAX = 0.82 * CELL;
+const FOCAL = 1000;
+const WAVE_SPEED = 1100;            // grid units per second
+const BREAK_FORCE = 165;            // a shove harder than this knocks a tile loose
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touchy = matchMedia('(hover: none)').matches;
+const MOTION = reduceMotion ? 0.3 : 1;
+
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+function svgEl(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+}
+function setRect(el, x, y, w, h) {
+    el.setAttribute('x', x.toFixed(1)); el.setAttribute('y', y.toFixed(1));
+    el.setAttribute('width', w.toFixed(1)); el.setAttribute('height', h.toFixed(1));
+}
+const rand = (a, b) => a + Math.random() * (b - a);
+const sign = () => (Math.random() < 0.5 ? -1 : 1);
+
+// cells of ring k, clockwise from its top-left corner
+function ringCells(k) {
+    const cells = [], lo = MID - k, hi = MID + k;
+    for (let c = lo; c <= hi; c++) cells.push([lo, c]);
+    for (let r = lo + 1; r <= hi; r++) cells.push([r, hi]);
+    for (let c = hi - 1; c >= lo; c--) cells.push([hi, c]);
+    for (let r = hi - 1; r > lo; r--) cells.push([r, lo]);
+    return cells;
+}
+
+const stageEl = $('stage');
+const ghostsG = $('ghosts'), marksG = $('marks'), tilesG = $('tiles'), playG = $('play'), hitsG = $('hits');
+const leadsG = $('leads'), calloutsEl = $('callouts'), echoesG = $('echoes');
+
+const tiles = [];
+const TILE = {};
+const ringOrder = { 1: [], 2: [], 3: [] };
+for (let k = 1; k <= 3; k++) {
+    ringCells(k).forEach(([r, c]) => {
+        const t = {
+            id: '', voice: null, vel: 1, hitDef: null,     // filled in from the kit below
+            r, c, ring: k,
+            hx: (c - MID) * PITCH, hy: (r - MID) * PITCH,
+            ghost: svgEl('polygon', { class: 'ghost' }, ghostsG),
+            poly: svgEl('polygon', { class: 'tile' }, tilesG),
+            hit: svgEl('rect', {
+                class: 'hit', tabindex: 0, role: 'button', 'data-tile': tiles.length,
+            }, hitsG),
+            // position offset, depth, tilt, shear: each a spring with a velocity
+            dx: 0, dy: 0, z: 0, vx: 0, vy: 0, vz: 0,
+            rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0,
+            shear: 0, vs: 0, amp: 0, ink: 0,
+            flipA: 0, flipAxis: 'x', flipSign: 1, flipT0: 0, flipDur: 600, flipLift: 0,
+            flash: 0, gpts: [[0, 0], [0, 0], [0, 0], [0, 0]],
+            loose: false, looseSince: 0, recallUntil: 0,
+            manual: false, keyUntil: 0, songUntil: -1, lastSound: 0,
+            resting: true, pts: [[0, 0], [0, 0], [0, 0], [0, 0]],
+            // callout: label visibility, on-screen position, measured width, which margin it uses
+            glow: 0, shown: false, lx: 0, ly: 0, tx: 0, ty: 0, w: 0, side: '', row: null,
+            note: Object.assign(document.createElement('p'), { className: 'callout' }),
+            line: svgEl('line', { class: 'lead' }, leadsG),
+        };
+        t.dist = Math.hypot(t.hx, t.hy);
+        t.ang = Math.atan2(t.hy, t.hx);
+        t.hx0 = t.hx; t.hy0 = t.hy;              // the socket it started in
+        calloutsEl.appendChild(t.note);
+        tiles.push(t);
+        ringOrder[k].push(t);
+    });
+}
+
+// give every tile its sound, name and behaviour from the kit
+for (const k of [1, 2, 3]) ringOrder[k].forEach((t, i) => {
+    const [id, voice, opts = {}] = KIT[k][i];
+    Object.assign(t, { id, voice, vel: opts.vel ?? 1, hitDef: opts.hit || null });
+    t.note.textContent = id;
+    t.hit.setAttribute('aria-label', `Play ${id}`);
+    TILE[id] = t;
+});
+
+const playBase  = svgEl('rect', { class: 'play-base' }, playG);
+const playTrace = svgEl('rect', { class: 'play-trace' }, playG);
+const playWord  = svgEl('text', { class: 'play-word' }, playG);
+playWord.textContent = 'play';
+const playIcon  = svgEl('path', { class: 'play-icon' }, playG);   // used instead of the word when tiles are small
+const playHit = svgEl('rect', {
+    class: 'hit', tabindex: 0, role: 'button', 'data-play': '1',
+}, hitsG);
+
+// ─────────────────────────────────────────────
+//  DISTURBANCES
+//  A struck tile shears itself, and its hit sends a wave out from where
+//  it sits. The choreography below adds flips, turns, echoes and drift.
+// ─────────────────────────────────────────────
+const waves = [];
+
+function emitWave(w) {
+    if (reduceMotion) return;
+    w.t0 = performance.now() / 1000;
+    waves.push(w);
+    wake();
+}
+
+function applyWaves(nowS, prevS, nowMs) {
+    for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i];
+        const r0 = (prevS - w.t0) * WAVE_SPEED, r1 = (nowS - w.t0) * WAVE_SPEED;
+        for (const t of tiles) {
+            if (t === w.src) continue;
+            let d, ux, uy;
+            if (w.plane) {
+                d = (t.hx - w.x) * w.plane[0] + (t.hy - w.y) * w.plane[1];
+                ux = w.plane[0]; uy = w.plane[1];
+            } else {
+                const ex = t.hx - w.x, ey = t.hy - w.y;
+                d = Math.hypot(ex, ey);
+                if (d < 1) continue;
+                ux = ex / d; uy = ey / d;
+            }
+            if (d <= r0 || d > r1) continue;            // the wavefront reaches this tile now
+            const imp = w.push * (w.plane ? 1 : Math.exp(-d / w.reach));
+            t.vx += ux * imp; t.vy += uy * imp;
+            t.wy += ux * imp * 0.01; t.wx -= uy * imp * 0.01;
+            t.vs += imp * 0.3;
+            if (w.lift) t.vz += w.lift * rand(0.5, 1);
+            if (!t.loose && Math.abs(imp) > BREAK_FORCE) breakLoose(t, Math.abs(imp), ux, uy, nowMs);
+            t.resting = false;
+        }
+        if (r0 > 1000) waves.splice(i, 1);
+    }
+}
+
+function breakLoose(t, force, ux, uy, nowMs) {
+    t.loose = true;
+    t.looseSince = nowMs;
+    t.vx += ux * force * 0.4; t.vy += uy * force * 0.4;
+    t.vz += force * rand(0.3, 0.8);
+    t.wx += sign() * force * rand(0.01, 0.025);
+    t.wy += sign() * force * rand(0.01, 0.025);
+    t.wz += sign() * force * rand(0.003, 0.008);
+}
+
+// ─────────────────────────────────────────────
+//  CHOREOGRAPHY
+//  Bigger moves, called for by a tile's hit or by the song itself. Tiles flip
+//  end over end, twist like gear teeth, echo outward and light up. Whole rings
+//  turn like the tumblers of a lock and land in new places, turn over like
+//  cards, rise and sink into layers and open outward. The camera tilts, rolls,
+//  orbits and shakes, and the grid can blow apart and gather itself back.
+// ─────────────────────────────────────────────
+const timers = [];
+function later(ms, fn) { timers.push({ at: performance.now() + ms, fn }); wake(); }
+function runTimers(nowMs) {
+    for (let i = timers.length - 1; i >= 0; i--) {
+        if (timers[i].at > nowMs) continue;
+        const [{ fn }] = timers.splice(i, 1);
+        fn();
+    }
+}
+
+const easeInOut = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+// eases in and out with a small overshoot, like a dial clicking into place
+const easeInOutBack = p => {
+    const c = 1.2 * 1.525;
+    return p < 0.5 ? (Math.pow(2 * p, 2) * ((c + 1) * 2 * p - c)) / 2
+                   : (Math.pow(2 * p - 2, 2) * ((c + 1) * (p * 2 - 2) + c) + 2) / 2;
+};
+
+// ——— single tiles ———
+// one full turn about the tile's own x axis (end over end) or y axis (side over side);
+// 'radial' picks the axis that runs along the tile's ring, so it tumbles toward or away from the centre
+function startFlip(t, axis, dur = 600, dir) {
+    if (reduceMotion || t.flipT0) return;
+    if (axis === 'radial') axis = Math.abs(t.hy) >= Math.abs(t.hx) ? 'x' : 'y';
+    t.flipAxis = axis;
+    t.flipSign = dir || (axis === 'x' ? Math.sign(t.hy) : -Math.sign(t.hx)) || 1;
+    t.flipT0 = performance.now();
+    t.flipDur = dur;
+    t.resting = false;
+    wake();
+}
+// a tile lights up for a moment without sounding
+function flashTile(t, amount = 1) { t.flash = Math.max(t.flash, amount); t.resting = false; wake(); }
+
+// ——— sequences across many tiles ———
+// tiles flip one after another round a ring
+function domino(n, dir, spanMs) {
+    const ring = dir < 0 ? [...ringOrder[n]].reverse() : [...ringOrder[n]];
+    ring.forEach((t, i) => later(spanMs * i / ring.length, () => startFlip(t, 'radial')));
+}
+// flips spiralling through every ring, from the centre out or the edge in
+function spiral(spanMs, outward, dir) {
+    const order = [1, 2, 3].flatMap(n => (dir < 0 ? [...ringOrder[n]].reverse() : [...ringOrder[n]]));
+    if (!outward) order.reverse();
+    order.forEach((t, i) => later(spanMs * i / order.length, () => startFlip(t, 'radial')));
+}
+// a flip that sweeps across the whole grid; diagonal sweeps alternate axes like a chequerboard
+function cascade(dir, spanMs) {
+    const along = t => t.hx * dir[0] + t.hy * dir[1];
+    const lo = Math.min(...tiles.map(along)), hi = Math.max(...tiles.map(along));
+    const ax = Math.abs(dir[0]), ay = Math.abs(dir[1]);
+    tiles.forEach(t => {
+        const axis = ax > ay ? 'y' : ay > ax ? 'x' : (t.r + t.c) % 2 ? 'x' : 'y';
+        const way = axis === 'y' ? (dir[0] < 0 ? -1 : 1) : (dir[1] < 0 ? 1 : -1);
+        later(spanMs * (along(t) - lo) / (hi - lo), () => startFlip(t, axis, 560, way));
+    });
+}
+// a band of light sweeping across the grid
+function scan(dir, spanMs) {
+    const along = t => t.hx * dir[0] + t.hy * dir[1];
+    const lo = Math.min(...tiles.map(along)), hi = Math.max(...tiles.map(along));
+    tiles.forEach(t => later(spanMs * (along(t) - lo) / (hi - lo), () => flashTile(t)));
+}
+// a light running round a ring
+function lap(n, spanMs, laps, dir) {
+    const ring = dir < 0 ? [...ringOrder[n]].reverse() : [...ringOrder[n]];
+    for (let L = 0; L < laps; L++) ring.forEach((t, i) => later(spanMs * (L + i / ring.length) / laps, () => flashTile(t, 0.9)));
+}
+// a ring twists like a gear, the shove travelling round it, then springs back
+function turnRing(n, dir, power, spanMs) {
+    if (reduceMotion) return;
+    const ring = dir < 0 ? [...ringOrder[n]].reverse() : [...ringOrder[n]];
+    ring.forEach((t, i) => later(spanMs * i / ring.length, () => {
+        t.vx -= t.hy / t.dist * power * dir;
+        t.vy += t.hx / t.dist * power * dir;
+        t.wz += dir * power * 0.012;
+        t.resting = false;
+    }));
+}
+// every tile knocked loose and flung outward, tumbling
+function scatter(force) {
+    if (reduceMotion) return;
+    const now = performance.now();
+    for (const t of tiles) {
+        const a = Math.atan2(t.hy, t.hx) + rand(-0.5, 0.5);
+        breakLoose(t, force * rand(0.6, 1.1), Math.cos(a), Math.sin(a), now);
+        t.resting = false;
+    }
+    wake();
+}
+// and called home again one by one, from the centre out or the edge in
+function gather(spanMs, outward) {
+    const order = [1, 2, 3].flatMap(n => ringOrder[n]);
+    if (!outward) order.reverse();
+    order.forEach((t, i) => later(spanMs * i / order.length, () => {
+        t.loose = false; t.recallUntil = performance.now() + 1100; t.resting = false;
+    }));
+}
+
+// ——— echoes: outlines that ripple out from a struck tile and fade ———
+const ECHO_POOL = Array.from({ length: 48 }, () => svgEl('polygon', { class: 'echo' }, echoesG));
+const echoes = [];
+let echoNext = 0;
+function spawnEcho(t, delay, grow, dur) {
+    if (reduceMotion) return;
+    const el = ECHO_POOL[echoNext++ % ECHO_POOL.length];
+    const taken = echoes.findIndex(e => e.el === el);
+    if (taken >= 0) echoes.splice(taken, 1);
+    el.style.opacity = 0;
+    const cx = (t.pts[0][0] + t.pts[1][0] + t.pts[2][0] + t.pts[3][0]) / 4;
+    const cy = (t.pts[0][1] + t.pts[1][1] + t.pts[2][1] + t.pts[3][1]) / 4;
+    echoes.push({ el, cx, cy, dur, grow, t0: performance.now() + delay, pts: t.pts.map(([x, y]) => [x - cx, y - cy]) });
+    wake();
+}
+function stepEchoes(nowMs) {
+    for (let i = echoes.length - 1; i >= 0; i--) {
+        const e = echoes[i], p = (nowMs - e.t0) / e.dur;
+        if (p < 0) continue;
+        if (p >= 1) { e.el.style.opacity = 0; echoes.splice(i, 1); continue; }
+        const s = 1 + e.grow * (1 - Math.pow(1 - p, 3));
+        e.el.setAttribute('points', e.pts.map(([x, y]) => `${(e.cx + x * s).toFixed(1)},${(e.cy + y * s).toFixed(1)}`).join(' '));
+        e.el.style.opacity = (0.5 * (1 - p)).toFixed(3);
+    }
+    return echoes.length > 0;
+}
+function clearEchoes() {
+    for (const e of echoes) e.el.style.opacity = 0;
+    echoes.length = 0;
+}
+
+// ——— the drift: 0 is still, 1 the deepest swell ———
+const scene = { drift: 0, target: 0 };
+let drifting = false, driftPhase = 0;
+
+// ——— the rings ———
+// Each ring can turn rigidly about an axis through the grid's centre: round like a dial ('z'),
+// or over like a card ('x', 'y'). A turn that lands square re-seats every tile in its new
+// socket, so the instrument itself is rearranged; a turn can also stop half-way and hold.
+// Each ring can also rise or sink (depth), open outward (scale) and throb on the beat (bump).
+const rings = {};
+for (const n of [1, 2, 3]) rings[n] = { axis: 'z', angle: 0, from: 0, to: 0, t0: 0, dur: 1, moving: false, c: 1, s: 0,
+                                        depth: 0, depthTo: 0, scale: 1, scaleTo: 1, bump: 0, moved: false };
+
+function spinRing(n, turns, axis = 'z', durMs = 1500) {
+    const R = rings[n];
+    if (reduceMotion || R.moving || !turns) return;
+    if (R.angle && axis !== R.axis) return;           // a ring held off-square can only carry on about the same axis
+    R.axis = axis;
+    R.from = R.angle;
+    R.to = R.angle + turns * (axis === 'z' ? Math.PI / 2 : Math.PI);
+    R.t0 = performance.now(); R.dur = durMs; R.moving = true;
+    wake();
+}
+
+// a turn has finished: if it landed square, move every tile of the ring into the socket it now covers
+function settleRing(n) {
+    const R = rings[n], unit = R.axis === 'z' ? Math.PI / 2 : Math.PI, q = Math.round(R.angle / unit);
+    if (Math.abs(R.angle - q * unit) > 1e-6) {
+        if (!player.playing) later(60, () => spinRing(n, -R.angle / unit, R.axis, 900));   // stopped mid-hold: square up
+        return;
+    }
+    const period = R.axis === 'z' ? 4 : 2, turns = ((q % period) + period) % period;
+    for (const t of ringOrder[n]) {
+        for (let i = 0; i < turns; i++) {
+            if (R.axis === 'z') {                         // a quarter turn clockwise: (x, y) → (−y, x)
+                [t.hx, t.hy] = [-t.hy, t.hx];
+                [t.dx, t.dy] = [-t.dy, t.dx];
+                [t.vx, t.vy] = [-t.vy, t.vx];
+            } else {                                      // turned over: mirrored across the axis, front to back
+                if (R.axis === 'y') { t.hx = -t.hx; t.dx = -t.dx; t.vx = -t.vx; }
+                else { t.hy = -t.hy; t.dy = -t.dy; t.vy = -t.vy; }
+                t.z = -t.z; t.vz = -t.vz;
+            }
+        }
+        t.c = MID + Math.round(t.hx / PITCH); t.r = MID + Math.round(t.hy / PITCH);
+        t.hx = (t.c - MID) * PITCH; t.hy = (t.r - MID) * PITCH;
+        t.ang = Math.atan2(t.hy, t.hx);
+        placeTile(t);
+    }
+    if (R.axis !== 'z' && turns % 2) R.depth = -R.depth;   // a ring turned over shows its depth from the other side
+    const order = ringCells(n).map(([r, c]) => r * N + c);
+    ringOrder[n].sort((a, b) => order.indexOf(a.r * N + a.c) - order.indexOf(b.r * N + b.c));
+    R.angle = R.from = R.to = 0; R.c = 1; R.s = 0;
+}
+
+// bring a ring back to the arrangement it started in: turn it over if it's mirrored, then round the short way
+function homeRing(n, durMs) {
+    const ts = ringOrder[n];
+    for (const mirrored of [false, true]) for (let q = 0; q < 4; q++) {
+        const fits = ts.every(t => {
+            let x = mirrored ? -t.hx : t.hx, y = t.hy;
+            for (let i = 0; i < q; i++) [x, y] = [-y, x];
+            return x === t.hx0 && y === t.hy0;
+        });
+        if (!fits) continue;
+        const turns = q === 3 ? -1 : q;
+        if (mirrored) {
+            spinRing(n, 1, 'y', durMs);
+            if (turns) later(durMs + 80, () => spinRing(n, turns, 'z', durMs));
+        } else if (turns) spinRing(n, turns, 'z', durMs);
+        return;
+    }
+}
+
+function stepRings(dt, nowMs) {
+    const k = 1 - Math.exp(-dt / 0.9);
+    for (const n of [1, 2, 3]) {
+        const R = rings[n];
+        let moved = false;
+        if (R.moving) {
+            const p = Math.min(1, (nowMs - R.t0) / R.dur);
+            R.angle = R.from + (R.to - R.from) * easeInOutBack(p);
+            if (p >= 1) { R.moving = false; R.angle = R.to; settleRing(n); }
+            moved = true;
+        }
+        for (const [v, to, eps] of [['depth', 'depthTo', 0.01], ['scale', 'scaleTo', 1e-4]]) {
+            const gap = R[to] - R[v];
+            if (Math.abs(gap) > eps) { R[v] += gap * k; moved = true; } else if (R[v] !== R[to]) { R[v] = R[to]; moved = true; }
+        }
+        if (R.bump) { R.bump = R.bump > 1e-4 ? R.bump * Math.exp(-dt / 0.12) : 0; moved = true; }
+        R.c = Math.cos(R.angle); R.s = Math.sin(R.angle);
+        R.moved = moved;
+    }
+}
+function pulseRing(n, amount) { rings[n].bump = Math.min(0.12, rings[n].bump + amount); wake(); }
+
+// a tile's hit area and which side its label goes on follow it to its socket
+function placeTile(t) {
+    const pitch = PITCH * S;
+    setRect(t.hit, CX + t.hx * S - pitch / 2, CY + t.hy * S - pitch / 2, pitch, pitch);
+    const side = wide ? (t.hx < 0 || (t.hx === 0 && t.hy > 0) ? 'left' : 'right')
+                      : (t.hy < 0 || (t.hy === 0 && t.hx < 0) ? 'top' : 'bottom');
+    if (side !== t.side) {
+        t.side = side; t.row = null;
+        if (t.shown) { t.shown = false; t.note.style.visibility = 'hidden'; t.line.style.visibility = 'hidden'; }
+    }
+}
+
+// ——— the camera: tilt (rx), turn (ry), roll (rz), zoom, a slow coin-like wobble (orbit), and shake ———
+const cam = { rx: 0, ry: 0, rz: 0, zoom: 1, orbit: 0, shake: 0, tau: 2,
+              to: { rx: 0, ry: 0, rz: 0, zoom: 1, orbit: 0 },
+              cx: 1, sx: 0, cy: 1, sy: 0, cz: 1, sz: 0, zoomEff: 1 };
+function stepCamera(dt, nowS) {
+    const k = 1 - Math.exp(-dt / cam.tau);
+    let moved = false;
+    for (const p of ['rx', 'ry', 'rz', 'zoom', 'orbit']) {
+        const gap = cam.to[p] - cam[p];
+        if (Math.abs(gap) > 1e-4) { cam[p] += gap * k; moved = true; } else if (cam[p] !== cam.to[p]) { cam[p] = cam.to[p]; moved = true; }
+    }
+    if (cam.shake) { cam.shake = cam.shake > 0.002 ? cam.shake * Math.exp(-dt / 0.35) : 0; moved = true; }
+    if (cam.orbit) moved = true;
+    const ph = nowS * 2 * Math.PI / (SONG.barLen * 4);          // the wobble comes round once every four bars
+    const ex = cam.rx + cam.orbit * Math.sin(ph) + cam.shake * 0.05 * Math.sin(nowS * 47);
+    const ey = cam.ry + cam.orbit * Math.cos(ph) + cam.shake * 0.05 * Math.cos(nowS * 39);
+    const ez = cam.rz + cam.shake * 0.02 * Math.sin(nowS * 31);
+    cam.cx = Math.cos(ex); cam.sx = Math.sin(ex);
+    cam.cy = Math.cos(ey); cam.sy = Math.sin(ey);
+    cam.cz = Math.cos(ez); cam.sz = Math.sin(ez);
+    cam.zoomEff = cam.zoom * (1 + 0.03 * cam.shake);
+    return moved;
+}
+function shakeCam(amount) { cam.shake = Math.min(1.5, Math.max(cam.shake, amount)); wake(); }
+
+// a point in a ring's frame → the ring's own turn → the camera → the screen
+function project(R, x, y, z, out) {
+    if (R && R.angle) {
+        const c = R.c, s = R.s;
+        if (R.axis === 'z')      [x, y] = [x * c - y * s, x * s + y * c];
+        else if (R.axis === 'y') [x, z] = [x * c + z * s, -x * s + z * c];
+        else                     [y, z] = [y * c - z * s, y * s + z * c];
+    }
+    const x1 = x * cam.cz - y * cam.sz, y1 = x * cam.sz + y * cam.cz;            // roll
+    const y2 = y1 * cam.cx - z * cam.sx, z2 = y1 * cam.sx + z * cam.cx;          // tilt
+    const x3 = x1 * cam.cy + z2 * cam.sy, z3 = -x1 * cam.sy + z2 * cam.cy;       // turn
+    const p = FOCAL / Math.max(150, FOCAL - z3) * S * cam.zoomEff;
+    out[0] = CX + x3 * p; out[1] = CY + y2 * p;
+}
+
+// ——— the song's own moves, each landing on the beat it was written for ———
+function runMove(m) {
+    if (reduceMotion) return;
+    const ms = steps => steps * SONG.step * 1000;
+    const list = m.rings || (m.ring ? [m.ring] : [1, 2, 3]);
+    switch (m.kind) {
+        case 'drift':   scene.target = m.level; break;
+        case 'ripple':  emitWave({ x: m.x ?? 0, y: m.y ?? 0, push: m.push ?? 40, reach: m.reach ?? 520, lift: m.lift ?? 40 }); break;
+        case 'turn':    turnRing(m.ring, m.dir ?? 1, m.power ?? 140, ms(m.span ?? 2)); break;
+        case 'domino':  domino(m.ring, m.dir ?? 1, ms(m.span ?? 8)); break;
+        case 'cascade': cascade(m.dir ?? [1, 1], ms(m.span ?? 8)); break;
+        case 'spiral':  spiral(ms(m.span ?? 8), m.out ?? true, m.dir ?? 1); break;
+        case 'scan':    scan(m.dir ?? [0, 1], ms(m.span ?? 4)); break;
+        case 'lap':     list.forEach(n => lap(n, ms(m.span ?? 4), m.laps ?? 1, m.dir ?? 1)); break;
+        case 'spin':    list.forEach((n, i) => later(ms(m.stagger ?? 0) * i, () =>
+                            spinRing(n, (m.turns ?? 1) * (m.alt && i % 2 ? -1 : 1), m.axis ?? 'z', ms(m.span ?? 8)))); break;
+        case 'home':    list.forEach((n, i) => later(ms(m.stagger ?? 0) * i, () => homeRing(n, ms(m.span ?? 12)))); break;
+        case 'strata':  [1, 2, 3].forEach((n, i) => {
+                            if (m.depth) rings[n].depthTo = m.depth[i];
+                            if (m.scale) rings[n].scaleTo = m.scale[i];
+                        }); break;
+        case 'pulse':   list.forEach(n => pulseRing(n, m.amount ?? 0.04)); break;
+        case 'camera':  for (const p of ['rx', 'ry', 'rz', 'zoom', 'orbit']) if (m[p] !== undefined) cam.to[p] = m[p];
+                        cam.tau = m.tau ?? 2; break;
+        case 'shake':   shakeCam(m.amount ?? 1); break;
+        case 'scatter': scatter(m.force ?? 380); break;
+        case 'gather':  gather(ms(m.span ?? 8), m.out ?? true); break;
+    }
+    wake();
+}
+
+// when the song stops: level the camera, settle the layers, square up the rings, call loose tiles home
+function resetWorld() {
+    timers.length = 0;
+    scene.target = 0;
+    Object.assign(cam.to, { rx: 0, ry: 0, rz: 0, zoom: 1, orbit: 0 });
+    cam.tau = 1.2;
+    const now = performance.now();
+    for (const n of [1, 2, 3]) {
+        const R = rings[n];
+        R.depthTo = 0; R.scaleTo = 1;
+        if (!R.moving && R.angle) spinRing(n, -R.angle / (R.axis === 'z' ? Math.PI / 2 : Math.PI), R.axis, 900);
+    }
+    for (const t of tiles) if (t.loose) { t.loose = false; t.recallUntil = now + 1100; t.resting = false; }
+    wake();
+}
+
+// ─────────────────────────────────────────────
+//  STRIKING A TILE
+// ─────────────────────────────────────────────
+function strike(t, gain) {
+    t.amp = SHEAR_MAX * Math.min(1, Math.max(0.35, gain)) * MOTION;
+    t.vs += t.amp * 12;             // a kick of velocity so repeated hits visibly jolt
+    t.ink = 1;
+    t.resting = false;
+    tilesG.appendChild(t.poly);     // the struck tile draws on top
+
+    const h = t.hitDef;
+    if (h) {
+        const k = gain / t.vel;     // a ghost note disturbs less than a full hit
+        if (h.plane) {
+            emitWave({ plane: h.plane, x: -h.plane[0] * 320, y: -h.plane[1] * 320, push: h.push * k, lift: h.lift });
+        } else if (h.push) {
+            emitWave({ x: t.hx, y: t.hy, push: h.push * k, reach: h.reach || 420, lift: h.lift, src: t });
+        }
+        if (k >= 0.5) {             // the bigger moves need a proper hit, not a ghost note
+            const s = Math.min(1, k);
+            if (h.flip) startFlip(t, h.flip);
+            if (h.echo) for (let i = 0; i < h.echo; i++) spawnEcho(t, i * 90, (0.5 + i * 0.6) * s, 520 + i * 180);
+            if (h.turn) turnRing(Math.abs(h.turn), Math.sign(h.turn), 130 * s, 260);
+            if (h.pulse) pulseRing(t.ring, h.pulse * s);
+            if (h.shake) shakeCam(h.shake * s);
+        }
+    }
+    wake();
+}
+
+const COOLDOWN = 90;
+function soundTile(t) {
+    const now = performance.now();
+    if (now - t.lastSound < COOLDOWN) return;
+    t.lastSound = now;
+    playSound(t.id);
+}
+
+// ─────────────────────────────────────────────
+//  DRAWING
+//  Each tile is a square in 3D: sheared in its own plane, tilted, pushed in
+//  depth, carried by its ring, seen through the camera, then projected with
+//  a little perspective about the grid's centre.
+// ─────────────────────────────────────────────
+let S = 1, CX = 0, CY = 0, wide = true, playPerimeter = 4 * CELL;
+const CORNERS = [[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]];
+
+function drawTile(t) {
+    const R = rings[t.ring];
+    const rx = t.rx + (t.flipAxis === 'x' ? t.flipA : 0), ry = t.ry + (t.flipAxis === 'y' ? t.flipA : 0);
+    const cz = Math.cos(t.rz), sz = Math.sin(t.rz);
+    const cxr = Math.cos(rx), sxr = Math.sin(rx);
+    const cyr = Math.cos(ry), syr = Math.sin(ry);
+    // the tile's home, opened out by its ring's scale and raised or sunk by its depth
+    const hs = R.scale + R.bump;
+    const ox = t.hx * hs + t.dx, oy = t.hy * hs + t.dy, oz = t.z + t.flipLift + R.depth;
+    let attr = '';
+    for (let i = 0; i < 4; i++) {
+        const [lx, ly] = CORNERS[i];
+        const x = lx + t.shear * (ly / CELL), y = ly;       // top edge slides left, bottom right
+        const x1 = x * cz - y * sz, y1 = x * sz + y * cz;
+        const y2 = y1 * cxr, z2 = y1 * sxr;
+        const x3 = x1 * cyr + z2 * syr, z3 = -x1 * syr + z2 * cyr;
+        project(R, ox + x3, oy + y2, oz + z3, t.pts[i]);
+        attr += `${t.pts[i][0].toFixed(1)},${t.pts[i][1].toFixed(1)} `;
+    }
+    t.poly.setAttribute('points', attr);
+    const ink = Math.max(t.ink, t.flash * 0.8);
+    const c = Math.round(255 - 235 * ink);
+    t.poly.style.stroke = `rgb(${c},${c},${c})`;
+    t.poly.style.strokeWidth = (1.5 + 0.6 * ink).toFixed(2);
+
+    // the empty socket shows as a dashed outline whenever its tile has left it: wandered off,
+    // turned edge-on, carried round or over by its ring, lifted into a layer, or opened outward
+    const disp = Math.hypot(t.dx, t.dy) + Math.abs(t.z) * 0.3 + (Math.abs(t.rx) + Math.abs(t.ry) + Math.abs(t.rz)) * 30
+               + Math.abs(Math.sin(t.flipA)) * 50
+               + (R.axis === 'z' ? Math.abs(Math.sin(2 * R.angle)) : Math.abs(Math.sin(R.angle))) * 60
+               + Math.abs(R.depth) * 0.6 + Math.abs(R.scale - 1) * 400;
+    const o = Math.min(0.75, Math.max(0, (disp - 8) / 45));
+    t.ghost.style.opacity = o.toFixed(2);
+    if (o > 0) {                                      // sockets stay put in the grid; only the camera moves them
+        let g = '';
+        for (let i = 0; i < 4; i++) {
+            project(null, t.hx + CORNERS[i][0], t.hy + CORNERS[i][1], 0, t.gpts[i]);
+            g += `${t.gpts[i][0].toFixed(1)},${t.gpts[i][1].toFixed(1)} `;
+        }
+        t.ghost.setAttribute('points', g);
+    }
+}
+
+// ─────────────────────────────────────────────
+//  CALLOUTS
+//  Every sounding tile gets its own label and leader line, so notes that
+//  play together are all pointed out together. Wide screens stack labels in
+//  a column either side of the grid; narrow screens use rows above and below.
+// ─────────────────────────────────────────────
+const statusEl = $('status');
+const statusMain = $('statusMain'), statusSub = $('statusSub');
+const hintTiles = $('hintTiles');
+const SLOT = 19;                    // vertical spacing between stacked labels
+const geo = { left: 0, right: 0, top: { left: 0, right: 0 }, bottom: 0, gridTop: 0, gridBottom: 0, minX: 0, maxX: 0, topRows: 3 };
+
+function idleSoundText() {
+    if (!audioReady) return touchy ? 'tap.once.to.wake' : 'click.once.then.hover';
+    return touchy ? 'slide.across.tiles' : 'hover.any.tile';
+}
+
+function setLine(line, x1, y1, x2, y2) {
+    line.setAttribute('x1', x1.toFixed(1)); line.setAttribute('y1', y1.toFixed(1));
+    line.setAttribute('x2', x2.toFixed(1)); line.setAttribute('y2', y2.toFixed(1));
+}
+
+function placeNote(el, x, y, align) {
+    el.classList.toggle('right', align === 'right');
+    el.classList.toggle('center', align === 'center');
+    el.style.top = `${y}px`;
+    if (align === 'right') { el.style.right = `${window.innerWidth - x}px`; el.style.left = 'auto'; }
+    else { el.style.left = `${x}px`; el.style.right = 'auto'; }
+}
+
+const centreX = t => (t.pts[0][0] + t.pts[1][0] + t.pts[2][0] + t.pts[3][0]) / 4;
+const centreY = t => (t.pts[0][1] + t.pts[1][1] + t.pts[2][1] + t.pts[3][1]) / 4;
+
+// the nearest corner or edge midpoint of a tile, as it is drawn right now
+function anchorOn(t, ax, ay) {
+    let best = t.pts[0], bd = Infinity;
+    for (let i = 0; i < 4; i++) {
+        const a = t.pts[i], b = t.pts[(i + 1) % 4];
+        for (const p of [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]) {
+            const d = (p[0] - ax) ** 2 + (p[1] - ay) ** 2;
+            if (d < bd) { bd = d; best = p; }
+        }
+    }
+    return best;
+}
+
+// wide: a column beside the grid, each label as close to its tile's height as the others allow
+function placeColumn(list, side) {
+    const top = geo.top[side];                     // each column starts below whatever sits in its top corner
+    list.forEach(t => { t.want = Math.min(geo.bottom, Math.max(top, centreY(t))); });
+    // labels already on screen keep their order, so two labels can never slide through each other
+    list.sort((a, b) => (a.shown ? a.ly : a.want) - (b.shown ? b.ly : b.want));
+    let y = -Infinity;
+    for (const t of list) { t.ty = Math.max(t.want, y + SLOT); y = t.ty; }
+    let limit = geo.bottom;
+    for (let i = list.length - 1; i >= 0; i--) { list[i].ty = Math.min(list[i].ty, limit); limit = list[i].ty - SLOT; }
+    for (const t of list) t.tx = Math.max(4, Math.min(window.innerWidth - 4 - t.w, side === 'left' ? geo.left - t.w : geo.right));
+}
+
+// narrow: rows above or below the grid, each label as close to its tile's column as the others allow
+function packRow(row) {
+    let cursor = geo.minX;
+    for (const t of row) { t.tx = Math.max(t.want - t.w / 2, cursor); cursor = t.tx + t.w + 10; }
+    let limit = geo.maxX;
+    for (let i = row.length - 1; i >= 0; i--) { row[i].tx = Math.min(row[i].tx, limit - row[i].w); limit = row[i].tx - 10; }
+    let floor = geo.minX;                                  // never push a label off the left edge
+    for (const t of row) { t.tx = Math.max(t.tx, floor); floor = t.tx + t.w + 10; }
+}
+function placeRows(list, side) {
+    list.forEach(t => { t.want = centreX(t); });
+    const rows = [[], [], []];
+    const room = geo.maxX - geo.minX;
+    const used = r => rows[r].reduce((sum, t) => sum + t.w + 10, 0);
+    // a label keeps its row while it is showing; a new one takes the nearest row with space
+    for (const t of list) if (t.shown && t.row != null) rows[t.row].push(t);
+    for (const t of list) {
+        if (t.shown && t.row != null) continue;
+        const lastRow = (side === 'top' ? geo.topRows : 3) - 1;   // rows above the grid stop short of the top bar
+        let r = 0;
+        while (r < lastRow && used(r) + t.w + 10 > room) r++;
+        t.row = r;
+        rows[r].push(t);
+    }
+    rows.forEach((row, r) => {
+        row.sort((a, b) => (a.shown ? a.lx + a.w / 2 : a.want) - (b.shown ? b.lx + b.w / 2 : b.want));
+        packRow(row);
+        const y = side === 'top' ? geo.gridTop - 24 - r * 20 : geo.gridBottom + 24 + r * 20;
+        row.forEach(t => { t.ty = y; });
+    });
+}
+
+function drawCallout(t) {
+    t.note.style.transform = `translate(${t.lx.toFixed(1)}px, ${t.ly.toFixed(1)}px)`;
+    const o = Math.min(1, t.glow * 1.6);
+    t.note.style.opacity = o.toFixed(2);
+    let ex, ey;                                       // where the line meets the label
+    if (t.side === 'left')       { ex = t.lx + t.w + 8; ey = t.ly; }
+    else if (t.side === 'right') { ex = t.lx - 8;       ey = t.ly; }
+    else if (t.side === 'top')   { ex = t.lx + t.w / 2; ey = t.ly + 10; }
+    else                         { ex = t.lx + t.w / 2; ey = t.ly - 11; }
+    const [sx, sy] = anchorOn(t, ex, ey);
+    setLine(t.line, sx, sy, ex, ey);
+    t.line.style.opacity = (0.55 * o).toFixed(2);
+}
+
+function stepCallouts(dt) {
+    const k = 1 - Math.exp(-dt / 0.03);
+    const groups = {};
+    for (const t of tiles) {
+        if (t.glow > 0.03) (groups[t.side] ||= []).push(t);
+        else if (t.shown) {
+            t.shown = false;
+            t.row = null;
+            t.note.style.visibility = 'hidden';
+            t.line.style.visibility = 'hidden';
+        }
+    }
+    let moving = false;
+    for (const side in groups) {
+        const list = groups[side];
+        if (wide) placeColumn(list, side); else placeRows(list, side);
+        for (const t of list) {
+            if (!t.shown) {                           // a new label appears in place; others glide aside
+                t.shown = true;
+                t.lx = t.tx; t.ly = t.ty;
+                t.note.style.visibility = 'visible';
+                t.line.style.visibility = 'visible';
+            } else {
+                t.lx += (t.tx - t.lx) * k;
+                t.ly += (t.ty - t.ly) * k;
+            }
+            if (Math.abs(t.tx - t.lx) > 0.3 || Math.abs(t.ty - t.ly) > 0.3) moving = true;
+            drawCallout(t);
+        }
+    }
+    return moving;
+}
+
+function measureCallouts() {
+    for (const t of tiles) t.w = t.note.offsetWidth;
+}
+
+// ─────────────────────────────────────────────
+//  ANIMATION
+// ─────────────────────────────────────────────
+let rafId = null, lastFrame = 0, lastWaveTime = 0;
+const visualQueue = [];
+
+function wake() {
+    if (rafId) return;
+    lastFrame = performance.now();
+    lastWaveTime = lastFrame / 1000;
+    rafId = requestAnimationFrame(frame);
+}
+
+function spring(t, p, v, w, z, h, home = 0) {  // every spring pulls toward home (0, unless the grid is drifting)
+    t[v] += (-w * w * (t[p] - home) - 2 * z * w * t[v]) * h;
+    t[p] += t[v] * h;
+}
+
+function stepTile(t, dt, audioNow, nowMs, worldMoved) {
+    const held = t.manual || nowMs < t.keyUntil || audioNow < t.songUntil;
+    if (t.resting && !held && !drifting && !t.flipT0 && !t.flash) {
+        if (worldMoved) drawTile(t);                  // still in itself, but its ring or the camera has moved
+        return false;
+    }
+
+    // while the grid drifts, each tile's home floats on a slow swell that spirals out from the centre
+    let zT = 0, rxT = 0, ryT = 0;
+    if (scene.drift > 0) {
+        const ph = driftPhase - t.dist * 0.01 + t.ang;
+        zT = scene.drift * 38 * Math.sin(ph);
+        rxT = scene.drift * 0.2 * Math.cos(ph);
+        ryT = scene.drift * 0.2 * Math.sin(ph + 0.8);
+    }
+
+    // a flip: one full turn, eased in and out, lifting toward you on the way round
+    if (t.flipT0) {
+        const p = (nowMs - t.flipT0) / t.flipDur;
+        if (p >= 1) { t.flipT0 = 0; t.flipA = 0; t.flipLift = 0; }
+        else { t.flipA = t.flipSign * 2 * Math.PI * easeInOut(p); t.flipLift = Math.sin(p * Math.PI) * 28; }
+    }
+
+    // a loose tile re-attaches once it has drifted back close to home and stopped tumbling
+    if (t.loose && nowMs - t.looseSince > 700) {
+        const near = Math.hypot(t.dx, t.dy) < 10 && Math.abs(t.z - zT) < 12 && Math.hypot(t.vx, t.vy) < 40
+                  && Math.abs(t.rx - rxT) + Math.abs(t.ry - ryT) + Math.abs(t.rz) < 0.25;
+        const tooLong = nowMs - t.looseSince > 9000;
+        if (near || tooLong) { t.loose = false; if (tooLong) t.recallUntil = nowMs + 900; }
+    }
+    const recalling = nowMs < t.recallUntil;
+
+    // loose tiles hang on a slack spring; attached tiles are held taut
+    const pw = t.loose ? 1.8 : recalling ? 6 : 13, pz = t.loose ? 0.35 : recalling ? 0.8 : 0.32;
+    const aw = t.loose ? 1.3 : recalling ? 5 : 11,  az = t.loose ? 0.35 : recalling ? 0.8 : 0.45;
+    const sw = held ? 38 : 15, sz = held ? 0.62 : 0.4;
+
+    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
+    for (let i = 0; i < n; i++) {
+        spring(t, 'dx', 'vx', pw, pz, h);
+        spring(t, 'dy', 'vy', pw, pz, h);
+        spring(t, 'z',  'vz', pw, pz, h, zT);
+        spring(t, 'rx', 'wx', aw, az, h, rxT);
+        spring(t, 'ry', 'wy', aw, az, h, ryT);
+        spring(t, 'rz', 'wz', aw, az, h);
+        // shear springs toward the held amount while the note sounds
+        const target = held ? t.amp : 0;
+        t.vs += (sw * sw * (target - t.shear) - 2 * sz * sw * t.vs) * h;
+        t.shear += t.vs * h;
+    }
+    t.ink = held ? 1 : t.ink * Math.exp(-dt / 0.09);
+    t.flash = t.flash > 0.01 ? t.flash * Math.exp(-dt / 0.2) : 0;
+    t.glow = held ? 1 : t.glow * Math.exp(-dt / 0.22);   // the label lingers a moment after the note
+
+    if (!held && !t.loose && !recalling && !drifting && !t.flipT0 && !t.flash && t.glow < 0.03
+        && Math.abs(t.dx) < 0.05 && Math.abs(t.dy) < 0.05 && Math.abs(t.z) < 0.05
+        && Math.abs(t.vx) < 0.5 && Math.abs(t.vy) < 0.5 && Math.abs(t.vz) < 0.5
+        && Math.abs(t.rx) < 5e-4 && Math.abs(t.ry) < 5e-4 && Math.abs(t.rz) < 5e-4
+        && Math.abs(t.wx) < 5e-3 && Math.abs(t.wy) < 5e-3 && Math.abs(t.wz) < 5e-3
+        && Math.abs(t.shear) < 0.05 && Math.abs(t.vs) < 0.5 && t.ink < 0.01) {
+        t.dx = t.dy = t.z = t.vx = t.vy = t.vz = 0;
+        t.rx = t.ry = t.rz = t.wx = t.wy = t.wz = 0;
+        t.shear = t.vs = t.ink = t.glow = 0;
+        t.resting = true;
+    } else {
+        t.resting = false;
+    }
+    drawTile(t);
+    return !t.resting;
+}
+
+function frame(nowMs) {
+    const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrame) / 1000));
+    lastFrame = nowMs;
+    const nowS = nowMs / 1000;
+    const audioNow = audioCtx ? audioCtx.currentTime - outputLatency(audioCtx) : 0;
+
+    while (visualQueue.length && visualQueue[0].t <= audioNow) {
+        const v = visualQueue.shift();
+        if (audioNow > v.until) continue;            // missed while the tab was hidden
+        if (v.move) { runMove(v.move); continue; }
+        v.tile.songUntil = v.until;
+        strike(v.tile, v.gain);
+    }
+    runTimers(nowMs);
+
+    // the drift eases in and out over a couple of seconds; its swell takes two bars to come round
+    const gap = scene.target - scene.drift;
+    scene.drift = Math.abs(gap) < 0.002 ? scene.target : scene.drift + gap * (1 - Math.exp(-dt / 1.4));
+    drifting = scene.drift > 0 || scene.target > 0;
+    driftPhase = nowS * Math.PI / SONG.barLen;
+
+    // the rings and the camera move the world the tiles sit in
+    stepRings(dt, nowMs);
+    const camMoved = stepCamera(dt, nowS);
+    const ringMoved = rings[1].moved || rings[2].moved || rings[3].moved;
+
+    applyWaves(nowS, lastWaveTime, nowMs);
+    lastWaveTime = nowS;
+    let busy = waves.length > 0 || timers.length > 0 || drifting || camMoved || ringMoved;
+
+    for (const t of tiles) busy = stepTile(t, dt, audioNow, nowMs, camMoved || rings[t.ring].moved) || busy;
+    busy = stepEchoes(nowMs) || busy;
+    busy = stepCallouts(dt) || busy;
+
+    if (player.playing) { updateReadout(audioNow); busy = true; }
+    if (visualQueue.length) busy = true;
+
+    rafId = busy ? requestAnimationFrame(frame) : null;
+}
+
+// ─────────────────────────────────────────────
+//  PLAYING BY HAND
+//  Mouse: hover. Touch: press and slide across tiles.
+// ─────────────────────────────────────────────
+let manualTile = null;
+let pressing = false;
+
+function tileAt(clientX, clientY) {
+    const el = document.elementFromPoint(clientX, clientY);
+    const idx = el && el.getAttribute && el.getAttribute('data-tile');
+    return idx != null ? tiles[+idx] : null;
+}
+
+function playByHand(t) {
+    strike(t, t.vel);
+    soundTile(t);
+}
+
+function setManual(t) {
+    if (t === manualTile) return;
+    if (manualTile) manualTile.manual = false;
+    manualTile = t;
+    if (t) { t.manual = true; playByHand(t); }
+    wake();
+}
+
+function track(e) {
+    if (e.pointerType === 'mouse' || pressing) setManual(tileAt(e.clientX, e.clientY));
+}
+
+stageEl.addEventListener('pointerdown', e => {
+    unlockAudio();
+    if (e.pointerType !== 'mouse') {
+        pressing = true;
+        if (e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) {
+            e.target.releasePointerCapture(e.pointerId);
+        }
+    }
+    track(e);
+});
+stageEl.addEventListener('pointermove', track);
+['pointerup', 'pointercancel'].forEach(type => stageEl.addEventListener(type, e => {
+    if (e.pointerType !== 'mouse') { pressing = false; setManual(null); }
+}));
+stageEl.addEventListener('pointerleave', () => { pressing = false; setManual(null); });
+
+hitsG.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const idx = e.target.getAttribute('data-tile');
+    if (idx == null) return;
+    e.preventDefault();
+    const t = tiles[+idx];
+    t.keyUntil = performance.now() + 220;
+    playByHand(t);
+});
+
+// ─────────────────────────────────────────────
+//  WAKING AND MUTING AUDIO
+// ─────────────────────────────────────────────
+const soundBtn = $('soundBtn'), soundLabel = $('soundLabel');
+let wakingPress = false;
+
+function refreshSoundStatus() {
+    soundLabel.textContent = !audioReady ? (touchy ? 'tap.to.wake.audio' : 'click.to.wake.audio') : muted ? 'sound.off' : 'sound.on';
+    soundBtn.classList.toggle('on', audioReady && !muted);
+    soundBtn.setAttribute('aria-pressed', String(audioReady && !muted));
+}
+
+// iPhones mute web audio when the ringer switch is on silent, unless a media element is playing.
+// A looping, silent clip puts the page in "media playback" mode so the instrument can always be heard.
+let silentClip = null;
+function startSilentClip() {
+    try {
+        if (!silentClip) {
+            silentClip = new Audio('data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');
+            silentClip.loop = true;
+            silentClip.setAttribute('playsinline', '');
+        }
+        const p = silentClip.play();
+        if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* ignore */ }
+}
+
+// render the sampled voices a few at a time, so the first notes don't have to wait for them
+function prewarm() {
+    const ctx = getCtx();
+    const jobs = tiles.map(t => t.voice.prepare).filter(Boolean);
+    const next = () => { const job = jobs.shift(); if (job) { job(ctx); setTimeout(next, 0); } };
+    next();
+}
+
+function unlockAudio() {
+    if (audioReady) return;
+    const ctx = getCtx();
+    getMaster();
+    if (ctx.state === 'suspended') ctx.resume();
+    startSilentClip();
+    prewarm();
+    audioReady = true;
+    refreshSoundStatus();
+    hintTiles.textContent = idleSoundText();
+}
+
+['pointerdown', 'touchstart', 'keydown'].forEach(evt =>
+    document.addEventListener(evt, unlockAudio, { passive: true })
+);
+
+// the press that wakes audio shouldn't also mute it
+['pointerdown', 'keydown'].forEach(evt => soundBtn.addEventListener(evt, () => { wakingPress = !audioReady; }));
+soundBtn.addEventListener('click', () => {
+    if (wakingPress) { wakingPress = false; return; }
+    muted = !muted;
+    getMaster._out.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, getCtx().currentTime, 0.02);
+    refreshSoundStatus();
+});
+
+// ─────────────────────────────────────────────
+//  SONG PLAYER
+//  Audio is scheduled a little ahead on the audio clock; each note's own
+//  tile strikes on the animation frame where that note is actually heard.
+// ─────────────────────────────────────────────
+const hintSpace = $('hintSpace');
+const player = { playing: false, starting: false, startTime: 0, endTime: 0, idx: 0, bus: null, timer: null };
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function outputLatency(ctx) {
+    return Math.min(0.2, (ctx.outputLatency || 0) + (ctx.baseLatency || 0));
+}
+
+function scheduleAhead() {
+    const ctx = getCtx();
+    const horizon = ctx.currentTime + (document.hidden ? 1.5 : 0.15);
+    while (player.idx < SONG.events.length) {
+        const ev = SONG.events[player.idx];
+        const t = player.startTime + timeOf(ev.at);
+        if (t > horizon) break;
+        player.idx++;
+        if (ev.move) { visualQueue.push({ t, move: ev.move, until: t + 0.3 }); continue; }
+
+        const tile = TILE[ev.id];
+        const gain = ev.v ?? tile.vel;
+        const out = ctx.createGain();
+        out.gain.value = gain;
+        out.connect(player.bus);
+        tile.voice(ctx, out, t);
+        visualQueue.push({ t, tile, gain, until: t + Math.max(0.11, ev.len * SONG.step - 0.03) });
+    }
+    if (player.idx >= SONG.events.length && ctx.currentTime >= player.endTime) finish();
+}
+
+let lastReadout = '';
+function updateReadout(audioNow) {
+    const elapsed = Math.min(SONG.length, Math.max(0, audioNow - player.startTime));
+    const bar = Math.min(SONG.bars - 1, Math.floor(elapsed / SONG.barLen));
+    const sec = SONG.sections.find(s => bar >= s.from && bar < s.to);
+    const text = `${sec.name}|${fmt(elapsed)} / ${fmt(SONG.length)}`;
+    if (text !== lastReadout) {
+        lastReadout = text;
+        statusMain.textContent = SONG.title;               // the track name stays; the section and time sit beneath it
+        statusSub.textContent = `${sec.name}  ${fmt(elapsed)} / ${fmt(SONG.length)}`;
+    }
+    playTrace.style.strokeDasharray = `${(elapsed / SONG.length * playPerimeter).toFixed(2)} ${playPerimeter.toFixed(2)}`;
+}
+
+function drawPlayIcon() {
+    const r = Math.max(3, HALF * S * 0.32), on = stageEl.classList.contains('playing');
+    playIcon.setAttribute('d', on
+        ? `M${CX - r * 0.8} ${CY - r * 0.8}h${r * 1.6}v${r * 1.6}h${-r * 1.6}z`
+        : `M${CX - r * 0.7} ${CY - r}L${CX + r} ${CY}L${CX - r * 0.7} ${CY + r}z`);
+}
+
+function setPlayingUI(on) {
+    stageEl.classList.toggle('playing', on);
+    playWord.textContent = on ? 'stop' : 'play';
+    drawPlayIcon();
+    playHit.setAttribute('aria-label', on ? `Stop ${SONG.title}` : `Play ${SONG.title}`);
+    hintSpace.textContent = on ? 'press.space.to.stop' : 'press.space.to.play';
+    if (!on) {
+        statusMain.textContent = SONG.title;
+        statusSub.textContent = `${SONG.bpm} bpm, ${fmt(SONG.length)}`;
+        playTrace.style.strokeDasharray = '';
+        lastReadout = '';
+    }
+}
+
+async function play() {
+    if (player.playing || player.starting) return;
+    player.starting = true;
+    unlockAudio();
+    const ctx = getCtx();
+    try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) { /* ignore */ }
+    player.starting = false;
+
+    player.bus = ctx.createGain();
+    player.bus.gain.value = 0.9;
+    player.bus.connect(getRoom());
+    player.startTime = ctx.currentTime + 0.12;
+    player.endTime = player.startTime + SONG.length + SONG.tail;
+    player.idx = 0;
+    player.playing = true;
+    holdScreen(true);
+    setPlayingUI(true);
+
+    scheduleAhead();
+    player.timer = setInterval(scheduleAhead, 25);
+    wake();
+}
+
+// keep the phone's screen on while the track plays
+let wakeLock = null;
+async function holdScreen(on) {
+    try {
+        if (on && !wakeLock && 'wakeLock' in navigator) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
+        } else if (!on && wakeLock) {
+            await wakeLock.release();
+            wakeLock = null;
+        }
+    } catch (e) { wakeLock = null; }
+}
+
+// coming back to the page (after locking the phone or switching apps): wake the audio and the screen lock again
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (silentClip) silentClip.pause(); return; }
+    if (audioReady) {
+        startSilentClip();
+        if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
+    }
+    if (player.playing) holdScreen(true);
+});
+
+function halt() {
+    holdScreen(false);
+    clearInterval(player.timer);
+    player.timer = null;
+    player.playing = false;
+}
+
+function stop() {                                    // stopped by the listener
+    if (!player.playing) return;
+    halt();
+    const bus = player.bus;
+    bus.gain.setTargetAtTime(0, getCtx().currentTime, 0.02);   // silence notes already scheduled
+    setTimeout(() => bus.disconnect(), 400);
+    visualQueue.length = 0;
+    resetWorld();
+    tiles.forEach(t => { t.songUntil = -1; });
+    setPlayingUI(false);
+    wake();
+}
+
+function finish() {                                  // reached the end of the song
+    halt();
+    resetWorld();
+    const bus = player.bus;
+    setTimeout(() => bus.disconnect(), 1500);
+    setPlayingUI(false);
+}
+
+function toggle() { player.playing ? stop() : play(); }
+
+playHit.addEventListener('click', toggle);
+playHit.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+});
+document.addEventListener('keydown', e => {
+    if (e.code !== 'Space' || e.repeat) return;
+    if (e.target.closest && e.target.closest('.hit, button')) return;
+    e.preventDefault();
+    toggle();
+});
+
+// ─────────────────────────────────────────────
+//  LAYOUT
+//  The grid sits dead centre. On wide screens the song label sits to its left
+//  and the sound label to its right; on narrow screens above and below.
+// ─────────────────────────────────────────────
+const rootEl = document.documentElement;
+const hintEl = document.querySelector('.hint'), wordmarkEl = document.querySelector('.wordmark');
+const smallOrTouch = matchMedia('(max-width: 759px), (max-height: 560px), (pointer: coarse)');
+const force = { compact: false, tight: false };
+
+// Two ways to arrange the page; whichever allows the bigger grid wins.
+//   rows:    labels in rows above and below the grid, the status under them (portrait screens)
+//   columns: labels in columns either side, the status just under the grid (landscape and desktop)
+function layout() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const gw = 2 * GRID_HALF;
+
+    const tight = force.tight || vw < 640 || vh < 440;
+    rootEl.classList.toggle('tight', tight);
+    const hintRoom = tight ? 0 : hintEl.offsetHeight + 12;
+
+    const padYR = Math.max(12, Math.min(40, vh * 0.035));
+    const aboveR = padYR + 105;                              // the top bar, then up to three label rows
+    const belowR = 122 + hintRoom + padYR;                   // three label rows, the status, the hint
+    const SR = Math.min((vw - 40) / gw, (vh / 2 - Math.max(aboveR, belowR)) / GRID_HALF, 1.1);
+
+    const padXC = Math.max(14, Math.min(96, vw * 0.06)), padYC = Math.max(12, Math.min(80, vh * 0.07));
+    const col = Math.min(220, Math.max(130, vw * 0.17));
+    const SC = Math.min((vw - 2 * padXC - 2 * col) / gw, (vh / 2 - (padYC + 58)) / GRID_HALF, 1.25);
+
+    wide = SC >= SR;
+    const compact = force.compact || smallOrTouch.matches || !wide;
+    rootEl.classList.toggle('compact', compact);
+
+    const padX = wide ? padXC : Math.max(14, Math.min(40, vw * 0.05));
+    const padY = wide ? padYC : padYR;
+    rootEl.style.setProperty('--pad-x', `${padX}px`);
+    rootEl.style.setProperty('--pad-y', `${padY}px`);
+    stageEl.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+
+    CX = vw / 2; CY = vh / 2;
+    S = Math.max(0.2, wide ? SC : SR);
+
+    const g = GRID_HALF * S, h = HALF * S, cell = CELL * S, pitch = PITCH * S;
+    tiles.forEach(placeTile);
+    setRect(playBase, CX - h, CY - h, cell, cell);
+    setRect(playTrace, CX - h, CY - h, cell, cell);
+    setRect(playHit, CX - pitch / 2, CY - pitch / 2, pitch, pitch);
+    playWord.setAttribute('x', CX.toFixed(1));
+    playWord.setAttribute('y', (CY + 4.5).toFixed(1));
+    const tiny = cell < 36;                                   // too small for the word: show a symbol instead
+    playWord.style.display = tiny ? 'none' : '';
+    playIcon.style.display = tiny ? 'block' : 'none';
+    drawPlayIcon();
+    playPerimeter = 4 * cell;
+
+    // registration marks just outside the grid's four corners
+    marksG.innerHTML = '';
+    const m = g + (wide ? 16 : 11), arm = wide ? 5 : 4;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const x = CX + sx * m, y = CY + sy * m;
+        svgEl('path', { class: 'mark', d: `M${x - arm} ${y}H${x + arm}M${x} ${y - arm}V${y + arm}` }, marksG);
+    }
+
+    // the status sits just clear of the grid (and of the label rows, in the rows layout)
+    statusEl.style.top = `${wide ? CY + g + 36 : CY + g + 100}px`;
+
+    // what sits along the top: the wordmark, and the sound toggle on the right when compact
+    const soundBottom = compact ? soundBtn.getBoundingClientRect().bottom : 0;
+    const topBar = Math.max(wordmarkEl.getBoundingClientRect().bottom, soundBottom);
+    Object.assign(geo, {
+        left: CX - g - 48, right: CX + g + 48,
+        top: { left: wordmarkEl.getBoundingClientRect().bottom + 16, right: Math.max(padY + 34, soundBottom + 16) },
+        bottom: vh - padY - 34,
+        gridTop: CY - g, gridBottom: CY + g,
+        minX: 8, maxX: vw - 8,
+    });
+    geo.topRows = Math.max(1, Math.min(3, Math.floor((CY - g - 24 - (topBar + 10)) / 20) + 1));
+    for (const t of tiles) {                          // re-place every callout at the new size
+        t.shown = false; t.row = null;
+        t.note.style.visibility = 'hidden'; t.line.style.visibility = 'hidden';
+    }
+    clearEchoes();
+    measureCallouts();
+    tiles.forEach(drawTile);
+    stepCallouts(0);
+}
+
+// After laying out, check that nothing collides; if something does, make room and lay out again.
+function collisions() {
+    const box = el => el.getBoundingClientRect();
+    const shown = el => getComputedStyle(el).display !== 'none';
+    const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const g = GRID_HALF * S;
+    const grid = { left: CX - g, top: CY - g, right: CX + g, bottom: CY + g };
+    const st = box(statusEl), sound = box(soundBtn), word = box(wordmarkEl);
+    const needs = { compact: false, tight: false };
+    if (shown(hintEl)) {
+        const hint = box(hintEl);
+        if (hit(hint, st) || hit(hint, sound) || hit(hint, grid) || hit(hint, word)) needs.tight = true;
+    }
+    if (hit(sound, st) || hit(sound, grid) || hit(sound, word)) needs.compact = true;
+    return needs;
+}
+function relayout() {
+    force.compact = false; force.tight = false;
+    layout();
+    for (let pass = 0; pass < 3; pass++) {
+        const needs = collisions();
+        if (!needs.compact && !needs.tight) break;
+        force.compact = force.compact || needs.compact;
+        force.tight = force.tight || needs.tight;
+        layout();
+    }
+}
+
+// ─────────────────────────────────────────────
+//  START
+// ─────────────────────────────────────────────
+hintTiles.textContent = idleSoundText();
+refreshSoundStatus();
+setPlayingUI(false);
+relayout();
+window.addEventListener('resize', relayout);
+window.addEventListener('orientationchange', () => setTimeout(relayout, 120));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+</script>
+</body>
+</html>
