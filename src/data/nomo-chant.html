@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Nomo Chant · OwnZones</title>
+<meta name="theme-color" content="#cbccd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OwnZones">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cbccd0'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Crect x='4' y='4' width='6' height='6'/%3E%3Crect x='13' y='4' width='6' height='6'/%3E%3Crect x='22' y='4' width='6' height='6'/%3E%3Crect x='4' y='13' width='6' height='6'/%3E%3Crect x='22' y='13' width='6' height='6'/%3E%3Crect x='4' y='22' width='6' height='6'/%3E%3Crect x='13' y='22' width='6' height='6'/%3E%3Crect x='22' y='22' width='6' height='6'/%3E%3C/g%3E%3Cpath d='M13 13h6l3 6h-6z' fill='none' stroke='%23141414' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Syne:wght@700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #cbccd0;      /* fog grey */
+        --chalk: #ffffff;   /* tiles at rest */
+        --ink: #141414;     /* struck tiles, annotation */
+        --soft: #55575c;    /* secondary text */
+        --muted: #808287;   /* hints */
+        --pad-x: 96px;
+        --pad-y: 80px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html, body { height: 100%; }
+    body {
+        background: var(--bg);
+        overflow: hidden;
+        color: var(--ink);
+        font-family: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: none;                 /* the page owns every gesture: tile slides */
+        overscroll-behavior: none;          /* no pull-to-refresh, no swipe-to-go-back */
+        user-select: none; -webkit-user-select: none;
+    }
+    html { overscroll-behavior: none; }
+    body::before {
+        content: '';
+        position: fixed; inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+        pointer-events: none; z-index: 100; opacity: 0.6;
+    }
+
+    /* ——— frame ——— */
+    .wordmark {
+        position: fixed;
+        top: calc(var(--pad-y) + env(safe-area-inset-top, 0px));
+        left: var(--pad-x);
+        font-family: 'Syne', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+        font-weight: 700; font-size: 14px; letter-spacing: 0.06em;
+        z-index: 7;
+    }
+    .sound {
+        position: fixed;
+        left: calc(var(--pad-x) - 6px);
+        bottom: calc(var(--pad-y) - 6px + env(safe-area-inset-bottom, 0px));
+        display: flex; align-items: center; gap: 10px;
+        background: none; border: 0; padding: 6px;
+        font: inherit; font-size: 12px; color: var(--soft);
+        cursor: pointer; z-index: 7;
+    }
+    .sound i { width: 8px; height: 8px; flex: none; border: 1px solid var(--ink); }
+    .sound.on i { background: var(--ink); }
+    .sound:focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+    /* compact (set by the layout): the sound toggle moves up top */
+    html.compact .sound {
+        top: calc(var(--pad-y) - 7px + env(safe-area-inset-top, 0px)); bottom: auto;
+        left: auto; right: calc(var(--pad-x) - 6px);
+    }
+    /* tight (set by the layout): no room for the instructions */
+    html.tight .hint { display: none; }
+
+    /* ——— status: the track, then its section and time while it plays ——— */
+    .status {
+        position: fixed; left: 50%; top: 0; z-index: 8;
+        transform: translate(-50%, -50%);
+        max-width: calc(100vw - 12px);
+        min-height: 44px; padding: 3px 10px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        pointer-events: none;
+    }
+    .status .main, .status .sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status .main { font-size: 15px; line-height: 20px; }
+    .status .sub { font-size: 11.5px; line-height: 15px; color: var(--soft); }
+
+    .hint {
+        position: fixed;
+        right: var(--pad-x);
+        bottom: calc(var(--pad-y) + env(safe-area-inset-bottom, 0px));
+        font-size: 12px; line-height: 1.5; color: var(--muted);
+        text-align: right;
+        z-index: 7;
+    }
+    .hint span { display: block; }
+    .hint .touch { display: none; }
+    @media (hover: none) { .hint .keys { display: none; } .hint .touch { display: block; } }
+
+    /* ——— the instrument ——— */
+    #stage {
+        position: fixed; inset: 0; width: 100%; height: 100%;
+        overflow: visible; touch-action: none; display: block; z-index: 2;
+    }
+    .tile  { fill: none; stroke: var(--chalk); stroke-width: 1.5; stroke-linejoin: miter; }
+    .ghost { fill: none; stroke: var(--chalk); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0; }
+    .mark  { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.3; }
+    .echo  { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0; }
+    .hit   { fill: transparent; stroke: none; cursor: pointer; outline: none; }
+    .hit:focus-visible { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
+    .play-base  { fill: none; stroke: var(--chalk); stroke-width: 1.5; opacity: 0; }
+    .play-trace { fill: none; stroke: var(--ink); stroke-width: 2; }
+    #stage.playing .play-base { opacity: 1; }
+    .play-word {
+        font-family: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+        font-size: 13px; fill: var(--ink); text-anchor: middle; pointer-events: none;
+    }
+    .lead { stroke: var(--ink); stroke-width: 1; visibility: hidden; }
+    .play-icon { fill: var(--ink); stroke: none; pointer-events: none; display: none; }
+
+    .note {
+        position: fixed; z-index: 6; pointer-events: none;
+        font-size: 15px; line-height: 20px; margin-top: -10px;
+        white-space: nowrap;
+    }
+    .note .sub { display: block; font-size: 11.5px; line-height: 15px; color: var(--soft); }
+    .note.right  { text-align: right; }
+
+    /* one callout per tile, shown while that tile is sounding */
+    .callout {
+        position: fixed; left: 0; top: 0; z-index: 6;
+        margin-top: -9px;
+        font-size: 13px; line-height: 18px; white-space: nowrap;
+        pointer-events: none; visibility: hidden;
+        will-change: transform, opacity;
+    }
+    .note.center { text-align: center; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+
+<p class="wordmark">OwnZones</p>
+
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" aria-label="Tile instrument">
+    <g id="ghosts"></g>
+    <g id="marks"></g>
+    <g id="echoes"></g>
+    <g id="tiles"></g>
+    <g id="play"></g>
+    <g id="leads"></g>
+    <g id="hits"></g>
+</svg>
+
+<div class="status" id="status"><span class="main" id="statusMain"></span><span class="sub" id="statusSub"></span></div>
+<div id="callouts" aria-hidden="true"></div>
+
+<button class="sound" id="soundBtn" type="button" aria-pressed="false"><i aria-hidden="true"></i><span id="soundLabel">click.to.wake.audio</span></button>
+<p class="hint"><span id="hintTiles">hover.any.tile</span><span class="keys" id="hintSpace">press.space.to.play</span><span class="touch">tap.play.in.the.centre</span></p>
+
+<script>
+// ─────────────────────────────────────────────
+//  AUDIO ENGINE
+// ─────────────────────────────────────────────
+let audioCtx = null;
+let audioReady = false;
+let muted = false;
+const MASTER_LEVEL = 0.88;         // a little headroom after the limiter
+
+function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+}
+
+function getMaster() {
+    const ctx = getCtx();
+    if (!getMaster._node) {
+        const lim = ctx.createDynamicsCompressor();
+        lim.threshold.value = -6;
+        lim.knee.value = 3;
+        lim.ratio.value = 12;
+        lim.attack.value = 0.001;
+        lim.release.value = 0.1;
+        const out = ctx.createGain();
+        out.gain.value = muted ? 0 : MASTER_LEVEL;
+        lim.connect(out); out.connect(ctx.destination);
+        getMaster._node = lim;
+        getMaster._out = out;
+    }
+    return getMaster._node;
+}
+
+// ─────────────────────────────────────────────
+//  SOUND KIT
+//  Small building blocks; every voice takes a start time `t`
+//  so the song can be scheduled ahead on the audio clock.
+// ─────────────────────────────────────────────
+const noiseCache = new WeakMap();
+function noiseSource(ctx) {
+    let buf = noiseCache.get(ctx);
+    if (!buf) {
+        buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        noiseCache.set(ctx, buf);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    return src;
+}
+
+function decay(ctx, t, peak, len) {
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    g.gain.setValueAtTime(peak, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    return g;
+}
+
+function toneHit(ctx, out, t, { type = 'sine', freq, to, glide = 0, peak, len }) {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + glide);
+    const g = decay(ctx, t, peak, len);
+    o.connect(g); g.connect(out);
+    o.start(t); o.stop(t + len + 0.03);
+}
+
+function noiseHit(ctx, out, t, { type, freq, Q = 1, peak, len }) {
+    const src = noiseSource(ctx);
+    const f = ctx.createBiquadFilter();
+    f.type = type; f.frequency.value = freq; f.Q.value = Q;
+    const g = decay(ctx, t, peak, len);
+    src.connect(f); f.connect(g); g.connect(out);
+    src.start(t, Math.random() * Math.max(0, 1.9 - len));
+    src.stop(t + len + 0.03);
+}
+
+// voice families
+const leadTone = freq => (ctx, out, t) => toneHit(ctx, out, t, { type: 'triangle', freq, peak: 0.45, len: 0.5 });
+const kick  = (freq, to, glide, peak, len) => (ctx, out, t) => toneHit(ctx, out, t, { freq, to, glide, peak, len });
+const tom   = (freq, to, glide, peak, len) => (ctx, out, t) => toneHit(ctx, out, t, { type: 'sawtooth', freq, to, glide, peak, len });
+const hat   = (cut, len, peak) => (ctx, out, t) => noiseHit(ctx, out, t, { type: 'highpass', freq: cut, peak, len });
+const strum = freqs => (ctx, out, t) => freqs.forEach((freq, i) =>
+    toneHit(ctx, out, t + i * 0.04, { freq, peak: 0.18, len: 0.66 - i * 0.04 }));
+const sawBass = freq => (ctx, out, t) => {
+    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = freq;
+    lp.type = 'lowpass'; lp.frequency.value = 800; lp.Q.value = 8;
+    const g = decay(ctx, t, 0.5, 0.4);
+    o.connect(lp); lp.connect(g); g.connect(out);
+    o.start(t); o.stop(t + 0.45);
+};
+
+// one-off voices (most of these are the original instrument's sounds, unchanged)
+const voices = {
+    boom: (ctx, out, t) => {
+        toneHit(ctx, out, t, { freq: 75, to: 24, glide: 0.9, peak: 0.62, len: 1.3 });
+        toneHit(ctx, out, t, { freq: 45, peak: 0.26, len: 1.0 });
+        noiseHit(ctx, out, t, { type: 'lowpass', freq: 900, peak: 0.25, len: 0.08 });
+    },
+    snare: (ctx, out, t) => {
+        noiseHit(ctx, out, t, { type: 'highpass', freq: 1800, peak: 0.42, len: 0.14 });
+        toneHit(ctx, out, t, { type: 'triangle', freq: 190, to: 150, glide: 0.08, peak: 0.3, len: 0.09 });
+    },
+    clap: (ctx, out, t) => {
+        for (let i = 0; i < 3; i++) noiseHit(ctx, out, t + i * 0.011, { type: 'bandpass', freq: 1500, Q: 1.2, peak: 0.4, len: 0.018 });
+        noiseHit(ctx, out, t + 0.033, { type: 'bandpass', freq: 1400, peak: 0.3, len: 0.16 });
+    },
+    wood: (ctx, out, t) => {
+        toneHit(ctx, out, t, { freq: 760, to: 700, glide: 0.05, peak: 0.45, len: 0.07 });
+        noiseHit(ctx, out, t, { type: 'bandpass', freq: 1200, Q: 5, peak: 0.25, len: 0.025 });
+    },
+    crash: (ctx, out, t) => {
+        noiseHit(ctx, out, t, { type: 'highpass', freq: 3200, Q: 0.7, peak: 0.3, len: 1.4 });
+        noiseHit(ctx, out, t, { type: 'bandpass', freq: 6500, Q: 0.8, peak: 0.15, len: 0.9 });
+    },
+    cowbell: (ctx, out, t) => {
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = 800; bp.Q.value = 2.5;
+        const g = decay(ctx, t, 0.22, 0.32);
+        bp.connect(g); g.connect(out);
+        [540, 800].forEach(freq => {
+            const o = ctx.createOscillator();
+            o.type = 'square'; o.frequency.value = freq;
+            o.connect(bp); o.start(t); o.stop(t + 0.35);
+        });
+    },
+    rim: (ctx, out, t) => {
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 200);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const env = decay(ctx, t, 0.6, 0.06);
+        src.connect(env); env.connect(out);
+        src.start(t); src.stop(t + 0.08);
+    },
+    rise: (ctx, out, t) => {
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 0.4, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(400, t);
+        filter.frequency.exponentialRampToValueAtTime(2000, t + 0.4);
+        filter.Q.value = 3;
+        const env = decay(ctx, t, 0.3, 0.4);
+        src.connect(filter); filter.connect(env); env.connect(out);
+        src.start(t); src.stop(t + 0.45);
+    },
+    zap:  (ctx, out, t) => toneHit(ctx, out, t, { freq: 220, to: 660, glide: 0.3, peak: 0.35, len: 0.35 }),
+    fall: (ctx, out, t) => toneHit(ctx, out, t, { freq: 880, to: 110, glide: 0.5, peak: 0.35, len: 0.55 }),
+    glide: (ctx, out, t) => toneHit(ctx, out, t, { type: 'triangle', freq: 261.63, to: 523.25, glide: 0.2, peak: 0.35, len: 0.3 }),
+    ping: (ctx, out, t) => toneHit(ctx, out, t, { freq: 1318.51, peak: 0.3, len: 0.6 }),
+    bell: (ctx, out, t) => {
+        toneHit(ctx, out, t, { freq: 523.25, peak: 0.4, len: 0.8 });
+        toneHit(ctx, out, t, { freq: 1046.5, peak: 0.15, len: 0.8 });
+    },
+    vibrato: (ctx, out, t) => {
+        const carrier = ctx.createOscillator(), lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+        lfo.frequency.value = 8; lfoGain.gain.value = 60;
+        carrier.type = 'sine'; carrier.frequency.value = 440;
+        lfo.connect(lfoGain); lfoGain.connect(carrier.frequency);
+        const env = decay(ctx, t, 0.3, 0.5);
+        carrier.connect(env); env.connect(out);
+        lfo.start(t); carrier.start(t); lfo.stop(t + 0.55); carrier.stop(t + 0.55);
+    },
+    arp: (ctx, out, t) => [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) =>
+        toneHit(ctx, out, t + i * 0.06, { type: 'triangle', freq, peak: 0.22, len: 0.15 })),
+    dyad: (ctx, out, t) => [659.25, 830.61].forEach((freq, i) =>
+        toneHit(ctx, out, t + i * 0.05, { freq, peak: 0.2, len: 0.55 - i * 0.05 })),
+    squareBass: (ctx, out, t) => toneHit(ctx, out, t, { type: 'square', freq: 130.81, peak: 0.25, len: 0.35 }),
+    grit: (ctx, out, t) => {
+        const osc = ctx.createOscillator(), wave = ctx.createWaveShaper();
+        const curve = new Float32Array(257);      // odd length: silence maps exactly to 0
+        for (let i = 0; i < 257; i++) {
+            const x = (i * 2) / 256 - 1;
+            curve[i] = (Math.PI + 200) * x / (Math.PI + 200 * Math.abs(x));
+        }
+        wave.curve = curve;
+        osc.type = 'sawtooth'; osc.frequency.value = 80;
+        const env = decay(ctx, t, 0.6, 0.15);
+        osc.connect(wave); wave.connect(env); env.connect(out);
+        osc.start(t); osc.stop(t + 0.2);
+    },
+};
+
+// ─────────────────────────────────────────────
+//  THE KIT: 48 sounds
+//  Laid out in rings around the play button, each listed clockwise from its
+//  top-left corner. Every tile has its own sound, its own mix level (vel),
+//  and its own way of disturbing the grid when it sounds (hit):
+//    push > 0 shoves neighbours away, push < 0 pulls them in,
+//    plane sweeps the grid in one direction, lift raises tiles toward you,
+//    flip turns the tile end over end ('x') or side over side ('y'),
+//    echo sends that many outlines rippling out from it,
+//    turn twists a ring of the grid like a gear (negative: anticlockwise).
+// ─────────────────────────────────────────────
+
+// "Nomo Chant": triangle lead, chords and bass, a full drum kit
+const KIT = {
+    // ring 1: the lead, an A-minor scale climbing clockwise round the centre
+    1: [
+        ['lead.e4', leadTone(329.63)], ['lead.f4', leadTone(349.23)], ['lead.g4', leadTone(392.0)], ['lead.a4', leadTone(440.0)],
+        ['lead.b4', leadTone(493.88)], ['lead.c5', leadTone(523.25)], ['lead.d5', leadTone(587.33)], ['lead.e5', leadTone(659.25)],
+    ],
+    // ring 2: colour on top, chords down the right, bass climbing round the bottom and left
+    2: [
+        ['arp.c.major', voices.arp,   { vel: 0.85, hit: { push: 40, turn: 1 } }],
+        ['ping.e6',     voices.ping,  { vel: 0.75, hit: { echo: 1 } }],
+        ['bell.c5',     voices.bell,  { vel: 0.85, hit: { echo: 1 } }],
+        ['vibrato.a4',  voices.vibrato, { hit: { push: 15, lift: 35 } }],
+        ['glide.c4.c5', voices.glide, { vel: 0.8, hit: { plane: [1, 0], push: 90 } }],
+        ['chord.am',    strum([440, 523.25, 659.25]),    { hit: { push: 25, lift: 45, flip: 'y' } }],
+        ['chord.c',     strum([523.25, 659.25, 783.99]), { hit: { push: 25, lift: 45, flip: 'y' } }],
+        ['chord.f',     strum([349.23, 440, 523.25]),    { hit: { push: 25, lift: 45, flip: 'y' } }],
+        ['chord.e',     strum([329.63, 415.3, 493.88]),  { hit: { push: 25, lift: 45, flip: 'y' } }],
+        ['grit.e2',     voices.grit,   { vel: 0.55, hit: { push: 150 } }],
+        ['bass.f2',     sawBass(87.31), { vel: 0.85, hit: { push: 50 } }],
+        ['bass.g2',     sawBass(98.0),  { vel: 0.85, hit: { push: 50 } }],
+        ['bass.a2',     sawBass(110.0), { vel: 0.85, hit: { push: 50 } }],
+        ['bass.c3',     voices.squareBass, { vel: 0.95, hit: { push: 50 } }],
+        ['bass.d3',     sawBass(146.83), { vel: 0.85, hit: { push: 50 } }],
+        ['dyad.e5.g#5', voices.dyad,  { hit: { push: 20, flip: 'x' } }],
+    ],
+    // ring 3: kicks in the corners, snares mid-side, hi-hats either side of each corner
+    3: [
+        ['kick.deep',   kick(100, 28, 0.22, 0.8, 0.32), { hit: { push: 160, echo: 1 } }],
+        ['hat.1',       hat(5200, 0.05, 0.45),  { vel: 0.5 }],
+        ['rise',        voices.rise,  { vel: 0.7, hit: { plane: [0, -1], push: 80, lift: 60 } }],
+        ['rim.click',   voices.rim,   { vel: 0.75, hit: { push: -35 } }],
+        ['zap',         voices.zap,   { vel: 0.6, hit: { push: 130, turn: 3 } }],
+        ['hat.2',       hat(6000, 0.08, 0.5),   { vel: 0.5 }],
+        ['kick.mid',    kick(120, 30, 0.18, 0.7, 0.25), { vel: 0.9, hit: { push: 140 } }],
+        ['hat.3',       hat(6800, 0.05, 0.45),  { vel: 0.5 }],
+        ['tom.high',    tom(200, 50, 0.12, 0.5, 0.18),  { vel: 0.8, hit: { push: 95, flip: 'x' } }],
+        ['snare.tight', voices.snare, { vel: 0.8, hit: { push: -70 } }],
+        ['tom.mid',     tom(180, 45, 0.16, 0.52, 0.2),  { vel: 0.82, hit: { push: 100, flip: 'x' } }],
+        ['hat.4',       hat(7600, 0.07, 0.45),  { vel: 0.5 }],
+        ['kick.high',   kick(150, 45, 0.12, 0.6, 0.18), { vel: 0.8, hit: { push: 110, echo: 1 } }],
+        ['hat.5',       hat(8400, 0.05, 0.42),  { vel: 0.5 }],
+        ['tom.low',     tom(160, 40, 0.2, 0.55, 0.22),  { vel: 0.85, hit: { push: 110, flip: 'x' } }],
+        ['clap',        voices.clap,  { vel: 0.8, hit: { push: -80 } }],
+        ['cowbell',     voices.cowbell, { vel: 0.5, hit: { push: 30, flip: 'y' } }],
+        ['hat.6',       hat(9200, 0.07, 0.42),  { vel: 0.5 }],
+        ['boom',        voices.boom,  { hit: { push: 520, reach: 350, echo: 3 } }],
+        ['hat.7',       hat(10000, 0.05, 0.4),  { vel: 0.5 }],
+        ['fall',        voices.fall,  { vel: 0.5, hit: { plane: [0, 1], push: 150 } }],
+        ['rim.wood',    voices.wood,  { vel: 0.6, hit: { push: -30 } }],
+        ['crash',       voices.crash, { vel: 0.7, hit: { push: 230, reach: 260, echo: 2 } }],
+        ['hat.open',    hat(4600, 0.32, 0.38),  { vel: 0.45 }],
+    ],
+};
+
+function playSound(id) {
+    if (!audioReady) return;
+    const tile = TILE[id];
+    if (!tile) return;
+    try {
+        const ctx = getCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+        tile.voice(ctx, getMaster(), ctx.currentTime);
+    } catch (e) { /* ignore */ }
+}
+
+// ─────────────────────────────────────────────
+//  THE SONG
+//  Every note names the tile that plays it, written on a 16-step grid per bar.
+//  x = hit, o = ghost (softer) hit. Moves (flips, turns, ripples, drift)
+//  are written alongside the notes, so the grid's choreography lands on the beat.
+// ─────────────────────────────────────────────
+function makeWriter(velOf) {
+    const events = [], sections = [];
+    let cursor = 0;
+    const vel = id => velOf[id];
+    const hit  = (bar, step, id, len = 1, v) => events.push({ at: bar * 16 + step, id, len, v });
+    const grid = (bar, id, pattern, v) => [...pattern].forEach((c, i) => {
+        if (c === 'x') hit(bar, i, id, 1, v);
+        if (c === 'o') hit(bar, i, id, 1, (v ?? vel(id)) * 0.5);
+    });
+    const line = (bar, notes) => notes.forEach(([step, id, len, v]) => hit(bar, step, id, len, v));
+    const section = (name, bars, fn) => {
+        sections.push({ name, from: cursor, to: cursor + bars });
+        for (let k = 0; k < bars; k++) fn(cursor + k, k);
+        cursor += bars;
+    };
+    // plays a list of tiles in turn, one per hit, so a pattern walks across them
+    const chaser = list => {
+        let turn = 0;
+        return (bar, pattern, v) => [...pattern].forEach((c, i) => {
+            if (c === '.') return;
+            const id = list[turn++ % list.length];
+            hit(bar, i, id, 1, c === 'o' ? (v ?? vel(id)) * 0.5 : v);
+        });
+    };
+    // a move for the grid itself, with no sound
+    const move = (bar, step, kind, opts = {}) => events.push({ at: bar * 16 + step, move: { kind, ...opts } });
+    return {
+        hit, grid, line, section, chaser, move,
+        done: () => ({ events: events.sort((a, b) => a.at - b.at), sections, bars: cursor }),
+    };
+}
+
+const SONG = {
+    title: 'Nomo Chant', bpm: 100, tail: 2,
+    write({ hit, grid, line, section, chaser, move }) {
+        // the closed hi-hats are played in order, so the beat walks clockwise round the edge
+        const chase = chaser(['hat.1', 'hat.2', 'hat.3', 'hat.4', 'hat.5', 'hat.6', 'hat.7']);
+        const LEAD = ['lead.e4', 'lead.f4', 'lead.g4', 'lead.a4', 'lead.b4', 'lead.c5', 'lead.d5', 'lead.e5'];
+
+        // ——— harmony ———
+        // bass lines walk through the bass tiles; E bars use the gritty E2
+        const BASS = {
+            A1: [[0, 'bass.a2'], [3, 'bass.a2'], [6, 'bass.c3'], [10, 'bass.a2'], [13, 'bass.g2']],
+            A2: [[0, 'bass.a2'], [3, 'bass.a2'], [6, 'bass.d3'], [10, 'bass.c3'], [13, 'bass.a2']],
+            C:  [[0, 'bass.c3'], [3, 'bass.c3'], [6, 'bass.g2'], [10, 'bass.c3'], [13, 'bass.d3']],
+            E:  [[0, 'grit.e2'], [6, 'grit.e2'], [10, 'grit.e2'], [14, 'bass.f2', 1, 0.6]],
+            F:  [[0, 'bass.f2'], [3, 'bass.f2'], [6, 'bass.c3'], [10, 'bass.f2'], [13, 'bass.g2']],
+            G:  [[0, 'bass.g2'], [3, 'bass.g2'], [6, 'bass.d3'], [10, 'bass.g2'], [13, 'bass.a2']],
+        };
+        const PROG = ['A1', 'A2', 'C', 'E'];                  // Am | Am | C | E
+        const bassOf = (bar, key, v) => BASS[key].forEach(([s, id, len = 1, own]) => hit(bar, s, id, len, own ?? v));
+        const bassline = (bar, k, v) => bassOf(bar, PROG[k % 4], v);
+        const root = key => BASS[key][0][1];                  // the bass tile a bar starts on
+        // the chord tile for each key; G has none, so its bass and the tune carry it
+        const CHORD = { A1: 'chord.am', A2: 'chord.am', C: 'chord.c', E: 'chord.e', F: 'chord.f' };
+        const chordOf = (bar, step, key, len, v) => { if (CHORD[key]) hit(bar, step, CHORD[key], len, v); };
+        // chord notes as places on the lead ring (0 = E4 … 7 = E5), and the same chords broken up and down
+        const TONES = { A1: [0, 3, 5, 7], A2: [0, 3, 5, 7], C: [0, 2, 5, 7], E: [0, 4, 6, 7], F: [1, 3, 5], G: [2, 4, 6] };
+        const ARP = {
+            A1: ['lead.a4', 'lead.c5', 'lead.e5', 'lead.c5'],
+            C:  ['lead.g4', 'lead.c5', 'lead.e5', 'lead.c5'],
+            E:  ['lead.e4', 'lead.b4', 'lead.d5', 'lead.b4'],
+            F:  ['lead.f4', 'lead.a4', 'lead.c5', 'lead.a4'],
+            G:  ['lead.g4', 'lead.b4', 'lead.d5', 'lead.b4'],
+        };
+        ARP.A2 = ARP.A1;
+        const arpeggio = (bar, key, pattern, v) => {
+            let i = 0;
+            [...pattern].forEach((c, st) => { if (c !== '.') hit(bar, st, ARP[key][i++ % 4], 1, c === 'o' ? v * 0.6 : v); });
+        };
+
+        // ——— the beats ———
+        const beat = {
+            // the original groove: kick, kick-kick, rim on two, snare on four, hats walking round the edge
+            groove: (b, hats) => {
+                grid(b, 'kick.deep', 'x...............');
+                grid(b, 'kick.mid',  '......x.x.......');
+                grid(b, 'rim.click', '....x...........');
+                grid(b, 'snare.tight', '............x...');
+                chase(b, hats);
+            },
+            // the fuller beat: a third kick, a clap on the snare, wood ghosts and an open hat
+            full: b => {
+                grid(b, 'kick.deep', 'x...............');
+                grid(b, 'kick.mid',  '......x.x.......');
+                grid(b, 'kick.high', '..........x.....');
+                grid(b, 'rim.click', '....x...........');
+                grid(b, 'clap',      '............x...');
+                grid(b, 'rim.wood',  '.......o.......o');
+                chase(b, 'o.xo..x.o.xo....');
+                hit(b, 14, 'hat.open');
+            },
+            // half-time: kicks on one and the and-of-three, snare and clap together on three
+            half: b => {
+                grid(b, 'kick.deep', 'x.........x.....');
+                grid(b, 'snare.tight', '........x.......');
+                grid(b, 'clap', '........x.......', 0.6);
+                grid(b, 'rim.wood', '...o.......o..o.');
+                chase(b, 'x.x.x.x.x.x.x.x.', 0.3);
+            },
+            // a tom run down the right-hand side
+            fill: b => line(b, [[12,'tom.high',1,0.7], [13,'tom.mid',1,0.85], [14,'tom.low'], [15,'tom.low']]),
+        };
+
+        // ——— tunes ———
+        // the tune, first time through: the original melody, note for note
+        const THEME = [
+            [[0,'lead.a4',4], [4,'bell.c5',4], [8,'lead.a4',2], [10,'lead.g4',2], [12,'lead.a4',4]],
+            [[0,'ping.e6',6], [6,'lead.g4',2], [8,'lead.f4',4], [12,'lead.g4',4]],
+            [[0,'bell.c5',6], [6,'lead.a4',2], [8,'lead.g4',4], [12,'lead.f4',2], [14,'lead.g4',2]],
+            [[0,'dyad.e5.g#5',6], [8,'vibrato.a4',4], [12,'dyad.e5.g#5',4]],
+            [[0,'lead.a4',4], [4,'bell.c5',4], [8,'ping.e6',4], [12,'bell.c5',4]],
+            [[0,'lead.a4',2], [2,'lead.g4',2], [4,'lead.a4',4], [8,'bell.c5',2], [10,'lead.a4',2], [12,'lead.g4',4]],
+            [[0,'lead.f4',4], [4,'lead.g4',4], [8,'lead.a4',4], [12,'bell.c5',4]],
+            [[0,'dyad.e5.g#5',8], [8,'vibrato.a4',4]],
+        ];
+        // second time through: the same tune, opened out across the whole lead ring
+        const THEME_AGAIN = [
+            [[0,'lead.a4',4], [4,'lead.c5',4], [8,'lead.b4',2], [10,'lead.g4',2], [12,'lead.a4',4]],
+            [[0,'ping.e6',4], [4,'lead.e5',2], [6,'lead.d5',2], [8,'lead.c5',4], [12,'lead.b4',4]],
+            [[0,'lead.c5',6], [6,'lead.e5',2], [8,'lead.d5',4], [12,'lead.c5',2], [14,'lead.g4',2]],
+            [[0,'dyad.e5.g#5',6], [8,'vibrato.a4',4], [12,'lead.b4',2], [14,'lead.e4',2]],
+            [[0,'lead.a4',4], [4,'lead.c5',4], [8,'lead.e5',4], [12,'ping.e6',4]],
+            [[0,'lead.a4',2], [2,'lead.g4',2], [4,'lead.a4',4], [8,'lead.c5',2], [10,'lead.b4',2], [12,'lead.g4',4]],
+            [[0,'lead.f4',4], [4,'lead.g4',4], [8,'lead.a4',4], [12,'lead.c5',4]],
+            [[0,'dyad.e5.g#5',8], [8,'lead.b4',2], [10,'lead.d5',2]],
+        ];
+        // the answer: a second tune over the same chords, higher and busier
+        const ANSWER = [
+            [[0,'lead.e5',2], [2,'lead.d5',2], [4,'lead.c5',2], [6,'lead.a4',2], [8,'lead.c5',4], [12,'lead.b4',4]],
+            [[0,'lead.a4',6], [6,'lead.b4',2], [8,'lead.c5',2], [10,'lead.d5',2], [12,'lead.e5',4]],
+            [[0,'lead.g4',2], [2,'lead.c5',2], [4,'lead.e5',4], [8,'lead.d5',2], [10,'lead.c5',2], [12,'lead.g4',4]],
+            [[0,'lead.b4',4], [4,'dyad.e5.g#5',4], [8,'lead.e5',4], [12,'lead.d5',2], [14,'lead.b4',2]],
+            [[0,'lead.c5',2], [2,'lead.e5',2], [4,'ping.e6',4], [8,'lead.d5',2], [10,'lead.c5',2], [12,'lead.a4',4]],
+            [[0,'lead.e4',2], [2,'lead.a4',2], [4,'lead.c5',4], [8,'lead.b4',2], [10,'lead.a4',2], [12,'lead.e4',4]],
+            [[0,'lead.e5',4], [4,'lead.d5',2], [6,'lead.c5',2], [8,'lead.g4',4], [12,'bell.c5',4]],
+            [[0,'dyad.e5.g#5',6], [8,'lead.b4',2], [10,'lead.d5',2], [12,'lead.e5',2], [14,'lead.b4',2]],
+        ];
+        // the bridge: F | G | C | Am | F | G | E | E
+        const BRIDGE_KEYS = ['F', 'G', 'C', 'A1', 'F', 'G', 'E', 'E'];
+        const BRIDGE = [
+            [[0,'lead.c5',4], [4,'lead.a4',2], [6,'lead.c5',2], [8,'lead.f4',4], [12,'lead.a4',4]],
+            [[0,'lead.d5',4], [4,'lead.b4',2], [6,'lead.d5',2], [8,'lead.g4',4], [12,'lead.b4',4]],
+            [[0,'lead.e5',6], [6,'lead.d5',2], [8,'lead.c5',4], [12,'lead.g4',4]],
+            [[0,'lead.a4',8], [8,'vibrato.a4',8]],
+            [[0,'lead.f4',2], [2,'lead.a4',2], [4,'lead.c5',2], [6,'lead.f4',2], [8,'lead.a4',2], [10,'lead.c5',2], [12,'lead.e5',4]],
+            [[0,'lead.g4',2], [2,'lead.b4',2], [4,'lead.d5',2], [6,'lead.g4',2], [8,'lead.b4',2], [10,'lead.d5',2], [12,'lead.e5',4]],
+            [[0,'dyad.e5.g#5',8], [8,'lead.d5',2], [10,'lead.b4',2], [12,'lead.e4',4]],
+            [[0,'lead.b4',4], [4,'lead.d5',4], [8,'lead.e5',8]],
+        ];
+        const HALF_KEYS = ['A1', 'F', 'C', 'E', 'A1', 'F', 'G', 'E'];
+        // the breakdown: the tune slowed to long notes
+        const DOWN_KEYS = ['A1', 'A1', 'F', 'F', 'C', 'C', 'E', 'E'];
+        const DOWN_TUNE = [
+            [[0,'bell.c5',8], [8,'ping.e6',8]],
+            [[0,'lead.a4',8], [8,'lead.g4',4], [12,'lead.e4',4]],
+            [[0,'lead.f4',8], [8,'lead.a4',8]],
+            [[0,'lead.c5',8], [8,'vibrato.a4',8]],
+            [[0,'lead.e5',8], [8,'lead.g4',8]],
+            [[0,'lead.c5',4], [4,'lead.d5',4], [8,'lead.e5',8]],
+            [[0,'dyad.e5.g#5',16]],
+            [[0,'lead.b4',8], [8,'lead.d5',4], [12,'lead.e5',4]],
+        ];
+
+        // ——— the solo ———
+        // it walks the lead ring, landing on a chord note on every beat; the walk is seeded,
+        // so it sounds improvised but plays the same every time
+        let seed = 100;
+        const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const pick = list => list[Math.floor(rng() * list.length)];
+        let pos = 3;
+        const nearest = (p, key) => TONES[key].reduce((best, n) => (Math.abs(n - p) < Math.abs(best - p) ? n : best));
+        const soloBar = (bar, key, rhythm, v, climb) => [...rhythm].forEach((c, st) => {
+            if (c === '.') return;
+            if (st % 4 === 0) pos = nearest(pos, key);
+            else pos += pick([-2, -1, -1, 1, 1, 2]) + (rng() < climb ? 1 : 0);
+            if (pos > 7) pos = 6;
+            if (pos < 0) pos = 1;
+            hit(bar, st, LEAD[pos], 1, v * (st % 4 === 0 ? 1 : 0.75));
+        });
+        const RHYTHMS = [
+            ['x.x.x.x.x...x.x.', 'x..x..x.x.x.x...'],
+            ['x.xxx.x.x.xxx.x.', 'x..x..x.x.xxx.x.'],
+            ['xxxxx.x.xxxx..x.', 'x.x.xxxxx.x.xxxx'],
+            ['x.x.xxxxx.x.xxxx', 'xxxxxxxxxxxxxxxx'],
+        ];
+
+        // ——— the climb into each drop ———
+        // kicks on every beat, the snare doubling up, each ripple bigger than the last
+        const build = (name, hot) => section(name, 4, (b, k) => {
+            const key = ['A1', 'F', 'C', 'E'][k];
+            grid(b, 'kick.deep', 'x...x...x...x...', 0.75 + k * 0.05);
+            bassOf(b, key);
+            chordOf(b, 0, key, 4, 0.5);
+            chase(b, 'x.x.x.x.x.x.x.x.', 0.25 + k * 0.05);
+            const roll = ['....x.......x...', '..x...x...x...x.', 'x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx'][k];
+            [...roll].forEach((c, i) => { if (c === 'x') hit(b, i, 'snare.tight', 1, 0.3 + 0.12 * k + i * 0.012); });
+            move(b, 0, 'ripple', { push: 20 + k * 20, lift: 30 + k * 15 });
+            if (hot && k >= 2) grid(b, 'clap', '....x.......x...', 0.5);
+            if (k === 1) hit(b, 0, 'vibrato.a4', 8, 0.6);
+            if (k === 2) hit(b, 0, 'rise', 8);
+            if (k === 3) {
+                line(b, [[8,'rise',8], [14,'zap',2]]);
+                if (hot) line(b, [[0,'dyad.e5.g#5',8,0.5], [12,'tom.high',1,0.8], [13,'tom.mid',1,0.9]]);
+                move(b, 8, 'domino', { ring: 3, span: 8 });
+            }
+        });
+
+        // ——— the song, about six minutes ———
+        section('intro', 8, (b, k) => {                       // the grid wakes and floats, then the original opening
+            if (k === 0) {
+                line(b, [[0,'ping.e6',8,0.5], [8,'bell.c5',8,0.45]]);
+                move(b, 0, 'drift', { level: 0.55 });
+            }
+            if (k === 1) line(b, [[0,'bass.a2',2,0.5], [0,'lead.e5',4,0.4], [4,'lead.c5',4,0.4], [8,'lead.a4',8,0.45]]);
+            if (k === 2) line(b, [[0,'bass.a2',2,0.5], [0,'ping.e6',8,0.5], [8,'chord.am',8,0.5]]);
+            if (k === 3) {
+                line(b, [[0,'grit.e2',2,0.35], [0,'vibrato.a4',8,0.5], [8,'dyad.e5.g#5',8,0.5], [12,'rim.click',1,0.4]]);
+                move(b, 0, 'domino', { ring: 1, span: 16 });
+                move(b, 12, 'drift', { level: 0 });
+            }
+            if (k === 4) line(b, [[0,'bass.a2',2], [0,'chord.c',8], [12,'ping.e6',4]]);
+            if (k === 5) line(b, [[0,'bass.c3',2], [0,'arp.c.major',4], [8,'bell.c5',8]]);
+            if (k === 6) {
+                line(b, [[0,'bass.a2',2], [0,'chord.c',8], [8,'ping.e6',4], [12,'bell.c5',4]]);
+                chase(b, '..x...x...x...x.', 0.3);
+            }
+            if (k === 7) {
+                line(b, [[0,'grit.e2',2], [0,'dyad.e5.g#5',8], [8,'rise',8], [12,'tom.high'], [14,'tom.low',2]]);
+                chase(b, '..x...x...x...x.', 0.42);
+                move(b, 8, 'domino', { ring: 2, span: 8 });
+            }
+        });
+
+        section('groove', 8, (b, k) => {
+            beat.groove(b, k < 4 ? '..x...x...x...x.' : 'o.x.o.x.o.x.o.x.');
+            bassline(b, k);
+            if (k >= 4) grid(b, 'rim.wood', '.......o.......o');
+            if (k === 0) { hit(b, 0, 'chord.c', 4); move(b, 0, 'ripple', { push: 40, lift: 50 }); }
+            if (k === 2 || k === 6) hit(b, 0, 'arp.c.major', 4);
+            if (k === 3) line(b, [[0,'dyad.e5.g#5',6], [8,'dyad.e5.g#5',4], [12,'tom.high'], [13,'tom.mid',1,0.5], [14,'tom.low',2]]);
+            if (k === 4) { hit(b, 0, 'chord.am', 4, 0.6); move(b, 0, 'turn', { ring: 3 }); }
+            if (k === 5) hit(b, 9, 'cowbell');
+            if (k === 6) hit(b, 8, 'bell.c5', 4, 0.6);
+            if (k === 7) {
+                line(b, [[0,'dyad.e5.g#5',6], [8,'chord.e',4,0.5]]);
+                beat.fill(b);
+                move(b, 8, 'domino', { ring: 3, span: 8, dir: -1 });
+            }
+        });
+
+        section('theme', 8, (b, k) => {
+            beat.groove(b, 'o.x.o.x.o.x.o...');
+            hit(b, 14, 'hat.open');
+            bassline(b, k);
+            line(b, THEME[k]);
+            if (k === 0) hit(b, 0, 'crash', 8);                   // strong enough to crack a few tiles loose
+            if (k === 4) move(b, 0, 'turn', { ring: 2, dir: -1 });
+            if (k === 7) {
+                line(b, [[12,'fall',4], [14,'tom.low',2]]);
+                move(b, 0, 'domino', { ring: 3, span: 16 });
+            }
+        });
+
+        section('answer', 8, (b, k) => {                      // the second tune answers the first
+            beat.groove(b, 'o.x.o.x.o.x.o.x.');
+            grid(b, 'clap', '............x...', 0.5);
+            if (k % 2 === 1) hit(b, 14, 'hat.open');
+            bassline(b, k);
+            line(b, ANSWER[k]);
+            if (k % 4 === 0) chordOf(b, 0, 'A1', 4, 0.5);
+            if (k % 4 === 2) chordOf(b, 8, 'C', 4, 0.5);
+            if (k === 0) { hit(b, 0, 'crash', 8, 0.5); move(b, 0, 'turn', { ring: 1 }); }
+            if (k === 4) move(b, 0, 'turn', { ring: 3, dir: -1 });
+            if (k === 5) hit(b, 9, 'cowbell');
+            if (k === 6) move(b, 0, 'domino', { ring: 1, span: 12 });
+            if (k === 7) beat.fill(b);
+        });
+
+        section('break', 8, (b, k) => {                       // the drums drop away and the grid floats
+            const air = '..x.......x.....';
+            const j = k % 4;
+            if (j === 0) { line(b, [[0,'bass.a2',2], [0,'chord.am',8], [8,'vibrato.a4',8]]); chase(b, air, 0.3); }
+            if (j === 1) { line(b, [[0,'bass.c3',2], [0,'arp.c.major',4], [4,'bell.c5',4], [8,'ping.e6',4], [12,'fall',4]]); chase(b, air, 0.3); }
+            if (j === 2) { line(b, [[0,'bass.f2',2], [0,'chord.f',4], [4,'vibrato.a4',4], [8,'lead.g4',4], [12,'lead.f4',4]]); chase(b, air, 0.35); }
+            if (j === 3) { line(b, [[0,'grit.e2',2,0.4], [0,'chord.e',8,0.6], [8,'dyad.e5.g#5',8,0.5]]); chase(b, air, 0.35); }
+            if (k >= 4) { grid(b, 'kick.deep', 'x.......x.......', 0.55); grid(b, 'rim.click', '....x.......x...', 0.45); }
+            if (k === 0) move(b, 0, 'drift', { level: 0.8 });
+            if (k === 4) move(b, 0, 'turn', { ring: 2, power: 90, span: 8 });
+            if (k === 7) move(b, 8, 'drift', { level: 0 });
+        });
+
+        build('build', false);
+
+        section('theme.again', 8, (b, k) => {
+            beat.full(b);
+            bassline(b, k);
+            line(b, THEME_AGAIN[k]);
+            if (k === 0) {                                     // the drop: the boom blows tiles loose, then a flip sweeps the grid
+                line(b, [[0,'boom',4], [0,'crash',8,0.5], [0,'rise',4,0.6], [0,'arp.c.major',4]]);
+                move(b, 8, 'cascade', { dir: [1, 1], span: 8 });
+            }
+            if (k === 1 || k === 5) hit(b, 9, 'cowbell');
+            if (k === 2 || k === 6) hit(b, 8, 'chord.c', 4, 0.55);
+            if (k === 6) hit(b, 0, 'chord.f', 4, 0.45);
+            if (k === 3 || k === 7) hit(b, 0, 'chord.e', 4, 0.5);
+            if (k === 4) { line(b, [[0,'arp.c.major',4], [0,'crash',8,0.5]]); move(b, 0, 'turn', { ring: 3 }); }
+            if (k === 5) hit(b, 8, 'arp.c.major', 4, 0.45);
+            if (k === 7) line(b, [[12,'glide.c4.c5',4], [12,'tom.high',1,0.7], [13,'tom.mid',1,0.85], [14,'tom.low'], [15,'tom.low']]);
+        });
+
+        section('answer.again', 8, (b, k) => {
+            beat.full(b);
+            bassline(b, k);
+            line(b, ANSWER[k]);
+            const j = k % 4;
+            if (j === 0) chordOf(b, 0, 'A1', 4, 0.5);
+            if (j === 1) hit(b, 8, 'bell.c5', 4, 0.5);
+            if (j === 2) { chordOf(b, 0, 'C', 4, 0.5); hit(b, 8, 'arp.c.major', 4, 0.45); }
+            if (j === 3) chordOf(b, 0, 'E', 4, 0.5);
+            if (k === 1 || k === 5) hit(b, 9, 'cowbell');
+            if (k === 0) { hit(b, 0, 'crash', 8, 0.6); move(b, 0, 'turn', { ring: 2 }); }
+            if (k === 4) { hit(b, 0, 'crash', 8, 0.45); move(b, 0, 'domino', { ring: 2, span: 16, dir: -1 }); }
+            if (k === 7) {
+                hit(b, 12, 'glide.c4.c5', 4);
+                beat.fill(b);
+                move(b, 0, 'turn', { ring: 1, dir: -1 });
+                move(b, 0, 'turn', { ring: 3 });
+            }
+        });
+
+        section('bridge', 8, (b, k) => {                      // somewhere new: F, G, C, Am, then back towards E
+            const key = BRIDGE_KEYS[k];
+            grid(b, 'kick.deep', 'x.........x.....');
+            grid(b, 'rim.click', '....x.......x...', 0.6);
+            grid(b, 'clap', '............x...', 0.55);
+            chase(b, '..x...x...x...x.', 0.35);
+            if (k % 2 === 1) grid(b, 'cowbell', '..x.......x.....', 0.35);
+            bassOf(b, key);
+            chordOf(b, 0, key, 8, 0.5);
+            line(b, BRIDGE[k]);
+            if (k === 0) { hit(b, 0, 'glide.c4.c5', 4, 0.6); move(b, 0, 'cascade', { dir: [1, 0], span: 8 }); }
+            if (k === 4) move(b, 0, 'cascade', { dir: [-1, 0], span: 8 });
+            if (k === 7) {
+                hit(b, 8, 'rise', 8);
+                beat.fill(b);
+                move(b, 8, 'domino', { ring: 2, span: 8 });
+            }
+        });
+
+        section('halftime', 8, (b, k) => {                    // half the pace: long bass, held chords, the arpeggio rolling over the top
+            const key = HALF_KEYS[k];
+            beat.half(b);
+            line(b, [[0, root(key), 8], [8, root(key), 6, key === 'E' ? 0.4 : 0.7]]);
+            chordOf(b, 0, key, 16, 0.5);
+            if (key === 'E') hit(b, 4, 'dyad.e5.g#5', 4, 0.4);
+            arpeggio(b, key, k < 4 ? 'x.x.x.x.x.x.x.x.' : 'x.x.x.x.xxxxxxxx', 0.38);
+            if (k % 2 === 1) hit(b, 14, 'hat.open', 1, 0.4);
+            move(b, 8, 'ripple', { push: 25, lift: 45 });                 // the grid breathes out on every backbeat
+            if (k === 0) { line(b, [[0,'boom',4,0.8], [0,'crash',8,0.4]]); move(b, 0, 'drift', { level: 0.35 }); }
+            if (k === 3 || k === 7) line(b, [[12,'tom.high',2,0.7], [14,'tom.low',2,0.8]]);
+            if (k === 4) move(b, 0, 'turn', { ring: 1, span: 8 });
+            if (k === 7) move(b, 12, 'drift', { level: 0 });
+        });
+
+        section('breakdown', 8, (b, k) => {                   // almost nothing but long notes; the grid floats at its deepest
+            const key = DOWN_KEYS[k];
+            hit(b, 0, root(key), 16, key === 'E' ? 0.4 : 0.7);
+            if (k % 2 === 0) chordOf(b, 0, key, 32, 0.5);
+            line(b, DOWN_TUNE[k].map(([s, id, len]) => [s, id, len, 0.6]));
+            grid(b, 'rim.click', '....x.......x...', 0.3);
+            if (k % 2 === 1) hit(b, 14, 'hat.open', 1, 0.3);
+            if (k === 0) move(b, 0, 'drift', { level: 1 });
+            if (k === 3) move(b, 0, 'domino', { ring: 1, span: 16 });
+            if (k === 5) move(b, 0, 'domino', { ring: 2, span: 16, dir: -1 });
+            if (k === 6) move(b, 0, 'drift', { level: 0.4 });
+            if (k === 7) {
+                line(b, [[8,'rise',8], [12,'tom.high'], [14,'tom.low',2]]);
+                move(b, 8, 'drift', { level: 0 });
+            }
+        });
+
+        section('solo', 16, (b, k) => {                       // the lead ring improvises, busier every four bars
+            const key = PROG[k % 4], stage = k >> 2;
+            beat.full(b);
+            bassline(b, k);
+            if (k % 2 === 0) chordOf(b, 0, key, 4, 0.45);
+            if (key === 'E') hit(b, 0, 'dyad.e5.g#5', 4, 0.4);
+            soloBar(b, key, pick(RHYTHMS[stage]), 0.5 + stage * 0.06, stage * 0.15);
+            if (k % 4 === 1) hit(b, 9, 'cowbell');
+            if (k % 4 === 0) move(b, 0, 'turn', { ring: 1 + stage % 3, dir: stage % 2 ? -1 : 1 });
+            if (k === 8) hit(b, 0, 'crash', 8, 0.5);
+            if (k === 12) { line(b, [[0,'crash',8,0.6], [0,'arp.c.major',4]]); move(b, 0, 'cascade', { dir: [1, -1], span: 12 }); }
+            if (k === 14) hit(b, 0, 'ping.e6', 8, 0.6);
+            if (k === 15) { beat.fill(b); move(b, 8, 'domino', { ring: 3, span: 8 }); }
+        });
+
+        build('build.two', true);
+
+        section('drop', 16, (b, k) => {                       // everything at once: the theme, then the answer
+            beat.full(b);
+            bassline(b, k);
+            line(b, k < 8 ? THEME_AGAIN[k] : ANSWER[k - 8]);
+            chordOf(b, 0, PROG[k % 4], 4, 0.5);
+            if (k % 4 === 2) hit(b, 8, 'arp.c.major', 4, 0.45);
+            if (k % 2 === 1) hit(b, 9, 'cowbell', 1, 0.4);
+            if (k === 0) {
+                line(b, [[0,'boom',4], [0,'crash',8,0.6], [0,'rise',4,0.6]]);
+                move(b, 8, 'cascade', { dir: [1, 1], span: 8 });
+            }
+            if (k === 4) move(b, 0, 'turn', { ring: 3 });
+            if (k === 7) line(b, [[12,'glide.c4.c5',4], [12,'tom.high',1,0.7], [13,'tom.mid',1,0.85], [14,'tom.low'], [15,'tom.low']]);
+            if (k === 8) { hit(b, 0, 'crash', 8, 0.6); move(b, 0, 'cascade', { dir: [-1, 1], span: 8 }); }
+            if (k === 12) { move(b, 0, 'turn', { ring: 2, dir: -1 }); move(b, 0, 'turn', { ring: 1 }); }
+            if (k === 15) { beat.fill(b); move(b, 0, 'domino', { ring: 3, span: 16 }); }
+        });
+
+        section('bridge.return', 8, (b, k) => {               // the bridge again, with the full beat under it
+            const key = BRIDGE_KEYS[k];
+            beat.full(b);
+            bassOf(b, key);
+            chordOf(b, 0, key, 4, 0.5);
+            chordOf(b, 8, key, 4, 0.35);
+            line(b, BRIDGE[k]);
+            if (k === 0) { hit(b, 0, 'crash', 8, 0.5); move(b, 0, 'cascade', { dir: [0, 1], span: 8 }); }
+            if (k === 4) move(b, 0, 'cascade', { dir: [0, -1], span: 8 });
+            if (k === 7) { line(b, [[8,'rise',8], [12,'glide.c4.c5',4]]); beat.fill(b); }
+        });
+
+        section('theme.last', 8, (b, k) => {                  // the first tune one last time, at full weight
+            beat.full(b);
+            bassline(b, k);
+            line(b, THEME[k]);
+            if (k % 2 === 0) chordOf(b, 0, PROG[k % 4], 4, 0.5);
+            if (k === 1 || k === 5) hit(b, 9, 'cowbell');
+            if (k === 0) { line(b, [[0,'boom',4,0.85], [0,'crash',8,0.6]]); move(b, 4, 'ripple', { push: 60, lift: 70 }); }
+            if (k === 4) {
+                hit(b, 0, 'crash', 8, 0.45);
+                move(b, 0, 'turn', { ring: 2 });
+                move(b, 0, 'turn', { ring: 3, dir: -1 });
+            }
+            if (k === 7) {
+                line(b, [[12,'fall',4], [14,'tom.low',2]]);
+                move(b, 0, 'cascade', { dir: [1, 1], span: 16 });
+            }
+        });
+
+        section('outro', 12, (b, k) => {                      // thinning out and floating again, down to the last A minor
+            if (k < 4) {
+                beat.groove(b, '..x...x...x...x.');
+                bassline(b, k, 0.75);
+                line(b, THEME_AGAIN[k + 4].map(([s, id, len]) => [s, id, len, 0.6]));
+                if (k === 0) move(b, 0, 'drift', { level: 0.5 });
+                if (k === 3) hit(b, 0, 'chord.e', 4, 0.5);
+            } else if (k < 8) {
+                hit(b, 0, 'kick.deep', 1, 0.55);
+                chase(b, '..x...x...x...x.', 0.3);
+                hit(b, 0, root(PROG[k % 4]), 8, PROG[k % 4] === 'E' ? 0.4 : 0.6);
+                if (k % 2 === 0) chordOf(b, 0, PROG[k % 4], 16, 0.45);
+                line(b, THEME[k].map(([s, id, len]) => [s, id, len, 0.5]));
+                if (k === 7) move(b, 0, 'domino', { ring: 1, span: 16, dir: -1 });
+            } else {                                           // the original ending
+                const j = k - 8;
+                if (j < 3) { hit(b, 0, 'kick.deep', 1, 0.7); chase(b, '..x...x...x...x.', 0.35); }
+                if (j === 0) { grid(b, 'bass.a2', 'x..x..x...x..x..', 0.7); line(b, [[0,'chord.c',4], [4,'lead.a4',4], [8,'bell.c5',4], [12,'ping.e6',4]]); }
+                if (j === 1) { grid(b, 'bass.c3', 'x..x..x...x..x..', 0.75); line(b, [[4,'lead.g4',4], [8,'lead.f4',4], [12,'lead.g4',4]]); }
+                if (j === 2) {
+                    grid(b, 'grit.e2', 'x.....x...x.....', 0.45);
+                    line(b, [[0,'dyad.e5.g#5',8], [8,'vibrato.a4',8]]);
+                    move(b, 0, 'drift', { level: 0 });
+                }
+                if (j === 3) {                                 // the last chord: A minor
+                    line(b, [[0,'kick.deep',16,0.75], [0,'bass.a2',16], [0,'chord.am',16,0.6],
+                             [0,'vibrato.a4',16], [0,'bell.c5',16], [0,'ping.e6',16], [10,'fall',4,0.5]]);
+                    move(b, 0, 'ripple', { push: 50, lift: 80, reach: 700 });
+                }
+            }
+        });
+    },
+};
+
+// write the song once, up front
+{
+    const velOf = {};
+    for (const k of [1, 2, 3]) KIT[k].forEach(([id, , opts = {}]) => { velOf[id] = opts.vel ?? 1; });
+    const w = makeWriter(velOf);
+    SONG.write(w);
+    Object.assign(SONG, w.done());
+    SONG.step = 60 / SONG.bpm / 4;
+    SONG.barLen = SONG.step * 16;
+    SONG.length = SONG.bars * SONG.barLen;
+}
+const timeOf = at => at * SONG.step;
+
+// ─────────────────────────────────────────────
+//  BUILDING THE GRID
+// ─────────────────────────────────────────────
+const N = 7, MID = 3;
+const CELL = 64, GAP = 8, PITCH = CELL + GAP, HALF = CELL / 2;
+const GRID_HALF = (N * PITCH - GAP) / 2;
+const SHEAR_MAX = 0.82 * CELL;
+const FOCAL = 1000;
+const WAVE_SPEED = 1100;            // grid units per second
+const BREAK_FORCE = 165;            // a shove harder than this knocks a tile loose
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touchy = matchMedia('(hover: none)').matches;
+const MOTION = reduceMotion ? 0.3 : 1;
+
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+function svgEl(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+}
+function setRect(el, x, y, w, h) {
+    el.setAttribute('x', x.toFixed(1)); el.setAttribute('y', y.toFixed(1));
+    el.setAttribute('width', w.toFixed(1)); el.setAttribute('height', h.toFixed(1));
+}
+const rand = (a, b) => a + Math.random() * (b - a);
+const sign = () => (Math.random() < 0.5 ? -1 : 1);
+
+// cells of ring k, clockwise from its top-left corner
+function ringCells(k) {
+    const cells = [], lo = MID - k, hi = MID + k;
+    for (let c = lo; c <= hi; c++) cells.push([lo, c]);
+    for (let r = lo + 1; r <= hi; r++) cells.push([r, hi]);
+    for (let c = hi - 1; c >= lo; c--) cells.push([hi, c]);
+    for (let r = hi - 1; r > lo; r--) cells.push([r, lo]);
+    return cells;
+}
+
+const stageEl = $('stage');
+const ghostsG = $('ghosts'), marksG = $('marks'), tilesG = $('tiles'), playG = $('play'), hitsG = $('hits');
+const leadsG = $('leads'), calloutsEl = $('callouts'), echoesG = $('echoes');
+
+const tiles = [];
+const TILE = {};
+const ringOrder = { 1: [], 2: [], 3: [] };
+for (let k = 1; k <= 3; k++) {
+    ringCells(k).forEach(([r, c]) => {
+        const t = {
+            id: '', voice: null, vel: 1, hitDef: null,     // filled in from the kit below
+            r, c, ring: k,
+            hx: (c - MID) * PITCH, hy: (r - MID) * PITCH,
+            ghost: svgEl('rect', { class: 'ghost' }, ghostsG),
+            poly: svgEl('polygon', { class: 'tile' }, tilesG),
+            hit: svgEl('rect', {
+                class: 'hit', tabindex: 0, role: 'button', 'data-tile': tiles.length,
+            }, hitsG),
+            // position offset, depth, tilt, shear: each a spring with a velocity
+            dx: 0, dy: 0, z: 0, vx: 0, vy: 0, vz: 0,
+            rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0,
+            shear: 0, vs: 0, amp: 0, ink: 0,
+            flipA: 0, flipAxis: 'x', flipSign: 1, flipT0: 0, flipDur: 600, flipLift: 0,
+            loose: false, looseSince: 0, recallUntil: 0,
+            manual: false, keyUntil: 0, songUntil: -1, lastSound: 0,
+            resting: true, pts: [[0, 0], [0, 0], [0, 0], [0, 0]],
+            // callout: label visibility, on-screen position, measured width, which margin it uses
+            glow: 0, shown: false, lx: 0, ly: 0, tx: 0, ty: 0, w: 0, side: '', row: null,
+            note: Object.assign(document.createElement('p'), { className: 'callout' }),
+            line: svgEl('line', { class: 'lead' }, leadsG),
+        };
+        t.dist = Math.hypot(t.hx, t.hy);
+        t.ang = Math.atan2(t.hy, t.hx);
+        calloutsEl.appendChild(t.note);
+        tiles.push(t);
+        ringOrder[k].push(t);
+    });
+}
+
+// give every tile its sound, name and behaviour from the kit
+for (const k of [1, 2, 3]) ringOrder[k].forEach((t, i) => {
+    const [id, voice, opts = {}] = KIT[k][i];
+    Object.assign(t, { id, voice, vel: opts.vel ?? 1, hitDef: opts.hit || null });
+    t.note.textContent = id;
+    t.hit.setAttribute('aria-label', `Play ${id}`);
+    TILE[id] = t;
+});
+
+const playBase  = svgEl('rect', { class: 'play-base' }, playG);
+const playTrace = svgEl('rect', { class: 'play-trace' }, playG);
+const playWord  = svgEl('text', { class: 'play-word' }, playG);
+playWord.textContent = 'play';
+const playIcon  = svgEl('path', { class: 'play-icon' }, playG);   // used instead of the word when tiles are small
+const playHit = svgEl('rect', {
+    class: 'hit', tabindex: 0, role: 'button', 'data-play': '1',
+}, hitsG);
+
+// ─────────────────────────────────────────────
+//  DISTURBANCES
+//  A struck tile shears itself, and its hit sends a wave out from where
+//  it sits. The choreography below adds flips, turns, echoes and drift.
+// ─────────────────────────────────────────────
+const waves = [];
+
+function emitWave(w) {
+    if (reduceMotion) return;
+    w.t0 = performance.now() / 1000;
+    waves.push(w);
+    wake();
+}
+
+function applyWaves(nowS, prevS, nowMs) {
+    for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i];
+        const r0 = (prevS - w.t0) * WAVE_SPEED, r1 = (nowS - w.t0) * WAVE_SPEED;
+        for (const t of tiles) {
+            if (t === w.src) continue;
+            let d, ux, uy;
+            if (w.plane) {
+                d = (t.hx - w.x) * w.plane[0] + (t.hy - w.y) * w.plane[1];
+                ux = w.plane[0]; uy = w.plane[1];
+            } else {
+                const ex = t.hx - w.x, ey = t.hy - w.y;
+                d = Math.hypot(ex, ey);
+                if (d < 1) continue;
+                ux = ex / d; uy = ey / d;
+            }
+            if (d <= r0 || d > r1) continue;            // the wavefront reaches this tile now
+            const imp = w.push * (w.plane ? 1 : Math.exp(-d / w.reach));
+            t.vx += ux * imp; t.vy += uy * imp;
+            t.wy += ux * imp * 0.01; t.wx -= uy * imp * 0.01;
+            t.vs += imp * 0.3;
+            if (w.lift) t.vz += w.lift * rand(0.5, 1);
+            if (!t.loose && Math.abs(imp) > BREAK_FORCE) breakLoose(t, Math.abs(imp), ux, uy, nowMs);
+            t.resting = false;
+        }
+        if (r0 > 1000) waves.splice(i, 1);
+    }
+}
+
+function breakLoose(t, force, ux, uy, nowMs) {
+    t.loose = true;
+    t.looseSince = nowMs;
+    t.vx += ux * force * 0.4; t.vy += uy * force * 0.4;
+    t.vz += force * rand(0.3, 0.8);
+    t.wx += sign() * force * rand(0.01, 0.025);
+    t.wy += sign() * force * rand(0.01, 0.025);
+    t.wz += sign() * force * rand(0.003, 0.008);
+}
+
+// ─────────────────────────────────────────────
+//  CHOREOGRAPHY
+//  Bigger moves, called for by a tile's hit or by the song itself: tiles
+//  flipping end over end, rings twisting like gears, ripples from the
+//  centre, outlines echoing out from a hard hit, and a slow swell that
+//  sets the whole grid floating.
+// ─────────────────────────────────────────────
+const timers = [];
+function later(ms, fn) { timers.push({ at: performance.now() + ms, fn }); wake(); }
+function runTimers(nowMs) {
+    for (let i = timers.length - 1; i >= 0; i--) {
+        if (timers[i].at > nowMs) continue;
+        const [{ fn }] = timers.splice(i, 1);
+        fn();
+    }
+}
+
+const easeInOut = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+
+// one full turn about the tile's own x axis (end over end) or y axis (side over side);
+// 'radial' picks the axis that runs along the tile's ring, so it tumbles toward or away from the centre
+function startFlip(t, axis, dur = 600, dir) {
+    if (reduceMotion || t.flipT0) return;
+    if (axis === 'radial') axis = Math.abs(t.hy) >= Math.abs(t.hx) ? 'x' : 'y';
+    t.flipAxis = axis;
+    t.flipSign = dir || (axis === 'x' ? Math.sign(t.hy) : -Math.sign(t.hx)) || 1;
+    t.flipT0 = performance.now();
+    t.flipDur = dur;
+    t.resting = false;
+    wake();
+}
+
+// tiles flip one after another round a ring
+function domino(k, dir, spanMs) {
+    const ring = dir < 0 ? [...ringOrder[k]].reverse() : ringOrder[k];
+    ring.forEach((t, i) => later(spanMs * i / ring.length, () => startFlip(t, 'radial')));
+}
+
+// a flip that sweeps across the whole grid; diagonal sweeps alternate axes like a chequerboard
+function cascade(dir, spanMs) {
+    const along = t => t.hx * dir[0] + t.hy * dir[1];
+    const lo = Math.min(...tiles.map(along)), hi = Math.max(...tiles.map(along));
+    const ax = Math.abs(dir[0]), ay = Math.abs(dir[1]);
+    tiles.forEach(t => {
+        const axis = ax > ay ? 'y' : ay > ax ? 'x' : (t.r + t.c) % 2 ? 'x' : 'y';
+        const way = axis === 'y' ? (dir[0] < 0 ? -1 : 1) : (dir[1] < 0 ? 1 : -1);
+        later(spanMs * (along(t) - lo) / (hi - lo), () => startFlip(t, axis, 560, way));
+    });
+}
+
+// a ring twists like a gear, the shove travelling round it, then springs back
+function turnRing(k, dir, power, spanMs) {
+    if (reduceMotion) return;
+    const ring = dir < 0 ? [...ringOrder[k]].reverse() : ringOrder[k];
+    ring.forEach((t, i) => later(spanMs * i / ring.length, () => {
+        t.vx -= t.hy / t.dist * power * dir;
+        t.vy += t.hx / t.dist * power * dir;
+        t.wz += dir * power * 0.012;
+        t.resting = false;
+    }));
+}
+
+// outlines that ripple out from a struck tile and fade
+const ECHO_POOL = Array.from({ length: 40 }, () => svgEl('polygon', { class: 'echo' }, echoesG));
+const echoes = [];
+let echoNext = 0;
+function spawnEcho(t, delay, grow, dur) {
+    if (reduceMotion) return;
+    const el = ECHO_POOL[echoNext++ % ECHO_POOL.length];
+    const taken = echoes.findIndex(e => e.el === el);
+    if (taken >= 0) echoes.splice(taken, 1);
+    el.style.opacity = 0;
+    const cx = (t.pts[0][0] + t.pts[1][0] + t.pts[2][0] + t.pts[3][0]) / 4;
+    const cy = (t.pts[0][1] + t.pts[1][1] + t.pts[2][1] + t.pts[3][1]) / 4;
+    echoes.push({ el, cx, cy, dur, grow, t0: performance.now() + delay, pts: t.pts.map(([x, y]) => [x - cx, y - cy]) });
+    wake();
+}
+function stepEchoes(nowMs) {
+    for (let i = echoes.length - 1; i >= 0; i--) {
+        const e = echoes[i], p = (nowMs - e.t0) / e.dur;
+        if (p < 0) continue;
+        if (p >= 1) { e.el.style.opacity = 0; echoes.splice(i, 1); continue; }
+        const s = 1 + e.grow * (1 - Math.pow(1 - p, 3));
+        e.el.setAttribute('points', e.pts.map(([x, y]) => `${(e.cx + x * s).toFixed(1)},${(e.cy + y * s).toFixed(1)}`).join(' '));
+        e.el.style.opacity = (0.5 * (1 - p)).toFixed(3);
+    }
+    return echoes.length > 0;
+}
+function clearEchoes() {
+    for (const e of echoes) e.el.style.opacity = 0;
+    echoes.length = 0;
+}
+
+// the drift: 0 is still, 1 the deepest swell; it eases toward its target over a couple of seconds
+const scene = { drift: 0, target: 0 };
+let drifting = false, driftPhase = 0;
+
+// the song's own moves, each landing on the beat it was written for
+function runMove(m) {
+    if (reduceMotion) return;
+    const ms = steps => steps * SONG.step * 1000;
+    if (m.kind === 'drift')   scene.target = m.level;
+    if (m.kind === 'ripple')  emitWave({ x: 0, y: 0, push: m.push ?? 40, reach: m.reach ?? 520, lift: m.lift ?? 40 });
+    if (m.kind === 'turn')    turnRing(m.ring, m.dir ?? 1, m.power ?? 140, ms(m.span ?? 2));
+    if (m.kind === 'domino')  domino(m.ring, m.dir ?? 1, ms(m.span ?? 8));
+    if (m.kind === 'cascade') cascade(m.dir ?? [1, 1], ms(m.span ?? 8));
+    wake();
+}
+
+// ─────────────────────────────────────────────
+//  STRIKING A TILE
+// ─────────────────────────────────────────────
+function strike(t, gain) {
+    t.amp = SHEAR_MAX * Math.min(1, Math.max(0.35, gain)) * MOTION;
+    t.vs += t.amp * 12;             // a kick of velocity so repeated hits visibly jolt
+    t.ink = 1;
+    t.resting = false;
+    tilesG.appendChild(t.poly);     // the struck tile draws on top
+
+    const h = t.hitDef;
+    if (h) {
+        const k = gain / t.vel;     // a ghost note disturbs less than a full hit
+        if (h.plane) {
+            emitWave({ plane: h.plane, x: -h.plane[0] * 320, y: -h.plane[1] * 320, push: h.push * k, lift: h.lift });
+        } else if (h.push) {
+            emitWave({ x: t.hx, y: t.hy, push: h.push * k, reach: h.reach || 420, lift: h.lift, src: t });
+        }
+        if (k >= 0.5) {             // the bigger moves need a proper hit, not a ghost note
+            const s = Math.min(1, k);
+            if (h.flip) startFlip(t, h.flip);
+            if (h.echo) for (let i = 0; i < h.echo; i++) spawnEcho(t, i * 90, (0.5 + i * 0.6) * s, 520 + i * 180);
+            if (h.turn) turnRing(Math.abs(h.turn), Math.sign(h.turn), 130 * s, 260);
+        }
+    }
+    wake();
+}
+
+const COOLDOWN = 90;
+function soundTile(t) {
+    const now = performance.now();
+    if (now - t.lastSound < COOLDOWN) return;
+    t.lastSound = now;
+    playSound(t.id);
+}
+
+// ─────────────────────────────────────────────
+//  DRAWING
+//  Each tile is a square in 3D: sheared in its own plane, tilted, pushed in
+//  depth, then projected with a little perspective about the grid's centre.
+// ─────────────────────────────────────────────
+let S = 1, CX = 0, CY = 0, wide = true, playPerimeter = 4 * CELL;
+const CORNERS = [[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]];
+
+function drawTile(t) {
+    const rx = t.rx + (t.flipAxis === 'x' ? t.flipA : 0), ry = t.ry + (t.flipAxis === 'y' ? t.flipA : 0);
+    const cz = Math.cos(t.rz), sz = Math.sin(t.rz);
+    const cxr = Math.cos(rx), sxr = Math.sin(rx);
+    const cyr = Math.cos(ry), syr = Math.sin(ry);
+    let attr = '';
+    for (let i = 0; i < 4; i++) {
+        const [lx, ly] = CORNERS[i];
+        const x = lx + t.shear * (ly / CELL), y = ly;       // top edge slides left, bottom right
+        const x1 = x * cz - y * sz, y1 = x * sz + y * cz;
+        const y2 = y1 * cxr, z2 = y1 * sxr;
+        const x3 = x1 * cyr + z2 * syr, z3 = -x1 * syr + z2 * cyr;
+        const wx = t.hx + t.dx + x3, wy = t.hy + t.dy + y2, wz = t.z + t.flipLift + z3;
+        const p = FOCAL / Math.max(150, FOCAL - wz);
+        const X = CX + wx * p * S, Y = CY + wy * p * S;
+        t.pts[i][0] = X; t.pts[i][1] = Y;
+        attr += `${X.toFixed(1)},${Y.toFixed(1)} `;
+    }
+    t.poly.setAttribute('points', attr);
+    const c = Math.round(255 - 235 * t.ink);
+    t.poly.style.stroke = `rgb(${c},${c},${c})`;
+    t.poly.style.strokeWidth = (1.5 + 0.6 * t.ink).toFixed(2);
+
+    // the tile's empty home shows as a dashed ghost once it has wandered off, or while it turns edge-on
+    const disp = Math.hypot(t.dx, t.dy) + Math.abs(t.z) * 0.3 + (Math.abs(t.rx) + Math.abs(t.ry) + Math.abs(t.rz)) * 30
+               + Math.abs(Math.sin(t.flipA)) * 50;
+    t.ghost.style.opacity = Math.min(0.75, Math.max(0, (disp - 8) / 45)).toFixed(2);
+}
+
+// ─────────────────────────────────────────────
+//  CALLOUTS
+//  Every sounding tile gets its own label and leader line, so notes that
+//  play together are all pointed out together. Wide screens stack labels in
+//  a column either side of the grid; narrow screens use rows above and below.
+// ─────────────────────────────────────────────
+const statusEl = $('status');
+const statusMain = $('statusMain'), statusSub = $('statusSub');
+const hintTiles = $('hintTiles');
+const SLOT = 19;                    // vertical spacing between stacked labels
+const geo = { left: 0, right: 0, top: { left: 0, right: 0 }, bottom: 0, gridTop: 0, gridBottom: 0, minX: 0, maxX: 0, topRows: 3 };
+
+function idleSoundText() {
+    if (!audioReady) return touchy ? 'tap.once.to.wake' : 'click.once.then.hover';
+    return touchy ? 'slide.across.tiles' : 'hover.any.tile';
+}
+
+function setLine(line, x1, y1, x2, y2) {
+    line.setAttribute('x1', x1.toFixed(1)); line.setAttribute('y1', y1.toFixed(1));
+    line.setAttribute('x2', x2.toFixed(1)); line.setAttribute('y2', y2.toFixed(1));
+}
+
+function placeNote(el, x, y, align) {
+    el.classList.toggle('right', align === 'right');
+    el.classList.toggle('center', align === 'center');
+    el.style.top = `${y}px`;
+    if (align === 'right') { el.style.right = `${window.innerWidth - x}px`; el.style.left = 'auto'; }
+    else { el.style.left = `${x}px`; el.style.right = 'auto'; }
+}
+
+const centreX = t => (t.pts[0][0] + t.pts[1][0] + t.pts[2][0] + t.pts[3][0]) / 4;
+const centreY = t => (t.pts[0][1] + t.pts[1][1] + t.pts[2][1] + t.pts[3][1]) / 4;
+
+// the nearest corner or edge midpoint of a tile, as it is drawn right now
+function anchorOn(t, ax, ay) {
+    let best = t.pts[0], bd = Infinity;
+    for (let i = 0; i < 4; i++) {
+        const a = t.pts[i], b = t.pts[(i + 1) % 4];
+        for (const p of [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]) {
+            const d = (p[0] - ax) ** 2 + (p[1] - ay) ** 2;
+            if (d < bd) { bd = d; best = p; }
+        }
+    }
+    return best;
+}
+
+// wide: a column beside the grid, each label as close to its tile's height as the others allow
+function placeColumn(list, side) {
+    const top = geo.top[side];                     // each column starts below whatever sits in its top corner
+    list.forEach(t => { t.want = Math.min(geo.bottom, Math.max(top, centreY(t))); });
+    // labels already on screen keep their order, so two labels can never slide through each other
+    list.sort((a, b) => (a.shown ? a.ly : a.want) - (b.shown ? b.ly : b.want));
+    let y = -Infinity;
+    for (const t of list) { t.ty = Math.max(t.want, y + SLOT); y = t.ty; }
+    let limit = geo.bottom;
+    for (let i = list.length - 1; i >= 0; i--) { list[i].ty = Math.min(list[i].ty, limit); limit = list[i].ty - SLOT; }
+    for (const t of list) t.tx = Math.max(4, Math.min(window.innerWidth - 4 - t.w, side === 'left' ? geo.left - t.w : geo.right));
+}
+
+// narrow: rows above or below the grid, each label as close to its tile's column as the others allow
+function packRow(row) {
+    let cursor = geo.minX;
+    for (const t of row) { t.tx = Math.max(t.want - t.w / 2, cursor); cursor = t.tx + t.w + 10; }
+    let limit = geo.maxX;
+    for (let i = row.length - 1; i >= 0; i--) { row[i].tx = Math.min(row[i].tx, limit - row[i].w); limit = row[i].tx - 10; }
+    let floor = geo.minX;                                  // never push a label off the left edge
+    for (const t of row) { t.tx = Math.max(t.tx, floor); floor = t.tx + t.w + 10; }
+}
+function placeRows(list, side) {
+    list.forEach(t => { t.want = centreX(t); });
+    const rows = [[], [], []];
+    const room = geo.maxX - geo.minX;
+    const used = r => rows[r].reduce((sum, t) => sum + t.w + 10, 0);
+    // a label keeps its row while it is showing; a new one takes the nearest row with space
+    for (const t of list) if (t.shown && t.row != null) rows[t.row].push(t);
+    for (const t of list) {
+        if (t.shown && t.row != null) continue;
+        const lastRow = (side === 'top' ? geo.topRows : 3) - 1;   // rows above the grid stop short of the top bar
+        let r = 0;
+        while (r < lastRow && used(r) + t.w + 10 > room) r++;
+        t.row = r;
+        rows[r].push(t);
+    }
+    rows.forEach((row, r) => {
+        row.sort((a, b) => (a.shown ? a.lx + a.w / 2 : a.want) - (b.shown ? b.lx + b.w / 2 : b.want));
+        packRow(row);
+        const y = side === 'top' ? geo.gridTop - 24 - r * 20 : geo.gridBottom + 24 + r * 20;
+        row.forEach(t => { t.ty = y; });
+    });
+}
+
+function drawCallout(t) {
+    t.note.style.transform = `translate(${t.lx.toFixed(1)}px, ${t.ly.toFixed(1)}px)`;
+    const o = Math.min(1, t.glow * 1.6);
+    t.note.style.opacity = o.toFixed(2);
+    let ex, ey;                                       // where the line meets the label
+    if (t.side === 'left')       { ex = t.lx + t.w + 8; ey = t.ly; }
+    else if (t.side === 'right') { ex = t.lx - 8;       ey = t.ly; }
+    else if (t.side === 'top')   { ex = t.lx + t.w / 2; ey = t.ly + 10; }
+    else                         { ex = t.lx + t.w / 2; ey = t.ly - 11; }
+    const [sx, sy] = anchorOn(t, ex, ey);
+    setLine(t.line, sx, sy, ex, ey);
+    t.line.style.opacity = (0.55 * o).toFixed(2);
+}
+
+function stepCallouts(dt) {
+    const k = 1 - Math.exp(-dt / 0.03);
+    const groups = {};
+    for (const t of tiles) {
+        if (t.glow > 0.03) (groups[t.side] ||= []).push(t);
+        else if (t.shown) {
+            t.shown = false;
+            t.row = null;
+            t.note.style.visibility = 'hidden';
+            t.line.style.visibility = 'hidden';
+        }
+    }
+    let moving = false;
+    for (const side in groups) {
+        const list = groups[side];
+        if (wide) placeColumn(list, side); else placeRows(list, side);
+        for (const t of list) {
+            if (!t.shown) {                           // a new label appears in place; others glide aside
+                t.shown = true;
+                t.lx = t.tx; t.ly = t.ty;
+                t.note.style.visibility = 'visible';
+                t.line.style.visibility = 'visible';
+            } else {
+                t.lx += (t.tx - t.lx) * k;
+                t.ly += (t.ty - t.ly) * k;
+            }
+            if (Math.abs(t.tx - t.lx) > 0.3 || Math.abs(t.ty - t.ly) > 0.3) moving = true;
+            drawCallout(t);
+        }
+    }
+    return moving;
+}
+
+function measureCallouts() {
+    for (const t of tiles) t.w = t.note.offsetWidth;
+}
+
+// ─────────────────────────────────────────────
+//  ANIMATION
+// ─────────────────────────────────────────────
+let rafId = null, lastFrame = 0, lastWaveTime = 0;
+const visualQueue = [];
+
+function wake() {
+    if (rafId) return;
+    lastFrame = performance.now();
+    lastWaveTime = lastFrame / 1000;
+    rafId = requestAnimationFrame(frame);
+}
+
+function spring(t, p, v, w, z, h, home = 0) {  // every spring pulls toward home (0, unless the grid is drifting)
+    t[v] += (-w * w * (t[p] - home) - 2 * z * w * t[v]) * h;
+    t[p] += t[v] * h;
+}
+
+function stepTile(t, dt, audioNow, nowMs) {
+    const held = t.manual || nowMs < t.keyUntil || audioNow < t.songUntil;
+    if (t.resting && !held && !drifting && !t.flipT0) return false;
+
+    // while the grid drifts, each tile's home floats on a slow swell that spirals out from the centre
+    let zT = 0, rxT = 0, ryT = 0;
+    if (scene.drift > 0) {
+        const ph = driftPhase - t.dist * 0.01 + t.ang;
+        zT = scene.drift * 38 * Math.sin(ph);
+        rxT = scene.drift * 0.2 * Math.cos(ph);
+        ryT = scene.drift * 0.2 * Math.sin(ph + 0.8);
+    }
+
+    // a flip: one full turn, eased in and out, lifting toward you on the way round
+    if (t.flipT0) {
+        const p = (nowMs - t.flipT0) / t.flipDur;
+        if (p >= 1) { t.flipT0 = 0; t.flipA = 0; t.flipLift = 0; }
+        else { t.flipA = t.flipSign * 2 * Math.PI * easeInOut(p); t.flipLift = Math.sin(p * Math.PI) * 28; }
+    }
+
+    // a loose tile re-attaches once it has drifted back close to home and stopped tumbling
+    if (t.loose && nowMs - t.looseSince > 700) {
+        const near = Math.hypot(t.dx, t.dy) < 10 && Math.abs(t.z - zT) < 12 && Math.hypot(t.vx, t.vy) < 40
+                  && Math.abs(t.rx - rxT) + Math.abs(t.ry - ryT) + Math.abs(t.rz) < 0.25;
+        const tooLong = nowMs - t.looseSince > 9000;
+        if (near || tooLong) { t.loose = false; if (tooLong) t.recallUntil = nowMs + 900; }
+    }
+    const recalling = nowMs < t.recallUntil;
+
+    // loose tiles hang on a slack spring; attached tiles are held taut
+    const pw = t.loose ? 1.8 : recalling ? 6 : 13, pz = t.loose ? 0.35 : recalling ? 0.8 : 0.32;
+    const aw = t.loose ? 1.3 : recalling ? 5 : 11,  az = t.loose ? 0.35 : recalling ? 0.8 : 0.45;
+    const sw = held ? 38 : 15, sz = held ? 0.62 : 0.4;
+
+    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
+    for (let i = 0; i < n; i++) {
+        spring(t, 'dx', 'vx', pw, pz, h);
+        spring(t, 'dy', 'vy', pw, pz, h);
+        spring(t, 'z',  'vz', pw, pz, h, zT);
+        spring(t, 'rx', 'wx', aw, az, h, rxT);
+        spring(t, 'ry', 'wy', aw, az, h, ryT);
+        spring(t, 'rz', 'wz', aw, az, h);
+        // shear springs toward the held amount while the note sounds
+        const target = held ? t.amp : 0;
+        t.vs += (sw * sw * (target - t.shear) - 2 * sz * sw * t.vs) * h;
+        t.shear += t.vs * h;
+    }
+    t.ink = held ? 1 : t.ink * Math.exp(-dt / 0.09);
+    t.glow = held ? 1 : t.glow * Math.exp(-dt / 0.22);   // the label lingers a moment after the note
+
+    if (!held && !t.loose && !recalling && !drifting && !t.flipT0 && t.glow < 0.03
+        && Math.abs(t.dx) < 0.05 && Math.abs(t.dy) < 0.05 && Math.abs(t.z) < 0.05
+        && Math.abs(t.vx) < 0.5 && Math.abs(t.vy) < 0.5 && Math.abs(t.vz) < 0.5
+        && Math.abs(t.rx) < 5e-4 && Math.abs(t.ry) < 5e-4 && Math.abs(t.rz) < 5e-4
+        && Math.abs(t.wx) < 5e-3 && Math.abs(t.wy) < 5e-3 && Math.abs(t.wz) < 5e-3
+        && Math.abs(t.shear) < 0.05 && Math.abs(t.vs) < 0.5 && t.ink < 0.01) {
+        t.dx = t.dy = t.z = t.vx = t.vy = t.vz = 0;
+        t.rx = t.ry = t.rz = t.wx = t.wy = t.wz = 0;
+        t.shear = t.vs = t.ink = t.glow = 0;
+        t.resting = true;
+    } else {
+        t.resting = false;
+    }
+    drawTile(t);
+    return !t.resting;
+}
+
+function frame(nowMs) {
+    const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrame) / 1000));
+    lastFrame = nowMs;
+    const nowS = nowMs / 1000;
+    const audioNow = audioCtx ? audioCtx.currentTime - outputLatency(audioCtx) : 0;
+
+    while (visualQueue.length && visualQueue[0].t <= audioNow) {
+        const v = visualQueue.shift();
+        if (audioNow > v.until) continue;            // missed while the tab was hidden
+        if (v.move) { runMove(v.move); continue; }
+        v.tile.songUntil = v.until;
+        strike(v.tile, v.gain);
+    }
+    runTimers(nowMs);
+
+    // the drift eases in and out over a couple of seconds; its swell takes two bars to come round
+    const gap = scene.target - scene.drift;
+    scene.drift = Math.abs(gap) < 0.002 ? scene.target : scene.drift + gap * (1 - Math.exp(-dt / 1.4));
+    drifting = scene.drift > 0 || scene.target > 0;
+    driftPhase = nowS * Math.PI / SONG.barLen;
+
+    applyWaves(nowS, lastWaveTime, nowMs);
+    lastWaveTime = nowS;
+    let busy = waves.length > 0 || timers.length > 0 || drifting;
+
+    for (const t of tiles) busy = stepTile(t, dt, audioNow, nowMs) || busy;
+    busy = stepEchoes(nowMs) || busy;
+    busy = stepCallouts(dt) || busy;
+
+    if (player.playing) { updateReadout(audioNow); busy = true; }
+    if (visualQueue.length) busy = true;
+
+    rafId = busy ? requestAnimationFrame(frame) : null;
+}
+
+// ─────────────────────────────────────────────
+//  PLAYING BY HAND
+//  Mouse: hover. Touch: press and slide across tiles.
+// ─────────────────────────────────────────────
+let manualTile = null;
+let pressing = false;
+
+function tileAt(clientX, clientY) {
+    const el = document.elementFromPoint(clientX, clientY);
+    const idx = el && el.getAttribute && el.getAttribute('data-tile');
+    return idx != null ? tiles[+idx] : null;
+}
+
+function playByHand(t) {
+    strike(t, t.vel);
+    soundTile(t);
+}
+
+function setManual(t) {
+    if (t === manualTile) return;
+    if (manualTile) manualTile.manual = false;
+    manualTile = t;
+    if (t) { t.manual = true; playByHand(t); }
+    wake();
+}
+
+function track(e) {
+    if (e.pointerType === 'mouse' || pressing) setManual(tileAt(e.clientX, e.clientY));
+}
+
+stageEl.addEventListener('pointerdown', e => {
+    unlockAudio();
+    if (e.pointerType !== 'mouse') {
+        pressing = true;
+        if (e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) {
+            e.target.releasePointerCapture(e.pointerId);
+        }
+    }
+    track(e);
+});
+stageEl.addEventListener('pointermove', track);
+['pointerup', 'pointercancel'].forEach(type => stageEl.addEventListener(type, e => {
+    if (e.pointerType !== 'mouse') { pressing = false; setManual(null); }
+}));
+stageEl.addEventListener('pointerleave', () => { pressing = false; setManual(null); });
+
+hitsG.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const idx = e.target.getAttribute('data-tile');
+    if (idx == null) return;
+    e.preventDefault();
+    const t = tiles[+idx];
+    t.keyUntil = performance.now() + 220;
+    playByHand(t);
+});
+
+// ─────────────────────────────────────────────
+//  WAKING AND MUTING AUDIO
+// ─────────────────────────────────────────────
+const soundBtn = $('soundBtn'), soundLabel = $('soundLabel');
+let wakingPress = false;
+
+function refreshSoundStatus() {
+    soundLabel.textContent = !audioReady ? (touchy ? 'tap.to.wake.audio' : 'click.to.wake.audio') : muted ? 'sound.off' : 'sound.on';
+    soundBtn.classList.toggle('on', audioReady && !muted);
+    soundBtn.setAttribute('aria-pressed', String(audioReady && !muted));
+}
+
+// iPhones mute web audio when the ringer switch is on silent, unless a media element is playing.
+// A looping, silent clip puts the page in "media playback" mode so the instrument can always be heard.
+let silentClip = null;
+function startSilentClip() {
+    try {
+        if (!silentClip) {
+            silentClip = new Audio('data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');
+            silentClip.loop = true;
+            silentClip.setAttribute('playsinline', '');
+        }
+        const p = silentClip.play();
+        if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* ignore */ }
+}
+
+function unlockAudio() {
+    if (audioReady) return;
+    const ctx = getCtx();
+    getMaster();
+    if (ctx.state === 'suspended') ctx.resume();
+    startSilentClip();
+    audioReady = true;
+    refreshSoundStatus();
+    hintTiles.textContent = idleSoundText();
+}
+
+['pointerdown', 'touchstart', 'keydown'].forEach(evt =>
+    document.addEventListener(evt, unlockAudio, { passive: true })
+);
+
+// the press that wakes audio shouldn't also mute it
+['pointerdown', 'keydown'].forEach(evt => soundBtn.addEventListener(evt, () => { wakingPress = !audioReady; }));
+soundBtn.addEventListener('click', () => {
+    if (wakingPress) { wakingPress = false; return; }
+    muted = !muted;
+    getMaster._out.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, getCtx().currentTime, 0.02);
+    refreshSoundStatus();
+});
+
+// ─────────────────────────────────────────────
+//  SONG PLAYER
+//  Audio is scheduled a little ahead on the audio clock; each note's own
+//  tile strikes on the animation frame where that note is actually heard.
+// ─────────────────────────────────────────────
+const hintSpace = $('hintSpace');
+const player = { playing: false, starting: false, startTime: 0, endTime: 0, idx: 0, bus: null, timer: null };
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function outputLatency(ctx) {
+    return Math.min(0.2, (ctx.outputLatency || 0) + (ctx.baseLatency || 0));
+}
+
+function scheduleAhead() {
+    const ctx = getCtx();
+    const horizon = ctx.currentTime + (document.hidden ? 1.5 : 0.15);
+    while (player.idx < SONG.events.length) {
+        const ev = SONG.events[player.idx];
+        const t = player.startTime + timeOf(ev.at);
+        if (t > horizon) break;
+        player.idx++;
+        if (ev.move) { visualQueue.push({ t, move: ev.move, until: t + 0.3 }); continue; }
+
+        const tile = TILE[ev.id];
+        const gain = ev.v ?? tile.vel;
+        const out = ctx.createGain();
+        out.gain.value = gain;
+        out.connect(player.bus);
+        tile.voice(ctx, out, t);
+        visualQueue.push({ t, tile, gain, until: t + Math.max(0.11, ev.len * SONG.step - 0.03) });
+    }
+    if (player.idx >= SONG.events.length && ctx.currentTime >= player.endTime) finish();
+}
+
+let lastReadout = '';
+function updateReadout(audioNow) {
+    const elapsed = Math.min(SONG.length, Math.max(0, audioNow - player.startTime));
+    const bar = Math.min(SONG.bars - 1, Math.floor(elapsed / SONG.barLen));
+    const sec = SONG.sections.find(s => bar >= s.from && bar < s.to);
+    const text = `${sec.name}|${fmt(elapsed)} / ${fmt(SONG.length)}`;
+    if (text !== lastReadout) {
+        lastReadout = text;
+        statusMain.textContent = SONG.title;               // the track name stays; the section and time sit beneath it
+        statusSub.textContent = `${sec.name}  ${fmt(elapsed)} / ${fmt(SONG.length)}`;
+    }
+    playTrace.style.strokeDasharray = `${(elapsed / SONG.length * playPerimeter).toFixed(2)} ${playPerimeter.toFixed(2)}`;
+}
+
+function drawPlayIcon() {
+    const r = Math.max(3, HALF * S * 0.32), on = stageEl.classList.contains('playing');
+    playIcon.setAttribute('d', on
+        ? `M${CX - r * 0.8} ${CY - r * 0.8}h${r * 1.6}v${r * 1.6}h${-r * 1.6}z`
+        : `M${CX - r * 0.7} ${CY - r}L${CX + r} ${CY}L${CX - r * 0.7} ${CY + r}z`);
+}
+
+function setPlayingUI(on) {
+    stageEl.classList.toggle('playing', on);
+    playWord.textContent = on ? 'stop' : 'play';
+    drawPlayIcon();
+    playHit.setAttribute('aria-label', on ? `Stop ${SONG.title}` : `Play ${SONG.title}`);
+    hintSpace.textContent = on ? 'press.space.to.stop' : 'press.space.to.play';
+    if (!on) {
+        statusMain.textContent = SONG.title;
+        statusSub.textContent = `${SONG.bpm} bpm, ${fmt(SONG.length)}`;
+        playTrace.style.strokeDasharray = '';
+        lastReadout = '';
+    }
+}
+
+async function play() {
+    if (player.playing || player.starting) return;
+    player.starting = true;
+    unlockAudio();
+    const ctx = getCtx();
+    try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) { /* ignore */ }
+    player.starting = false;
+
+    player.bus = ctx.createGain();
+    player.bus.gain.value = 0.9;
+    player.bus.connect(getMaster());
+    player.startTime = ctx.currentTime + 0.12;
+    player.endTime = player.startTime + SONG.length + SONG.tail;
+    player.idx = 0;
+    player.playing = true;
+    holdScreen(true);
+    setPlayingUI(true);
+
+    scheduleAhead();
+    player.timer = setInterval(scheduleAhead, 25);
+    wake();
+}
+
+// keep the phone's screen on while the track plays
+let wakeLock = null;
+async function holdScreen(on) {
+    try {
+        if (on && !wakeLock && 'wakeLock' in navigator) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
+        } else if (!on && wakeLock) {
+            await wakeLock.release();
+            wakeLock = null;
+        }
+    } catch (e) { wakeLock = null; }
+}
+
+// coming back to the page (after locking the phone or switching apps): wake the audio and the screen lock again
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (silentClip) silentClip.pause(); return; }
+    if (audioReady) {
+        startSilentClip();
+        if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
+    }
+    if (player.playing) holdScreen(true);
+});
+
+function halt() {
+    holdScreen(false);
+    clearInterval(player.timer);
+    player.timer = null;
+    player.playing = false;
+}
+
+function stop() {                                    // stopped by the listener
+    if (!player.playing) return;
+    halt();
+    const bus = player.bus;
+    bus.gain.setTargetAtTime(0, getCtx().currentTime, 0.02);   // silence notes already scheduled
+    setTimeout(() => bus.disconnect(), 400);
+    visualQueue.length = 0;
+    timers.length = 0;
+    scene.target = 0;
+    tiles.forEach(t => { t.songUntil = -1; });
+    setPlayingUI(false);
+    wake();
+}
+
+function finish() {                                  // reached the end of the song
+    halt();
+    scene.target = 0;
+    const bus = player.bus;
+    setTimeout(() => bus.disconnect(), 1500);
+    setPlayingUI(false);
+}
+
+function toggle() { player.playing ? stop() : play(); }
+
+playHit.addEventListener('click', toggle);
+playHit.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+});
+document.addEventListener('keydown', e => {
+    if (e.code !== 'Space' || e.repeat) return;
+    if (e.target.closest && e.target.closest('.hit, button')) return;
+    e.preventDefault();
+    toggle();
+});
+
+// ─────────────────────────────────────────────
+//  LAYOUT
+//  The grid sits dead centre. On wide screens the song label sits to its left
+//  and the sound label to its right; on narrow screens above and below.
+// ─────────────────────────────────────────────
+const rootEl = document.documentElement;
+const hintEl = document.querySelector('.hint'), wordmarkEl = document.querySelector('.wordmark');
+const smallOrTouch = matchMedia('(max-width: 759px), (max-height: 560px), (pointer: coarse)');
+const force = { compact: false, tight: false };
+
+// Two ways to arrange the page; whichever allows the bigger grid wins.
+//   rows:    labels in rows above and below the grid, the status under them (portrait screens)
+//   columns: labels in columns either side, the status just under the grid (landscape and desktop)
+function layout() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const gw = 2 * GRID_HALF;
+
+    const tight = force.tight || vw < 640 || vh < 440;
+    rootEl.classList.toggle('tight', tight);
+    const hintRoom = tight ? 0 : hintEl.offsetHeight + 12;
+
+    const padYR = Math.max(12, Math.min(40, vh * 0.035));
+    const aboveR = padYR + 105;                              // the top bar, then up to three label rows
+    const belowR = 122 + hintRoom + padYR;                   // three label rows, the status, the hint
+    const SR = Math.min((vw - 40) / gw, (vh / 2 - Math.max(aboveR, belowR)) / GRID_HALF, 1.1);
+
+    const padXC = Math.max(14, Math.min(96, vw * 0.06)), padYC = Math.max(12, Math.min(80, vh * 0.07));
+    const col = Math.min(220, Math.max(130, vw * 0.17));
+    const SC = Math.min((vw - 2 * padXC - 2 * col) / gw, (vh / 2 - (padYC + 58)) / GRID_HALF, 1.25);
+
+    wide = SC >= SR;
+    const compact = force.compact || smallOrTouch.matches || !wide;
+    rootEl.classList.toggle('compact', compact);
+
+    const padX = wide ? padXC : Math.max(14, Math.min(40, vw * 0.05));
+    const padY = wide ? padYC : padYR;
+    rootEl.style.setProperty('--pad-x', `${padX}px`);
+    rootEl.style.setProperty('--pad-y', `${padY}px`);
+    stageEl.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+
+    CX = vw / 2; CY = vh / 2;
+    S = Math.max(0.2, wide ? SC : SR);
+
+    const g = GRID_HALF * S, h = HALF * S, cell = CELL * S, pitch = PITCH * S;
+    for (const t of tiles) {
+        const x = CX + t.hx * S, y = CY + t.hy * S;
+        setRect(t.ghost, x - h, y - h, cell, cell);
+        setRect(t.hit, x - pitch / 2, y - pitch / 2, pitch, pitch);
+    }
+    setRect(playBase, CX - h, CY - h, cell, cell);
+    setRect(playTrace, CX - h, CY - h, cell, cell);
+    setRect(playHit, CX - pitch / 2, CY - pitch / 2, pitch, pitch);
+    playWord.setAttribute('x', CX.toFixed(1));
+    playWord.setAttribute('y', (CY + 4.5).toFixed(1));
+    const tiny = cell < 36;                                   // too small for the word: show a symbol instead
+    playWord.style.display = tiny ? 'none' : '';
+    playIcon.style.display = tiny ? 'block' : 'none';
+    drawPlayIcon();
+    playPerimeter = 4 * cell;
+
+    // registration marks just outside the grid's four corners
+    marksG.innerHTML = '';
+    const m = g + (wide ? 16 : 11), arm = wide ? 5 : 4;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const x = CX + sx * m, y = CY + sy * m;
+        svgEl('path', { class: 'mark', d: `M${x - arm} ${y}H${x + arm}M${x} ${y - arm}V${y + arm}` }, marksG);
+    }
+
+    // the status sits just clear of the grid (and of the label rows, in the rows layout)
+    statusEl.style.top = `${wide ? CY + g + 36 : CY + g + 100}px`;
+
+    // what sits along the top: the wordmark, and the sound toggle on the right when compact
+    const soundBottom = compact ? soundBtn.getBoundingClientRect().bottom : 0;
+    const topBar = Math.max(wordmarkEl.getBoundingClientRect().bottom, soundBottom);
+    Object.assign(geo, {
+        left: CX - g - 48, right: CX + g + 48,
+        top: { left: wordmarkEl.getBoundingClientRect().bottom + 16, right: Math.max(padY + 34, soundBottom + 16) },
+        bottom: vh - padY - 34,
+        gridTop: CY - g, gridBottom: CY + g,
+        minX: 8, maxX: vw - 8,
+    });
+    geo.topRows = Math.max(1, Math.min(3, Math.floor((CY - g - 24 - (topBar + 10)) / 20) + 1));
+    for (const t of tiles) {
+        t.side = wide ? (t.hx < 0 || (t.hx === 0 && t.hy > 0) ? 'left' : 'right')
+                      : (t.hy < 0 || (t.hy === 0 && t.hx < 0) ? 'top' : 'bottom');
+        t.shown = false; t.row = null;                // re-place every callout at the new size
+    }
+    clearEchoes();
+    measureCallouts();
+    tiles.forEach(drawTile);
+    stepCallouts(0);
+}
+
+// After laying out, check that nothing collides; if something does, make room and lay out again.
+function collisions() {
+    const box = el => el.getBoundingClientRect();
+    const shown = el => getComputedStyle(el).display !== 'none';
+    const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const g = GRID_HALF * S;
+    const grid = { left: CX - g, top: CY - g, right: CX + g, bottom: CY + g };
+    const st = box(statusEl), sound = box(soundBtn), word = box(wordmarkEl);
+    const needs = { compact: false, tight: false };
+    if (shown(hintEl)) {
+        const hint = box(hintEl);
+        if (hit(hint, st) || hit(hint, sound) || hit(hint, grid) || hit(hint, word)) needs.tight = true;
+    }
+    if (hit(sound, st) || hit(sound, grid) || hit(sound, word)) needs.compact = true;
+    return needs;
+}
+function relayout() {
+    force.compact = false; force.tight = false;
+    layout();
+    for (let pass = 0; pass < 3; pass++) {
+        const needs = collisions();
+        if (!needs.compact && !needs.tight) break;
+        force.compact = force.compact || needs.compact;
+        force.tight = force.tight || needs.tight;
+        layout();
+    }
+}
+
+// ─────────────────────────────────────────────
+//  START
+// ─────────────────────────────────────────────
+hintTiles.textContent = idleSoundText();
+refreshSoundStatus();
+setPlayingUI(false);
+relayout();
+window.addEventListener('resize', relayout);
+window.addEventListener('orientationchange', () => setTimeout(relayout, 120));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+</script>
+</body>
+</html>

@@ -172,6 +172,7 @@
     .tile  { fill: none; stroke: var(--chalk); stroke-width: 1.5; stroke-linejoin: miter; }
     .ghost { fill: none; stroke: var(--chalk); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0; }
     .mark  { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.3; }
+    .echo  { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0; }
     .hit   { fill: transparent; stroke: none; cursor: pointer; outline: none; }
     .hit:focus-visible { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
     .play-base  { fill: none; stroke: var(--chalk); stroke-width: 1.5; opacity: 0; }
@@ -216,6 +217,7 @@
 <svg id="stage" xmlns="http://www.w3.org/2000/svg" aria-label="Tile instrument">
     <g id="ghosts"></g>
     <g id="marks"></g>
+    <g id="echoes"></g>
     <g id="trails"></g>
     <g id="tiles"></g>
     <g id="rings"></g>
@@ -485,48 +487,48 @@ const KIT_TESSELLATE = {
     ],
     // ring 2: colour on top, chords down the right, bass climbing round the bottom and left
     2: [
-        ['arp.c.major', voices.arp,   { vel: 0.85, hit: { push: 40 } }],
-        ['ping.e6',     voices.ping,  { vel: 0.75 }],
-        ['bell.c5',     voices.bell,  { vel: 0.85 }],
+        ['arp.c.major', voices.arp,   { vel: 0.85, hit: { push: 40, turn: 1 } }],
+        ['ping.e6',     voices.ping,  { vel: 0.75, hit: { echo: 1 } }],
+        ['bell.c5',     voices.bell,  { vel: 0.85, hit: { echo: 1 } }],
         ['vibrato.a4',  voices.vibrato, { hit: { push: 15, lift: 35 } }],
         ['glide.c4.c5', voices.glide, { vel: 0.8, hit: { plane: [1, 0], push: 90 } }],
-        ['chord.am',    strum([440, 523.25, 659.25]),    { hit: { push: 25, lift: 45 } }],
-        ['chord.c',     strum([523.25, 659.25, 783.99]), { hit: { push: 25, lift: 45 } }],
-        ['chord.f',     strum([349.23, 440, 523.25]),    { hit: { push: 25, lift: 45 } }],
-        ['chord.e',     strum([329.63, 415.3, 493.88]),  { hit: { push: 25, lift: 45 } }],
+        ['chord.am',    strum([440, 523.25, 659.25]),    { hit: { push: 25, lift: 45, flip: 'y' } }],
+        ['chord.c',     strum([523.25, 659.25, 783.99]), { hit: { push: 25, lift: 45, flip: 'y' } }],
+        ['chord.f',     strum([349.23, 440, 523.25]),    { hit: { push: 25, lift: 45, flip: 'y' } }],
+        ['chord.e',     strum([329.63, 415.3, 493.88]),  { hit: { push: 25, lift: 45, flip: 'y' } }],
         ['grit.e2',     voices.grit,   { vel: 0.55, hit: { push: 150 } }],
         ['bass.f2',     sawBass(87.31), { vel: 0.85, hit: { push: 50 } }],
         ['bass.g2',     sawBass(98.0),  { vel: 0.85, hit: { push: 50 } }],
         ['bass.a2',     sawBass(110.0), { vel: 0.85, hit: { push: 50 } }],
         ['bass.c3',     voices.squareBass, { vel: 0.95, hit: { push: 50 } }],
         ['bass.d3',     sawBass(146.83), { vel: 0.85, hit: { push: 50 } }],
-        ['dyad.e5.g#5', voices.dyad],
+        ['dyad.e5.g#5', voices.dyad,  { hit: { push: 20, flip: 'x' } }],
     ],
     // ring 3: kicks in the corners, snares mid-side, hi-hats either side of each corner
     3: [
-        ['kick.deep',   kick(100, 28, 0.22, 0.8, 0.32), { hit: { push: 160 } }],
+        ['kick.deep',   kick(100, 28, 0.22, 0.8, 0.32), { hit: { push: 160, echo: 1 } }],
         ['hat.1',       hat(5200, 0.05, 0.45),  { vel: 0.5 }],
         ['rise',        voices.rise,  { vel: 0.7, hit: { plane: [0, -1], push: 80, lift: 60 } }],
         ['rim.click',   voices.rim,   { vel: 0.75, hit: { push: -35 } }],
-        ['zap',         voices.zap,   { vel: 0.6, hit: { push: 130 } }],
+        ['zap',         voices.zap,   { vel: 0.6, hit: { push: 130, turn: 3 } }],
         ['hat.2',       hat(6000, 0.08, 0.5),   { vel: 0.5 }],
         ['kick.mid',    kick(120, 30, 0.18, 0.7, 0.25), { vel: 0.9, hit: { push: 140 } }],
         ['hat.3',       hat(6800, 0.05, 0.45),  { vel: 0.5 }],
-        ['tom.high',    tom(200, 50, 0.12, 0.5, 0.18),  { vel: 0.8, hit: { push: 95 } }],
+        ['tom.high',    tom(200, 50, 0.12, 0.5, 0.18),  { vel: 0.8, hit: { push: 95, flip: 'x' } }],
         ['snare.tight', voices.snare, { vel: 0.8, hit: { push: -70 } }],
-        ['tom.mid',     tom(180, 45, 0.16, 0.52, 0.2),  { vel: 0.82, hit: { push: 100 } }],
+        ['tom.mid',     tom(180, 45, 0.16, 0.52, 0.2),  { vel: 0.82, hit: { push: 100, flip: 'x' } }],
         ['hat.4',       hat(7600, 0.07, 0.45),  { vel: 0.5 }],
-        ['kick.high',   kick(150, 45, 0.12, 0.6, 0.18), { vel: 0.8, hit: { push: 110 } }],
+        ['kick.high',   kick(150, 45, 0.12, 0.6, 0.18), { vel: 0.8, hit: { push: 110, echo: 1 } }],
         ['hat.5',       hat(8400, 0.05, 0.42),  { vel: 0.5 }],
-        ['tom.low',     tom(160, 40, 0.2, 0.55, 0.22),  { vel: 0.85, hit: { push: 110 } }],
+        ['tom.low',     tom(160, 40, 0.2, 0.55, 0.22),  { vel: 0.85, hit: { push: 110, flip: 'x' } }],
         ['clap',        voices.clap,  { vel: 0.8, hit: { push: -80 } }],
-        ['cowbell',     voices.cowbell, { vel: 0.5, hit: { push: 30 } }],
+        ['cowbell',     voices.cowbell, { vel: 0.5, hit: { push: 30, flip: 'y' } }],
         ['hat.6',       hat(9200, 0.07, 0.42),  { vel: 0.5 }],
-        ['boom',        voices.boom,  { hit: { push: 520, reach: 350 } }],
+        ['boom',        voices.boom,  { hit: { push: 520, reach: 350, echo: 3 } }],
         ['hat.7',       hat(10000, 0.05, 0.4),  { vel: 0.5 }],
         ['fall',        voices.fall,  { vel: 0.5, hit: { plane: [0, 1], push: 150 } }],
         ['rim.wood',    voices.wood,  { vel: 0.6, hit: { push: -30 } }],
-        ['crash',       voices.crash, { vel: 0.7, hit: { push: 230, reach: 260 } }],
+        ['crash',       voices.crash, { vel: 0.7, hit: { push: 230, reach: 260, echo: 2 } }],
         ['hat.open',    hat(4600, 0.32, 0.38),  { vel: 0.45 }],
     ],
 };
@@ -2322,136 +2324,462 @@ function makeWriter(velOf) {
             },
         };
     };
+    // a move for the grid itself, with no sound
+    const move = (bar, step, kind, opts = {}) => events.push({ at: bar * 16 + step, move: { kind, ...opts } });
     return {
-        hit, grid, line, section, chaser, vel, ratchet, cycle, seeded, euclid, automaton,
+        hit, grid, line, section, chaser, move, vel, ratchet, cycle, seeded, euclid, automaton,
         done: () => ({ events: events.sort((a, b) => a.at - b.at), sections, bars: cursor }),
     };
 }
 
 const SONGS = [
     {
-        title: 'Nomo Chant', meta: 'a minor, 100 bpm', bpm: 100, swing: 0, tail: 0.4,
+        title: 'Nomo Chant', meta: 'a minor, 100 bpm', bpm: 100, swing: 0, tail: 2, choreo: true,
         kit: KIT_TESSELLATE,
-        write({ hit, grid, line, section, chaser }) {
+        write({ hit, grid, line, section, chaser, move }) {
             // the closed hi-hats are played in order, so the beat walks clockwise round the edge
             const chase = chaser(['hat.1', 'hat.2', 'hat.3', 'hat.4', 'hat.5', 'hat.6', 'hat.7']);
+            const LEAD = ['lead.e4', 'lead.f4', 'lead.g4', 'lead.a4', 'lead.b4', 'lead.c5', 'lead.d5', 'lead.e5'];
 
-    // bass lines walk through the bass tiles; E bars use the gritty E2
-    const BASS = {
-        A1: [[0, 'bass.a2'], [3, 'bass.a2'], [6, 'bass.c3'], [10, 'bass.a2'], [13, 'bass.g2']],
-        A2: [[0, 'bass.a2'], [3, 'bass.a2'], [6, 'bass.d3'], [10, 'bass.c3'], [13, 'bass.a2']],
-        C:  [[0, 'bass.c3'], [3, 'bass.c3'], [6, 'bass.g2'], [10, 'bass.c3'], [13, 'bass.d3']],
-        E:  [[0, 'grit.e2'], [6, 'grit.e2'], [10, 'grit.e2'], [14, 'bass.f2', 1, 0.6]],
-    };
-    const PROG = ['A1', 'A2', 'C', 'E'];          // Am | Am | C | E
-    const bassline = (bar, k) => BASS[PROG[k % 4]].forEach(([s, id, len = 1, v]) => hit(bar, s, id, len, v));
+            // ——— harmony ———
+            // bass lines walk through the bass tiles; E bars use the gritty E2
+            const BASS = {
+                A1: [[0, 'bass.a2'], [3, 'bass.a2'], [6, 'bass.c3'], [10, 'bass.a2'], [13, 'bass.g2']],
+                A2: [[0, 'bass.a2'], [3, 'bass.a2'], [6, 'bass.d3'], [10, 'bass.c3'], [13, 'bass.a2']],
+                C:  [[0, 'bass.c3'], [3, 'bass.c3'], [6, 'bass.g2'], [10, 'bass.c3'], [13, 'bass.d3']],
+                E:  [[0, 'grit.e2'], [6, 'grit.e2'], [10, 'grit.e2'], [14, 'bass.f2', 1, 0.6]],
+                F:  [[0, 'bass.f2'], [3, 'bass.f2'], [6, 'bass.c3'], [10, 'bass.f2'], [13, 'bass.g2']],
+                G:  [[0, 'bass.g2'], [3, 'bass.g2'], [6, 'bass.d3'], [10, 'bass.g2'], [13, 'bass.a2']],
+            };
+            const PROG = ['A1', 'A2', 'C', 'E'];                  // Am | Am | C | E
+            const bassOf = (bar, key, v) => BASS[key].forEach(([s, id, len = 1, own]) => hit(bar, s, id, len, own ?? v));
+            const bassline = (bar, k, v) => bassOf(bar, PROG[k % 4], v);
+            const root = key => BASS[key][0][1];                  // the bass tile a bar starts on
+            // the chord tile for each key; G has none, so its bass and the tune carry it
+            const CHORD = { A1: 'chord.am', A2: 'chord.am', C: 'chord.c', E: 'chord.e', F: 'chord.f' };
+            const chordOf = (bar, step, key, len, v) => { if (CHORD[key]) hit(bar, step, CHORD[key], len, v); };
+            // chord notes as places on the lead ring (0 = E4 … 7 = E5), and the same chords broken up and down
+            const TONES = { A1: [0, 3, 5, 7], A2: [0, 3, 5, 7], C: [0, 2, 5, 7], E: [0, 4, 6, 7], F: [1, 3, 5], G: [2, 4, 6] };
+            const ARP = {
+                A1: ['lead.a4', 'lead.c5', 'lead.e5', 'lead.c5'],
+                C:  ['lead.g4', 'lead.c5', 'lead.e5', 'lead.c5'],
+                E:  ['lead.e4', 'lead.b4', 'lead.d5', 'lead.b4'],
+                F:  ['lead.f4', 'lead.a4', 'lead.c5', 'lead.a4'],
+                G:  ['lead.g4', 'lead.b4', 'lead.d5', 'lead.b4'],
+            };
+            ARP.A2 = ARP.A1;
+            const arpeggio = (bar, key, pattern, v) => {
+                let i = 0;
+                [...pattern].forEach((c, st) => { if (c !== '.') hit(bar, st, ARP[key][i++ % 4], 1, c === 'o' ? v * 0.6 : v); });
+            };
 
-    // the tune, first time through: the original melody, note for note
-    const THEME = [
-        [[0,'lead.a4',4], [4,'bell.c5',4], [8,'lead.a4',2], [10,'lead.g4',2], [12,'lead.a4',4]],
-        [[0,'ping.e6',6], [6,'lead.g4',2], [8,'lead.f4',4], [12,'lead.g4',4]],
-        [[0,'bell.c5',6], [6,'lead.a4',2], [8,'lead.g4',4], [12,'lead.f4',2], [14,'lead.g4',2]],
-        [[0,'dyad.e5.g#5',6], [8,'vibrato.a4',4], [12,'dyad.e5.g#5',4]],
-        [[0,'lead.a4',4], [4,'bell.c5',4], [8,'ping.e6',4], [12,'bell.c5',4]],
-        [[0,'lead.a4',2], [2,'lead.g4',2], [4,'lead.a4',4], [8,'bell.c5',2], [10,'lead.a4',2], [12,'lead.g4',4]],
-        [[0,'lead.f4',4], [4,'lead.g4',4], [8,'lead.a4',4], [12,'bell.c5',4]],
-        [[0,'dyad.e5.g#5',8], [8,'vibrato.a4',4]],
-    ];
-    // second time through: the same tune, opened out across the whole lead ring
-    const THEME_AGAIN = [
-        [[0,'lead.a4',4], [4,'lead.c5',4], [8,'lead.b4',2], [10,'lead.g4',2], [12,'lead.a4',4]],
-        [[0,'ping.e6',4], [4,'lead.e5',2], [6,'lead.d5',2], [8,'lead.c5',4], [12,'lead.b4',4]],
-        [[0,'lead.c5',6], [6,'lead.e5',2], [8,'lead.d5',4], [12,'lead.c5',2], [14,'lead.g4',2]],
-        [[0,'dyad.e5.g#5',6], [8,'vibrato.a4',4], [12,'lead.b4',2], [14,'lead.e4',2]],
-        [[0,'lead.a4',4], [4,'lead.c5',4], [8,'lead.e5',4], [12,'ping.e6',4]],
-        [[0,'lead.a4',2], [2,'lead.g4',2], [4,'lead.a4',4], [8,'lead.c5',2], [10,'lead.b4',2], [12,'lead.g4',4]],
-        [[0,'lead.f4',4], [4,'lead.g4',4], [8,'lead.a4',4], [12,'lead.c5',4]],
-        [[0,'dyad.e5.g#5',8], [8,'lead.b4',2], [10,'lead.d5',2]],
-    ];
+            // ——— the beats ———
+            const beat = {
+                // the original groove: kick, kick-kick, rim on two, snare on four, hats walking round the edge
+                groove: (b, hats) => {
+                    grid(b, 'kick.deep', 'x...............');
+                    grid(b, 'kick.mid',  '......x.x.......');
+                    grid(b, 'rim.click', '....x...........');
+                    grid(b, 'snare.tight', '............x...');
+                    chase(b, hats);
+                },
+                // the fuller beat: a third kick, a clap on the snare, wood ghosts and an open hat
+                full: b => {
+                    grid(b, 'kick.deep', 'x...............');
+                    grid(b, 'kick.mid',  '......x.x.......');
+                    grid(b, 'kick.high', '..........x.....');
+                    grid(b, 'rim.click', '....x...........');
+                    grid(b, 'clap',      '............x...');
+                    grid(b, 'rim.wood',  '.......o.......o');
+                    chase(b, 'o.xo..x.o.xo....');
+                    hit(b, 14, 'hat.open');
+                },
+                // half-time: kicks on one and the and-of-three, snare and clap together on three
+                half: b => {
+                    grid(b, 'kick.deep', 'x.........x.....');
+                    grid(b, 'snare.tight', '........x.......');
+                    grid(b, 'clap', '........x.......', 0.6);
+                    grid(b, 'rim.wood', '...o.......o..o.');
+                    chase(b, 'x.x.x.x.x.x.x.x.', 0.3);
+                },
+                // a tom run down the right-hand side
+                fill: b => line(b, [[12,'tom.high',1,0.7], [13,'tom.mid',1,0.85], [14,'tom.low'], [15,'tom.low']]),
+            };
 
-    section('intro', 4, (b, k) => {
-        if (k === 0) line(b, [[0,'bass.a2',2], [0,'chord.c',8], [12,'ping.e6',4]]);
-        if (k === 1) line(b, [[0,'bass.c3',2], [0,'arp.c.major',4], [8,'bell.c5',8]]);
-        if (k === 2) {
-            line(b, [[0,'bass.a2',2], [0,'chord.c',8], [8,'ping.e6',4], [12,'bell.c5',4]]);
-            chase(b, '..x...x...x...x.', 0.3);
-        }
-        if (k === 3) {
-            line(b, [[0,'grit.e2',2], [0,'dyad.e5.g#5',8], [8,'rise',8], [12,'tom.high'], [14,'tom.low',2]]);
-            chase(b, '..x...x...x...x.', 0.42);
-        }
-    });
+            // ——— tunes ———
+            // the tune, first time through: the original melody, note for note
+            const THEME = [
+                [[0,'lead.a4',4], [4,'bell.c5',4], [8,'lead.a4',2], [10,'lead.g4',2], [12,'lead.a4',4]],
+                [[0,'ping.e6',6], [6,'lead.g4',2], [8,'lead.f4',4], [12,'lead.g4',4]],
+                [[0,'bell.c5',6], [6,'lead.a4',2], [8,'lead.g4',4], [12,'lead.f4',2], [14,'lead.g4',2]],
+                [[0,'dyad.e5.g#5',6], [8,'vibrato.a4',4], [12,'dyad.e5.g#5',4]],
+                [[0,'lead.a4',4], [4,'bell.c5',4], [8,'ping.e6',4], [12,'bell.c5',4]],
+                [[0,'lead.a4',2], [2,'lead.g4',2], [4,'lead.a4',4], [8,'bell.c5',2], [10,'lead.a4',2], [12,'lead.g4',4]],
+                [[0,'lead.f4',4], [4,'lead.g4',4], [8,'lead.a4',4], [12,'bell.c5',4]],
+                [[0,'dyad.e5.g#5',8], [8,'vibrato.a4',4]],
+            ];
+            // second time through: the same tune, opened out across the whole lead ring
+            const THEME_AGAIN = [
+                [[0,'lead.a4',4], [4,'lead.c5',4], [8,'lead.b4',2], [10,'lead.g4',2], [12,'lead.a4',4]],
+                [[0,'ping.e6',4], [4,'lead.e5',2], [6,'lead.d5',2], [8,'lead.c5',4], [12,'lead.b4',4]],
+                [[0,'lead.c5',6], [6,'lead.e5',2], [8,'lead.d5',4], [12,'lead.c5',2], [14,'lead.g4',2]],
+                [[0,'dyad.e5.g#5',6], [8,'vibrato.a4',4], [12,'lead.b4',2], [14,'lead.e4',2]],
+                [[0,'lead.a4',4], [4,'lead.c5',4], [8,'lead.e5',4], [12,'ping.e6',4]],
+                [[0,'lead.a4',2], [2,'lead.g4',2], [4,'lead.a4',4], [8,'lead.c5',2], [10,'lead.b4',2], [12,'lead.g4',4]],
+                [[0,'lead.f4',4], [4,'lead.g4',4], [8,'lead.a4',4], [12,'lead.c5',4]],
+                [[0,'dyad.e5.g#5',8], [8,'lead.b4',2], [10,'lead.d5',2]],
+            ];
+            // the answer: a second tune over the same chords, higher and busier
+            const ANSWER = [
+                [[0,'lead.e5',2], [2,'lead.d5',2], [4,'lead.c5',2], [6,'lead.a4',2], [8,'lead.c5',4], [12,'lead.b4',4]],
+                [[0,'lead.a4',6], [6,'lead.b4',2], [8,'lead.c5',2], [10,'lead.d5',2], [12,'lead.e5',4]],
+                [[0,'lead.g4',2], [2,'lead.c5',2], [4,'lead.e5',4], [8,'lead.d5',2], [10,'lead.c5',2], [12,'lead.g4',4]],
+                [[0,'lead.b4',4], [4,'dyad.e5.g#5',4], [8,'lead.e5',4], [12,'lead.d5',2], [14,'lead.b4',2]],
+                [[0,'lead.c5',2], [2,'lead.e5',2], [4,'ping.e6',4], [8,'lead.d5',2], [10,'lead.c5',2], [12,'lead.a4',4]],
+                [[0,'lead.e4',2], [2,'lead.a4',2], [4,'lead.c5',4], [8,'lead.b4',2], [10,'lead.a4',2], [12,'lead.e4',4]],
+                [[0,'lead.e5',4], [4,'lead.d5',2], [6,'lead.c5',2], [8,'lead.g4',4], [12,'bell.c5',4]],
+                [[0,'dyad.e5.g#5',6], [8,'lead.b4',2], [10,'lead.d5',2], [12,'lead.e5',2], [14,'lead.b4',2]],
+            ];
+            // the bridge: F | G | C | Am | F | G | E | E
+            const BRIDGE_KEYS = ['F', 'G', 'C', 'A1', 'F', 'G', 'E', 'E'];
+            const BRIDGE = [
+                [[0,'lead.c5',4], [4,'lead.a4',2], [6,'lead.c5',2], [8,'lead.f4',4], [12,'lead.a4',4]],
+                [[0,'lead.d5',4], [4,'lead.b4',2], [6,'lead.d5',2], [8,'lead.g4',4], [12,'lead.b4',4]],
+                [[0,'lead.e5',6], [6,'lead.d5',2], [8,'lead.c5',4], [12,'lead.g4',4]],
+                [[0,'lead.a4',8], [8,'vibrato.a4',8]],
+                [[0,'lead.f4',2], [2,'lead.a4',2], [4,'lead.c5',2], [6,'lead.f4',2], [8,'lead.a4',2], [10,'lead.c5',2], [12,'lead.e5',4]],
+                [[0,'lead.g4',2], [2,'lead.b4',2], [4,'lead.d5',2], [6,'lead.g4',2], [8,'lead.b4',2], [10,'lead.d5',2], [12,'lead.e5',4]],
+                [[0,'dyad.e5.g#5',8], [8,'lead.d5',2], [10,'lead.b4',2], [12,'lead.e4',4]],
+                [[0,'lead.b4',4], [4,'lead.d5',4], [8,'lead.e5',8]],
+            ];
+            const HALF_KEYS = ['A1', 'F', 'C', 'E', 'A1', 'F', 'G', 'E'];
+            // the breakdown: the tune slowed to long notes
+            const DOWN_KEYS = ['A1', 'A1', 'F', 'F', 'C', 'C', 'E', 'E'];
+            const DOWN_TUNE = [
+                [[0,'bell.c5',8], [8,'ping.e6',8]],
+                [[0,'lead.a4',8], [8,'lead.g4',4], [12,'lead.e4',4]],
+                [[0,'lead.f4',8], [8,'lead.a4',8]],
+                [[0,'lead.c5',8], [8,'vibrato.a4',8]],
+                [[0,'lead.e5',8], [8,'lead.g4',8]],
+                [[0,'lead.c5',4], [4,'lead.d5',4], [8,'lead.e5',8]],
+                [[0,'dyad.e5.g#5',16]],
+                [[0,'lead.b4',8], [8,'lead.d5',4], [12,'lead.e5',4]],
+            ];
 
-    section('groove', 4, (b, k) => {
-        grid(b, 'kick.deep', 'x...............');
-        grid(b, 'kick.mid',  '......x.x.......');
-        grid(b, 'rim.click', '....x...........');
-        grid(b, 'snare.tight', '............x...');
-        chase(b, '..x...x...x...x.');
-        bassline(b, k);
-        if (k === 0) hit(b, 0, 'chord.c', 4);
-        if (k === 2) hit(b, 0, 'arp.c.major', 4);
-        if (k === 3) line(b, [[0,'dyad.e5.g#5',6], [8,'dyad.e5.g#5',4], [12,'tom.high'], [13,'tom.mid',1,0.5], [14,'tom.low',2]]);
-    });
+            // ——— the solo ———
+            // it walks the lead ring, landing on a chord note on every beat; the walk is seeded,
+            // so it sounds improvised but plays the same every time
+            let seed = 100;
+            const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            const pick = list => list[Math.floor(rng() * list.length)];
+            let pos = 3;
+            const nearest = (p, key) => TONES[key].reduce((best, n) => (Math.abs(n - p) < Math.abs(best - p) ? n : best));
+            const soloBar = (bar, key, rhythm, v, climb) => [...rhythm].forEach((c, st) => {
+                if (c === '.') return;
+                if (st % 4 === 0) pos = nearest(pos, key);
+                else pos += pick([-2, -1, -1, 1, 1, 2]) + (rng() < climb ? 1 : 0);
+                if (pos > 7) pos = 6;
+                if (pos < 0) pos = 1;
+                hit(bar, st, LEAD[pos], 1, v * (st % 4 === 0 ? 1 : 0.75));
+            });
+            const RHYTHMS = [
+                ['x.x.x.x.x...x.x.', 'x..x..x.x.x.x...'],
+                ['x.xxx.x.x.xxx.x.', 'x..x..x.x.xxx.x.'],
+                ['xxxxx.x.xxxx..x.', 'x.x.xxxxx.x.xxxx'],
+                ['x.x.xxxxx.x.xxxx', 'xxxxxxxxxxxxxxxx'],
+            ];
 
-    section('theme', 8, (b, k) => {
-        grid(b, 'kick.deep', 'x...............');
-        grid(b, 'kick.mid',  '......x.x.......');
-        grid(b, 'rim.click', '....x...........');
-        grid(b, 'snare.tight', '............x...');
-        chase(b, 'o.x.o.x.o.x.o...');
-        hit(b, 14, 'hat.open');
-        bassline(b, k);
-        line(b, THEME[k]);
-        if (k === 0) hit(b, 0, 'crash', 8);                   // strong enough to crack a few tiles loose
-        if (k === 7) line(b, [[12,'fall',4], [14,'tom.low',2]]);
-    });
+            // ——— the climb into each drop ———
+            // kicks on every beat, the snare doubling up, each ripple bigger than the last
+            const build = (name, hot) => section(name, 4, (b, k) => {
+                const key = ['A1', 'F', 'C', 'E'][k];
+                grid(b, 'kick.deep', 'x...x...x...x...', 0.75 + k * 0.05);
+                bassOf(b, key);
+                chordOf(b, 0, key, 4, 0.5);
+                chase(b, 'x.x.x.x.x.x.x.x.', 0.25 + k * 0.05);
+                const roll = ['....x.......x...', '..x...x...x...x.', 'x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx'][k];
+                [...roll].forEach((c, i) => { if (c === 'x') hit(b, i, 'snare.tight', 1, 0.3 + 0.12 * k + i * 0.012); });
+                move(b, 0, 'ripple', { push: 20 + k * 20, lift: 30 + k * 15 });
+                if (hot && k >= 2) grid(b, 'clap', '....x.......x...', 0.5);
+                if (k === 1) hit(b, 0, 'vibrato.a4', 8, 0.6);
+                if (k === 2) hit(b, 0, 'rise', 8);
+                if (k === 3) {
+                    line(b, [[8,'rise',8], [14,'zap',2]]);
+                    if (hot) line(b, [[0,'dyad.e5.g#5',8,0.5], [12,'tom.high',1,0.8], [13,'tom.mid',1,0.9]]);
+                    move(b, 8, 'domino', { ring: 3, span: 8 });
+                }
+            });
 
-    section('break', 4, (b, k) => {
-        const air = '..x.......x.....';
-        if (k === 0) { line(b, [[0,'bass.a2',2], [0,'chord.am',8], [8,'vibrato.a4',8]]); chase(b, air, 0.3); }
-        if (k === 1) { line(b, [[0,'bass.c3',2], [0,'arp.c.major',4], [4,'bell.c5',4], [8,'ping.e6',4], [12,'fall',4]]); chase(b, air, 0.3); }
-        if (k === 2) { line(b, [[0,'bass.f2',2], [0,'chord.f',4], [4,'vibrato.a4',4], [8,'lead.g4',4], [12,'lead.f4',4]]); chase(b, air, 0.35); }
-        if (k === 3) {                                         // the build: every snare pulls the grid in
-            line(b, [[0,'grit.e2',2], [0,'chord.e',8], [8,'rise',8], [14,'zap',2]]);
-            grid(b, 'kick.deep', 'x...x...x...x...', 0.8);
-            [[8, 0.3], [10, 0.4], [12, 0.5], [13, 0.6], [14, 0.8], [15, 1]]
-                .forEach(([s, v]) => hit(b, s, 'snare.tight', 1, v));
-        }
-    });
+            // ——— the song, about six minutes ———
+            section('intro', 8, (b, k) => {                       // the grid wakes and floats, then the original opening
+                if (k === 0) {
+                    line(b, [[0,'ping.e6',8,0.5], [8,'bell.c5',8,0.45]]);
+                    move(b, 0, 'drift', { level: 0.55 });
+                }
+                if (k === 1) line(b, [[0,'bass.a2',2,0.5], [0,'lead.e5',4,0.4], [4,'lead.c5',4,0.4], [8,'lead.a4',8,0.45]]);
+                if (k === 2) line(b, [[0,'bass.a2',2,0.5], [0,'ping.e6',8,0.5], [8,'chord.am',8,0.5]]);
+                if (k === 3) {
+                    line(b, [[0,'grit.e2',2,0.35], [0,'vibrato.a4',8,0.5], [8,'dyad.e5.g#5',8,0.5], [12,'rim.click',1,0.4]]);
+                    move(b, 0, 'domino', { ring: 1, span: 16 });
+                    move(b, 12, 'drift', { level: 0 });
+                }
+                if (k === 4) line(b, [[0,'bass.a2',2], [0,'chord.c',8], [12,'ping.e6',4]]);
+                if (k === 5) line(b, [[0,'bass.c3',2], [0,'arp.c.major',4], [8,'bell.c5',8]]);
+                if (k === 6) {
+                    line(b, [[0,'bass.a2',2], [0,'chord.c',8], [8,'ping.e6',4], [12,'bell.c5',4]]);
+                    chase(b, '..x...x...x...x.', 0.3);
+                }
+                if (k === 7) {
+                    line(b, [[0,'grit.e2',2], [0,'dyad.e5.g#5',8], [8,'rise',8], [12,'tom.high'], [14,'tom.low',2]]);
+                    chase(b, '..x...x...x...x.', 0.42);
+                    move(b, 8, 'domino', { ring: 2, span: 8 });
+                }
+            });
 
-    section('theme.again', 8, (b, k) => {
-        grid(b, 'kick.deep', 'x...............');
-        grid(b, 'kick.mid',  '......x.x.......');
-        grid(b, 'kick.high', '..........x.....');
-        grid(b, 'rim.click', '....x...........');
-        grid(b, 'clap',      '............x...');
-        grid(b, 'rim.wood',  '.......o.......o');
-        chase(b, 'o.xo..x.o.xo....');
-        hit(b, 14, 'hat.open');
-        bassline(b, k);
-        line(b, THEME_AGAIN[k]);
-        if (k === 0) line(b, [[0,'boom',4], [0,'crash',8,0.5], [0,'rise',4,0.6], [0,'arp.c.major',4]]);   // the drop
-        if (k === 1 || k === 5) hit(b, 9, 'cowbell');
-        if (k === 2 || k === 6) hit(b, 8, 'chord.c', 4, 0.55);
-        if (k === 6) hit(b, 0, 'chord.f', 4, 0.45);
-        if (k === 3 || k === 7) hit(b, 0, 'chord.e', 4, 0.5);
-        if (k === 4) line(b, [[0,'arp.c.major',4], [0,'crash',8,0.5]]);
-        if (k === 5) hit(b, 8, 'arp.c.major', 4, 0.45);
-        if (k === 7) line(b, [[12,'glide.c4.c5',4], [12,'tom.high',1,0.7], [13,'tom.mid',1,0.85], [14,'tom.low'], [15,'tom.low']]);
-    });
+            section('groove', 8, (b, k) => {
+                beat.groove(b, k < 4 ? '..x...x...x...x.' : 'o.x.o.x.o.x.o.x.');
+                bassline(b, k);
+                if (k >= 4) grid(b, 'rim.wood', '.......o.......o');
+                if (k === 0) { hit(b, 0, 'chord.c', 4); move(b, 0, 'ripple', { push: 40, lift: 50 }); }
+                if (k === 2 || k === 6) hit(b, 0, 'arp.c.major', 4);
+                if (k === 3) line(b, [[0,'dyad.e5.g#5',6], [8,'dyad.e5.g#5',4], [12,'tom.high'], [13,'tom.mid',1,0.5], [14,'tom.low',2]]);
+                if (k === 4) { hit(b, 0, 'chord.am', 4, 0.6); move(b, 0, 'turn', { ring: 3 }); }
+                if (k === 5) hit(b, 9, 'cowbell');
+                if (k === 6) hit(b, 8, 'bell.c5', 4, 0.6);
+                if (k === 7) {
+                    line(b, [[0,'dyad.e5.g#5',6], [8,'chord.e',4,0.5]]);
+                    beat.fill(b);
+                    move(b, 8, 'domino', { ring: 3, span: 8, dir: -1 });
+                }
+            });
 
-    section('outro', 4, (b, k) => {
-        if (k < 3) { hit(b, 0, 'kick.deep', 1, 0.7); chase(b, '..x...x...x...x.', 0.35); }
-        if (k === 0) { grid(b, 'bass.a2', 'x..x..x...x..x..', 0.7); line(b, [[0,'chord.c',4], [4,'lead.a4',4], [8,'bell.c5',4], [12,'ping.e6',4]]); }
-        if (k === 1) { grid(b, 'bass.c3', 'x..x..x...x..x..', 0.75); line(b, [[4,'lead.g4',4], [8,'lead.f4',4], [12,'lead.g4',4]]); }
-        if (k === 2) { grid(b, 'grit.e2', 'x.....x...x.....', 0.45); line(b, [[0,'dyad.e5.g#5',8], [8,'vibrato.a4',8]]); }
-        if (k === 3) {                                         // the last chord: A minor
-            line(b, [[0,'kick.deep',16,0.75], [0,'bass.a2',16], [0,'chord.am',16,0.6],
-                     [0,'vibrato.a4',16], [0,'bell.c5',16], [0,'ping.e6',16], [10,'fall',4,0.5]]);
-        }
-    });
+            section('theme', 8, (b, k) => {
+                beat.groove(b, 'o.x.o.x.o.x.o...');
+                hit(b, 14, 'hat.open');
+                bassline(b, k);
+                line(b, THEME[k]);
+                if (k === 0) hit(b, 0, 'crash', 8);                   // strong enough to crack a few tiles loose
+                if (k === 4) move(b, 0, 'turn', { ring: 2, dir: -1 });
+                if (k === 7) {
+                    line(b, [[12,'fall',4], [14,'tom.low',2]]);
+                    move(b, 0, 'domino', { ring: 3, span: 16 });
+                }
+            });
 
+            section('answer', 8, (b, k) => {                      // the second tune answers the first
+                beat.groove(b, 'o.x.o.x.o.x.o.x.');
+                grid(b, 'clap', '............x...', 0.5);
+                if (k % 2 === 1) hit(b, 14, 'hat.open');
+                bassline(b, k);
+                line(b, ANSWER[k]);
+                if (k % 4 === 0) chordOf(b, 0, 'A1', 4, 0.5);
+                if (k % 4 === 2) chordOf(b, 8, 'C', 4, 0.5);
+                if (k === 0) { hit(b, 0, 'crash', 8, 0.5); move(b, 0, 'turn', { ring: 1 }); }
+                if (k === 4) move(b, 0, 'turn', { ring: 3, dir: -1 });
+                if (k === 5) hit(b, 9, 'cowbell');
+                if (k === 6) move(b, 0, 'domino', { ring: 1, span: 12 });
+                if (k === 7) beat.fill(b);
+            });
+
+            section('break', 8, (b, k) => {                       // the drums drop away and the grid floats
+                const air = '..x.......x.....';
+                const j = k % 4;
+                if (j === 0) { line(b, [[0,'bass.a2',2], [0,'chord.am',8], [8,'vibrato.a4',8]]); chase(b, air, 0.3); }
+                if (j === 1) { line(b, [[0,'bass.c3',2], [0,'arp.c.major',4], [4,'bell.c5',4], [8,'ping.e6',4], [12,'fall',4]]); chase(b, air, 0.3); }
+                if (j === 2) { line(b, [[0,'bass.f2',2], [0,'chord.f',4], [4,'vibrato.a4',4], [8,'lead.g4',4], [12,'lead.f4',4]]); chase(b, air, 0.35); }
+                if (j === 3) { line(b, [[0,'grit.e2',2,0.4], [0,'chord.e',8,0.6], [8,'dyad.e5.g#5',8,0.5]]); chase(b, air, 0.35); }
+                if (k >= 4) { grid(b, 'kick.deep', 'x.......x.......', 0.55); grid(b, 'rim.click', '....x.......x...', 0.45); }
+                if (k === 0) move(b, 0, 'drift', { level: 0.8 });
+                if (k === 4) move(b, 0, 'turn', { ring: 2, power: 90, span: 8 });
+                if (k === 7) move(b, 8, 'drift', { level: 0 });
+            });
+
+            build('build', false);
+
+            section('theme.again', 8, (b, k) => {
+                beat.full(b);
+                bassline(b, k);
+                line(b, THEME_AGAIN[k]);
+                if (k === 0) {                                     // the drop: the boom blows tiles loose, then a flip sweeps the grid
+                    line(b, [[0,'boom',4], [0,'crash',8,0.5], [0,'rise',4,0.6], [0,'arp.c.major',4]]);
+                    move(b, 8, 'cascade', { dir: [1, 1], span: 8 });
+                }
+                if (k === 1 || k === 5) hit(b, 9, 'cowbell');
+                if (k === 2 || k === 6) hit(b, 8, 'chord.c', 4, 0.55);
+                if (k === 6) hit(b, 0, 'chord.f', 4, 0.45);
+                if (k === 3 || k === 7) hit(b, 0, 'chord.e', 4, 0.5);
+                if (k === 4) { line(b, [[0,'arp.c.major',4], [0,'crash',8,0.5]]); move(b, 0, 'turn', { ring: 3 }); }
+                if (k === 5) hit(b, 8, 'arp.c.major', 4, 0.45);
+                if (k === 7) line(b, [[12,'glide.c4.c5',4], [12,'tom.high',1,0.7], [13,'tom.mid',1,0.85], [14,'tom.low'], [15,'tom.low']]);
+            });
+
+            section('answer.again', 8, (b, k) => {
+                beat.full(b);
+                bassline(b, k);
+                line(b, ANSWER[k]);
+                const j = k % 4;
+                if (j === 0) chordOf(b, 0, 'A1', 4, 0.5);
+                if (j === 1) hit(b, 8, 'bell.c5', 4, 0.5);
+                if (j === 2) { chordOf(b, 0, 'C', 4, 0.5); hit(b, 8, 'arp.c.major', 4, 0.45); }
+                if (j === 3) chordOf(b, 0, 'E', 4, 0.5);
+                if (k === 1 || k === 5) hit(b, 9, 'cowbell');
+                if (k === 0) { hit(b, 0, 'crash', 8, 0.6); move(b, 0, 'turn', { ring: 2 }); }
+                if (k === 4) { hit(b, 0, 'crash', 8, 0.45); move(b, 0, 'domino', { ring: 2, span: 16, dir: -1 }); }
+                if (k === 7) {
+                    hit(b, 12, 'glide.c4.c5', 4);
+                    beat.fill(b);
+                    move(b, 0, 'turn', { ring: 1, dir: -1 });
+                    move(b, 0, 'turn', { ring: 3 });
+                }
+            });
+
+            section('bridge', 8, (b, k) => {                      // somewhere new: F, G, C, Am, then back towards E
+                const key = BRIDGE_KEYS[k];
+                grid(b, 'kick.deep', 'x.........x.....');
+                grid(b, 'rim.click', '....x.......x...', 0.6);
+                grid(b, 'clap', '............x...', 0.55);
+                chase(b, '..x...x...x...x.', 0.35);
+                if (k % 2 === 1) grid(b, 'cowbell', '..x.......x.....', 0.35);
+                bassOf(b, key);
+                chordOf(b, 0, key, 8, 0.5);
+                line(b, BRIDGE[k]);
+                if (k === 0) { hit(b, 0, 'glide.c4.c5', 4, 0.6); move(b, 0, 'cascade', { dir: [1, 0], span: 8 }); }
+                if (k === 4) move(b, 0, 'cascade', { dir: [-1, 0], span: 8 });
+                if (k === 7) {
+                    hit(b, 8, 'rise', 8);
+                    beat.fill(b);
+                    move(b, 8, 'domino', { ring: 2, span: 8 });
+                }
+            });
+
+            section('halftime', 8, (b, k) => {                    // half the pace: long bass, held chords, the arpeggio rolling over the top
+                const key = HALF_KEYS[k];
+                beat.half(b);
+                line(b, [[0, root(key), 8], [8, root(key), 6, key === 'E' ? 0.4 : 0.7]]);
+                chordOf(b, 0, key, 16, 0.5);
+                if (key === 'E') hit(b, 4, 'dyad.e5.g#5', 4, 0.4);
+                arpeggio(b, key, k < 4 ? 'x.x.x.x.x.x.x.x.' : 'x.x.x.x.xxxxxxxx', 0.38);
+                if (k % 2 === 1) hit(b, 14, 'hat.open', 1, 0.4);
+                move(b, 8, 'ripple', { push: 25, lift: 45 });                 // the grid breathes out on every backbeat
+                if (k === 0) { line(b, [[0,'boom',4,0.8], [0,'crash',8,0.4]]); move(b, 0, 'drift', { level: 0.35 }); }
+                if (k === 3 || k === 7) line(b, [[12,'tom.high',2,0.7], [14,'tom.low',2,0.8]]);
+                if (k === 4) move(b, 0, 'turn', { ring: 1, span: 8 });
+                if (k === 7) move(b, 12, 'drift', { level: 0 });
+            });
+
+            section('breakdown', 8, (b, k) => {                   // almost nothing but long notes; the grid floats at its deepest
+                const key = DOWN_KEYS[k];
+                hit(b, 0, root(key), 16, key === 'E' ? 0.4 : 0.7);
+                if (k % 2 === 0) chordOf(b, 0, key, 32, 0.5);
+                line(b, DOWN_TUNE[k].map(([s, id, len]) => [s, id, len, 0.6]));
+                grid(b, 'rim.click', '....x.......x...', 0.3);
+                if (k % 2 === 1) hit(b, 14, 'hat.open', 1, 0.3);
+                if (k === 0) move(b, 0, 'drift', { level: 1 });
+                if (k === 3) move(b, 0, 'domino', { ring: 1, span: 16 });
+                if (k === 5) move(b, 0, 'domino', { ring: 2, span: 16, dir: -1 });
+                if (k === 6) move(b, 0, 'drift', { level: 0.4 });
+                if (k === 7) {
+                    line(b, [[8,'rise',8], [12,'tom.high'], [14,'tom.low',2]]);
+                    move(b, 8, 'drift', { level: 0 });
+                }
+            });
+
+            section('solo', 16, (b, k) => {                       // the lead ring improvises, busier every four bars
+                const key = PROG[k % 4], stage = k >> 2;
+                beat.full(b);
+                bassline(b, k);
+                if (k % 2 === 0) chordOf(b, 0, key, 4, 0.45);
+                if (key === 'E') hit(b, 0, 'dyad.e5.g#5', 4, 0.4);
+                soloBar(b, key, pick(RHYTHMS[stage]), 0.5 + stage * 0.06, stage * 0.15);
+                if (k % 4 === 1) hit(b, 9, 'cowbell');
+                if (k % 4 === 0) move(b, 0, 'turn', { ring: 1 + stage % 3, dir: stage % 2 ? -1 : 1 });
+                if (k === 8) hit(b, 0, 'crash', 8, 0.5);
+                if (k === 12) { line(b, [[0,'crash',8,0.6], [0,'arp.c.major',4]]); move(b, 0, 'cascade', { dir: [1, -1], span: 12 }); }
+                if (k === 14) hit(b, 0, 'ping.e6', 8, 0.6);
+                if (k === 15) { beat.fill(b); move(b, 8, 'domino', { ring: 3, span: 8 }); }
+            });
+
+            build('build.two', true);
+
+            section('drop', 16, (b, k) => {                       // everything at once: the theme, then the answer
+                beat.full(b);
+                bassline(b, k);
+                line(b, k < 8 ? THEME_AGAIN[k] : ANSWER[k - 8]);
+                chordOf(b, 0, PROG[k % 4], 4, 0.5);
+                if (k % 4 === 2) hit(b, 8, 'arp.c.major', 4, 0.45);
+                if (k % 2 === 1) hit(b, 9, 'cowbell', 1, 0.4);
+                if (k === 0) {
+                    line(b, [[0,'boom',4], [0,'crash',8,0.6], [0,'rise',4,0.6]]);
+                    move(b, 8, 'cascade', { dir: [1, 1], span: 8 });
+                }
+                if (k === 4) move(b, 0, 'turn', { ring: 3 });
+                if (k === 7) line(b, [[12,'glide.c4.c5',4], [12,'tom.high',1,0.7], [13,'tom.mid',1,0.85], [14,'tom.low'], [15,'tom.low']]);
+                if (k === 8) { hit(b, 0, 'crash', 8, 0.6); move(b, 0, 'cascade', { dir: [-1, 1], span: 8 }); }
+                if (k === 12) { move(b, 0, 'turn', { ring: 2, dir: -1 }); move(b, 0, 'turn', { ring: 1 }); }
+                if (k === 15) { beat.fill(b); move(b, 0, 'domino', { ring: 3, span: 16 }); }
+            });
+
+            section('bridge.return', 8, (b, k) => {               // the bridge again, with the full beat under it
+                const key = BRIDGE_KEYS[k];
+                beat.full(b);
+                bassOf(b, key);
+                chordOf(b, 0, key, 4, 0.5);
+                chordOf(b, 8, key, 4, 0.35);
+                line(b, BRIDGE[k]);
+                if (k === 0) { hit(b, 0, 'crash', 8, 0.5); move(b, 0, 'cascade', { dir: [0, 1], span: 8 }); }
+                if (k === 4) move(b, 0, 'cascade', { dir: [0, -1], span: 8 });
+                if (k === 7) { line(b, [[8,'rise',8], [12,'glide.c4.c5',4]]); beat.fill(b); }
+            });
+
+            section('theme.last', 8, (b, k) => {                  // the first tune one last time, at full weight
+                beat.full(b);
+                bassline(b, k);
+                line(b, THEME[k]);
+                if (k % 2 === 0) chordOf(b, 0, PROG[k % 4], 4, 0.5);
+                if (k === 1 || k === 5) hit(b, 9, 'cowbell');
+                if (k === 0) { line(b, [[0,'boom',4,0.85], [0,'crash',8,0.6]]); move(b, 4, 'ripple', { push: 60, lift: 70 }); }
+                if (k === 4) {
+                    hit(b, 0, 'crash', 8, 0.45);
+                    move(b, 0, 'turn', { ring: 2 });
+                    move(b, 0, 'turn', { ring: 3, dir: -1 });
+                }
+                if (k === 7) {
+                    line(b, [[12,'fall',4], [14,'tom.low',2]]);
+                    move(b, 0, 'cascade', { dir: [1, 1], span: 16 });
+                }
+            });
+
+            section('outro', 12, (b, k) => {                      // thinning out and floating again, down to the last A minor
+                if (k < 4) {
+                    beat.groove(b, '..x...x...x...x.');
+                    bassline(b, k, 0.75);
+                    line(b, THEME_AGAIN[k + 4].map(([s, id, len]) => [s, id, len, 0.6]));
+                    if (k === 0) move(b, 0, 'drift', { level: 0.5 });
+                    if (k === 3) hit(b, 0, 'chord.e', 4, 0.5);
+                } else if (k < 8) {
+                    hit(b, 0, 'kick.deep', 1, 0.55);
+                    chase(b, '..x...x...x...x.', 0.3);
+                    hit(b, 0, root(PROG[k % 4]), 8, PROG[k % 4] === 'E' ? 0.4 : 0.6);
+                    if (k % 2 === 0) chordOf(b, 0, PROG[k % 4], 16, 0.45);
+                    line(b, THEME[k].map(([s, id, len]) => [s, id, len, 0.5]));
+                    if (k === 7) move(b, 0, 'domino', { ring: 1, span: 16, dir: -1 });
+                } else {                                           // the original ending
+                    const j = k - 8;
+                    if (j < 3) { hit(b, 0, 'kick.deep', 1, 0.7); chase(b, '..x...x...x...x.', 0.35); }
+                    if (j === 0) { grid(b, 'bass.a2', 'x..x..x...x..x..', 0.7); line(b, [[0,'chord.c',4], [4,'lead.a4',4], [8,'bell.c5',4], [12,'ping.e6',4]]); }
+                    if (j === 1) { grid(b, 'bass.c3', 'x..x..x...x..x..', 0.75); line(b, [[4,'lead.g4',4], [8,'lead.f4',4], [12,'lead.g4',4]]); }
+                    if (j === 2) {
+                        grid(b, 'grit.e2', 'x.....x...x.....', 0.45);
+                        line(b, [[0,'dyad.e5.g#5',8], [8,'vibrato.a4',8]]);
+                        move(b, 0, 'drift', { level: 0 });
+                    }
+                    if (j === 3) {                                 // the last chord: A minor
+                        line(b, [[0,'kick.deep',16,0.75], [0,'bass.a2',16], [0,'chord.am',16,0.6],
+                                 [0,'vibrato.a4',16], [0,'bell.c5',16], [0,'ping.e6',16], [10,'fall',4,0.5]]);
+                        move(b, 0, 'ripple', { push: 50, lift: 80, reach: 700 });
+                    }
+                }
+            });
         },
     },
     {
@@ -4487,7 +4815,7 @@ function ringCells(k) {
 }
 
 const stageEl = $('stage');
-const ghostsG = $('ghosts'), marksG = $('marks'), tilesG = $('tiles'), playG = $('play'), hitsG = $('hits');
+const ghostsG = $('ghosts'), marksG = $('marks'), echoesG = $('echoes'), tilesG = $('tiles'), playG = $('play'), hitsG = $('hits');
 const leadsG = $('leads'), calloutsEl = $('callouts');
 
 const tiles = [];
@@ -4500,6 +4828,7 @@ for (let k = 1; k <= 3; k++) {
             r, c, ring: k,
             hx: (c - MID) * PITCH, hy: (r - MID) * PITCH,
             angle: Math.atan2(r - MID, c - MID), radius: Math.hypot(r - MID, c - MID) * PITCH,
+            dist: Math.hypot((c - MID) * PITCH, (r - MID) * PITCH), ang: Math.atan2(r - MID, c - MID),
             ghost: svgEl('polygon', { class: 'ghost' }, ghostsG),
             poly: svgEl('polygon', { class: 'tile' }, tilesG),
             hit: svgEl('rect', {
@@ -4513,6 +4842,7 @@ for (let k = 1; k <= 3; k++) {
             manual: false, keyUntil: 0, songUntil: -1, lastSound: 0,
             sc: 0, vsc: 0, sq: 0, vsq: 0, jit: 0, fillv: 0, fillTau: 0.25, look: ['shear'],   // swell, squash, jitter, ink fill
             fa: 0, fv: 0, fT: null, fw: 8, fAxis: 'y',          // flip: the card's angle, its speed, the angle it is heading for, and how briskly
+            flipA: 0, flipAxis: 'x', flipSign: 1, flipT0: 0, flipDur: 600, flipLift: 0,
             resting: true, pts: [[0, 0], [0, 0], [0, 0], [0, 0]],
             // callout: label visibility, on-screen position, measured width, which margin it uses
             glow: 0, shown: false, lx: 0, ly: 0, tx: 0, ty: 0, w: 0, side: '', row: null,
@@ -4700,6 +5030,103 @@ function stepPlate(dt) {
 }
 
 // ─────────────────────────────────────────────
+//  CHOREOGRAPHY (Nomo Chant)
+// ─────────────────────────────────────────────
+const timers = [];
+function later(ms, fn) { timers.push({ at: performance.now() + ms, fn }); wake(); }
+function runTimers(nowMs) {
+    for (let i = timers.length - 1; i >= 0; i--) {
+        if (timers[i].at > nowMs) continue;
+        const [{ fn }] = timers.splice(i, 1);
+        fn();
+    }
+}
+
+const easeInOut = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+
+function startChoreoFlip(t, axis, dur = 600, dir) {
+    if (reduceMotion || t.flipT0) return;
+    if (axis === 'radial') axis = Math.abs(t.hy) >= Math.abs(t.hx) ? 'x' : 'y';
+    t.flipAxis = axis;
+    t.flipSign = dir || (axis === 'x' ? Math.sign(t.hy) : -Math.sign(t.hx)) || 1;
+    t.flipT0 = performance.now();
+    t.flipDur = dur;
+    t.resting = false;
+    wake();
+}
+
+function domino(k, dir, spanMs) {
+    const ring = dir < 0 ? [...ringOrder[k]].reverse() : ringOrder[k];
+    ring.forEach((t, i) => later(spanMs * i / ring.length, () => startChoreoFlip(t, 'radial')));
+}
+
+function cascade(dir, spanMs) {
+    const along = t => t.hx * dir[0] + t.hy * dir[1];
+    const lo = Math.min(...tiles.map(along)), hi = Math.max(...tiles.map(along));
+    const ax = Math.abs(dir[0]), ay = Math.abs(dir[1]);
+    tiles.forEach(t => {
+        const axis = ax > ay ? 'y' : ay > ax ? 'x' : (t.r + t.c) % 2 ? 'x' : 'y';
+        const way = axis === 'y' ? (dir[0] < 0 ? -1 : 1) : (dir[1] < 0 ? 1 : -1);
+        later(spanMs * (along(t) - lo) / (hi - lo), () => startChoreoFlip(t, axis, 560, way));
+    });
+}
+
+function turnRing(k, dir, power, spanMs) {
+    if (reduceMotion) return;
+    const ring = dir < 0 ? [...ringOrder[k]].reverse() : ringOrder[k];
+    ring.forEach((t, i) => later(spanMs * i / ring.length, () => {
+        t.vx -= t.hy / t.dist * power * dir;
+        t.vy += t.hx / t.dist * power * dir;
+        t.wz += dir * power * 0.012;
+        t.resting = false;
+    }));
+}
+
+const ECHO_POOL = Array.from({ length: 40 }, () => svgEl('polygon', { class: 'echo' }, echoesG));
+const echoList = [];
+let echoNext = 0;
+function spawnEcho(t, delay, grow, dur) {
+    if (reduceMotion) return;
+    const el = ECHO_POOL[echoNext++ % ECHO_POOL.length];
+    const taken = echoList.findIndex(e => e.el === el);
+    if (taken >= 0) echoList.splice(taken, 1);
+    el.style.opacity = 0;
+    const cx = (t.pts[0][0] + t.pts[1][0] + t.pts[2][0] + t.pts[3][0]) / 4;
+    const cy = (t.pts[0][1] + t.pts[1][1] + t.pts[2][1] + t.pts[3][1]) / 4;
+    echoList.push({ el, cx, cy, dur, grow, t0: performance.now() + delay, pts: t.pts.map(([x, y]) => [x - cx, y - cy]) });
+    wake();
+}
+function stepEchoes(nowMs) {
+    for (let i = echoList.length - 1; i >= 0; i--) {
+        const e = echoList[i], p = (nowMs - e.t0) / e.dur;
+        if (p < 0) continue;
+        if (p >= 1) { e.el.style.opacity = 0; echoList.splice(i, 1); continue; }
+        const s = 1 + e.grow * (1 - Math.pow(1 - p, 3));
+        e.el.setAttribute('points', e.pts.map(([x, y]) => `${(e.cx + x * s).toFixed(1)},${(e.cy + y * s).toFixed(1)}`).join(' '));
+        e.el.style.opacity = (0.5 * (1 - p)).toFixed(3);
+    }
+    return echoList.length > 0;
+}
+function clearEchoes() {
+    for (const e of echoList) e.el.style.opacity = 0;
+    echoList.length = 0;
+}
+
+const scene = { drift: 0, target: 0 };
+let drifting = false, driftPhase = 0;
+
+function runMove(m) {
+    if (reduceMotion) return;
+    const ms = steps => steps * cur.step * 1000;
+    if (m.kind === 'drift')   scene.target = m.level;
+    if (m.kind === 'ripple')  emitWave({ x: 0, y: 0, push: m.push ?? 40, reach: m.reach ?? 520, lift: m.lift ?? 40 });
+    if (m.kind === 'turn')    turnRing(m.ring, m.dir ?? 1, m.power ?? 140, ms(m.span ?? 2));
+    if (m.kind === 'domino')  domino(m.ring, m.dir ?? 1, ms(m.span ?? 8));
+    if (m.kind === 'cascade') cascade(m.dir ?? [1, 1], ms(m.span ?? 8));
+    wake();
+}
+
+// ─────────────────────────────────────────────
 //  STRIKING A TILE
 // ─────────────────────────────────────────────
 // How a tile moves when its own sound plays. Each tile has a list of these in its kit entry;
@@ -4754,7 +5181,7 @@ function feedKicks(t, h) {
 
 function strike(t, gain) {
     if (t.accent && player.playing) sweepOnAccent(performance.now() / 1000);
-    const drama = cur.plate ? 1 : 0.75 + 0.6 * stage.energy;           // calm passages move gently, the drops throw tiles about
+    const drama = (cur.plate || cur.choreo) ? 1 : 0.75 + 0.6 * stage.energy;           // calm passages move gently, the drops throw tiles about
     const g = Math.min(1, Math.max(0.35, gain)) * drama;
     if (t.cam) kickCamera(t.cam, Math.min(1, gain / t.vel));
     t.amp = 0;
@@ -4781,11 +5208,17 @@ function strike(t, gain) {
                 : { x: h.centre ? 0 : t.hx, y: h.centre ? 0 : t.hy, push, reach: h.reach || 420, lift: h.lift,
                     scatter: h.scatter, swirl: h.swirl, spin: h.spin, twirl: h.twirl, src: h.centre ? null : t };
             emitWave(wave);
-            if (h.echo) for (let r = 1; r <= h.echo.repeats; r++) {     // the wave repeats with the sound's echoes, fading
+            if (h.echo && typeof h.echo === 'object') for (let r = 1; r <= h.echo.repeats; r++) {     // the wave repeats with the sound's echoes, fading
                 const f = Math.pow(h.echo.fall, r);
                 emitWave({ ...wave, push: push * f, lift: wave.lift && wave.lift * f,
                            delay: r * h.echo.spacing, flash: { tile: t, amount: f } });
             }
+        }
+        if (k >= 0.5) {             // the bigger moves need a proper hit, not a ghost note
+            const s = Math.min(1, k);
+            if (h.flip) startChoreoFlip(t, h.flip);
+            if (typeof h.echo === 'number') for (let i = 0; i < h.echo; i++) spawnEcho(t, i * 90, (0.5 + i * 0.6) * s, 520 + i * 180);
+            if (h.turn) turnRing(Math.abs(h.turn), Math.sign(h.turn), 130 * s, 260);
         }
     }
     wake();
@@ -4835,7 +5268,7 @@ const HOME = [0, 0];
 
 function drawTile(t) {
     const cz = Math.cos(t.rz), sz = Math.sin(t.rz);
-    const ax = t.rx + (t.fAxis === 'x' ? t.fa : 0), ay = t.ry + (t.fAxis === 'y' ? t.fa : 0);   // a flip turns the card about x or y
+    const ax = t.rx + (t.fAxis === 'x' ? t.fa : 0) + (t.flipAxis === 'x' ? t.flipA : 0), ay = t.ry + (t.fAxis === 'y' ? t.fa : 0) + (t.flipAxis === 'y' ? t.flipA : 0);   // a flip turns the card about x or y
     const cxr = Math.cos(ax), sxr = Math.sin(ax);
     const cyr = Math.cos(ay), syr = Math.sin(ay);
     const sx = 1 + t.sc + t.sq * 0.6, sy = 1 + t.sc - t.sq;          // swell, and squash (wider as it flattens)
@@ -4848,7 +5281,7 @@ function drawTile(t) {
         const x1 = x * cz - y * sz, y1 = x * sz + y * cz;
         const y2 = y1 * cxr, z2 = y1 * sxr;
         const x3 = x1 * cyr + z2 * syr, z3 = -x1 * syr + z2 * cyr;
-        const wx0 = t.hx + t.dx + jx + x3, wy0 = t.hy + t.dy + jy + y2, wz0 = t.z + z3;
+        const wx0 = t.hx + t.dx + jx + x3, wy0 = t.hy + t.dy + jy + y2, wz0 = t.z + t.flipLift + z3;
         // carry on the plate (when active)
         const wy = wy0 * plate.cx - wz0 * plate.sx, wz1 = wy0 * plate.sx + wz0 * plate.cx;
         const wx = wx0 * plate.cy + wz1 * plate.sy, wz = -wx0 * plate.sy + wz1 * plate.cy + plate.z;
@@ -4871,13 +5304,13 @@ function drawTile(t) {
     // which way the card faces: its outline runs the other way round on screen when it shows its back
     let area = 0;
     for (let i = 0; i < 4; i++) { const a = t.pts[i], b = t.pts[(i + 1) % 4]; area += a[0] * b[1] - b[0] * a[1]; }
-    const back = area * FRONT_SIGN < 0;
+    const back = !(cur.choreo || cur.plate) && area * FRONT_SIGN < 0;
     const fill = back ? Math.max(0.82, t.fillv) : t.fillv;
     if (fill > 0.01) t.poly.style.fill = `rgba(20, 20, 20, ${(fill * (0.85 - (back ? 0.25 * t.sheen : 0))).toFixed(3)})`;
     else t.poly.style.fill = t.sheen > 0.01 ? `rgba(255, 255, 255, ${(0.2 * t.sheen).toFixed(3)})` : 'none';   // the sweep's light on a face-up card
 
     // the tile's empty home shows as a dashed ghost once it has wandered off
-    const disp = Math.hypot(t.dx, t.dy) + Math.abs(t.z) * 0.3 + (Math.abs(t.rx) + Math.abs(t.ry) + Math.abs(t.rz)) * 30;
+    const disp = Math.hypot(t.dx, t.dy) + Math.abs(t.z) * 0.3 + (Math.abs(t.rx) + Math.abs(t.ry) + Math.abs(t.rz)) * 30 + Math.abs(Math.sin(t.flipA)) * 50;
     t.ghost.style.opacity = Math.min(0.75, Math.max(0, (disp - 8) / 45, 0.45 * t.sheen)).toFixed(2);
 }
 
@@ -5057,6 +5490,9 @@ function releaseStage(secs, keepFlips) {
     stage.eFrom = energyAt(nowS); stage.eTo = 0.3; stage.eT0 = nowS; stage.eDur = secs;
     if (secs === 0) {
         waves.length = 0;
+        timers.length = 0;
+        scene.drift = scene.target = 0; drifting = false;
+        clearEchoes();
         plate.rx = plate.ry = plate.z = plate.wx = plate.wy = plate.vz = 0;
         plate.resting = true; plate.cx = 1; plate.sx = 0; plate.cy = 1; plate.sy = 0;
         sweeps.length = 0;
@@ -5071,6 +5507,7 @@ function releaseStage(secs, keepFlips) {
         for (const t of tiles) {
             t.fx = 0; t.fy = 0; t.fz = 0;
             t.fa = 0; t.fv = 0; t.fT = null; t.pend = null;
+            t.flipA = 0; t.flipT0 = 0; t.flipLift = 0;
             t.sheen = 0; t.sheenDirty = false;
         }
     }
@@ -5477,12 +5914,25 @@ function spring(t, p, v, w, z, h) {           // every spring pulls toward home 
 
 function stepTile(t, dt, audioNow, nowMs, plateMoved) {
     const held = t.manual || nowMs < t.keyUntil || audioNow < t.songUntil;
-    if (t.resting && !held && !stage.active) { if (plateMoved) drawTile(t); return false; }
+    if (t.resting && !held && !stage.active && !drifting && !t.flipT0) { if (plateMoved) drawTile(t); return false; }
+
+    let zT = t.fz || 0, rxT = 0, ryT = 0;
+    if (scene.drift > 0) {
+        const ph = driftPhase - t.dist * 0.01 + t.ang;
+        zT += scene.drift * 38 * Math.sin(ph);
+        rxT = scene.drift * 0.2 * Math.cos(ph);
+        ryT = scene.drift * 0.2 * Math.sin(ph + 0.8);
+    }
+    if (t.flipT0) {
+        const p = (nowMs - t.flipT0) / t.flipDur;
+        if (p >= 1) { t.flipT0 = 0; t.flipA = 0; t.flipLift = 0; }
+        else { t.flipA = t.flipSign * 2 * Math.PI * easeInOut(p); t.flipLift = Math.sin(p * Math.PI) * 28; }
+    }
 
     // a loose tile re-attaches once it has drifted back close to home and stopped tumbling
     if (t.loose && nowMs - t.looseSince > 700) {
-        const near = Math.hypot(t.dx, t.dy) < 10 && Math.abs(t.z) < 12 && Math.hypot(t.vx, t.vy) < 40
-                  && Math.abs(t.rx) + Math.abs(t.ry) + Math.abs(t.rz) < 0.25;
+        const near = Math.hypot(t.dx, t.dy) < 10 && Math.abs(t.z - zT) < 12 && Math.hypot(t.vx, t.vy) < 40
+                  && Math.abs(t.rx - rxT) + Math.abs(t.ry - ryT) + Math.abs(t.rz) < 0.25;
         const tooLong = nowMs - t.looseSince > 9000;
         if (near || tooLong) { t.loose = false; if (tooLong) t.recallUntil = nowMs + 900; }
     }
@@ -5498,9 +5948,9 @@ function stepTile(t, dt, audioNow, nowMs, plateMoved) {
         if (t.pend) feedKicks(t, h);
         springTo(t, 'dx', 'vx', t.fx || 0, pw, pz, h);      // home, or wherever the formation wants this tile
         springTo(t, 'dy', 'vy', t.fy || 0, pw, pz, h);
-        springTo(t, 'z',  'vz', t.fz || 0, pw, pz, h);
-        spring(t, 'rx', 'wx', aw, az, h);
-        spring(t, 'ry', 'wy', aw, az, h);
+        springTo(t, 'z',  'vz', zT, pw, pz, h);
+        springTo(t, 'rx', 'wx', rxT, aw, az, h);
+        springTo(t, 'ry', 'wy', ryT, aw, az, h);
         spring(t, 'rz', 'wz', aw, az, h);
         spring(t, 'sc', 'vsc', smoothOn() ? 11 : 16, smoothOn() ? 0.6 : 0.28, h);   // swell and shrink bounce back (settle calmly in a tight grid)
         spring(t, 'sq', 'vsq', smoothOn() ? 13 : 20, smoothOn() ? 0.6 : 0.3, h);    // so does a squash
@@ -5514,7 +5964,7 @@ function stepTile(t, dt, audioNow, nowMs, plateMoved) {
     t.jit *= Math.exp(-dt / 0.12);
     t.fillv *= Math.exp(-dt / t.fillTau);
 
-    if (!held && !t.loose && !recalling && !stage.active && t.glow < 0.03
+    if (!held && !t.loose && !recalling && !stage.active && !drifting && !t.flipT0 && t.glow < 0.03
         && Math.abs(t.dx) < 0.05 && Math.abs(t.dy) < 0.05 && Math.abs(t.z) < 0.05
         && Math.abs(t.vx) < 0.5 && Math.abs(t.vy) < 0.5 && Math.abs(t.vz) < 0.5
         && Math.abs(t.rx) < 5e-4 && Math.abs(t.ry) < 5e-4 && Math.abs(t.rz) < 5e-4
@@ -5544,22 +5994,31 @@ function frame(nowMs) {
         const v = visualQueue.shift();
         if (v.fx) applyFx(v.fx, nowS);               // stage cues always apply, even for notes missed while the tab was hidden
         if (audioNow > v.until) continue;            // missed while the tab was hidden
+        if (v.move) { runMove(v.move); continue; }
         v.tile.songUntil = v.until;
         strike(v.tile, v.gain);
     }
 
+    runTimers(nowMs);
     applyWaves(nowS, lastWaveTime, nowMs);
     lastWaveTime = nowS;
+
+    const gap = scene.target - scene.drift;
+    scene.drift = Math.abs(gap) < 0.002 ? scene.target : scene.drift + gap * (1 - Math.exp(-dt / 1.4));
+    drifting = scene.drift > 0 || scene.target > 0;
+    driftPhase = nowS * Math.PI / cur.barLen;
+
     let busy = stepStage(dt, nowS);
     const plateMoved = stepPlate(dt);
     busy = plateMoved || busy;
     busy = stepFlips(nowS) || busy;
     busy = stepSweeps(nowS) || busy;
     busy = stepCracks(nowS) || busy;
-    busy = waves.length > 0 || busy;
+    busy = waves.length > 0 || timers.length > 0 || drifting || busy;
 
     for (const t of tiles) busy = stepTile(t, dt, audioNow, nowMs, plateMoved) || busy;
     for (const t of tiles) if (t.sheenDirty && t.resting) drawTile(t);   // a still tile still catches the light
+    busy = stepEchoes(nowMs) || busy;
     busy = stepRings(nowMs) || busy;
     busy = stepTrails(nowMs) || busy;
     busy = stepCallouts(dt) || busy;
@@ -5683,6 +6142,7 @@ function scheduleAhead() {
         const t = player.startTime + timeOf(cur, ev.at);
         if (t > horizon) break;
         player.idx++;
+        if (ev.move) { visualQueue.push({ t, move: ev.move, until: t + 0.3 }); continue; }
 
         const tile = TILE[ev.id];
         const gain = ev.v ?? tile.vel;
@@ -5791,6 +6251,8 @@ function stop() {
     bus.gain.setTargetAtTime(0, getCtx().currentTime, 0.02);
     setTimeout(() => bus.disconnect(), 400);
     visualQueue.length = 0;
+    timers.length = 0;
+    scene.target = 0;
     const nowS = performance.now() / 1000;
     for (let i = waves.length - 1; i >= 0; i--) if (waves[i].t0 > nowS) waves.splice(i, 1);     // no echoes after stop
     tiles.forEach(t => { t.songUntil = -1; });
@@ -5803,6 +6265,7 @@ function finish() {
     halt();
     const bus = player.bus;
     setTimeout(() => bus.disconnect(), 1500);
+    scene.target = 0;
     releaseStage(2.5, true);                         // the song's last flips stay where it left them
     setPlayingUI(false);
     wake();
@@ -5989,6 +6452,7 @@ function layout() {
                       : (t.hy < 0 || (t.hy === 0 && t.hx < 0) ? 'top' : 'bottom');
         t.shown = false; t.row = null;                // re-place every callout at the new size
     }
+    clearEchoes();
     measureCallouts();
     tiles.forEach(drawTile);
     stepCallouts(0);
