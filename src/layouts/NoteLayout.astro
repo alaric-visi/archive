@@ -86,6 +86,53 @@ const projectNumber = project ? project.number : '';
       }, 150);
     }, { passive: true });
   });
+
+  function initCodeCopyButtons() {
+    document.querySelectorAll('.blog-content pre').forEach(pre => {
+      if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block-wrapper relative mb-8';
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn';
+      btn.textContent = 'Copy code';
+      btn.setAttribute('aria-label', 'Copy code to clipboard');
+
+      let resetTimer: number | undefined;
+      btn.addEventListener('click', async () => {
+        const codeEl = pre.querySelector('code');
+        const text = codeEl ? codeEl.innerText : (pre as HTMLElement).innerText;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        if (resetTimer) window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          btn.textContent = 'Copy code';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+
+      wrapper.appendChild(btn);
+    });
+  }
+
+  initCodeCopyButtons();
+  document.addEventListener('astro:page-load', initCodeCopyButtons);
 </script>
 
 <style is:global>
@@ -152,7 +199,41 @@ const projectNumber = project ? project.number : '';
 
   /* Code Blocks */
   .blog-content pre {
-    @apply bg-inverse-surface dark:bg-[#121212] text-inverse-on-surface p-6 rounded-xl mb-8 text-sm font-mono border border-outline-variant/30 shadow-sm whitespace-pre-wrap break-words;
+    @apply bg-inverse-surface dark:bg-[#121212] text-inverse-on-surface p-6 pt-12 rounded-xl mb-8 text-sm font-mono border border-outline-variant/30 shadow-sm whitespace-pre-wrap break-words;
+  }
+
+  .code-block-wrapper pre {
+    @apply mb-0;
+  }
+
+  .code-copy-btn {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 10;
+    padding: 0.35rem 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f4f4f5;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .code-copy-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .code-copy-btn.copied {
+    color: #052e16;
+    background: #4ade80;
+    border-color: #4ade80;
   }
   
   .blog-content code {

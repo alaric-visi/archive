@@ -10,7 +10,7 @@ description: "Constructing intricate, organic insect structures programmatically
 
 When considering the implementation of 3D objects in the browser, many developers immediately gravitate towards importing pre-compiled `.gltf` or `.obj` files generated in external software like Blender. While this approach is standard and often necessary for high-fidelity assets, there remains immense creative potential in constructing complex, organic structures programmatically using purely primitive geometries.
 
-In this article, we will examine how to build intricate, organically structured insects entirely from scratch using mathematical placement, `THREE.Group` nested hierarchies, and a basic selection of three-dimensional primitives directly within the browser natively.
+In this article, we will examine how to build intricate, organically structured insects entirely from scratch using mathematical placement, `THREE.Group` nested hierarchies and a basic selection of three-dimensional primitives directly within the browser natively.
 
 ---
 
@@ -24,7 +24,7 @@ Our first subject implements a slender, dragonfly-esque form. Notice the subtle 
 
 ### Architectural Breakdown
 
-The secret to building such a structurally defined entity involves decoupling the insect into logical anatomical components (the head, thorax, abdomen, legs, and wings) and treating each as an independent series of mathematical loops.
+The secret to building such a structurally defined entity involves decoupling the insect into logical anatomical components (the head, thorax, abdomen, legs and wings) and treating each as an independent series of mathematical loops.
 
 To maintain a consistent, stylised aesthetic, we strictly enforce a wireframe material (`THREE.MeshBasicMaterial({ wireframe: true })`) cast across a limited, icy cyan and deep navy colour palette.
 
@@ -443,12 +443,12 @@ Our second implementation expands on these techniques to model a much broader ar
   <iframe src="/blog-demos/spider-demo.html" width="100%" height="100%" style="border:none;"></iframe>
 </div>
 
-### Constructing the Aracnid
+### Constructing the Arachnid
 
 While the dragonfly relies heavily on `CylinderGeometry`, the spider requires complex, elongated, multi-jointed limbs and curved mandibles. 
 
 #### CatmullRomCurve3 for Articulated Limbs
-Traditional geometries are insufficient for organic, curving lines passing through multiple joints. To solve this, we rely intensely on `THREE.CatmullRomCurve3`. This allows us to define an array of `THREE.Vector3` points and interpolate a sweeping path across them—perfect for things like the pedipalps and chelicerae.
+Traditional geometries are insufficient for organic, curving lines passing through multiple joints. To solve this, we rely intensely on `THREE.CatmullRomCurve3`. This allows us to define an array of `THREE.Vector3` points and interpolate a sweeping path across them, which is perfect for things like the pedipalps and chelicerae.
 
 We encapsulate this logic into a simple helper function:
 
@@ -461,7 +461,7 @@ function tube(p0, p1, radius, color, mid) {
 ```
 
 #### Fanning the Eight Legs
-The true complexity of the spider is rendering eight mathematically distinct legs that sprout radially from the cephalothorax, extend outward, and drop downwards at the tibial joint. We accomplish this by mapping an arcing fan angle and programmatically drawing interconnected `tube()` meshes for the Coxa, Femur, Tibia, Metatarsus, and Tarsus.
+The true complexity of the spider is rendering eight mathematically distinct legs that sprout radially from the cephalothorax, extend outward and drop downwards at the tibial joint. We accomplish this by mapping an arcing fan angle and programmatically drawing interconnected `tube()` meshes for the Coxa, Femur, Tibia, Metatarsus and Tarsus.
 
 ```javascript
 // Leg pairs map out the core attachment Z-index and outward fan angle
@@ -808,7 +808,7 @@ If you wish to experiment with the arachnid model programmatically in your own l
 
 ## Model III: The Scorpion
 
-Our third model introduces articulated animation to a completely new body plan. The scorpion features segmented armor plating on the mesosoma, an imposing metasoma (the tail) culminating in a venom gland and stinger, alongside complex joint hierarchies for its signature claws (pedipalps).
+Our third model introduces articulated animation to a completely new body plan. The scorpion features segmented armour plating on the mesosoma, an imposing metasoma (the tail) culminating in a venom gland and stinger, alongside complex joint hierarchies for its signature claws (pedipalps).
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
   <iframe src="/blog-demos/scorpion-demo.html" width="100%" height="100%" style="border:none;"></iframe>
@@ -1232,7 +1232,7 @@ If you wish to experiment with the scorpion model programmatically in your own l
 
 ## Model IV: The Mosquito
 
-Our final addition brings to life a delicate, hovering mosquito. This model contrasts with the heavily armored creatures by focusing on thin, elongated structures: an extended proboscis, wispy antennae, and translucent, fast-beating wings with intricate venation.
+Our fourth model brings to life a delicate, hovering mosquito. This model contrasts with the heavily armoured creatures by focusing on thin, elongated structures: an extended proboscis, wispy antennae and translucent, fast-beating wings with intricate venation.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
   <iframe src="/blog-demos/mosquito-demo.html" width="100%" height="100%" style="border:none;"></iframe>
@@ -1261,7 +1261,7 @@ function setCameraFromOrbit() {
 
 ### High-Frequency Wing Animation
 
-To simulate a mosquito's high-frequency wing beat, the wings are detached into secondary groups. Within the animation loop, the wing rotation vectors are driven by sine waves with aggressive scalar parameters—such as `Math.sin(t * 18.0) * 0.55`.
+To simulate a mosquito's high-frequency wing beat, the wings are detached into secondary groups. Within the animation loop, the wing rotation vectors are driven by sine waves with aggressive scalar parameters, such as `Math.sin(t * 18.0) * 0.55`.
 
 ```javascript
 if (wingL) {
@@ -1799,7 +1799,7 @@ If you wish to experiment with the mosquito model programmatically in your own l
 
 ## Model V: The Bumble Bee
 
-To conclude our exploration of procedurally generated insectoids, we approach the Bumble Bee. This model is thicker, softer, and more textured than its predecessors, pushing our primitive geometry architecture to accommodate organic bulk, body fuzz, and specialized anatomy like pollen baskets.
+Next in our exploration of procedurally generated insectoids, we approach the Bumble Bee. This model is thicker, softer and more textured than its predecessors, pushing our primitive geometry architecture to accommodate organic bulk, body fuzz and specialised anatomy like pollen baskets.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
   <iframe src="/blog-demos/bumblebee-demo.html" width="100%" height="100%" style="border:none;"></iframe>
@@ -1807,7 +1807,7 @@ To conclude our exploration of procedurally generated insectoids, we approach th
 
 ### Algorithmic Fuzz and Texturing
 
-Unlike the slick carapaces of the spider or scorpion, a bumble bee is famously fuzzy. In the absence of complex shader materials, we can achieve a striking stylized fur effect by algorithmically scattering mismatched `THREE.SphereGeometry` meshes across the thorax and abdomen segments.
+Unlike the slick carapaces of the spider or scorpion, a bumble bee is famously fuzzy. In the absence of complex shader materials, we can achieve a striking stylised fur effect by algorithmically scattering mismatched `THREE.SphereGeometry` meshes across the thorax and abdomen segments.
 
 ```javascript
 function addFuzz(group, cx, cy, cz, radius, count, color) {
@@ -1833,7 +1833,7 @@ function addFuzz(group, cx, cy, cz, radius, count, color) {
 
 By scattering these low-poly fuzz particles dynamically, the model immediately gains physical volume and a soft, scattered light-catching silhouette.
 
-### Specialized Limb Structures
+### Specialised Limb Structures
 
 Procedural generation excels at easily mutating existing patterns based on conditional loops. The bee's six legs function via identical parametric logic, but we inject a conditional branch (`isHind`) during the leg generation loop. When the index matches the hind legs, it drastically thickens the tibia geometry and injects bright yellow pollen basket meshes directly onto the limb.
 
@@ -1848,7 +1848,7 @@ if (isHind) {
 }
 ```
 
-These layered techniques—combining trigonometric scattering with nested pivots and simple materials—demonstrate that you do not always need sophisticated 3D modeling suites to create compelling, living scenes within WebGL.
+These layered techniques, combining trigonometric scattering with nested pivots and simple materials, demonstrate that you do not always need sophisticated 3D modelling suites to create compelling, living scenes within WebGL.
 
 ---
 
@@ -2432,7 +2432,7 @@ If you wish to experiment with the bumble bee model programmatically in your own
 
 ## Model VI: The Butterfly
 
-To cap off our collection of WebGL insects, we pivot from the earthy and armored towards something lighter: the Butterfly. Rather than focusing on heavy segments or high-frequency buzzing, this model centers on sweeping, graceful arcs and vividly painted, large-surface wings that flap in slow, elegant sine waves.
+Continuing our collection of WebGL insects, we pivot from the earthy and armoured towards something lighter: the Butterfly. Rather than focusing on heavy segments or high-frequency buzzing, this model centres on sweeping, graceful arcs and vividly painted, large-surface wings that flap in slow, elegant sine waves.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
   <iframe src="/blog-demos/butterfly-demo.html" width="100%" height="100%" style="border:none;"></iframe>
@@ -2440,7 +2440,7 @@ To cap off our collection of WebGL insects, we pivot from the earthy and armored
 
 ### Generative Wing Profiles
 
-The sweeping profile of a butterfly wing is notoriously complex to model mathematically. Instead of using raw mathematical functions, we construct a 2D bezier-driven `THREE.Shape` containing multiple connected arcs spanning outward.
+The sweeping profile of a butterfly wing is notoriously complex to model mathematically. Instead of using raw mathematical functions, we construct a 2D Bezier-driven `THREE.Shape` containing multiple connected arcs spanning outward.
 
 ```javascript
 const shape = new THREE.Shape();
@@ -2458,7 +2458,7 @@ This `ShapeGeometry` allows the canvas renderer to effortlessly triangulate smoo
 
 ### Rhythmic Flap Oscillations
 
-While the mosquito wings flutter aggressively using high scalar multiples, a butterfly moves rhythmically. By utilizing nested pivot groups (`leftWingPivot` and `rightWingPivot`) fixed around the butterfly's thorax, we can cleanly isolate the wings' Y-axis rotation and drive it through a smooth oscillation:
+While the mosquito wings flutter aggressively using high scalar multiples, a butterfly moves rhythmically. By utilising nested pivot groups (`leftWingPivot` and `rightWingPivot`) fixed around the butterfly's thorax, we can cleanly isolate the wings' Y-axis rotation and drive it through a smooth oscillation:
 
 ```javascript
 butterfly.position.y = Math.sin(time * 1.4) * 0.12;
@@ -2773,7 +2773,7 @@ If you wish to experiment with the butterfly model programmatically in your own 
 
 ## Model VII: The Locust
 
-To conclude our exploration of procedurally generated insectoids, we approach the Locust. This model represents the synthesis of everything we've built: complex armored plating, delicate anatomical sub-structures like wing vein networks, and highly specialized limb geometry designed for jumping.
+To conclude our exploration of procedurally generated insectoids, we approach the Locust. This model represents the synthesis of everything we've built: complex armoured plating, delicate anatomical sub-structures like wing vein networks and highly specialised limb geometry designed for jumping.
 
 <div style="height: 60vh; border-radius: 12px; overflow: hidden; margin: 3rem 0; border: 1px solid rgba(255,255,255,0.1);">
   <iframe src="/blog-demos/locust-demo.html" width="100%" height="100%" style="border:none;"></iframe>
@@ -2781,7 +2781,7 @@ To conclude our exploration of procedurally generated insectoids, we approach th
 
 ### Procedural Vein Scaffolding
 
-While the wings are generated via `THREE.ShapeGeometry` just like the butterfly, the locust's leathery forewings (tegmina) require structural detail. Instead of manually plotting an infinite series of cylinders, we drive the generation of the *costa*, *radius*, and *medial* veins purely through parametric offsets scaled tightly against the overarching wing metrics:
+While the wings are generated via `THREE.ShapeGeometry` just like the butterfly, the locust's leathery forewings (tegmina) require structural detail. Instead of manually plotting an infinite series of cylinders, we drive the generation of the *costa*, *radius* and *medial* veins purely through parametric offsets scaled tightly against the overarching wing metrics:
 
 ```javascript
 const veinDefs = [
@@ -2806,11 +2806,11 @@ veinDefs.forEach(v => {
 });
 ```
 
-Because the veins are drawn algorithmically as fractions of the wing limits, adjusting the total width `W` or total length `L` effortlessly reflows the entire skeletal structure—a key advantage of programmatic generation over strict polygon modeling.
+Because the veins are drawn algorithmically as fractions of the wing limits, adjusting the total width `W` or total length `L` effortlessly reflows the entire skeletal structure, which is a key advantage of programmatic generation over strict polygon modelling.
 
-### Specialized Jumping Legs
+### Specialised Jumping Legs
 
-The saltatorial hind legs are the locust's defining feature. Utilizing `THREE.TubeGeometry` for the muscular femurs and elongated tibiae, we add aggressive defensive spikes scattered specifically down the trailing edge of the tibia:
+The saltatorial hind legs are the locust's defining feature. Utilising `THREE.TubeGeometry` for the muscular femurs and elongated tibiae, we add aggressive defensive spikes scattered specifically down the trailing edge of the tibia:
 
 ```javascript
 for (let si = 0; si < 7; si++) {
@@ -2836,7 +2836,7 @@ for (let si = 0; si < 7; si++) {
 }
 ```
 
-By abstracting these complex anatomical details—veins, spines, overlapping segmented plates—into isolated mathematical matrices, we end up with deeply satisfying, heavily articulated WebGL renders running entirely through code.  
+By abstracting these complex anatomical details (veins, spines and overlapping segmented plates) into isolated mathematical matrices, we end up with deeply satisfying, heavily articulated WebGL renders running entirely through code.  
 
 ---
 
