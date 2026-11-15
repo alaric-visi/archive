@@ -3474,6 +3474,50 @@ body.home-open {
   }
 }
 
+
+a.hdr-btn, a.home-link {
+  text-decoration: none;
+}
+.home-brand {
+  width: 100%;
+}
+.home-brand-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.home-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.home-icon-btn i {
+  font-size: 0.85em;
+  color: var(--ink-faint);
+  transition: color 0.15s;
+}
+.home-icon-btn:hover,
+.home-icon-btn:focus-visible {
+  color: var(--ink);
+  border-color: var(--rule-strong);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.home-icon-btn:hover i,
+.home-icon-btn:focus-visible i {
+  color: var(--ink);
+}
+
 </style>
 </head>
 <body data-theme="neutral">
@@ -3481,6 +3525,9 @@ body.home-open {
     <div class="app">
         <header class="app-header">
             <div class="header-left">
+                <a href="/notes/games-26" target="_top" class="hdr-btn icon-only" data-back-to-games title="Back to Games" aria-label="Back to Games">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                </a>
                 <div class="title-group">
                     <h1 class="app-title-heading">
                         <button type="button" class="app-title" id="home-link" title="Back to the start screen">
@@ -3520,6 +3567,13 @@ body.home-open {
                 </button>
                 <button type="button" class="hdr-btn icon-only" id="settings-link" title="Settings" aria-label="Settings">
                     <i class="fas fa-sliders" aria-hidden="true"></i>
+                </button>
+                <span class="header-divider" aria-hidden="true"></span>
+                <a href="https://github.com/alaric-visi/molly-roger" target="_blank" rel="noopener noreferrer" class="hdr-btn" id="github-link" title="View on GitHub">
+                    <i class="fab fa-github" aria-hidden="true"></i><span class="hdr-label">GitHub</span>
+                </a>
+                <button type="button" class="hdr-btn icon-only" data-fullscreen-toggle title="Toggle fullscreen" aria-label="Toggle fullscreen">
+                    <i class="fas fa-expand" aria-hidden="true"></i>
                 </button>
             </nav>
         </header>
@@ -3623,8 +3677,19 @@ body.home-open {
         </div>
         <div class="home-panel">
             <div class="home-brand">
+                <a href="/notes/games-26" target="_top" class="home-icon-btn" data-back-to-games title="Back to Games" aria-label="Back to Games">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                </a>
                 <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%230b0a10%22%2F%3E%3Cpath%20d%3D%22M8%2036%20C18%2026%2030%2022%2040%2022%20C50%2022%2056%2026%2060%2030%20C56%2033%2052%2032%2048%2031%20C45%2020%2038%2014%2030%2015%20C23%2016%2018%2022%2016%2030%20C13%2031%2010%2033%208%2036%20Z%22%20fill%3D%22%238A6DFF%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2244%22%20r%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%222.5%22%2F%3E%3C%2Fsvg%3E" alt="" width="28" height="28">
-                <span class="home-eyebrow">A psychic adventure · London, 1845</span>
+                <span class="home-eyebrow">London, 1845</span>
+                <div class="home-brand-actions">
+                    <a href="https://github.com/alaric-visi/molly-roger" target="_blank" rel="noopener noreferrer" class="home-link" title="View on GitHub">
+                        <i class="fab fa-github" aria-hidden="true"></i>GitHub
+                    </a>
+                    <button type="button" class="home-icon-btn" data-fullscreen-toggle title="Toggle fullscreen" aria-label="Toggle fullscreen">
+                        <i class="fas fa-expand" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
             <h1 class="home-title" id="home-title">The Ghost of <br>Molly Roger</h1>
             <p class="home-lede">
@@ -3662,7 +3727,6 @@ body.home-open {
 
             <footer class="home-foot">
                 <span>Based on the SCP Foundation tale by psul &middot; CC BY-SA 3.0</span>
-                <a href="https://github.com/alaric-visi/molly-roger" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
             </footer>
         </div>
     </section>
@@ -9931,6 +9995,61 @@ body.home-open {
     initStage();
     boot();
   });
+})();
+
+
+(() => {
+  document.querySelectorAll("[data-back-to-games]").forEach(link => {
+    link.addEventListener("click", () => {
+      try {
+        localStorage.setItem("obys_archive_menu_hidden", "false");
+        window.parent?.dispatchEvent(new Event("archive-menu-toggle"));
+      } catch {}
+    });
+  });
+
+  const getFsElement = () => {
+    try {
+      if (window.parent && window.parent.document) {
+        const pFs = window.parent.document.fullscreenElement || window.parent.document.webkitFullscreenElement;
+        if (pFs) return pFs;
+      }
+    } catch {}
+    return document.fullscreenElement || document.webkitFullscreenElement;
+  };
+
+  const syncFullscreenIcons = () => {
+    const isFs = !!getFsElement();
+    document.querySelectorAll("[data-fullscreen-toggle] i").forEach(icon => {
+      icon.className = isFs ? "fas fa-compress" : "fas fa-expand";
+    });
+  };
+
+  document.querySelectorAll("[data-fullscreen-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = window.frameElement || document.documentElement;
+      if (!getFsElement()) {
+        const req = target.requestFullscreen || target.webkitRequestFullscreen;
+        req?.call(target);
+      } else {
+        try {
+          const pDoc = window.parent?.document;
+          if (pDoc && (pDoc.fullscreenElement || pDoc.webkitFullscreenElement)) {
+            (pDoc.exitFullscreen || pDoc.webkitExitFullscreen)?.call(pDoc);
+            return;
+          }
+        } catch {}
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      }
+    });
+  });
+
+  document.addEventListener("fullscreenchange", syncFullscreenIcons);
+  document.addEventListener("webkitfullscreenchange", syncFullscreenIcons);
+  try {
+    window.parent?.document?.addEventListener("fullscreenchange", syncFullscreenIcons);
+    window.parent?.document?.addEventListener("webkitfullscreenchange", syncFullscreenIcons);
+  } catch {}
 })();
 
 </script>
