@@ -93,7 +93,7 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
       {viewMode === 'animation' ? (
         <AnimationComponent />
       ) : (
-        <div className="w-full h-full pt-20 px-8 pb-8 relative z-30 overflow-hidden">
+        <div className="w-full h-full pt-20 px-8 pb-8 relative z-30 pointer-events-auto overflow-hidden">
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px]">
             <SyntaxHighlighter
               language="html"
