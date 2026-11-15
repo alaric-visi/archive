@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import rawRockfallHtml from '../data/games/rockfall.html?raw';
 import rawSpeakAndMathHtml from '../data/games/speak-and-math.html?raw';
-import rawSpaceInvadersHtml from '../data/games/space-invaders.html?raw';
+import rawSignalLostHtml from '../data/games/signal-lost.html?raw';
 import rawApacheHtml from '../data/games/apache.html?raw';
 import rawAsteroidsHtml from '../data/games/asteroids.html?raw';
 import rawMollyRogerHtml from '../data/games/molly-roger.html?raw';
@@ -53,7 +53,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
   const gamesMap: Record<string, string> = {
     'rockfall': rawRockfallHtml,
     'speak-and-math': rawSpeakAndMathHtml,
-    'space-invaders': rawSpaceInvadersHtml,
+    'signal-lost': rawSignalLostHtml,
     'apache': rawApacheHtml,
     'asteroids': rawAsteroidsHtml,
     'molly-roger': rawMollyRogerHtml,
@@ -86,8 +86,8 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
               ref={iframeRef}
               srcDoc={activeCode}
               allow="fullscreen; autoplay; gamepad"
-              className={`w-full h-full border-none pointer-events-auto ${(item === 'speak-and-math' || item === 'apache' || item === 'space-invaders' || item === 'molly-roger') ? 'bg-transparent' : 'bg-[#000000]'}`}
-              title={`Games ${item.toUpperCase()}`}
+              className={`w-full h-full border-none pointer-events-auto ${(item === 'speak-and-math' || item === 'apache' || item === 'signal-lost' || item === 'molly-roger') ? 'bg-transparent' : 'bg-[#000000]'}`}
+              title={`Games ${item === 'signal-lost' ? 'SIGNAL LOST' : item.toUpperCase()}`}
             />
           </div>
 
@@ -121,7 +121,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
                 ? 'bg-white text-black border-white'
                 : 'bg-transparent text-primary border-primary dark:text-on-primary dark:border-on-primary'
             }`}>
-              {item.toUpperCase()}
+              {item === 'signal-lost' ? 'SIGNAL LOST' : item.toUpperCase()}
             </h2>
           </div>
 
