@@ -3518,6 +3518,73 @@ a.hdr-btn, a.home-link {
   color: var(--ink);
 }
 
+/* Trail bar (Start / breadcrumbs + Save & Restart) overlaid on the stage graphic */
+.stage > .trail-bar {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  pointer-events: none;
+}
+.stage > .trail-bar .breadcrumb-container,
+.stage > .trail-bar .trail-actions {
+  pointer-events: auto;
+}
+.stage > .trail-bar .breadcrumb-item,
+.stage > .trail-bar .breadcrumb-more,
+.stage > .trail-bar .ghost-btn {
+  color: #f4f4f5;
+  background: rgba(9, 9, 11, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.stage > .trail-bar .breadcrumb-item.current {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, var(--accent) 18%, rgba(9, 9, 11, 0.75));
+}
+.stage > .trail-bar .breadcrumb-item:hover:not(.current),
+.stage > .trail-bar .breadcrumb-more:hover,
+.stage > .trail-bar .ghost-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(24, 24, 28, 0.85);
+}
+.stage > .trail-bar .breadcrumb-arrow {
+  color: #f4f4f5;
+  opacity: 0.7;
+  padding: 0 2px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+.stage-location {
+  top: auto;
+  left: auto;
+  bottom: 12px;
+  right: 12px;
+}
+@media (min-width: 1200px) {
+  .play {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "banner banner"
+      "stage  stage"
+      "story  choices";
+  }
+  .play:has(.setpiece) {
+    grid-template-areas:
+      "banner  banner"
+      "stage   stage"
+      "choices choices";
+  }
+}
+
 </style>
 </head>
 <body data-theme="neutral">
@@ -3580,6 +3647,12 @@ a.hdr-btn, a.home-link {
 
         <div class="app-body">
             <main class="play" id="main">
+                <div class="continue-banner" id="continue-banner" hidden>
+                    <span><i class="fas fa-bookmark" aria-hidden="true"></i> Welcome back - your saved journey has been restored.</span>
+                    <button type="button" class="continue-banner-btn" id="dismiss-continue-banner">Got it</button>
+                </div>
+
+                <div class="stage" id="stage">
                 <div class="trail-bar">
                     <nav class="breadcrumb-container" id="breadcrumb-container" aria-label="Recent steps"></nav>
                     <div class="trail-actions">
@@ -3591,13 +3664,6 @@ a.hdr-btn, a.home-link {
                         </button>
                     </div>
                 </div>
-
-                <div class="continue-banner" id="continue-banner" hidden>
-                    <span><i class="fas fa-bookmark" aria-hidden="true"></i> Welcome back - your saved journey has been restored.</span>
-                    <button type="button" class="continue-banner-btn" id="dismiss-continue-banner">Got it</button>
-                </div>
-
-                <div class="stage" id="stage">
                     <div class="stage-scenery" id="stage-scenery"></div>
                     <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
                     <div class="stage-cast" id="stage-cast"></div>
