@@ -62,8 +62,19 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
   };
   const activeCode = code || gamesMap[item] || rawRockfallHtml;
 
-  if (item === 'molly-roger' || item === 'signal-lost') {
-    const bgClass = item === 'signal-lost' ? 'bg-[#04010a]' : 'bg-[#09090b]';
+  if (item === 'molly-roger' || item === 'signal-lost' || item === 'apache-canyon') {
+    const bgClass =
+      item === 'signal-lost'
+        ? 'bg-[#04010a]'
+        : item === 'apache-canyon'
+          ? 'bg-[#140b08]'
+          : 'bg-[#09090b]';
+    const titleText =
+      item === 'signal-lost'
+        ? 'Games SIGNAL LOST'
+        : item === 'apache-canyon'
+          ? 'Games APACHE CANYON'
+          : 'Games MOLLY ROGER';
     return (
       <div className={`flex flex-1 w-full h-[calc(100svh-81px)] min-h-[720px] ${bgClass} relative overflow-hidden pointer-events-auto`}>
         <iframe
@@ -71,7 +82,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
           srcDoc={activeCode}
           allow="fullscreen; autoplay; gamepad"
           className={`absolute inset-0 w-full h-full border-none pointer-events-auto block ${bgClass}`}
-          title={`Games ${item === 'signal-lost' ? 'SIGNAL LOST' : 'MOLLY ROGER'}`}
+          title={titleText}
         />
       </div>
     );
