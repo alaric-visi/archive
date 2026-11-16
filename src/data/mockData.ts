@@ -29,7 +29,6 @@ export const navigationData = {
     { number: '12', title: 'Critter Models 01', slug: 'critter-models-01' },
     { number: '13', title: 'Chromatophores', slug: 'chromatophores' },
     { number: '14', title: 'Conformal Maps', slug: 'conformal-maps' },
-    { number: '15', title: 'Echo Logix', slug: 'echo-logix' },
     { number: '16', title: 'Music 26', slug: 'music-26' },
     { number: '17', title: 'Colour Theory', slug: 'colour-theory' }
   ],
@@ -227,21 +226,6 @@ export const submenuData = [
       { name: '03', slug: '03' },
       { name: '04', slug: '04' },
       { name: '05', slug: '05' }
-    ]
-  },
-  {
-    title: 'Echo Logix',
-    slug: 'echo-logix',
-    items: [
-      { name: '01 Price of Sound', slug: 'price-of-sound' },
-      { name: '02 The Resonance Room', slug: 'the-resonance-room' },
-      { name: '03 Residuals', slug: 'residuals' },
-      { name: '04 Terms of Silence', slug: 'terms-of-silence' },
-      { name: '05 The Voice Vault', slug: 'the-voice-vault' },
-      { name: '06 The Echo Market', slug: 'the-echo-market' },
-      { name: '07 Fragments of Finn', slug: 'fragments-of-finn' },
-      { name: '08 Signal to Noise', slug: 'signal-to-noise' },
-      { name: '09 A Prayer', slug: 'a-prayer' }
     ]
   },
   {

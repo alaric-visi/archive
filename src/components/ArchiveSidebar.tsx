@@ -67,7 +67,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
         }
 
         const isApp = defaultHidden || path.includes('/app');
-        const sessionKey = currentSlug === 'app-bundle-02' ? 'bundle02_app_menu_interacted' : 'echologix_app_menu_interacted';
+        const sessionKey = 'bundle02_app_menu_interacted';
         const sessionOverride = sessionStorage.getItem(sessionKey);
         
         if (isApp && !sessionOverride) {
@@ -109,8 +109,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
     if (typeof window !== 'undefined') {
       const isApp = defaultHidden || window.location.pathname.includes('/app');
       if (isApp) {
-        const sessionKey = currentSlug === 'app-bundle-02' ? 'bundle02_app_menu_interacted' : 'echologix_app_menu_interacted';
-        sessionStorage.setItem(sessionKey, 'true');
+        sessionStorage.setItem('bundle02_app_menu_interacted', 'true');
       }
       localStorage.setItem('obys_archive_menu_hidden', nextState ? 'true' : 'false');
       window.dispatchEvent(new Event('archive-menu-toggle'));
@@ -180,7 +179,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                   className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isExpanded && !isMenuHidden ? 'grid-rows-[1fr] opacity-100 border-b border-primary/20 dark:border-outline-variant' : 'grid-rows-[0fr] opacity-0'}`}
                 >
                   <div className="overflow-hidden">
-                    <div className={`py-4 px-8 bg-black/[0.02] dark:bg-white/[0.02] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isExpanded && !isMenuHidden ? 'translate-y-0' : '-translate-y-8'} ${slug === 'retroscopic' ? 'columns-3 gap-4' : slug === 'app-bundle-01' ? 'grid grid-cols-3 gap-x-4 gap-y-0' : ['css-insects', 'critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'board-games', 'games-26', 'games', 'voronoi', 'terrain', 'chromatophores', 'conformal-maps', 'echo-logix', 'colour-theory', 'app-bundle-02'].includes(slug) ? 'grid grid-cols-2 gap-x-4 gap-y-0' : 'flex flex-col'}`}>
+                    <div className={`py-4 px-8 bg-black/[0.02] dark:bg-white/[0.02] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isExpanded && !isMenuHidden ? 'translate-y-0' : '-translate-y-8'} ${slug === 'retroscopic' ? 'columns-3 gap-4' : slug === 'app-bundle-01' ? 'grid grid-cols-3 gap-x-4 gap-y-0' : ['css-insects', 'critter-models-01', 'critter-models-02', 'vantajs', 'cathedrals', 'board-games', 'games-26', 'games', 'voronoi', 'terrain', 'chromatophores', 'conformal-maps', 'colour-theory', 'app-bundle-02'].includes(slug) ? 'grid grid-cols-2 gap-x-4 gap-y-0' : 'flex flex-col'}`}>
                       {subcategory.items.map((item, i) => (
                         <a 
                           key={item.slug}

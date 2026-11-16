@@ -16,7 +16,6 @@ import { GutindexViewer } from '../../../components/GutindexViewer';
 import { SH101Viewer } from '../../../components/SH101Viewer';
 import { ChromatophoresViewer } from '../../../components/ChromatophoresViewer';
 import { ConformalMapViewer } from '../../../components/ConformalMapViewer';
-import { EchoLogixViewer } from '../../../components/EchoLogixViewer';
 import { ToolsViewer } from '../../../components/ToolsViewer';
 import VividMaps from '../../../components/VividMaps';
 import AudioAura from '../../../components/AudioAura';
@@ -112,7 +111,6 @@ import rawCritter01WireframeMosquitoHtml from '../../../data/critter01-wireframe
 import rawCritter01WireframeBeeHtml from '../../../data/critter01-wireframe-bee.html?raw';
 import rawCritter01WireframeButterflyHtml from '../../../data/critter01-wireframe-butterfly.html?raw';
 import rawCritter01WireframeLocustHtml from '../../../data/critter01-wireframe-locust.html?raw';
-import rawEchoLogixVideoDeckHtml from '../../../data/echologix-video-deck.html?raw';
 import rawToolsRobohashHtml from '../../../data/tools-robohash.html?raw';
 import rawToolsPrismjsHtml from '../../../data/tools-prismjs.html?raw';
 import rawToolsColormindHtml from '../../../data/tools-colormind.html?raw';
@@ -277,18 +275,6 @@ const critter01CodeRegistry: Record<string, string> = {
   'wireframe-locust': rawCritter01WireframeLocustHtml,
 };
 
-const echologixCodeRegistry: Record<string, string> = {
-  'price-of-sound': rawEchoLogixVideoDeckHtml,
-  'the-resonance-room': rawEchoLogixVideoDeckHtml,
-  'residuals': rawEchoLogixVideoDeckHtml,
-  'terms-of-silence': rawEchoLogixVideoDeckHtml,
-  'the-voice-vault': rawEchoLogixVideoDeckHtml,
-  'the-echo-market': rawEchoLogixVideoDeckHtml,
-  'fragments-of-finn': rawEchoLogixVideoDeckHtml,
-  'signal-to-noise': rawEchoLogixVideoDeckHtml,
-  'a-prayer': rawEchoLogixVideoDeckHtml,
-};
-
 const cssInsectsCodeRegistry: Record<string, string> = {
   'css-beetle': rawCssBeetleHtml,
   'css-ladybird': rawCssLadybirdHtml,
@@ -412,19 +398,6 @@ export function getStaticPaths() {
     props: { type: 'critter-01', item }
   }));
 
-  const echologixItems = [
-    'price-of-sound', 'the-resonance-room', 'residuals',
-    'terms-of-silence', 'the-voice-vault', 'the-echo-market',
-    'fragments-of-finn', 'signal-to-noise', 'a-prayer'
-  ];
-  const echologixPaths = echologixItems.map((item) => ({
-    params: {
-      projectId: 'echo-logix',
-      subId: item,
-    },
-    props: { type: 'echologix', item }
-  }));
-
   const toolsItems = ['robohash', 'prismjs', 'horoscope', 'binaryjazz', 'morse-code', 'url-extractor', 'html-entity-escaper', 'phonetic-alphabet', 'semaphore', 'cut-up-machine', 'text-mixer', 'host-io', 'currency-freaks', 'crux-api', 'logo-dev', 'web-speech-api', 'geo-db', 'toki-pona'];
   
   const bundle02Items = ['ownzones', 'gutindex', 'openlayers', 'sh-101', 'pip', 'great-white'];
@@ -513,7 +486,6 @@ export function getStaticPaths() {
     ...bundle02Paths,
     ...chromatophoresPaths,
     ...conformalMapPaths,
-    ...echologixPaths,
     ...toolsPaths,
     ...musicPaths,
     ...colourTheoryPaths,
@@ -521,14 +493,14 @@ export function getStaticPaths() {
 }
 
 const { projectId, subId } = Astro.params;
-const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games' | 'board-games' | 'voronoi' | 'terrain' | 'critter-01' | 'chromatophores' | 'conformal-maps' | 'echologix' | 'app-bundle-01' | 'app-bundle-02' | 'music' | 'colour-theory' | 'css-insects'; item: string };
+const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 'cathedral' | 'binaural' | 'retroscopic' | 'games' | 'board-games' | 'voronoi' | 'terrain' | 'critter-01' | 'chromatophores' | 'conformal-maps' | 'app-bundle-01' | 'app-bundle-02' | 'music' | 'colour-theory' | 'css-insects'; item: string };
 
 // Retrieve HOST_TOKEN from process.env (or import.meta.env for Vite)
 const hostToken = import.meta.env.HOST_TOKEN || process.env.HOST_TOKEN || '';
 const cruxApiToken = import.meta.env.CRUX_API || process.env.CRUX_API || '';
 const logoDevToken = import.meta.env.LOGO_DEV_SECRET || process.env.LOGO_DEV_SECRET || '';
-const titleText = type === 'css-insects' ? `${item.toUpperCase().replace('-', ' ')} | CSS Insects` : type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'chromatophores' ? 'CHROMATOPHORES 01 | OBYS Archive' : type === 'conformal-maps' ? 'CONFORMAL MAPS | OBYS Archive' : type === 'echologix' ? `ECHO LOGIX | OBYS Archive` : type === 'app-bundle-01' || type === 'app-bundle-02' ? `${item.toUpperCase().replace('-', ' ')} | App Bundle ${type === 'app-bundle-01' ? '01' : '02'}` : type === 'music' ? 'JUNKIES FOR THE 808 | OBYS Archive' : type === 'colour-theory' ? 'COLOUR THEORY | OBYS Archive' : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'board-games' ? `${item.toUpperCase().replace('-', ' ')} | Board Games 2026` : type === 'games' ? `${item === 'signal-lost' ? 'Signal Lost' : item.toUpperCase()} | Games 26` : type === 'voronoi' ? `${item.toUpperCase()} | Voronoi 2026` : type === 'terrain' ? `${item.toUpperCase().replace('-', ' ')} | Terrain 2026` : type === 'critter-01' ? `${item.toUpperCase().replace('-', ' ')} | Critter Models 01 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
-const descText = type === 'css-insects' ? `Pure CSS Insect Animation for ${item.replace('-', ' ')}.` : type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'chromatophores' ? 'Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.' : type === 'conformal-maps' ? 'Real-time interactive WebGL conformal mapping and geometry projection.' : type === 'echologix' ? 'Echo Logix Video Deck.' : (type === 'app-bundle-01' || type === 'app-bundle-02') ? 'Interactive apps and utilities.' : type === 'music' ? 'Interactive Reactive Audio Visualizer.' : type === 'colour-theory' ? 'Interactive CSS Gradient Lab and Designer.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'board-games' ? `Interactive classic board game exploration of ${item.replace('-', ' ')} engineered with browser-based physics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'games' ? `Interactive arcade exploration of ${item} engineered with retro aesthetics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` : type === 'terrain' ? `Real-time procedural WebGL Terrain generation and exploration of ${item.replace('-', ' ')}.` : type === 'critter-01' ? `Real-time wireframe WebGL procedural 3D model exploration of ${item.replace('-', ' ')}.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
+const titleText = type === 'css-insects' ? `${item.toUpperCase().replace('-', ' ')} | CSS Insects` : type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | OBYS Archive' : type === 'chromatophores' ? 'CHROMATOPHORES 01 | OBYS Archive' : type === 'conformal-maps' ? 'CONFORMAL MAPS | OBYS Archive' : type === 'app-bundle-01' || type === 'app-bundle-02' ? `${item.toUpperCase().replace('-', ' ')} | App Bundle ${type === 'app-bundle-01' ? '01' : '02'}` : type === 'music' ? 'JUNKIES FOR THE 808 | OBYS Archive' : type === 'colour-theory' ? 'COLOUR THEORY | OBYS Archive' : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'board-games' ? `${item.toUpperCase().replace('-', ' ')} | Board Games 2026` : type === 'games' ? `${item === 'signal-lost' ? 'Signal Lost' : item.toUpperCase()} | Games 26` : type === 'voronoi' ? `${item.toUpperCase()} | Voronoi 2026` : type === 'terrain' ? `${item.toUpperCase().replace('-', ' ')} | Terrain 2026` : type === 'critter-01' ? `${item.toUpperCase().replace('-', ' ')} | Critter Models 01 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
+const descText = type === 'css-insects' ? `Pure CSS Insect Animation for ${item.replace('-', ' ')}.` : type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'chromatophores' ? 'Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.' : type === 'conformal-maps' ? 'Real-time interactive WebGL conformal mapping and geometry projection.' : (type === 'app-bundle-01' || type === 'app-bundle-02') ? 'Interactive apps and utilities.' : type === 'music' ? 'Interactive Reactive Audio Visualizer.' : type === 'colour-theory' ? 'Interactive CSS Gradient Lab and Designer.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'board-games' ? `Interactive classic board game exploration of ${item.replace('-', ' ')} engineered with browser-based physics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'games' ? `Interactive arcade exploration of ${item} engineered with retro aesthetics, dynamic sound synthesis, and real-time canvas rendering.` : type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` : type === 'terrain' ? `Real-time procedural WebGL Terrain generation and exploration of ${item.replace('-', ' ')}.` : type === 'critter-01' ? `Real-time wireframe WebGL procedural 3D model exploration of ${item.replace('-', ' ')}.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
 
 let code = '';
 if (type === 'vanta') {
@@ -546,8 +518,6 @@ if (type === 'vanta') {
   code = terrainCodeRegistry[item];
 } else if (type === 'critter-01') {
   code = critter01CodeRegistry[item];
-} else if (type === 'echologix') {
-  code = echologixCodeRegistry[item];
 } else if (type === 'app-bundle-02') {
   code = bundle02CodeRegistry[item];
 } else if (type === 'app-bundle-01' || (type === 'colour-theory' && item === 'colormind')) {
@@ -561,7 +531,7 @@ if (type === 'vanta') {
 }
 
 const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'css-insects';
-const isFullScreenPage = type === 'css-insects' || type === 'critter' || type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games' || type === 'board-games' || type === 'voronoi' || type === 'terrain' || type === 'critter-01' || type === 'chromatophores' || type === 'conformal-maps' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory';
+const isFullScreenPage = type === 'css-insects' || type === 'critter' || type === 'vanta' || type === 'cathedral' || type === 'binaural' || type === 'retroscopic' || type === 'games' || type === 'board-games' || type === 'voronoi' || type === 'terrain' || type === 'critter-01' || type === 'chromatophores' || type === 'conformal-maps' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory';
 ---
 
 <Layout 
@@ -571,11 +541,11 @@ const isFullScreenPage = type === 'css-insects' || type === 'critter' || type ==
   <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost'].includes(item) || type === 'music' ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost'].includes(item) || type === 'music' ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- 30% Left Side: Archive List -->
     <div class={['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost'].includes(item) || type === 'music' ? 'hidden' : 'contents'}>
-      <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'board-games' || type === 'echologix' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory'} forceVisible={type === 'voronoi' || type === 'terrain' || type === 'app-bundle-01'} darkWhenHidden={type === 'echologix'} />
+      <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'board-games' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory'} forceVisible={type === 'voronoi' || type === 'terrain' || type === 'app-bundle-01'} />
     </div>
 
     <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
-    <section class={`transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 ${type === 'echologix' || type === 'gutindex' ? 'static' : 'relative'} ${isFullScreenPage ? 'min-h-0' : 'px-12 md:px-24 pt-2 pb-12 md:pb-24 min-h-[700px]'}`}>
+    <section class={`transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 ${type === 'gutindex' ? 'static' : 'relative'} ${isFullScreenPage ? 'min-h-0' : 'px-12 md:px-24 pt-2 pb-12 md:pb-24 min-h-[700px]'}`}>
       {type === 'vanta' ? (
         <VantaViewer client:only="react" shader={item} code={code} />
       ) : type === 'cathedral' ? (
@@ -597,8 +567,6 @@ const isFullScreenPage = type === 'css-insects' || type === 'critter' || type ==
         <ChromatophoresViewer client:only="react" item={item} />
       ) : type === 'conformal-maps' ? (
         <ConformalMapViewer client:only="react" item={item} />
-      ) : type === 'echologix' ? (
-        <EchoLogixViewer client:only="react" item={item} code={code} />
       ) : type === 'app-bundle-02' ? (
         item === 'openlayers' ? <VividMaps client:load /> :
         item === 'gutindex' ? <GutindexViewer client:only="react" code={code} /> :
@@ -636,7 +604,7 @@ const isFullScreenPage = type === 'css-insects' || type === 'critter' || type ==
 
       <!-- SEO / Crawler Code Archive: Statically compiled directly into browser page source, visually hidden from regular interactive view -->
       <div aria-hidden="true" style="display: none !important;">
-        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'board-games' ? 'INTERACTIVE BOARD GAME' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : type === 'echologix' ? 'ECHO LOGIX VIDEO DECK' : type === 'app-bundle-01' ? 'INTERACTIVE APP' : type === 'app-bundle-02' ? 'INTERACTIVE APP' : type === 'music' ? 'AUDIO VISUALIZER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
+        <h2>{item.toUpperCase().replace('-', ' ')} - {type === 'vanta' ? 'VANTAJS PROCEDURAL SHADER' : type === 'cathedral' ? 'WEBGL CATHEDRAL PROCEDURAL SHADER' : type === 'binaural' ? 'BINAURAL PROTOCOL AUDIO ENGINE' : type === 'retroscopic' ? 'RETROSCOPIC CRT SHADER' : type === 'board-games' ? 'INTERACTIVE BOARD GAME' : type === 'games' ? 'INTERACTIVE ARCADE GAME' : type === 'voronoi' ? 'VORONOI FLOW FIELD' : type === 'terrain' ? 'TERRAIN ANIMATION' : type === 'app-bundle-01' ? 'INTERACTIVE APP' : type === 'app-bundle-02' ? 'INTERACTIVE APP' : type === 'music' ? 'AUDIO VISUALIZER' : 'THREEJS PROCEDURAL ANIMATION'} SOURCE CODE</h2>
         <pre><code class="language-html">{code}</code></pre>
       </div>
     </section>
