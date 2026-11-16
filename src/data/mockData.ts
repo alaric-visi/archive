@@ -166,7 +166,7 @@ export const submenuData = [
       { name: 'Speak & Math', slug: 'speak-and-math' },
       { name: 'Signal Lost', slug: 'signal-lost' },
       { name: 'Apache Canyon', slug: 'apache-canyon' },
-      { name: 'Asteroids', slug: 'asteroids' },
+      { name: 'Asteroids', slug: 'asteroid-field' },
       { name: 'Molly Roger', slug: 'molly-roger' },
       { name: 'Anagrams', slug: 'anagrams' }
     ]

@@ -55,7 +55,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
     'speak-and-math': rawSpeakAndMathHtml,
     'signal-lost': rawSignalLostHtml,
     'apache-canyon': rawApacheHtml,
-    'asteroids': rawAsteroidsHtml,
+    'asteroid-field': rawAsteroidsHtml,
     'molly-roger': rawMollyRogerHtml,
     'connect-4': rawConnect4Html,
     'anagrams': rawAnagramsHtml,
@@ -118,7 +118,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
                 }
               }}
               className={`group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] ${
-                item === 'apache-canyon' || item === 'asteroids' || item === 'molly-roger'
+                item === 'apache-canyon' || item === 'asteroid-field' || item === 'molly-roger'
                   ? 'bg-white text-black border-white hover:bg-black hover:text-white'
                   : 'bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
               }`}
@@ -129,7 +129,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
               </svg>
             </a>
             <h2 className={`font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border ${
-              item === 'apache-canyon' || item === 'asteroids' || item === 'molly-roger'
+              item === 'apache-canyon' || item === 'asteroid-field' || item === 'molly-roger'
                 ? 'bg-white text-black border-white'
                 : 'bg-transparent text-primary border-primary dark:text-on-primary dark:border-on-primary'
             }`}>
@@ -158,7 +158,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
               <button 
                 onClick={() => navigator.clipboard.writeText(activeCode)}
                 className={`px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border ${
-                  item === 'apache-canyon' || item === 'asteroids' || item === 'molly-roger'
+                  item === 'apache-canyon' || item === 'asteroid-field' || item === 'molly-roger'
                     ? 'bg-white text-black border-white hover:bg-black hover:text-white'
                     : 'bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
                 }`}
@@ -177,7 +177,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
                 }
               }}
               className={`px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border ${
-                item === 'apache-canyon' || item === 'asteroids' || item === 'molly-roger'
+                item === 'apache-canyon' || item === 'asteroid-field' || item === 'molly-roger'
                   ? 'bg-white text-black border-white hover:bg-black hover:text-white'
                   : 'bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
               }`}

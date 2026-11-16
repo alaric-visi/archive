@@ -242,7 +242,7 @@ const gamesCodeRegistry: Record<string, string> = {
   'speak-and-math': rawSpeakAndMathHtml,
   'signal-lost': rawSignalLostHtml,
   'apache-canyon': rawApacheHtml,
-  'asteroids': rawAsteroidsHtml,
+  'asteroid-field': rawAsteroidsHtml,
   'molly-roger': rawMollyRogerHtml,
   'connect-4': rawConnect4Html,
   'anagrams': rawAnagramsHtml,
@@ -353,7 +353,7 @@ export function getStaticPaths() {
     props: { type: 'retroscopic', item }
   }));
 
-  const gameItems = ['rockfall', 'speak-and-math', 'signal-lost', 'apache-canyon', 'asteroids', 'molly-roger', 'anagrams'];
+  const gameItems = ['rockfall', 'speak-and-math', 'signal-lost', 'apache-canyon', 'asteroid-field', 'molly-roger', 'anagrams'];
   const gamesPaths = gameItems.map((item) => ({
     params: {
       projectId: 'games-26',
