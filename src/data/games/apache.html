@@ -13,7 +13,7 @@
 .hud-chrome {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .hud-chrome-left {
   margin-right: auto;
@@ -21,17 +21,48 @@
 .hud-chrome-right {
   margin-left: auto;
 }
+#hud {
+  gap: 8px 14px !important;
+  padding: 7px 14px !important;
+  background: linear-gradient(180deg, #21140d, #140b08) !important;
+  border-bottom: 1px solid rgba(240, 164, 76, 0.5) !important;
+}
+#hud .hud-item {
+  padding: 0 8px !important;
+  gap: 6px !important;
+}
+#hud .hud-label {
+  color: #e6caa0 !important;
+  font-size: clamp(10px, 1.3vh, 12px) !important;
+  opacity: 1 !important;
+  letter-spacing: 0.08em !important;
+}
+#hud .hud-value {
+  color: #ffd791 !important;
+  font-size: clamp(13px, 1.85vh, 17px) !important;
+}
+#hud .hud-bar {
+  width: clamp(54px, 8vw, 96px) !important;
+  height: clamp(14px, 2vh, 18px) !important;
+  border-color: rgba(240, 164, 76, 0.55) !important;
+}
+#hud .hud-bar-value {
+  font-size: clamp(9px, 1.2vh, 11px) !important;
+  color: #fff6e2 !important;
+}
 .hud-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
-  border: 1px solid rgba(240, 164, 76, 0.45);
-  background: rgba(20, 11, 8, 0.72);
-  color: var(--amber-bright);
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 195, 107, 0.7);
+  border-radius: 3px;
+  background: rgba(46, 25, 15, 0.94);
+  color: #ffe8ba;
   font-family: "Oswald", sans-serif;
-  font-size: clamp(9px, 1.2vh, 11px);
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
@@ -40,19 +71,19 @@
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 .hud-btn:hover {
-  border-color: var(--amber-bright);
-  background: rgba(240, 164, 76, 0.16);
-  color: #fff3d6;
+  border-color: #ffe0a6;
+  background: rgba(240, 164, 76, 0.24);
+  color: #ffffff;
 }
 .hud-btn svg {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
   flex-shrink: 0;
 }
 .hud-btn-icon {
-  padding: 3px 7px;
-  font-size: clamp(11px, 1.4vh, 13px);
+  padding: 4px 10px;
+  font-size: 15px;
   line-height: 1;
 }
 </style>
