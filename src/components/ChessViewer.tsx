@@ -2,7 +2,7 @@ import React from 'react';
 
 export const ChessViewer: React.FC = () => {
   return (
-    <div className="flex flex-1 w-full h-[calc(100svh-81px)] min-h-[720px] bg-surface-container-lowest dark:bg-primary relative overflow-hidden pointer-events-auto">
+    <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[560px] bg-surface-container-lowest dark:bg-primary relative overflow-hidden pointer-events-auto">
       <iframe
         src="/apps/chess/index.html"
         allow="fullscreen; autoplay; clipboard-write; clipboard-read"
