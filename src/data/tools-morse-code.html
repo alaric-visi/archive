@@ -6,7 +6,8 @@
     <title>Morse Code</title>
     <style>
         :root {
-            --bg: transparent;
+            color-scheme: light;
+            --bg: #ffffff;
             --ink: #111111;
             --muted: #555555;
             --line: #e5e5e5;
@@ -17,10 +18,12 @@
             --lamp-off: #e5e5e5;
             --lamp-glow: rgba(245, 158, 11, 0.4);
             --current-bg: rgba(37, 99, 235, 0.1);
+            --done-code: #3b66d4;
         }
 
         :root.dark {
-            --bg: transparent;
+            color-scheme: dark;
+            --bg: #000000;
             --ink: #e4e7f1;
             --muted: #8b92b0;
             --line: #333333;
@@ -31,11 +34,13 @@
             --lamp-off: #1a1a1a;
             --lamp-glow: rgba(255, 209, 102, 0.55);
             --current-bg: rgba(74, 124, 255, 0.18);
+            --done-code: #7d9dff;
         }
 
         @media (prefers-color-scheme: dark) {
             :root:not(.light) {
-                --bg: transparent;
+                color-scheme: dark;
+                --bg: #000000;
                 --ink: #e4e7f1;
                 --muted: #8b92b0;
                 --line: #333333;
@@ -46,6 +51,7 @@
                 --lamp-off: #1a1a1a;
                 --lamp-glow: rgba(255, 209, 102, 0.55);
                 --current-bg: rgba(74, 124, 255, 0.18);
+                --done-code: #7d9dff;
             }
         }
 
@@ -115,7 +121,7 @@
         }
         textarea.morse-in { font-family: 'Courier New', Courier, monospace; letter-spacing: 2px; }
         textarea:focus { outline: none; border-color: var(--accent); }
-        textarea::placeholder { color: #666; }
+        textarea::placeholder { color: var(--muted); opacity: 0.75; }
 
         /* Settings */
         .settings {
@@ -224,7 +230,7 @@
         }
         .output.playing.flash-bg { transition: background 40ms; }
         .output.playing.flash-bg.lit { background: rgba(255, 209, 102, 0.12); }
-        .output .empty { color: #666; font-size: 16px; }
+        .output .empty { color: var(--muted); font-size: 16px; }
         .word {
             display: flex;
             flex-wrap: wrap;
@@ -256,7 +262,7 @@
         .cell.current { background: var(--current-bg); }
         .cell.current .ch { color: var(--ink); }
         .cell.current .code { color: var(--accent); font-weight: bold; }
-        .cell.done .code { color: #7d9dff; }
+        .cell.done .code { color: var(--done-code); }
 
         .status {
             margin-top: 12px;
@@ -270,7 +276,7 @@
         }
         .status .msg.playing { color: var(--accent); font-weight: 600; }
         .status .msg.warn { color: var(--warn); }
-        .hint { color: #666; }
+        .hint { color: var(--muted); }
 
         :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -297,23 +303,27 @@
         // Sync theme with parent window if in an iframe
         function syncTheme() {
             try {
-                if (window.parent && window.parent.document.documentElement.classList.contains('dark')) {
-                    document.documentElement.classList.add('dark');
-                    document.documentElement.classList.remove('light');
-                } else if (window.parent && window.parent.document.documentElement.classList.contains('light')) {
-                    document.documentElement.classList.add('light');
-                    document.documentElement.classList.remove('dark');
-                } else {
-                    document.documentElement.classList.remove('dark', 'light');
+                if (window.parent && window.parent !== window && window.parent.document) {
+                    const isDark = window.parent.document.documentElement.classList.contains('dark');
+                    document.documentElement.classList.toggle('dark', isDark);
+                    document.documentElement.classList.toggle('light', !isDark);
+                    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+                    return;
                 }
             } catch(e) {}
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.classList.toggle('dark', prefersDark);
+            document.documentElement.classList.toggle('light', !prefersDark);
+            document.documentElement.style.colorScheme = prefersDark ? 'dark' : 'light';
         }
         
         syncTheme();
+        window.addEventListener('DOMContentLoaded', syncTheme);
+        window.addEventListener('load', syncTheme);
         
         // Setup observer to watch for theme changes in parent
         try {
-            if (window.parent && window.parent !== window) {
+            if (window.parent && window.parent !== window && window.parent.document) {
                 const observer = new MutationObserver(syncTheme);
                 observer.observe(window.parent.document.documentElement, {
                     attributes: true,
