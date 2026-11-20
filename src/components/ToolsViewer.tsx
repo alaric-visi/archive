@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import rawRobohashHtml from '../data/robohash-loader.html?raw';
 import rawPrismjsHtml from '../data/tools-prismjs.html?raw';
 import rawColormindHtml from '../data/tools-colormind.html?raw';
