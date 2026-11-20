@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Learn Toki Pona — words, grammar and sitelen pona." />
+    <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12161f" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>nimi pona — Toki Pona</title>
+    <script>
+      (function () {
+        function syncTheme() {
+          try {
+            if (window.parent && window.parent !== window && window.parent.document) {
+              var isDark = window.parent.document.documentElement.classList.contains('dark');
+              document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+            }
+          } catch (e) {}
+        }
+        syncTheme();
+        try {
+          if (window.parent && window.parent !== window && window.parent.document) {
+            new MutationObserver(syncTheme).observe(window.parent.document.documentElement, {
+              attributes: true,
+              attributeFilter: ['class'],
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-DOFyHAoL.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bd7lPJqq.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

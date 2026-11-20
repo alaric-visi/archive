@@ -2823,6 +2823,19 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
   };
   const activeCode = code || map[item] || rawRobohashHtml;
 
+  if (item === 'toki-pona') {
+    return (
+      <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[560px] bg-[#f4efe4] dark:bg-[#12161f] relative overflow-hidden pointer-events-auto">
+        <iframe
+          src="/apps/nimi-pona/index.html"
+          allow="fullscreen; autoplay; clipboard-write; clipboard-read"
+          className="absolute inset-0 w-full h-full border-none pointer-events-auto block bg-[#f4efe4] dark:bg-[#12161f]"
+          title="nimi pona — Toki Pona"
+        />
+      </div>
+    );
+  }
+
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
   const parentUrl = isOverlayHeader ? "/notes/colour-theory" : "/notes/app-bundle-01";
   const parentTitle = isOverlayHeader ? "Back to Colour Theory" : "Back to Apps 2026";
