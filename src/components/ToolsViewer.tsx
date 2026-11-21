@@ -1165,6 +1165,73 @@ const NimiPonaFrame: React.FC = () => {
   );
 };
 
+const MorseCodeFrame: React.FC = () => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState<number>(820);
+
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    let ro: ResizeObserver | null = null;
+    let mo: MutationObserver | null = null;
+
+    const measure = () => {
+      try {
+        const doc = iframe.contentDocument;
+        const app = doc?.getElementById('app');
+        if (!app) return;
+        const next = Math.max(680, Math.ceil(app.scrollHeight) + 16);
+        setHeight((prev) => (Math.abs(prev - next) > 2 ? next : prev));
+      } catch {
+        // ignore
+      }
+    };
+
+    const attach = () => {
+      try {
+        const doc = iframe.contentDocument;
+        const app = doc?.getElementById('app');
+        if (!doc || !app) return;
+        measure();
+        ro?.disconnect();
+        mo?.disconnect();
+        ro = new ResizeObserver(measure);
+        ro.observe(app);
+        mo = new MutationObserver(measure);
+        mo.observe(app, { childList: true, subtree: true, attributes: true });
+      } catch {
+        // ignore
+      }
+    };
+
+    iframe.addEventListener('load', attach);
+    if (iframe.contentDocument?.readyState === 'complete') attach();
+    window.addEventListener('resize', measure);
+
+    return () => {
+      iframe.removeEventListener('load', attach);
+      window.removeEventListener('resize', measure);
+      ro?.disconnect();
+      mo?.disconnect();
+    };
+  }, []);
+
+  return (
+    <div className="w-full bg-[#f3ecde] dark:bg-[#110e0a] relative pointer-events-auto">
+      <iframe
+        ref={iframeRef}
+        src="/apps/morse-code/index.html"
+        scrolling="no"
+        style={{ height: `${height}px` }}
+        allow="fullscreen; autoplay; clipboard-write; clipboard-read; microphone"
+        className="w-full border-none pointer-events-auto block overflow-hidden bg-[#f3ecde] dark:bg-[#110e0a]"
+        title="Morse Code"
+      />
+    </div>
+  );
+};
+
 const MorseCodeApp = () => {
   return (
     <div className="w-full mt-0 animate-fade-in h-[900px]">
@@ -2892,6 +2959,10 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
 
   if (item === 'nimi-pona') {
     return <NimiPonaFrame />;
+  }
+
+  if (item === 'morse-code') {
+    return <MorseCodeFrame />;
   }
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
