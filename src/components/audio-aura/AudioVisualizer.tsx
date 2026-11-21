@@ -27,11 +27,14 @@ export function AudioVisualizer({ showUI = true, onToggleUI }: AudioVisualizerPr
   const {
     state,
     settings,
+    playlist,
     play,
     pause,
     stop,
     seek,
+    playPrev,
     playNext,
+    selectTrack,
     updateSettings,
     getFrequencyData,
     loadFile,
@@ -209,12 +212,15 @@ export function AudioVisualizer({ showUI = true, onToggleUI }: AudioVisualizerPr
         <AudioControls
           state={stateWithFps}
           settings={settings}
+          playlist={playlist}
           visualizationMode={mode}
           onPlay={play}
           onPause={pause}
           onStop={stop}
           onSeek={seek}
+          onPrev={playPrev}
           onNext={playNext}
+          onSelectTrack={(idx) => void selectTrack(idx, true)}
           onSettingsChange={updateSettings}
           onModeChange={(m) => setMode(m as VisualizationMode)}
           onFileLoad={loadFile}

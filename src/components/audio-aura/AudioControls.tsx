@@ -1,21 +1,24 @@
 import "./audio-aura.css";
 
-import { useRef } from 'react';
-import { Play, Pause, Square, Upload, Volume2, SkipForward } from 'lucide-react';
+import { useRef, useState, useMemo } from 'react';
+import { Play, Pause, Square, Upload, Volume2, SkipBack, SkipForward, Music } from 'lucide-react';
 import { Slider } from '../ui/slider';
 import { Button } from '../ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { AudioVisualizerState, AudioSettings } from '../../hooks/useAudioVisualizer';
+import { AudioVisualizerState, AudioSettings, MusicTrack } from '../../hooks/useAudioVisualizer';
 
 interface AudioControlsProps {
   state: AudioVisualizerState;
   settings: AudioSettings;
+  playlist: MusicTrack[];
   visualizationMode: string;
   onPlay: () => void;
   onPause: () => void;
   onStop: () => void;
   onSeek: (time: number) => void;
+  onPrev: () => void;
   onNext: () => void;
+  onSelectTrack: (index: number) => void;
   onSettingsChange: (settings: Partial<AudioSettings>) => void;
   onModeChange: (mode: string) => void;
   onFileLoad: (file: File) => void;
@@ -32,18 +35,38 @@ function formatTime(seconds: number): string {
 export function AudioControls({
   state,
   settings,
+  playlist,
   visualizationMode,
   onPlay,
   onPause,
   onStop,
   onSeek,
+  onPrev,
   onNext,
+  onSelectTrack,
   onSettingsChange,
   onModeChange,
   onFileLoad,
   onClose,
 }: AudioControlsProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedAlbum, setSelectedAlbum] = useState<string>('__all__');
+
+  const albums = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const track of playlist) {
+      counts.set(track.album, (counts.get(track.album) ?? 0) + 1);
+    }
+    return Array.from(counts.entries());
+  }, [playlist]);
+
+  const visibleTracks = useMemo(
+    () =>
+      playlist
+        .map((track, index) => ({ track, index }))
+        .filter(({ track }) => selectedAlbum === '__all__' || track.album === selectedAlbum),
+    [playlist, selectedAlbum]
+  );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -55,7 +78,7 @@ export function AudioControls({
   const progressPercent = state.duration > 0 ? (state.currentTime / state.duration) * 100 : 0;
 
   return (
-    <div className="controls-panel w-full md:w-56 h-full flex flex-col">
+    <div className="controls-panel w-full md:w-72 h-full flex flex-col overflow-y-auto scrollbar-custom">
       {/* Mobile Close Button */}
       <div className="md:hidden flex justify-end mb-2">
         <Button variant="ghost" size="sm" onClick={onClose} className="text-foreground/60">
@@ -63,16 +86,21 @@ export function AudioControls({
         </Button>
       </div>
       {/* Track info */}
-      <div className="mb-4">
-        <h2 className="text-sm font-sans text-foreground/90 break-words">{state.songTitle}</h2>
-        <div className="text-xs text-foreground/50 font-sans">
+      <div className="mb-3">
+        <div className="text-[10px] uppercase tracking-wider text-foreground/45 font-sans mb-0.5 truncate">
+          {state.currentTrackIndex >= 0
+            ? `${state.currentTrackIndex + 1} / ${playlist.length} · ${state.albumName}`
+            : state.albumName}
+        </div>
+        <h2 className="text-sm font-sans text-foreground/95 break-words leading-snug">{state.songTitle}</h2>
+        <div className="text-xs text-foreground/50 font-sans mt-0.5">
           {formatTime(state.currentTime)} / {formatTime(state.duration)}
         </div>
       </div>
 
       {/* Progress bar */}
       <div
-        className="h-1 bg-foreground/10 rounded-full mb-4 cursor-pointer relative overflow-hidden"
+        className="h-1 bg-foreground/10 rounded-full mb-3 cursor-pointer relative overflow-hidden shrink-0"
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const percent = (e.clientX - rect.left) / rect.width;
@@ -86,13 +114,23 @@ export function AudioControls({
       </div>
 
       {/* Playback controls */}
-      <div className="flex items-center gap-2 mb-4">
+      <div className="flex items-center gap-1.5 mb-4 shrink-0">
+        <Button
+          variant="control"
+          size="icon"
+          onClick={onPrev}
+          className="h-8 w-8"
+          title="Previous Track"
+        >
+          <SkipBack className="h-3 w-3" />
+        </Button>
         <Button
           variant="control"
           size="icon"
           onClick={state.isPlaying ? onPause : onPlay}
           disabled={state.isLoading}
-          className="h-10 w-10"
+          className="h-9 w-9"
+          title={state.isPlaying ? 'Pause' : 'Play'}
         >
           {state.isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </Button>
@@ -100,9 +138,8 @@ export function AudioControls({
           variant="control"
           size="icon"
           onClick={onNext}
-          disabled={state.isLoading}
           className="h-8 w-8"
-          title="Next Song"
+          title="Next Track"
         >
           <SkipForward className="h-3 w-3" />
         </Button>
@@ -112,6 +149,7 @@ export function AudioControls({
           onClick={onStop}
           disabled={state.isLoading}
           className="h-8 w-8"
+          title="Stop"
         >
           <Square className="h-3 w-3" />
         </Button>
@@ -120,6 +158,7 @@ export function AudioControls({
           size="icon"
           onClick={() => fileInputRef.current?.click()}
           className="h-8 w-8 ml-auto"
+          title="Load local audio file"
         >
           <Upload className="h-3 w-3" />
         </Button>
@@ -130,6 +169,50 @@ export function AudioControls({
           className="hidden"
           onChange={handleFileChange}
         />
+      </div>
+
+      {/* Library / Track Browser */}
+      <div className="mb-4 pb-3 border-b border-foreground/10">
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="text-[10px] uppercase tracking-wider text-foreground/50 flex items-center gap-1">
+            <Music className="h-3 w-3" />
+            <span>Library ({visibleTracks.length})</span>
+          </label>
+        </div>
+        <Select value={selectedAlbum} onValueChange={setSelectedAlbum}>
+          <SelectTrigger className="h-8 text-xs bg-background/50 mb-2">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="bg-black/95 backdrop-blur-xl border-white/10 max-h-64">
+            <SelectItem value="__all__">All Albums ({playlist.length})</SelectItem>
+            {albums.map(([album, count]) => (
+              <SelectItem key={album} value={album}>
+                {album} ({count})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <div className="max-h-40 overflow-y-auto scrollbar-custom space-y-0.5 pr-1">
+          {visibleTracks.map(({ track, index }) => {
+            const active = index === state.currentTrackIndex;
+            return (
+              <button
+                key={track.id}
+                type="button"
+                onClick={() => onSelectTrack(index)}
+                className={`w-full text-left px-2 py-1.5 rounded text-[11px] font-sans transition-colors truncate block ${
+                  active
+                    ? 'bg-white text-black font-semibold'
+                    : 'text-foreground/75 hover:bg-white/10 hover:text-foreground'
+                }`}
+                title={`${track.album} — ${track.title}`}
+              >
+                <span className="opacity-50 mr-1.5">{index + 1}.</span>
+                {track.title}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Visualization mode */}

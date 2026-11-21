@@ -1,4 +1,7 @@
 import { useRef, useCallback, useState, useEffect } from 'react';
+import { MUSIC_PLAYLIST, type MusicTrack } from '../data/musicPlaylist';
+
+export type { MusicTrack };
 
 export interface AudioVisualizerState {
   isPlaying: boolean;
@@ -8,6 +11,8 @@ export interface AudioVisualizerState {
   error: string | null;
   fps: number;
   songTitle: string;
+  albumName: string;
+  currentTrackIndex: number;
 }
 
 export interface AudioSettings {
@@ -27,16 +32,7 @@ export interface FrequencyData {
   trebleLevel: number;
 }
 
-const PLAYLIST = [
-  {
-    title: 'Junkies for the 808 V1 by Mike H',
-    url: 'https://cdn.jsdelivr.net/gh/alaric-visi/music@main/junkies-for-the-808/junkies-for-the-808.mp3'
-  },
-  {
-    title: 'Bench Turns Big Throne by Mike H',
-    url: 'https://cdn.jsdelivr.net/gh/alaric-visi/music@main/junkies-for-the-808/bench-turns-big-throne.mp3'
-  }
-];
+const PLAYLIST = MUSIC_PLAYLIST;
 
 export function useAudioVisualizer() {
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -51,6 +47,7 @@ export function useAudioVisualizer() {
   const convolverRef = useRef<ConvolverNode | null>(null);
   const dryGainRef = useRef<GainNode | null>(null);
   const wetGainRef = useRef<GainNode | null>(null);
+  const currentIndexRef = useRef<number>(0);
 
   const frequencyDataRef = useRef<Uint8Array>(new Uint8Array(0));
   const timeDataRef = useRef<Uint8Array>(new Uint8Array(0));
@@ -62,7 +59,9 @@ export function useAudioVisualizer() {
     isLoading: true,
     error: null,
     fps: 0,
-    songTitle: 'Junkies for the 808 V1 by Mike H',
+    songTitle: PLAYLIST[0].title,
+    albumName: PLAYLIST[0].album,
+    currentTrackIndex: 0,
   });
 
   const [settings, setSettings] = useState<AudioSettings>({
@@ -329,10 +328,61 @@ export function useAudioVisualizer() {
     setState(prev => ({
       ...prev,
       songTitle: file.name.replace(/\.[^/.]+$/, ''),
+      albumName: 'Local File',
+      currentTrackIndex: -1,
       isLoading: true,
       error: null,
     }));
   }, [initAudio]);
+
+  // Select a specific track by index in the playlist
+  const selectTrack = useCallback(async (index: number, autoPlay = true) => {
+    if (!audioElementRef.current || !audioContextRef.current) {
+      await initAudio();
+    }
+
+    const audioElement = audioElementRef.current!;
+    const safeIndex = ((index % PLAYLIST.length) + PLAYLIST.length) % PLAYLIST.length;
+    currentIndexRef.current = safeIndex;
+    const track = PLAYLIST[safeIndex];
+
+    audioElement.src = track.url;
+    audioElement.load();
+
+    setState(prev => ({
+      ...prev,
+      songTitle: track.title,
+      albumName: track.album,
+      currentTrackIndex: safeIndex,
+      currentTime: 0,
+      duration: 0,
+      isLoading: true,
+      error: null,
+    }));
+
+    if (!autoPlay) return;
+
+    try {
+      if (audioContextRef.current?.state === 'suspended') {
+        await audioContextRef.current.resume();
+      }
+      connectNodes();
+      await audioElement.play();
+      setState(prev => ({ ...prev, isPlaying: true }));
+    } catch (error) {
+      console.error('Playback failed:', error);
+    }
+  }, [initAudio, connectNodes]);
+
+  // Play next song in playlist
+  const playNext = useCallback(async () => {
+    await selectTrack(currentIndexRef.current + 1, true);
+  }, [selectTrack]);
+
+  // Play previous song in playlist
+  const playPrev = useCallback(async () => {
+    await selectTrack(currentIndexRef.current - 1, true);
+  }, [selectTrack]);
 
   // Initialize on mount
   useEffect(() => {
@@ -345,53 +395,30 @@ export function useAudioVisualizer() {
     };
   }, [initAudio]);
 
-  // Play next song in playlist
-  const playNext = useCallback(async () => {
-    if (!audioElementRef.current) return;
-
-    // Find current index
-    const currentUrl = audioElementRef.current.src;
-    const currentIndex = PLAYLIST.findIndex(song => currentUrl === song.url); // Note: src might be fully qualified, handle check loosely or tracking index better
-    // Better to track index in a ref or state if possible, but let's just cycle based on known URLs for simplicity or find index. 
-    // Actually, let's use a ref for current index to avoid dependency issues or just find it.
-
-    let nextIndex = 0;
-    if (currentIndex !== -1) {
-      nextIndex = (currentIndex + 1) % PLAYLIST.length;
-    }
-
-    const nextSong = PLAYLIST[nextIndex];
-
-    audioElementRef.current.src = nextSong.url;
-    audioElementRef.current.load();
-
-    setState(prev => ({
-      ...prev,
-      songTitle: nextSong.title,
-      isLoading: true,
-      error: null,
-    }));
-
-    // Auto play after switch
-    try {
-      if (audioContextRef.current?.state === 'suspended') {
-        await audioContextRef.current.resume();
+  // Auto-advance to next track when current track ends
+  useEffect(() => {
+    const audioElement = audioElementRef.current;
+    if (!audioElement) return;
+    const onEnded = () => {
+      if (currentIndexRef.current >= 0) {
+        void selectTrack(currentIndexRef.current + 1, true);
       }
-      await audioElementRef.current.play();
-      setState(prev => ({ ...prev, isPlaying: true }));
-    } catch (error) {
-      console.error('Playback failed:', error);
-    }
-  }, []);
+    };
+    audioElement.addEventListener('ended', onEnded);
+    return () => audioElement.removeEventListener('ended', onEnded);
+  }, [selectTrack, state.isLoading]);
 
   return {
     state,
     settings,
+    playlist: PLAYLIST,
     play,
     pause,
     stop,
     seek,
     playNext,
+    playPrev,
+    selectTrack,
     updateSettings,
     getFrequencyData,
     loadFile,
