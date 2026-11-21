@@ -1,8 +1,16 @@
 import { useState } from "react";
 import { AudioVisualizer } from "./audio-aura/AudioVisualizer";
+import { MUSIC_ALBUMS } from "../data/musicPlaylist";
 
-export default function AudioAura() {
+interface AudioAuraProps {
+    initialAlbum?: string;
+    initialTrack?: string;
+}
+
+export default function AudioAura({ initialAlbum, initialTrack }: AudioAuraProps) {
     const [showUI, setShowUI] = useState(true);
+    const activeAlbum = MUSIC_ALBUMS.find((a) => a.slug === initialAlbum);
+    const heading = activeAlbum ? activeAlbum.name : "Music 26";
 
     return (
         <div className="w-full h-[calc(100svh-81px)] bg-black relative flex flex-col overflow-hidden pointer-events-auto select-none">
@@ -20,7 +28,7 @@ export default function AudioAura() {
                     </a>
                     <div>
                         <h1 className="text-sm font-semibold tracking-tight text-white leading-none">
-                            Junkies for the 808
+                            {heading}
                         </h1>
                         <p className="text-[10px] text-white/50 leading-none mt-1 font-mono">
                             Project Ref // 16 • Audio Spectrum Analyser
@@ -29,6 +37,14 @@ export default function AudioAura() {
                 </div>
 
                 <div className="flex items-center gap-2">
+                    <a
+                        href="https://github.com/alaric-visi/music"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1 font-label-mono text-[10px] uppercase tracking-wider text-white border border-white/20 hover:border-white hover:bg-white hover:text-black transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] hover:shadow-none"
+                    >
+                        GitHub
+                    </a>
                     <button
                         onClick={() => setShowUI(!showUI)}
                         className="px-3 py-1 font-label-mono text-[10px] uppercase tracking-wider text-white border border-white/20 hover:border-white hover:bg-white hover:text-black transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] hover:shadow-none"
@@ -40,7 +56,7 @@ export default function AudioAura() {
 
             {/* Visualizer Area */}
             <div className="flex-1 w-full h-full relative overflow-hidden bg-black">
-                <AudioVisualizer showUI={showUI} onToggleUI={() => setShowUI(!showUI)} />
+                <AudioVisualizer showUI={showUI} onToggleUI={() => setShowUI(!showUI)} initialAlbum={initialAlbum} initialTrack={initialTrack} />
             </div>
         </div>
     );

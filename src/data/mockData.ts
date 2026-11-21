@@ -1,3 +1,5 @@
+import { MUSIC_ALBUMS } from './musicPlaylist';
+
 export const navigationData = {
   leftLinks: [
     { id: 'notes', label: 'Notes', url: '/notes', active: true }
@@ -271,9 +273,7 @@ export const submenuData = [
   {
     title: 'Music 26',
     slug: 'music-26',
-    items: [
-      { name: 'Junkies for the 808', slug: 'junkies-for-the-808' }
-    ]
+    items: MUSIC_ALBUMS.map((album) => ({ name: album.name, slug: album.slug }))
   },
   {
     title: 'Colour Theory',

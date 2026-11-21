@@ -34,7 +34,22 @@ export interface FrequencyData {
 
 const PLAYLIST = MUSIC_PLAYLIST;
 
-export function useAudioVisualizer() {
+function resolveInitialIndex(initialAlbum?: string, initialTrack?: string): number {
+  if (initialAlbum && initialTrack) {
+    const exact = PLAYLIST.findIndex(
+      (t) => t.albumSlug === initialAlbum && t.trackSlug === initialTrack
+    );
+    if (exact !== -1) return exact;
+  }
+  if (initialAlbum) {
+    const byAlbum = PLAYLIST.findIndex((t) => t.albumSlug === initialAlbum);
+    if (byAlbum !== -1) return byAlbum;
+  }
+  return 0;
+}
+
+export function useAudioVisualizer(initialAlbum?: string, initialTrack?: string) {
+  const initialIndex = resolveInitialIndex(initialAlbum, initialTrack);
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
@@ -47,7 +62,7 @@ export function useAudioVisualizer() {
   const convolverRef = useRef<ConvolverNode | null>(null);
   const dryGainRef = useRef<GainNode | null>(null);
   const wetGainRef = useRef<GainNode | null>(null);
-  const currentIndexRef = useRef<number>(0);
+  const currentIndexRef = useRef<number>(initialIndex);
 
   const frequencyDataRef = useRef<Uint8Array>(new Uint8Array(0));
   const timeDataRef = useRef<Uint8Array>(new Uint8Array(0));
@@ -59,9 +74,9 @@ export function useAudioVisualizer() {
     isLoading: true,
     error: null,
     fps: 0,
-    songTitle: PLAYLIST[0].title,
-    albumName: PLAYLIST[0].album,
-    currentTrackIndex: 0,
+    songTitle: PLAYLIST[initialIndex].title,
+    albumName: PLAYLIST[initialIndex].album,
+    currentTrackIndex: initialIndex,
   });
 
   const [settings, setSettings] = useState<AudioSettings>({
@@ -170,8 +185,8 @@ export function useAudioVisualizer() {
       setState(prev => ({ ...prev, error: 'Failed to load audio', isLoading: false }));
     });
 
-    // Load default audio
-    audioElement.src = PLAYLIST[0].url;
+    // Load initial track
+    audioElement.src = PLAYLIST[currentIndexRef.current]?.url ?? PLAYLIST[0].url;
     audioElement.load();
   }, []);
 
@@ -348,6 +363,14 @@ export function useAudioVisualizer() {
 
     audioElement.src = track.url;
     audioElement.load();
+
+    try {
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/notes/music-26')) {
+        window.history.replaceState(null, '', `/notes/music-26/${track.albumSlug}/${track.trackSlug}/`);
+      }
+    } catch {
+      // ignore
+    }
 
     setState(prev => ({
       ...prev,

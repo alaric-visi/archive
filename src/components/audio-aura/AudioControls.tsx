@@ -50,7 +50,9 @@ export function AudioControls({
   onClose,
 }: AudioControlsProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedAlbum, setSelectedAlbum] = useState<string>('__all__');
+  const [selectedAlbum, setSelectedAlbum] = useState<string>(() =>
+    state.currentTrackIndex >= 0 ? state.albumName : '__all__'
+  );
 
   const albums = useMemo(() => {
     const counts = new Map<string, number>();
@@ -196,10 +198,15 @@ export function AudioControls({
           {visibleTracks.map(({ track, index }) => {
             const active = index === state.currentTrackIndex;
             return (
-              <button
+              <a
                 key={track.id}
-                type="button"
-                onClick={() => onSelectTrack(index)}
+                href={`/notes/music-26/${track.albumSlug}/${track.trackSlug}/`}
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    onSelectTrack(index);
+                  }
+                }}
                 className={`w-full text-left px-2 py-1.5 rounded text-[11px] font-sans transition-colors truncate block ${
                   active
                     ? 'bg-white text-black font-semibold'
@@ -209,7 +216,7 @@ export function AudioControls({
               >
                 <span className="opacity-50 mr-1.5">{index + 1}.</span>
                 {track.title}
-              </button>
+              </a>
             );
           })}
         </div>

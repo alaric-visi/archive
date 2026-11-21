@@ -21,9 +21,11 @@ type VisualizationMode = 'waveform' | 'circular' | 'tunnel' | 'morph-tunnel' | '
 interface AudioVisualizerProps {
   showUI?: boolean;
   onToggleUI?: () => void;
+  initialAlbum?: string;
+  initialTrack?: string;
 }
 
-export function AudioVisualizer({ showUI = true, onToggleUI }: AudioVisualizerProps) {
+export function AudioVisualizer({ showUI = true, onToggleUI, initialAlbum, initialTrack }: AudioVisualizerProps) {
   const {
     state,
     settings,
@@ -38,7 +40,7 @@ export function AudioVisualizer({ showUI = true, onToggleUI }: AudioVisualizerPr
     updateSettings,
     getFrequencyData,
     loadFile,
-  } = useAudioVisualizer();
+  } = useAudioVisualizer(initialAlbum, initialTrack);
 
   const [mode, setMode] = useState<VisualizationMode>('liquid');
   const [frequencyData, setFrequencyData] = useState<FrequencyData>({

@@ -1,0 +1,37 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import { ArchiveSidebar } from '../../../../components/ArchiveSidebar';
+import AudioAura from '../../../../components/AudioAura';
+import { MUSIC_PLAYLIST, type MusicTrack } from '../../../../data/musicPlaylist';
+
+export function getStaticPaths() {
+  return MUSIC_PLAYLIST.map((track) => ({
+    params: {
+      album: track.albumSlug,
+      track: track.trackSlug,
+    },
+    props: { track },
+  }));
+}
+
+const { track } = Astro.props as { track: MusicTrack };
+
+const titleText = `${track.title} | ${track.album} | Music 26`;
+const descText = `Listen to ${track.title} from ${track.album} in the interactive Music 26 audio spectrum visualizer.`;
+---
+
+<Layout
+  title={titleText}
+  description={descText}
+>
+  <main class="flex-1 w-full max-w-full mx-auto flex flex-col md:flex-row pt-[81px] overflow-clip text-primary dark:text-on-primary relative z-10 pointer-events-none">
+    <div class="hidden">
+      <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug="music-26" defaultHidden={true} />
+    </div>
+
+    <section class="transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 relative min-h-0">
+      <AudioAura client:only="react" initialAlbum={track.albumSlug} initialTrack={track.trackSlug} />
+    </section>
+  </main>
+</Layout>
+

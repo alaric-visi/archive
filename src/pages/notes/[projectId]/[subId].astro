@@ -19,6 +19,7 @@ import { ConformalMapViewer } from '../../../components/ConformalMapViewer';
 import { ToolsViewer } from '../../../components/ToolsViewer';
 import VividMaps from '../../../components/VividMaps';
 import AudioAura from '../../../components/AudioAura';
+import { MUSIC_ALBUMS } from '../../../data/musicPlaylist';
 import GradientDesigner from '../../../components/gradient-lab/GradientDesigner';
 import { PipViewer } from '../../../components/PipViewer';
 import { GreatWhiteViewer } from '../../../components/GreatWhiteViewer';
@@ -418,13 +419,13 @@ export function getStaticPaths() {
   }));
 
   const musicPaths = [
-    {
+    ...MUSIC_ALBUMS.map((album) => ({
       params: {
         projectId: 'music-26',
-        subId: 'junkies-for-the-808',
+        subId: album.slug,
       },
-      props: { type: 'music', item: 'junkies-for-the-808' }
-    },
+      props: { type: 'music', item: album.slug }
+    })),
     {
       params: {
         projectId: 'music-26',
@@ -586,7 +587,7 @@ const isFullScreenPage = item === 'nimi-pona' || type === 'css-insects' || type 
         <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
       ) : type === 'music' ? (
         <div class="w-full h-full pointer-events-auto">
-          <AudioAura client:only="react" />
+          <AudioAura client:only="react" initialAlbum={item === 'app' ? undefined : item} />
         </div>
       ) : type === 'colour-theory' ? (
         ['colormind', 'colour-palette', 'color-api'].includes(item) ? (
