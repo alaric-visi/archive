@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Search, X, ChevronRight, ArrowUpRight } from 'lucide-react';
-import { navigationData, submenuData } from '../data/mockData';
+import { navigationData, submenuData, visualSubcollections } from '../data/mockData';
 import { MUSIC_PLAYLIST } from '../data/musicPlaylist';
 
 interface ArchiveIndexDrawerProps {
@@ -18,23 +18,18 @@ interface SearchEntry {
 
 const GROUPS: { title: string; slugs: string[] }[] = [
   { title: 'Games', slugs: ['games'] },
-  { title: 'Apps & Tools', slugs: ['apps', 'colour-theory'] },
-  { title: 'Music & Audio', slugs: ['music-26'] },
   {
-    title: '3D, Shaders & Visuals',
+    title: 'Instruments, Tools & Utilities',
     slugs: [
-      'retroscopic',
-      'vantajs',
-      'cathedrals',
-      'critter-models-02',
-      'critter-models-01',
-      'css-insects',
-      'voronoi',
-      'terrain',
-      'chromatophores',
-      'conformal-maps',
+      'creative-instruments-and-explorers',
+      'language-signals-and-text',
+      'developer-and-web-utilities',
+      'generators-and-data',
+      'colour-theory',
     ],
   },
+  { title: 'Music & Audio', slugs: ['music-26'] },
+  { title: '3D, Shaders & Visuals', slugs: ['visuals'] },
 ];
 
 export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, onClose, currentPath }) => {
@@ -74,6 +69,15 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
           label: item.name,
           sublabel: cat.title,
           href: `/${cat.slug}/${item.slug}`,
+        });
+      }
+    }
+    for (const col of visualSubcollections) {
+      for (const item of col.items) {
+        entries.push({
+          label: item.name,
+          sublabel: `3D, Shaders & Visuals / ${col.title}`,
+          href: `/visuals/${col.slug}/${item.slug}`,
         });
       }
     }

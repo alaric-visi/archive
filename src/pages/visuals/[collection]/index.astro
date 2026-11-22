@@ -1,0 +1,120 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { visualSubcollections } from '../../../data/mockData';
+import { getCategoryIndexConfig } from '../../../data/categoryIndexData';
+
+export function getStaticPaths() {
+  return visualSubcollections.map((col) => ({
+    params: { collection: col.slug },
+    props: { col }
+  }));
+}
+
+const { collection } = Astro.params;
+const { col } = Astro.props;
+
+const config = getCategoryIndexConfig(collection);
+const totalItems = config
+  ? config.groups.reduce((sum, g) => sum + g.items.length, 0)
+  : 0;
+
+let runningIndex = 0;
+---
+
+<Layout
+  title={`${col.title} | 3D, Shaders & Visuals | OBYS Archive`}
+  description={config?.metaDescription || `${col.title} visual archive collection`}
+>
+  <main class="flex-1 w-full max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop pt-[128px] pb-20 text-primary dark:text-on-primary">
+    <div class="mb-14 border-b border-primary/20 dark:border-outline-variant pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="max-w-3xl">
+        <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-3">
+          Visuals // {col.number}{totalItems > 0 ? ` · ${totalItems} ${totalItems === 1 ? 'Item' : 'Items'}` : ''}
+        </span>
+        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter font-extrabold">
+          {config?.heading || col.title}
+        </h1>
+        {config?.description && (
+          <p class="mt-5 font-body-lg text-body-lg text-secondary dark:text-secondary-fixed leading-relaxed max-w-2xl">
+            {config.description}
+          </p>
+        )}
+      </div>
+      <div class="flex items-center gap-4 shrink-0">
+        <a
+          href="/visuals"
+          class="font-label-mono text-[11px] uppercase tracking-widest text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary transition-colors"
+        >
+          ← 3D, Shaders &amp; Visuals
+        </a>
+        <span class="hidden md:inline font-label-mono text-[11px] text-primary/30 dark:text-outline-variant">|</span>
+        <p class="hidden md:block font-label-mono text-[11px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+          <kbd class="px-1.5 py-0.5 border border-primary/30 dark:border-outline-variant">⌘K</kbd> Search
+        </p>
+      </div>
+    </div>
+
+    {config && (
+      <div class="space-y-14">
+        {config.groups.map((group) => (
+          <section>
+            {group.title && (
+              <h2 class="font-label-mono text-xs uppercase tracking-widest text-secondary dark:text-secondary-fixed mb-5">
+                {group.title}
+              </h2>
+            )}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {group.items.map((item) => {
+                runningIndex += 1;
+                const refNum = String(runningIndex).padStart(2, '0');
+                return (
+                  <a
+                    href={item.href}
+                    class="group border border-primary/20 dark:border-outline-variant p-5 flex flex-col justify-between gap-4 hover:border-primary dark:hover:border-on-primary transition-colors"
+                  >
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                          Ref // {refNum}
+                        </span>
+                        {item.tag && (
+                          <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                            {item.tag}
+                          </span>
+                        )}
+                      </div>
+                      <h3 class="font-display text-xl uppercase tracking-tight font-bold group-hover:underline">
+                        {item.name}
+                      </h3>
+                      {item.summary && (
+                        <p class="mt-2 text-xs leading-relaxed text-secondary dark:text-secondary-fixed">
+                          {item.summary}
+                        </p>
+                      )}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-primary/10 dark:border-outline-variant/50">
+                      <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed group-hover:text-primary dark:group-hover:text-on-primary transition-colors">
+                        Open
+                      </span>
+                      <span class="font-label-mono text-xs text-secondary dark:text-secondary-fixed group-hover:translate-x-1 group-hover:text-primary dark:group-hover:text-on-primary transition-all">
+                        →
+                      </span>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    )}
+
+    <div class="mt-24 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
+      <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed bg-background px-2">
+        {`SCANNING_VISUALS_${col.number}`}
+      </div>
+    </div>
+  </main>
+</Layout>
+

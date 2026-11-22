@@ -1,4 +1,5 @@
 import { MUSIC_ALBUMS } from './musicPlaylist';
+import { visualSubcollections } from './mockData';
 
 export interface CategoryCardChip {
   label: string;
@@ -132,173 +133,214 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         ],
       };
 
-    case 'apps':
+    case 'creative-instruments-and-explorers':
       return {
-        heading: 'APPS',
+        heading: 'CREATIVE INSTRUMENTS & EXPLORERS',
         description:
-          'Standalone creative instruments, language & signal trainers, literary archives, geospatial maps, and interactive web utilities.',
+          'Standalone creative instruments, literary archives, geospatial maps, and interactive spatial experiments.',
         metaDescription:
-          'Interactive web applications, creative instruments, language trainers, and developer utilities including OwnZones, SH-101, Gutindex, OpenLayers, Morse Code, and Nimi Pona.',
+          'Standalone web instruments and explorers including OwnZones, SH-101 synthesizer, Gutindex, OpenLayers, Pip, and Great White.',
         groups: [
           {
-            title: 'Creative Instruments & Explorers',
+            title: 'Audio & Literature',
             items: [
               {
                 name: 'OwnZones',
-                href: '/apps/ownzones',
+                href: '/creative-instruments-and-explorers/ownzones',
                 tag: 'Audio Archive',
                 summary: 'Ambient audio zones and spatial tile instrument.',
               },
               {
                 name: 'SH-101',
-                href: '/apps/sh-101',
+                href: '/creative-instruments-and-explorers/sh-101',
                 tag: 'Synthesizer',
                 summary: 'Browser-based monophonic analog synthesizer inspired by the Roland SH-101.',
               },
               {
                 name: 'Gutindex',
-                href: '/apps/gutindex',
+                href: '/creative-instruments-and-explorers/gutindex',
                 tag: 'Library',
                 summary: 'Fast searchable index and reader for Project Gutenberg texts.',
               },
+            ],
+          },
+          {
+            title: 'Maps & Interactive',
+            items: [
               {
                 name: 'OpenLayers',
-                href: '/apps/openlayers',
+                href: '/creative-instruments-and-explorers/openlayers',
                 tag: 'Geospatial',
                 summary: 'Dynamic cartography and interactive layered map viewer.',
               },
               {
                 name: 'Pip',
-                href: '/apps/pip',
+                href: '/creative-instruments-and-explorers/pip',
                 tag: 'Interactive',
                 summary: 'Interactive pufferfish physics and viewport demo.',
               },
               {
                 name: 'Great White',
-                href: '/apps/great-white',
+                href: '/creative-instruments-and-explorers/great-white',
                 tag: '3D / Visual',
                 summary: 'Interactive visual study and oceanic specimen showcase.',
               },
             ],
           },
+        ],
+      };
+
+    case 'language-signals-and-text':
+      return {
+        heading: 'LANGUAGE, SIGNALS & TEXT',
+        description:
+          'Interactive encoding trainers, constructed-language study suites, speech playgrounds, and aleatoric text machines.',
+        metaDescription:
+          'Language, signals, and text applications including Morse Code, Nimi Pona, Semaphore, Phonetic Alphabet, Cut Up Machine, Text Mixer, and Web Speech API.',
+        groups: [
           {
-            title: 'Language, Signals & Text',
+            title: 'Signals & Encoding',
             items: [
               {
                 name: 'Morse Code',
-                href: '/apps/morse-code',
+                href: '/language-signals-and-text/morse-code',
                 tag: 'Trainer / Audio',
                 summary: 'Interactive Morse code translator, telegraph key, and ear-training suite.',
               },
               {
-                name: 'Nimi Pona',
-                href: '/apps/nimi-pona',
-                tag: 'Language',
-                summary: 'Toki Pona vocabulary trainer, dictionary, and sitelen pona study tool.',
-              },
-              {
                 name: 'Semaphore',
-                href: '/apps/semaphore',
+                href: '/language-signals-and-text/semaphore',
                 tag: 'Signals',
                 summary: 'Flag semaphore encoder and visual signal animator.',
               },
               {
                 name: 'Phonetic Alphabet',
-                href: '/apps/phonetic-alphabet',
+                href: '/language-signals-and-text/phonetic-alphabet',
                 tag: 'Reference',
                 summary: 'NATO phonetic alphabet converter and spelling utility.',
               },
+            ],
+          },
+          {
+            title: 'Language, Voice & Text',
+            items: [
+              {
+                name: 'Nimi Pona',
+                href: '/language-signals-and-text/nimi-pona',
+                tag: 'Language',
+                summary: 'Toki Pona vocabulary trainer, dictionary, and sitelen pona study tool.',
+              },
               {
                 name: 'Cut Up Machine',
-                href: '/apps/cut-up-machine',
+                href: '/language-signals-and-text/cut-up-machine',
                 tag: 'Experimental',
                 summary: 'Burroughs-inspired aleatoric text slicer and recombinator.',
               },
               {
                 name: 'Text Mixer',
-                href: '/apps/text-mixer',
+                href: '/language-signals-and-text/text-mixer',
                 tag: 'Text',
                 summary: 'Multi-source prose and poetry permutation utility.',
               },
               {
                 name: 'Web Speech API',
-                href: '/apps/web-speech-api',
+                href: '/language-signals-and-text/web-speech-api',
                 tag: 'Voice / Browser',
                 summary: 'Browser speech synthesis and voice parameter playground.',
               },
             ],
           },
+        ],
+      };
+
+    case 'developer-and-web-utilities':
+      return {
+        heading: 'DEVELOPER & WEB UTILITIES',
+        description:
+          'Syntax highlighters, URL and HTML parsers, domain diagnostics, Core Web Vitals, and brand asset lookups.',
+        metaDescription:
+          'Developer and web utilities including PrismJS, URL Extractor, Entity Escaper, Host IO, CrUX API, and Logo Dev.',
+        groups: [
           {
-            title: 'Developer & Web Utilities',
             items: [
               {
                 name: 'PrismJS',
-                href: '/apps/prismjs',
+                href: '/developer-and-web-utilities/prismjs',
                 tag: 'Syntax',
                 summary: 'Live code syntax highlighting tester and theme previewer.',
               },
               {
                 name: 'URL Extractor',
-                href: '/apps/url-extractor',
+                href: '/developer-and-web-utilities/url-extractor',
                 tag: 'Parser',
                 summary: 'Extract, deduplicate, and inspect URLs from arbitrary text.',
               },
               {
                 name: 'Entity Escaper',
-                href: '/apps/html-entity-escaper',
+                href: '/developer-and-web-utilities/html-entity-escaper',
                 tag: 'HTML',
                 summary: 'Encode and decode HTML entities cleanly.',
               },
               {
                 name: 'Host IO',
-                href: '/apps/host-io',
+                href: '/developer-and-web-utilities/host-io',
                 tag: 'Network API',
                 summary: 'Domain DNS, IP, and hosting metadata lookup.',
               },
               {
                 name: 'CrUX API',
-                href: '/apps/crux-api',
+                href: '/developer-and-web-utilities/crux-api',
                 tag: 'Performance',
                 summary: 'Chrome User Experience Report Core Web Vitals explorer.',
               },
               {
                 name: 'Logo Dev',
-                href: '/apps/logo-dev',
+                href: '/developer-and-web-utilities/logo-dev',
                 tag: 'Brand API',
                 summary: 'Instant company logo and domain brand asset lookup.',
               },
             ],
           },
+        ],
+      };
+
+    case 'generators-and-data':
+      return {
+        heading: 'GENERATORS & DATA',
+        description:
+          'Deterministic avatar and genre generators alongside live financial, geographic, and daily API explorers.',
+        metaDescription:
+          'Generators and live data utilities including Robohash, Binary Jazz, Horoscope, Currency Freaks, and GEO DB.',
+        groups: [
           {
-            title: 'Generators & Data',
             items: [
               {
                 name: 'Robohash',
-                href: '/apps/robohash',
+                href: '/generators-and-data/robohash',
                 tag: 'Generator',
                 summary: 'Deterministic robot, monster, and avatar generator from any string.',
               },
               {
                 name: 'Binary Jazz',
-                href: '/apps/binaryjazz',
+                href: '/generators-and-data/binaryjazz',
                 tag: 'Generator',
                 summary: 'Procedural music genre and story prompt generator.',
               },
               {
                 name: 'Horoscope',
-                href: '/apps/horoscope',
+                href: '/generators-and-data/horoscope',
                 tag: 'Daily API',
                 summary: 'Zodiac daily readings and astrological compatibility lookup.',
               },
               {
                 name: 'Currency Freaks',
-                href: '/apps/currency-freaks',
+                href: '/generators-and-data/currency-freaks',
                 tag: 'Finance API',
                 summary: 'Live foreign exchange rates and currency conversion.',
               },
               {
                 name: 'GEO DB',
-                href: '/apps/geo-db',
+                href: '/generators-and-data/geo-db',
                 tag: 'Geography API',
                 summary: 'Global cities, regions, and geographic coordinate search.',
               },
@@ -373,6 +415,45 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         ],
       };
 
+    case 'visuals': {
+      const colBySlug = new Map(visualSubcollections.map((c) => [c.slug, c]));
+      const buildVisualCard = (colSlug: string): CategoryCardItem => {
+        const col = colBySlug.get(colSlug)!;
+        const preview = col.items.slice(0, 6);
+        return {
+          name: col.title,
+          href: `/visuals/${col.slug}`,
+          countLabel: `${col.items.length} items`,
+          chips: preview.map((item) => ({
+            label: item.name,
+            href: `/visuals/${col.slug}/${item.slug}`,
+          })),
+          extraCount: Math.max(0, col.items.length - preview.length),
+        };
+      };
+      return {
+        heading: '3D, SHADERS & VISUALS',
+        description:
+          'Real-time WebGL shaders, procedural 3D fauna, CRT retroscopes, generative landscapes, and mathematical visualisations.',
+        metaDescription:
+          'Explore procedural 3D fauna, WebGL shaders, CRT retroscopes, VantaJS atmospheres, Cathedrals, Voronoi flow fields, terrain, chromatophores, and conformal maps.',
+        groups: [
+          {
+            title: 'Procedural Shaders & Atmospheres',
+            items: ['retroscopic', 'vantajs', 'cathedrals'].map(buildVisualCard),
+          },
+          {
+            title: 'Procedural Fauna & Models',
+            items: ['critter-models-02', 'critter-models-01', 'css-insects'].map(buildVisualCard),
+          },
+          {
+            title: 'Generative Fields & Geometry',
+            items: ['voronoi', 'terrain', 'chromatophores', 'conformal-maps'].map(buildVisualCard),
+          },
+        ],
+      };
+    }
+
     case 'retroscopic':
       return {
         heading: 'RETROSCOPIC',
@@ -384,38 +465,38 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
           {
             title: 'Cosmic & Organic',
             items: [
-              { name: 'Galaxy', href: '/retroscopic/galaxy', tag: 'CRT Shader' },
-              { name: 'Ocean', href: '/retroscopic/ocean', tag: 'CRT Shader' },
-              { name: 'Ocean 2', href: '/retroscopic/ocean-2', tag: 'CRT Shader' },
-              { name: 'Slime', href: '/retroscopic/slime', tag: 'CRT Shader' },
-              { name: 'Polyp', href: '/retroscopic/polyp', tag: 'CRT Shader' },
-              { name: 'Butterfly', href: '/retroscopic/butterfly', tag: 'CRT Shader' },
-              { name: 'Swarm', href: '/retroscopic/swarm', tag: 'CRT Shader' },
-              { name: 'Unicorn', href: '/retroscopic/unicorn', tag: 'CRT Shader' },
+              { name: 'Galaxy', href: '/visuals/retroscopic/galaxy', tag: 'CRT Shader' },
+              { name: 'Ocean', href: '/visuals/retroscopic/ocean', tag: 'CRT Shader' },
+              { name: 'Ocean 2', href: '/visuals/retroscopic/ocean-2', tag: 'CRT Shader' },
+              { name: 'Slime', href: '/visuals/retroscopic/slime', tag: 'CRT Shader' },
+              { name: 'Polyp', href: '/visuals/retroscopic/polyp', tag: 'CRT Shader' },
+              { name: 'Butterfly', href: '/visuals/retroscopic/butterfly', tag: 'CRT Shader' },
+              { name: 'Swarm', href: '/visuals/retroscopic/swarm', tag: 'CRT Shader' },
+              { name: 'Unicorn', href: '/visuals/retroscopic/unicorn', tag: 'CRT Shader' },
             ],
           },
           {
             title: 'Geometry & Mathematics',
             items: [
-              { name: '24-Cell', href: '/retroscopic/24-cell', tag: '4D Polytope' },
-              { name: 'Hypersphere', href: '/retroscopic/hypersphere', tag: '4D Geometry' },
-              { name: 'Torus Knot', href: '/retroscopic/torus-knot', tag: 'Topology' },
-              { name: 'Icosahedron', href: '/retroscopic/icosahedron', tag: 'Polyhedron' },
-              { name: 'Broken Solid', href: '/retroscopic/broken-solid', tag: 'Geometry' },
-              { name: 'GLSL Grid', href: '/retroscopic/glsl-grid', tag: 'Shader Grid' },
-              { name: 'Node', href: '/retroscopic/node', tag: 'Network' },
-              { name: 'Constraints', href: '/retroscopic/constraints', tag: 'Kinematics' },
+              { name: '24-Cell', href: '/visuals/retroscopic/24-cell', tag: '4D Polytope' },
+              { name: 'Hypersphere', href: '/visuals/retroscopic/hypersphere', tag: '4D Geometry' },
+              { name: 'Torus Knot', href: '/visuals/retroscopic/torus-knot', tag: 'Topology' },
+              { name: 'Icosahedron', href: '/visuals/retroscopic/icosahedron', tag: 'Polyhedron' },
+              { name: 'Broken Solid', href: '/visuals/retroscopic/broken-solid', tag: 'Geometry' },
+              { name: 'GLSL Grid', href: '/visuals/retroscopic/glsl-grid', tag: 'Shader Grid' },
+              { name: 'Node', href: '/visuals/retroscopic/node', tag: 'Network' },
+              { name: 'Constraints', href: '/visuals/retroscopic/constraints', tag: 'Kinematics' },
             ],
           },
           {
             title: 'Light & Dreamscapes',
             items: [
-              { name: 'Oneiric 1', href: '/retroscopic/oneiric-1', tag: 'Dreamscape' },
-              { name: 'Oneiric 2', href: '/retroscopic/oneiric-2', tag: 'Dreamscape' },
-              { name: 'Liquid Crystal', href: '/retroscopic/liquid-crystal', tag: 'Optics' },
-              { name: 'Silky', href: '/retroscopic/silky', tag: 'Particles' },
-              { name: 'Luma', href: '/retroscopic/luma', tag: 'Luminance' },
-              { name: 'Psycho Killer', href: '/retroscopic/psycho-killer', tag: 'Experimental' },
+              { name: 'Oneiric 1', href: '/visuals/retroscopic/oneiric-1', tag: 'Dreamscape' },
+              { name: 'Oneiric 2', href: '/visuals/retroscopic/oneiric-2', tag: 'Dreamscape' },
+              { name: 'Liquid Crystal', href: '/visuals/retroscopic/liquid-crystal', tag: 'Optics' },
+              { name: 'Silky', href: '/visuals/retroscopic/silky', tag: 'Particles' },
+              { name: 'Luma', href: '/visuals/retroscopic/luma', tag: 'Luminance' },
+              { name: 'Psycho Killer', href: '/visuals/retroscopic/psycho-killer', tag: 'Experimental' },
             ],
           },
         ],
@@ -432,27 +513,27 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
           {
             title: 'Atmosphere & Fluids',
             items: [
-              { name: 'Clouds', href: '/vantajs/clouds', tag: 'Shader' },
-              { name: 'Waves', href: '/vantajs/waves', tag: 'Shader' },
-              { name: 'Cells', href: '/vantajs/cells', tag: 'Cellular' },
-              { name: 'Halo', href: '/vantajs/halo', tag: 'Volumetric' },
+              { name: 'Clouds', href: '/visuals/vantajs/clouds', tag: 'Shader' },
+              { name: 'Waves', href: '/visuals/vantajs/waves', tag: 'Shader' },
+              { name: 'Cells', href: '/visuals/vantajs/cells', tag: 'Cellular' },
+              { name: 'Halo', href: '/visuals/vantajs/halo', tag: 'Volumetric' },
             ],
           },
           {
             title: 'Geometry & Networks',
             items: [
-              { name: 'Rings', href: '/vantajs/rings', tag: '3D Geometry' },
-              { name: 'Globe', href: '/vantajs/globe', tag: 'Spatial' },
-              { name: 'Net', href: '/vantajs/net', tag: 'Graph' },
-              { name: 'Dots', href: '/vantajs/dots', tag: 'Field' },
-              { name: 'Topology', href: '/vantajs/topology', tag: 'Flow Field' },
+              { name: 'Rings', href: '/visuals/vantajs/rings', tag: '3D Geometry' },
+              { name: 'Globe', href: '/visuals/vantajs/globe', tag: 'Spatial' },
+              { name: 'Net', href: '/visuals/vantajs/net', tag: 'Graph' },
+              { name: 'Dots', href: '/visuals/vantajs/dots', tag: 'Field' },
+              { name: 'Topology', href: '/visuals/vantajs/topology', tag: 'Flow Field' },
             ],
           },
           {
             title: 'Organic & Motion',
             items: [
-              { name: 'Birds', href: '/vantajs/birds', tag: 'Flocking' },
-              { name: 'Trunk', href: '/vantajs/trunk', tag: 'Procedural' },
+              { name: 'Birds', href: '/visuals/vantajs/birds', tag: 'Flocking' },
+              { name: 'Trunk', href: '/visuals/vantajs/trunk', tag: 'Procedural' },
             ],
           },
           {
@@ -460,7 +541,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
             items: [
               {
                 name: 'About VantaJS',
-                href: '/vantajs/about-vantajs',
+                href: '/visuals/vantajs/about-vantajs',
                 tag: 'Essay',
                 summary: 'Notes on integrating and extending VantaJS GPU shaders.',
               },
@@ -479,14 +560,14 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         groups: [
           {
             items: [
-              { name: 'Lattice', href: '/cathedrals/lattice', tag: 'WebGL Shader' },
-              { name: 'Lost', href: '/cathedrals/lost', tag: 'WebGL Shader' },
-              { name: 'Lucent', href: '/cathedrals/lucent', tag: 'WebGL Shader' },
-              { name: 'Lumen', href: '/cathedrals/lumen', tag: 'WebGL Shader' },
-              { name: 'Glass', href: '/cathedrals/glass', tag: 'WebGL Shader' },
-              { name: 'Disco', href: '/cathedrals/disco', tag: 'WebGL Shader' },
-              { name: 'Hyperion', href: '/cathedrals/hyperion', tag: 'WebGL Shader' },
-              { name: 'Latent', href: '/cathedrals/latent', tag: 'WebGL Shader' },
+              { name: 'Lattice', href: '/visuals/cathedrals/lattice', tag: 'WebGL Shader' },
+              { name: 'Lost', href: '/visuals/cathedrals/lost', tag: 'WebGL Shader' },
+              { name: 'Lucent', href: '/visuals/cathedrals/lucent', tag: 'WebGL Shader' },
+              { name: 'Lumen', href: '/visuals/cathedrals/lumen', tag: 'WebGL Shader' },
+              { name: 'Glass', href: '/visuals/cathedrals/glass', tag: 'WebGL Shader' },
+              { name: 'Disco', href: '/visuals/cathedrals/disco', tag: 'WebGL Shader' },
+              { name: 'Hyperion', href: '/visuals/cathedrals/hyperion', tag: 'WebGL Shader' },
+              { name: 'Latent', href: '/visuals/cathedrals/latent', tag: 'WebGL Shader' },
             ],
           },
         ],
@@ -503,25 +584,25 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
           {
             title: 'Insects & Flyers',
             items: [
-              { name: 'Locust', href: '/critter-models-02/locust', tag: 'ThreeJS' },
-              { name: 'Butterfly', href: '/critter-models-02/butterfly', tag: 'ThreeJS' },
-              { name: 'Cockroach', href: '/critter-models-02/cockroach', tag: 'ThreeJS' },
-              { name: 'Brazilian Treehopper', href: '/critter-models-02/brazilian-treehopper', tag: 'ThreeJS' },
-              { name: 'Bumblebee', href: '/critter-models-02/bumblebee', tag: 'ThreeJS' },
-              { name: 'Wasp', href: '/critter-models-02/wasp', tag: 'ThreeJS' },
-              { name: 'Giraffe Weevil', href: '/critter-models-02/giraffe-weevil', tag: 'ThreeJS' },
-              { name: 'Trilobite Beetle', href: '/critter-models-02/trilobite-beetle', tag: 'ThreeJS' },
+              { name: 'Locust', href: '/visuals/critter-models-02/locust', tag: 'ThreeJS' },
+              { name: 'Butterfly', href: '/visuals/critter-models-02/butterfly', tag: 'ThreeJS' },
+              { name: 'Cockroach', href: '/visuals/critter-models-02/cockroach', tag: 'ThreeJS' },
+              { name: 'Brazilian Treehopper', href: '/visuals/critter-models-02/brazilian-treehopper', tag: 'ThreeJS' },
+              { name: 'Bumblebee', href: '/visuals/critter-models-02/bumblebee', tag: 'ThreeJS' },
+              { name: 'Wasp', href: '/visuals/critter-models-02/wasp', tag: 'ThreeJS' },
+              { name: 'Giraffe Weevil', href: '/visuals/critter-models-02/giraffe-weevil', tag: 'ThreeJS' },
+              { name: 'Trilobite Beetle', href: '/visuals/critter-models-02/trilobite-beetle', tag: 'ThreeJS' },
             ],
           },
           {
             title: 'Arachnids, Micro & Mythic',
             items: [
-              { name: 'Spider', href: '/critter-models-02/spider', tag: 'ThreeJS' },
-              { name: 'Scorpion', href: '/critter-models-02/scorpion', tag: 'ThreeJS' },
-              { name: 'Tardigrade', href: '/critter-models-02/tardigrade', tag: 'Microscopic' },
-              { name: 'Diatoms', href: '/critter-models-02/diatoms', tag: 'Microscopic' },
-              { name: 'Hammerhead Worm', href: '/critter-models-02/hammerhead-worm', tag: 'ThreeJS' },
-              { name: 'Dragon', href: '/critter-models-02/dragon', tag: 'Mythic' },
+              { name: 'Spider', href: '/visuals/critter-models-02/spider', tag: 'ThreeJS' },
+              { name: 'Scorpion', href: '/visuals/critter-models-02/scorpion', tag: 'ThreeJS' },
+              { name: 'Tardigrade', href: '/visuals/critter-models-02/tardigrade', tag: 'Microscopic' },
+              { name: 'Diatoms', href: '/visuals/critter-models-02/diatoms', tag: 'Microscopic' },
+              { name: 'Hammerhead Worm', href: '/visuals/critter-models-02/hammerhead-worm', tag: 'ThreeJS' },
+              { name: 'Dragon', href: '/visuals/critter-models-02/dragon', tag: 'Mythic' },
             ],
           },
         ],
@@ -538,13 +619,13 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
           {
             title: 'Wireframe Specimens',
             items: [
-              { name: 'Wireframe Spider', href: '/critter-models-01/wireframe-spider', tag: 'Wireframe' },
-              { name: 'Wireframe Fly', href: '/critter-models-01/wireframe-fly', tag: 'Wireframe' },
-              { name: 'Wireframe Scorpion', href: '/critter-models-01/wireframe-scorpion', tag: 'Wireframe' },
-              { name: 'Wireframe Mosquito', href: '/critter-models-01/wireframe-mosquito', tag: 'Wireframe' },
-              { name: 'Wireframe Bee', href: '/critter-models-01/wireframe-bee', tag: 'Wireframe' },
-              { name: 'Wireframe Butterfly', href: '/critter-models-01/wireframe-butterfly', tag: 'Wireframe' },
-              { name: 'Wireframe Locust', href: '/critter-models-01/wireframe-locust', tag: 'Wireframe' },
+              { name: 'Wireframe Spider', href: '/visuals/critter-models-01/wireframe-spider', tag: 'Wireframe' },
+              { name: 'Wireframe Fly', href: '/visuals/critter-models-01/wireframe-fly', tag: 'Wireframe' },
+              { name: 'Wireframe Scorpion', href: '/visuals/critter-models-01/wireframe-scorpion', tag: 'Wireframe' },
+              { name: 'Wireframe Mosquito', href: '/visuals/critter-models-01/wireframe-mosquito', tag: 'Wireframe' },
+              { name: 'Wireframe Bee', href: '/visuals/critter-models-01/wireframe-bee', tag: 'Wireframe' },
+              { name: 'Wireframe Butterfly', href: '/visuals/critter-models-01/wireframe-butterfly', tag: 'Wireframe' },
+              { name: 'Wireframe Locust', href: '/visuals/critter-models-01/wireframe-locust', tag: 'Wireframe' },
             ],
           },
           {
@@ -552,7 +633,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
             items: [
               {
                 name: 'About Mesh Insects',
-                href: '/critter-models-01/about-mesh-insects',
+                href: '/visuals/critter-models-01/about-mesh-insects',
                 tag: 'Essay',
                 summary: 'Notes on constructing procedural wireframe insect anatomy in ThreeJS.',
               },
@@ -570,10 +651,10 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         groups: [
           {
             items: [
-              { name: 'CSS Beetle', href: '/css-insects/css-beetle', tag: 'Pure CSS' },
-              { name: 'CSS Ladybird', href: '/css-insects/css-ladybird', tag: 'Pure CSS' },
-              { name: 'CSS Bluebottle', href: '/css-insects/css-bluebottle', tag: 'Pure CSS' },
-              { name: 'CSS Dragonfly', href: '/css-insects/css-dragonfly', tag: 'Pure CSS' },
+              { name: 'CSS Beetle', href: '/visuals/css-insects/css-beetle', tag: 'Pure CSS' },
+              { name: 'CSS Ladybird', href: '/visuals/css-insects/css-ladybird', tag: 'Pure CSS' },
+              { name: 'CSS Bluebottle', href: '/visuals/css-insects/css-bluebottle', tag: 'Pure CSS' },
+              { name: 'CSS Dragonfly', href: '/visuals/css-insects/css-dragonfly', tag: 'Pure CSS' },
             ],
           },
         ],
@@ -589,11 +670,11 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         groups: [
           {
             items: [
-              { name: 'Study 001', href: '/voronoi/001', tag: 'Flow Field' },
-              { name: 'Study 002', href: '/voronoi/002', tag: 'Flow Field' },
-              { name: 'Study 003', href: '/voronoi/003', tag: 'Flow Field' },
-              { name: 'Study 004', href: '/voronoi/004', tag: 'Flow Field' },
-              { name: 'Study 005', href: '/voronoi/005', tag: 'Flow Field' },
+              { name: 'Study 001', href: '/visuals/voronoi/001', tag: 'Flow Field' },
+              { name: 'Study 002', href: '/visuals/voronoi/002', tag: 'Flow Field' },
+              { name: 'Study 003', href: '/visuals/voronoi/003', tag: 'Flow Field' },
+              { name: 'Study 004', href: '/visuals/voronoi/004', tag: 'Flow Field' },
+              { name: 'Study 005', href: '/visuals/voronoi/005', tag: 'Flow Field' },
             ],
           },
         ],
@@ -608,12 +689,12 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         groups: [
           {
             items: [
-              { name: 'Simple Polygon', href: '/terrain/simple-polygon', tag: 'Mesh' },
-              { name: 'Simple Flyover', href: '/terrain/simple-flyover', tag: 'Camera' },
-              { name: 'Infinite Flyover 01', href: '/terrain/infinite-flyover-01', tag: 'Streaming' },
-              { name: 'Infinite Flyover 02', href: '/terrain/infinite-flyover-02', tag: 'Streaming' },
-              { name: 'Hexagonal Plane', href: '/terrain/hexagonal-plane', tag: 'Hex Grid' },
-              { name: 'Mountain Ridges', href: '/terrain/mountain-ridges', tag: 'Noise' },
+              { name: 'Simple Polygon', href: '/visuals/terrain/simple-polygon', tag: 'Mesh' },
+              { name: 'Simple Flyover', href: '/visuals/terrain/simple-flyover', tag: 'Camera' },
+              { name: 'Infinite Flyover 01', href: '/visuals/terrain/infinite-flyover-01', tag: 'Streaming' },
+              { name: 'Infinite Flyover 02', href: '/visuals/terrain/infinite-flyover-02', tag: 'Streaming' },
+              { name: 'Hexagonal Plane', href: '/visuals/terrain/hexagonal-plane', tag: 'Hex Grid' },
+              { name: 'Mountain Ridges', href: '/visuals/terrain/mountain-ridges', tag: 'Noise' },
             ],
           },
         ],
@@ -629,10 +710,10 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         groups: [
           {
             items: [
-              { name: 'Study 01', href: '/chromatophores/01', tag: 'Particle Field' },
-              { name: 'Study 02', href: '/chromatophores/02', tag: 'Particle Field' },
-              { name: 'Study 03', href: '/chromatophores/03', tag: 'Particle Field' },
-              { name: 'Study 04', href: '/chromatophores/04', tag: 'Particle Field' },
+              { name: 'Study 01', href: '/visuals/chromatophores/01', tag: 'Particle Field' },
+              { name: 'Study 02', href: '/visuals/chromatophores/02', tag: 'Particle Field' },
+              { name: 'Study 03', href: '/visuals/chromatophores/03', tag: 'Particle Field' },
+              { name: 'Study 04', href: '/visuals/chromatophores/04', tag: 'Particle Field' },
             ],
           },
         ],
@@ -647,11 +728,11 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         groups: [
           {
             items: [
-              { name: 'Map 01', href: '/conformal-maps/01', tag: 'Complex Plane' },
-              { name: 'Map 02', href: '/conformal-maps/02', tag: 'Complex Plane' },
-              { name: 'Map 03', href: '/conformal-maps/03', tag: 'Complex Plane' },
-              { name: 'Map 04', href: '/conformal-maps/04', tag: 'Droste Effect' },
-              { name: 'Map 05', href: '/conformal-maps/05', tag: 'Complex Plane' },
+              { name: 'Map 01', href: '/visuals/conformal-maps/01', tag: 'Complex Plane' },
+              { name: 'Map 02', href: '/visuals/conformal-maps/02', tag: 'Complex Plane' },
+              { name: 'Map 03', href: '/visuals/conformal-maps/03', tag: 'Complex Plane' },
+              { name: 'Map 04', href: '/visuals/conformal-maps/04', tag: 'Droste Effect' },
+              { name: 'Map 05', href: '/visuals/conformal-maps/05', tag: 'Complex Plane' },
             ],
           },
         ],

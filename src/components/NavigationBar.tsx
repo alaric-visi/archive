@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { navigate } from 'astro:transitions/client';
-import { navigationData, submenuData } from '../data/mockData';
+import { navigationData, submenuData, visualSubcollections } from '../data/mockData';
 import { MUSIC_PLAYLIST } from '../data/musicPlaylist';
 import { ArchiveIndexDrawer } from './ArchiveIndexDrawer';
 
@@ -42,6 +42,13 @@ function buildBreadcrumbs(pathname: string): { label: string; href: string }[] {
       crumbs.push({
         label: track ? track.title : formatSlugLabel(leafSlug),
         href: `/${projectSlug}/${subSlug}/${leafSlug}/`,
+      });
+    } else if (projectSlug === 'visuals') {
+      const col = visualSubcollections.find((c) => c.slug === subSlug);
+      const leaf = col?.items.find((i) => i.slug === leafSlug);
+      crumbs.push({
+        label: leaf ? leaf.name : formatSlugLabel(leafSlug),
+        href: `/visuals/${subSlug}/${leafSlug}`,
       });
     } else {
       crumbs.push({

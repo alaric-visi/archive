@@ -34,7 +34,7 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
       <div className="absolute top-10 left-8 right-8 z-[100] flex justify-between items-center pointer-events-none">
         <div className="flex items-center gap-3 pointer-events-auto">
           <a
-            href="/critter-models-01"
+            href="/visuals/critter-models-01"
             className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary bg-background dark:bg-neutral-950 hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
             title="Back to Critter Models 01"
           >
@@ -48,7 +48,7 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
         </div>
         <div className="flex gap-4 pointer-events-auto">
           <a 
-            href="/critter-models-01/about-mesh-insects/"
+            href="/visuals/critter-models-01/about-mesh-insects/"
             className="bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-4 py-2 font-label-mono text-[10px] uppercase hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer flex items-center justify-center"
           >
             About Mesh Insects

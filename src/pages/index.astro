@@ -4,23 +4,18 @@ import { navigationData, submenuData } from '../data/mockData';
 
 const groups = [
   { title: 'Games', slugs: ['games'] },
-  { title: 'Apps & Tools', slugs: ['apps', 'colour-theory'] },
-  { title: 'Music & Audio', slugs: ['music-26'] },
   {
-    title: '3D, Shaders & Visuals',
+    title: 'Instruments, Tools & Utilities',
     slugs: [
-      'retroscopic',
-      'vantajs',
-      'cathedrals',
-      'critter-models-02',
-      'critter-models-01',
-      'css-insects',
-      'voronoi',
-      'terrain',
-      'chromatophores',
-      'conformal-maps',
+      'creative-instruments-and-explorers',
+      'language-signals-and-text',
+      'developer-and-web-utilities',
+      'generators-and-data',
+      'colour-theory',
     ],
   },
+  { title: 'Music & Audio', slugs: ['music-26'] },
+  { title: '3D, Shaders & Visuals', slugs: ['visuals'] },
 ];
 
 const projectBySlug = new Map(navigationData.archiveProjects.map((p) => [p.slug, p]));

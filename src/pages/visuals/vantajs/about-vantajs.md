@@ -1,7 +1,7 @@
 ---
-layout: ../../layouts/NoteLayout.astro
+layout: ../../../layouts/NoteLayout.astro
 title: "ABOUT VANTAJS"
-projectId: "vantajs"
+projectId: "visuals/vantajs"
 subId: "about-vantajs"
 order: 1
 image: "/images/vantajs.png"

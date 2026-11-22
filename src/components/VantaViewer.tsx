@@ -74,7 +74,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
-              href="/vantajs"
+              href="/visuals/vantajs"
               className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-white text-black border-white hover:bg-black hover:text-white hover:border-black"
               title="Back to VantaJS Shaders"
             >
@@ -89,7 +89,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
 
           <div className="flex gap-4 pointer-events-auto">
             <a 
-              href="/vantajs/about-vantajs/"
+              href="/visuals/vantajs/about-vantajs/"
               className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer flex items-center justify-center"
             >
               About VantaJS

@@ -1,7 +1,7 @@
 ---
-layout: ../../layouts/NoteLayout.astro
+layout: ../../../layouts/NoteLayout.astro
 title: "ABOUT PROCEDURAL WIREFRAME INSECTS"
-projectId: "critter-models-01"
+projectId: "visuals/critter-models-01"
 subId: "about-mesh-insects"
 order: 1
 image: ""

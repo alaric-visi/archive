@@ -1,0 +1,291 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { CritterViewer } from '../../../components/CritterViewer';
+import { VantaViewer } from '../../../components/VantaViewer';
+import { CathedralViewer } from '../../../components/CathedralViewer';
+import { RetroscopicViewer } from '../../../components/RetroscopicViewer';
+import { VoronoiViewer } from '../../../components/VoronoiViewer';
+import { TerrainViewer } from '../../../components/TerrainViewer';
+import { Critter01Viewer } from '../../../components/Critter01Viewer';
+import { ChromatophoresViewer } from '../../../components/ChromatophoresViewer';
+import { ConformalMapViewer } from '../../../components/ConformalMapViewer';
+import { CssInsectsViewer } from '../../../components/CssInsectsViewer';
+
+import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
+import rawCssLadybirdHtml from '../../../data/css-ladybird.html?raw';
+import rawCssBluebottleHtml from '../../../data/css-bluebottle.html?raw';
+import rawCssDragonflyHtml from '../../../data/css-dragonfly.html?raw';
+import rawLocustHtml from '../../../data/locust.html?raw';
+import rawButterflyHtml from '../../../data/butterfly.html?raw';
+import rawCockroachHtml from '../../../data/cockroach.html?raw';
+import rawSpiderHtml from '../../../data/spider.html?raw';
+import rawScorpionHtml from '../../../data/scorpion.html?raw';
+import rawDragonHtml from '../../../data/dragon.html?raw';
+import rawTreehopperHtml from '../../../data/treehopper.html?raw';
+import rawTardigradeHtml from '../../../data/tardigrade.html?raw';
+import rawDiatomsHtml from '../../../data/diatoms.html?raw';
+import rawBumblebeeHtml from '../../../data/bumblebee.html?raw';
+import rawWaspHtml from '../../../data/wasp.html?raw';
+import rawHammerheadHtml from '../../../data/hammerhead.html?raw';
+import rawWeevilHtml from '../../../data/weevil.html?raw';
+import rawTrilobiteBeetleHtml from '../../../data/trilobite-beetle.html?raw';
+import rawCloudsHtml from '../../../data/vantajs-clouds.html?raw';
+import rawWavesHtml from '../../../data/vantajs-waves.html?raw';
+import rawCellsHtml from '../../../data/vantajs-cells.html?raw';
+import rawRingsHtml from '../../../data/vantajs-rings.html?raw';
+import rawHaloHtml from '../../../data/vantajs-halo.html?raw';
+import rawGlobeHtml from '../../../data/vantajs-globe.html?raw';
+import rawNetHtml from '../../../data/vantajs-net.html?raw';
+import rawDotsHtml from '../../../data/vantajs-dots.html?raw';
+import rawBirdsHtml from '../../../data/vantajs-birds.html?raw';
+import rawTrunkHtml from '../../../data/vantajs-trunk.html?raw';
+import rawTopologyHtml from '../../../data/vantajs-topology.html?raw';
+import rawLatticeHtml from '../../../data/cathedral-lattice.html?raw';
+import rawLostHtml from '../../../data/cathedral-lost.html?raw';
+import rawLucentHtml from '../../../data/cathedral-lucent.html?raw';
+import rawLumenHtml from '../../../data/cathedral-lumen.html?raw';
+import rawGlassHtml from '../../../data/cathedral-glass.html?raw';
+import rawDiscoHtml from '../../../data/cathedral-disco.html?raw';
+import rawHyperionHtml from '../../../data/cathedral-hyperion.html?raw';
+import rawLatentHtml from '../../../data/cathedral-latent.html?raw';
+import rawRetroscopicGalaxyHtml from '../../../data/retroscopic-galaxy.html?raw';
+import rawRetroscopicOceanHtml from '../../../data/retroscopic-ocean.html?raw';
+import rawRetroscopicSlimeHtml from '../../../data/retroscopic-slime.html?raw';
+import rawRetroscopic24CellHtml from '../../../data/retroscopic-24-cell.html?raw';
+import rawRetroscopicUnicornHtml from '../../../data/retroscopic-unicorn.html?raw';
+import rawRetroscopicPolypHtml from '../../../data/retroscopic-polyp.html?raw';
+import rawOneiric1Html from '../../../data/retroscopic-oneiric-1.html?raw';
+import rawOneiric2Html from '../../../data/retroscopic-oneiric-2.html?raw';
+import rawNodeHtml from '../../../data/retroscopic-node.html?raw';
+import rawTorusKnotHtml from '../../../data/retroscopic-torus-knot.html?raw';
+import rawGlslGridHtml from '../../../data/retroscopic-glsl-grid.html?raw';
+import rawLiquidCrystalHtml from '../../../data/retroscopic-liquid-crystal.html?raw';
+import rawSilkyHtml from '../../../data/retroscopic-silky.html?raw';
+import rawRetroscopicButterflyHtml from '../../../data/retroscopic-butterfly.html?raw';
+import rawOcean2Html from '../../../data/retroscopic-ocean-2.html?raw';
+import rawIcosahedronHtml from '../../../data/retroscopic-icosahedron.html?raw';
+import rawLumaHtml from '../../../data/retroscopic-luma.html?raw';
+import rawSwarmHtml from '../../../data/retroscopic-swarm.html?raw';
+import rawBrokenSolidHtml from '../../../data/retroscopic-broken-solid.html?raw';
+import rawHypersphereHtml from '../../../data/retroscopic-hypersphere.html?raw';
+import rawConstraintsHtml from '../../../data/retroscopic-constraints.html?raw';
+import rawPsychoKillerHtml from '../../../data/retroscopic-psycho-killer.html?raw';
+import rawVoronoi001Html from '../../../data/voronoi-001.html?raw';
+import rawVoronoi002Html from '../../../data/voronoi-002.html?raw';
+import rawVoronoi003Html from '../../../data/voronoi-003.html?raw';
+import rawVoronoi004Html from '../../../data/voronoi-004.html?raw';
+import rawVoronoi005Html from '../../../data/voronoi-005.html?raw';
+import rawTerrainSimplePolygonHtml from '../../../data/terrain-simple-polygon.html?raw';
+import rawTerrainSimpleFlyoverHtml from '../../../data/terrain-simple-flyover.html?raw';
+import rawTerrainInfiniteFlyover01Html from '../../../data/terrain-infinite-flyover-01.html?raw';
+import rawTerrainInfiniteFlyover02Html from '../../../data/terrain-infinite-flyover-02.html?raw';
+import rawTerrainHexagonalPlaneHtml from '../../../data/terrain-hexagonal-plane.html?raw';
+import rawTerrainMountainRidgesHtml from '../../../data/terrain-mountain-ridges.html?raw';
+import rawCritter01WireframeSpiderHtml from '../../../data/critter01-wireframe-spider.html?raw';
+import rawCritter01WireframeFlyHtml from '../../../data/critter01-wireframe-fly.html?raw';
+import rawCritter01WireframeScorpionHtml from '../../../data/critter01-wireframe-scorpion.html?raw';
+import rawCritter01WireframeMosquitoHtml from '../../../data/critter01-wireframe-mosquito.html?raw';
+import rawCritter01WireframeBeeHtml from '../../../data/critter01-wireframe-bee.html?raw';
+import rawCritter01WireframeButterflyHtml from '../../../data/critter01-wireframe-butterfly.html?raw';
+import rawCritter01WireframeLocustHtml from '../../../data/critter01-wireframe-locust.html?raw';
+
+const critterCodeRegistry: Record<string, string> = {
+  locust: rawLocustHtml,
+  butterfly: rawButterflyHtml,
+  cockroach: rawCockroachHtml,
+  spider: rawSpiderHtml,
+  scorpion: rawScorpionHtml,
+  dragon: rawDragonHtml,
+  ['brazilian-treehopper']: rawTreehopperHtml,
+  tardigrade: rawTardigradeHtml,
+  diatoms: rawDiatomsHtml,
+  bumblebee: rawBumblebeeHtml,
+  wasp: rawWaspHtml,
+  ['hammerhead-worm']: rawHammerheadHtml,
+  ['giraffe-weevil']: rawWeevilHtml,
+  ['trilobite-beetle']: rawTrilobiteBeetleHtml,
+};
+
+const vantaCodeRegistry: Record<string, string> = {
+  clouds: rawCloudsHtml,
+  waves: rawWavesHtml,
+  cells: rawCellsHtml,
+  rings: rawRingsHtml,
+  halo: rawHaloHtml,
+  globe: rawGlobeHtml,
+  net: rawNetHtml,
+  dots: rawDotsHtml,
+  birds: rawBirdsHtml,
+  trunk: rawTrunkHtml,
+  topology: rawTopologyHtml,
+};
+
+const cathedralCodeRegistry: Record<string, string> = {
+  lattice: rawLatticeHtml,
+  lost: rawLostHtml,
+  lucent: rawLucentHtml,
+  lumen: rawLumenHtml,
+  glass: rawGlassHtml,
+  disco: rawDiscoHtml,
+  hyperion: rawHyperionHtml,
+  latent: rawLatentHtml,
+};
+
+const retroscopicCodeRegistry: Record<string, string> = {
+  galaxy: rawRetroscopicGalaxyHtml,
+  ocean: rawRetroscopicOceanHtml,
+  slime: rawRetroscopicSlimeHtml,
+  '24-cell': rawRetroscopic24CellHtml,
+  unicorn: rawRetroscopicUnicornHtml,
+  polyp: rawRetroscopicPolypHtml,
+  'oneiric-1': rawOneiric1Html,
+  'oneiric-2': rawOneiric2Html,
+  node: rawNodeHtml,
+  'torus-knot': rawTorusKnotHtml,
+  'glsl-grid': rawGlslGridHtml,
+  'liquid-crystal': rawLiquidCrystalHtml,
+  silky: rawSilkyHtml,
+  butterfly: rawRetroscopicButterflyHtml,
+  'ocean-2': rawOcean2Html,
+  icosahedron: rawIcosahedronHtml,
+  luma: rawLumaHtml,
+  swarm: rawSwarmHtml,
+  'broken-solid': rawBrokenSolidHtml,
+  hypersphere: rawHypersphereHtml,
+  constraints: rawConstraintsHtml,
+  'psycho-killer': rawPsychoKillerHtml,
+};
+
+const voronoiCodeRegistry: Record<string, string> = {
+  '001': rawVoronoi001Html,
+  '002': rawVoronoi002Html,
+  '003': rawVoronoi003Html,
+  '004': rawVoronoi004Html,
+  '005': rawVoronoi005Html,
+};
+
+const terrainCodeRegistry: Record<string, string> = {
+  'simple-polygon': rawTerrainSimplePolygonHtml,
+  'simple-flyover': rawTerrainSimpleFlyoverHtml,
+  'infinite-flyover-01': rawTerrainInfiniteFlyover01Html,
+  'infinite-flyover-02': rawTerrainInfiniteFlyover02Html,
+  'hexagonal-plane': rawTerrainHexagonalPlaneHtml,
+  'mountain-ridges': rawTerrainMountainRidgesHtml,
+};
+
+const critter01CodeRegistry: Record<string, string> = {
+  'wireframe-spider': rawCritter01WireframeSpiderHtml,
+  'wireframe-fly': rawCritter01WireframeFlyHtml,
+  'wireframe-scorpion': rawCritter01WireframeScorpionHtml,
+  'wireframe-mosquito': rawCritter01WireframeMosquitoHtml,
+  'wireframe-bee': rawCritter01WireframeBeeHtml,
+  'wireframe-butterfly': rawCritter01WireframeButterflyHtml,
+  'wireframe-locust': rawCritter01WireframeLocustHtml,
+};
+
+const cssInsectsCodeRegistry: Record<string, string> = {
+  'css-beetle': rawCssBeetleHtml,
+  'css-ladybird': rawCssLadybirdHtml,
+  'css-bluebottle': rawCssBluebottleHtml,
+  'css-dragonfly': rawCssDragonflyHtml,
+};
+
+export function getStaticPaths() {
+  const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'brazilian-treehopper', 'tardigrade', 'diatoms', 'bumblebee', 'wasp', 'hammerhead-worm', 'giraffe-weevil', 'trilobite-beetle'];
+  const vantaShaders = ['clouds', 'waves', 'cells', 'rings', 'halo', 'globe', 'net', 'dots', 'birds', 'trunk', 'topology'];
+  const cathedrals = ['lattice', 'lost', 'lucent', 'lumen', 'glass', 'disco', 'hyperion', 'latent'];
+  const chromatophoresItems = ['01', '02', '03', '04'];
+  const conformalMapItems = ['01', '02', '03', '04', '05'];
+  const retroscopicItems = ['galaxy', 'ocean', 'slime', '24-cell', 'unicorn', 'polyp', 'oneiric-1', 'oneiric-2', 'node', 'torus-knot', 'glsl-grid', 'liquid-crystal', 'silky', 'butterfly', 'ocean-2', 'icosahedron', 'luma', 'swarm', 'broken-solid', 'hypersphere', 'constraints', 'psycho-killer'];
+  const voronoiItems = ['001', '002', '003', '004', '005'];
+  const terrainItems = ['simple-polygon', 'simple-flyover', 'infinite-flyover-01', 'infinite-flyover-02', 'hexagonal-plane', 'mountain-ridges'];
+  const critter01Items = ['wireframe-spider', 'wireframe-fly', 'wireframe-scorpion', 'wireframe-mosquito', 'wireframe-bee', 'wireframe-butterfly', 'wireframe-locust'];
+  const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle', 'css-dragonfly'];
+
+  return [
+    ...cssInsectsItems.map((item) => ({ params: { collection: 'css-insects', subId: item }, props: { type: 'css-insects', item } })),
+    ...critters.map((item) => ({ params: { collection: 'critter-models-02', subId: item }, props: { type: 'critter', item } })),
+    ...vantaShaders.map((item) => ({ params: { collection: 'vantajs', subId: item }, props: { type: 'vanta', item } })),
+    ...cathedrals.map((item) => ({ params: { collection: 'cathedrals', subId: item }, props: { type: 'cathedral', item } })),
+    ...retroscopicItems.map((item) => ({ params: { collection: 'retroscopic', subId: item }, props: { type: 'retroscopic', item } })),
+    ...voronoiItems.map((item) => ({ params: { collection: 'voronoi', subId: item }, props: { type: 'voronoi', item } })),
+    ...terrainItems.map((item) => ({ params: { collection: 'terrain', subId: item }, props: { type: 'terrain', item } })),
+    ...critter01Items.map((item) => ({ params: { collection: 'critter-models-01', subId: item }, props: { type: 'critter-01', item } })),
+    ...chromatophoresItems.map((item) => ({ params: { collection: 'chromatophores', subId: item }, props: { type: 'chromatophores', item } })),
+    ...conformalMapItems.map((item) => ({ params: { collection: 'conformal-maps', subId: item }, props: { type: 'conformal-maps', item } })),
+  ];
+}
+
+type VisualType = 'critter' | 'vanta' | 'cathedral' | 'retroscopic' | 'voronoi' | 'terrain' | 'critter-01' | 'chromatophores' | 'conformal-maps' | 'css-insects';
+const { type = 'critter', item } = Astro.props as { type: VisualType; item: string };
+
+const titleText =
+  type === 'css-insects' ? `${item.toUpperCase().replace(/-/g, ' ')} | CSS Insects` :
+  type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders` :
+  type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals` :
+  type === 'chromatophores' ? `CHROMATOPHORES ${item} | OBYS Archive` :
+  type === 'conformal-maps' ? `CONFORMAL MAPS ${item} | OBYS Archive` :
+  type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic` :
+  type === 'voronoi' ? `${item.toUpperCase()} | Voronoi` :
+  type === 'terrain' ? `${item.toUpperCase().replace(/-/g, ' ')} | Terrain` :
+  type === 'critter-01' ? `${item.toUpperCase().replace(/-/g, ' ')} | Critter Models 01` :
+  `${item.toUpperCase().replace(/-/g, ' ')} | Critter Models 02`;
+
+const descText =
+  type === 'css-insects' ? `Pure CSS Insect Animation for ${item.replace(/-/g, ' ')}.` :
+  type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item}.` :
+  type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item}.` :
+  type === 'chromatophores' ? 'Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.' :
+  type === 'conformal-maps' ? 'Real-time interactive WebGL conformal mapping and geometry projection.' :
+  type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item}.` :
+  type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` :
+  type === 'terrain' ? `Real-time procedural WebGL Terrain generation and exploration of ${item.replace(/-/g, ' ')}.` :
+  type === 'critter-01' ? `Real-time wireframe WebGL procedural 3D model exploration of ${item.replace(/-/g, ' ')}.` :
+  `Real-time interactive WebGL procedural 3D model exploration of ${item.replace(/-/g, ' ')}.`;
+
+let code = '';
+if (type === 'vanta') code = vantaCodeRegistry[item];
+else if (type === 'cathedral') code = cathedralCodeRegistry[item];
+else if (type === 'retroscopic') code = retroscopicCodeRegistry[item];
+else if (type === 'voronoi') code = voronoiCodeRegistry[item];
+else if (type === 'terrain') code = terrainCodeRegistry[item];
+else if (type === 'critter-01') code = critter01CodeRegistry[item];
+else if (type === 'critter') code = critterCodeRegistry[item];
+else if (type === 'css-insects') code = cssInsectsCodeRegistry[item];
+
+const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'css-insects';
+---
+
+<Layout title={titleText} description={descText}>
+  <main class={`flex-1 w-full max-w-container-max mx-auto flex flex-col pt-[128px] overflow-clip text-primary dark:text-on-primary relative z-10 pointer-events-none ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
+    <section class="transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 relative min-h-0">
+      {type === 'vanta' ? (
+        <VantaViewer client:only="react" shader={item} code={code} />
+      ) : type === 'cathedral' ? (
+        <CathedralViewer client:only="react" item={item} code={code} />
+      ) : type === 'retroscopic' ? (
+        <RetroscopicViewer client:only="react" item={item} code={code} />
+      ) : type === 'voronoi' ? (
+        <VoronoiViewer client:only="react" item={item} code={code} />
+      ) : type === 'terrain' ? (
+        <TerrainViewer client:only="react" item={item} code={code} />
+      ) : type === 'critter-01' ? (
+        <Critter01Viewer client:only="react" item={item} code={code} />
+      ) : type === 'chromatophores' ? (
+        <ChromatophoresViewer client:only="react" item={item} />
+      ) : type === 'conformal-maps' ? (
+        <ConformalMapViewer client:only="react" item={item} />
+      ) : type === 'css-insects' ? (
+        <CssInsectsViewer client:only="react" item={item} code={code} />
+      ) : (
+        <CritterViewer client:only="react" critter={item} />
+      )}
+
+      <div aria-hidden="true" style="display: none !important;">
+        <h2>{item.toUpperCase().replace(/-/g, ' ')} SOURCE CODE</h2>
+        <pre><code class="language-html">{code}</code></pre>
+      </div>
+    </section>
+  </main>
+</Layout>
+

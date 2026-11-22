@@ -2966,8 +2966,22 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
   }
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
-  const parentUrl = isOverlayHeader ? "/colour-theory" : "/apps";
-  const parentTitle = isOverlayHeader ? "Back to Colour Theory" : "Back to Apps";
+  const isLanguageItem = ['morse-code', 'nimi-pona', 'semaphore', 'phonetic-alphabet', 'cut-up-machine', 'text-mixer', 'web-speech-api'].includes(item);
+  const isDeveloperItem = ['prismjs', 'url-extractor', 'html-entity-escaper', 'host-io', 'crux-api', 'logo-dev'].includes(item);
+  const parentUrl = isOverlayHeader
+    ? "/colour-theory"
+    : isLanguageItem
+      ? "/language-signals-and-text"
+      : isDeveloperItem
+        ? "/developer-and-web-utilities"
+        : "/generators-and-data";
+  const parentTitle = isOverlayHeader
+    ? "Back to Colour Theory"
+    : isLanguageItem
+      ? "Back to Language, Signals & Text"
+      : isDeveloperItem
+        ? "Back to Developer & Web Utilities"
+        : "Back to Generators & Data";
 
   return (
     <div className={`w-full h-full flex flex-col relative z-10 min-w-0 pointer-events-auto overflow-y-auto scrollbar-custom ${isOverlayHeader ? 'min-h-[calc(100svh-81px)] px-8 pt-20 pb-12 md:pb-24' : ''}`}>

@@ -17,20 +17,14 @@ export const navigationData = {
     url: '#'
   },
   archiveProjects: [
-    { number: '01', title: 'CSS: Insects', slug: 'css-insects' },
-    { number: '02', title: 'Critter Models 02', slug: 'critter-models-02' },
-    { number: '03', title: 'VantaJS Shaders', slug: 'vantajs' },
-    { number: '04', title: 'Apps', slug: 'apps' },
-    { number: '05', title: 'Cathedrals', slug: 'cathedrals' },
-    { number: '08', title: 'Retroscopic', slug: 'retroscopic' },
-    { number: '09', title: 'Games', slug: 'games' },
-    { number: '10', title: 'Voronoi', slug: 'voronoi' },
-    { number: '11', title: 'Terrain', slug: 'terrain' },
-    { number: '12', title: 'Critter Models 01', slug: 'critter-models-01' },
-    { number: '13', title: 'Chromatophores', slug: 'chromatophores' },
-    { number: '14', title: 'Conformal Maps', slug: 'conformal-maps' },
-    { number: '16', title: 'Music 26', slug: 'music-26' },
-    { number: '17', title: 'Colour Theory', slug: 'colour-theory' }
+    { number: '01', title: 'Games', slug: 'games' },
+    { number: '02', title: 'Creative Instruments & Explorers', slug: 'creative-instruments-and-explorers' },
+    { number: '03', title: 'Language, Signals & Text', slug: 'language-signals-and-text' },
+    { number: '04', title: 'Developer & Web Utilities', slug: 'developer-and-web-utilities' },
+    { number: '05', title: 'Generators & Data', slug: 'generators-and-data' },
+    { number: '06', title: 'Colour Theory', slug: 'colour-theory' },
+    { number: '07', title: 'Music 26', slug: 'music-26' },
+    { number: '08', title: '3D, Shaders & Visuals', slug: 'visuals' }
   ],
   blogPosts: [
     { "number": "01", "title": "Building a 3D Chess Engine in React", "slug": "3d-chess" },
@@ -57,71 +51,9 @@ export const navigationData = {
   ]
 };
 
-export const submenuData = [
+export const visualSubcollections = [
   {
-    title: 'CSS: Insects',
-    slug: 'css-insects',
-    items: [
-      { name: 'CSS Beetle', slug: 'css-beetle' },
-      { name: 'CSS Ladybird', slug: 'css-ladybird' },
-      { name: 'CSS Bluebottle', slug: 'css-bluebottle' },
-      { name: 'CSS Dragonfly', slug: 'css-dragonfly' }
-    ]
-  },
-  {
-    title: 'Critter Models 02',
-    slug: 'critter-models-02',
-    items: [
-      { name: 'Locust', slug: 'locust' },
-      { name: 'Butterfly', slug: 'butterfly' },
-      { name: 'Cockroach', slug: 'cockroach' },
-      { name: 'Spider', slug: 'spider' },
-      { name: 'Scorpion', slug: 'scorpion' },
-      { name: 'Dragon', slug: 'dragon' },
-      { name: 'Brazilian Treehopper', slug: 'brazilian-treehopper' },
-      { name: 'Tardigrade', slug: 'tardigrade' },
-      { name: 'Diatoms', slug: 'diatoms' },
-      { name: 'Bumblebee', slug: 'bumblebee' },
-      { name: 'Wasp', slug: 'wasp' },
-      { name: 'Hammerhead Worm', slug: 'hammerhead-worm' },
-      { name: 'Giraffe Weevil', slug: 'giraffe-weevil' },
-      { name: 'Trilobite Beetle', slug: 'trilobite-beetle' }
-    ]
-  },
-  {
-    title: 'VantaJS',
-    slug: 'vantajs',
-    items: [
-      { name: 'Clouds', slug: 'clouds' },
-      { name: 'Waves', slug: 'waves' },
-      { name: 'Cells', slug: 'cells' },
-      { name: 'Rings', slug: 'rings' },
-      { name: 'Halo', slug: 'halo' },
-      { name: 'Globe', slug: 'globe' },
-      { name: 'Net', slug: 'net' },
-      { name: 'Dots', slug: 'dots' },
-      { name: 'Birds', slug: 'birds' },
-      { name: 'Trunk', slug: 'trunk' },
-      { name: 'Topology', slug: 'topology' },
-      { name: 'About VantaJS', slug: 'about-vantajs' }
-    ]
-  },
-  {
-    title: 'Cathedrals',
-    slug: 'cathedrals',
-    items: [
-      { name: 'Lattice', slug: 'lattice' },
-      { name: 'Lost', slug: 'lost' },
-      { name: 'Lucent', slug: 'lucent' },
-      { name: 'Lumen', slug: 'lumen' },
-      { name: 'Glass', slug: 'glass' },
-      { name: 'Disco', slug: 'disco' },
-      { name: 'Hyperion', slug: 'hyperion' },
-      { name: 'Latent', slug: 'latent' }
-    ]
-  },
-
-  {
+    number: '01',
     title: 'Retroscopic',
     slug: 'retroscopic',
     items: [
@@ -150,6 +82,138 @@ export const submenuData = [
     ]
   },
   {
+    number: '02',
+    title: 'VantaJS Shaders',
+    slug: 'vantajs',
+    items: [
+      { name: 'Clouds', slug: 'clouds' },
+      { name: 'Waves', slug: 'waves' },
+      { name: 'Cells', slug: 'cells' },
+      { name: 'Rings', slug: 'rings' },
+      { name: 'Halo', slug: 'halo' },
+      { name: 'Globe', slug: 'globe' },
+      { name: 'Net', slug: 'net' },
+      { name: 'Dots', slug: 'dots' },
+      { name: 'Birds', slug: 'birds' },
+      { name: 'Trunk', slug: 'trunk' },
+      { name: 'Topology', slug: 'topology' },
+      { name: 'About VantaJS', slug: 'about-vantajs' }
+    ]
+  },
+  {
+    number: '03',
+    title: 'Cathedrals',
+    slug: 'cathedrals',
+    items: [
+      { name: 'Lattice', slug: 'lattice' },
+      { name: 'Lost', slug: 'lost' },
+      { name: 'Lucent', slug: 'lucent' },
+      { name: 'Lumen', slug: 'lumen' },
+      { name: 'Glass', slug: 'glass' },
+      { name: 'Disco', slug: 'disco' },
+      { name: 'Hyperion', slug: 'hyperion' },
+      { name: 'Latent', slug: 'latent' }
+    ]
+  },
+  {
+    number: '04',
+    title: 'Critter Models 02',
+    slug: 'critter-models-02',
+    items: [
+      { name: 'Locust', slug: 'locust' },
+      { name: 'Butterfly', slug: 'butterfly' },
+      { name: 'Cockroach', slug: 'cockroach' },
+      { name: 'Spider', slug: 'spider' },
+      { name: 'Scorpion', slug: 'scorpion' },
+      { name: 'Dragon', slug: 'dragon' },
+      { name: 'Brazilian Treehopper', slug: 'brazilian-treehopper' },
+      { name: 'Tardigrade', slug: 'tardigrade' },
+      { name: 'Diatoms', slug: 'diatoms' },
+      { name: 'Bumblebee', slug: 'bumblebee' },
+      { name: 'Wasp', slug: 'wasp' },
+      { name: 'Hammerhead Worm', slug: 'hammerhead-worm' },
+      { name: 'Giraffe Weevil', slug: 'giraffe-weevil' },
+      { name: 'Trilobite Beetle', slug: 'trilobite-beetle' }
+    ]
+  },
+  {
+    number: '05',
+    title: 'Critter Models 01',
+    slug: 'critter-models-01',
+    items: [
+      { name: 'Wireframe Spider', slug: 'wireframe-spider' },
+      { name: 'Wireframe Fly', slug: 'wireframe-fly' },
+      { name: 'Wireframe Scorpion', slug: 'wireframe-scorpion' },
+      { name: 'Wireframe Mosquito', slug: 'wireframe-mosquito' },
+      { name: 'Wireframe Bee', slug: 'wireframe-bee' },
+      { name: 'Wireframe Butterfly', slug: 'wireframe-butterfly' },
+      { name: 'Wireframe Locust', slug: 'wireframe-locust' },
+      { name: 'About Mesh Insects', slug: 'about-mesh-insects' }
+    ]
+  },
+  {
+    number: '06',
+    title: 'CSS: Insects',
+    slug: 'css-insects',
+    items: [
+      { name: 'CSS Beetle', slug: 'css-beetle' },
+      { name: 'CSS Ladybird', slug: 'css-ladybird' },
+      { name: 'CSS Bluebottle', slug: 'css-bluebottle' },
+      { name: 'CSS Dragonfly', slug: 'css-dragonfly' }
+    ]
+  },
+  {
+    number: '07',
+    title: 'Voronoi',
+    slug: 'voronoi',
+    items: [
+      { name: '001', slug: '001' },
+      { name: '002', slug: '002' },
+      { name: '003', slug: '003' },
+      { name: '004', slug: '004' },
+      { name: '005', slug: '005' }
+    ]
+  },
+  {
+    number: '08',
+    title: 'Terrain',
+    slug: 'terrain',
+    items: [
+      { name: 'Simple Polygon', slug: 'simple-polygon' },
+      { name: 'Simple Flyover', slug: 'simple-flyover' },
+      { name: 'Infinite Flyover 01', slug: 'infinite-flyover-01' },
+      { name: 'Infinite Flyover 02', slug: 'infinite-flyover-02' },
+      { name: 'Hexagonal Plane', slug: 'hexagonal-plane' },
+      { name: 'Mountain Ridges', slug: 'mountain-ridges' }
+    ]
+  },
+  {
+    number: '09',
+    title: 'Chromatophores',
+    slug: 'chromatophores',
+    items: [
+      { name: '01', slug: '01' },
+      { name: '02', slug: '02' },
+      { name: '03', slug: '03' },
+      { name: '04', slug: '04' }
+    ]
+  },
+  {
+    number: '10',
+    title: 'Conformal Maps',
+    slug: 'conformal-maps',
+    items: [
+      { name: '01', slug: '01' },
+      { name: '02', slug: '02' },
+      { name: '03', slug: '03' },
+      { name: '04', slug: '04' },
+      { name: '05', slug: '05' }
+    ]
+  }
+];
+
+export const submenuData = [
+  {
     title: 'Games',
     slug: 'games',
     items: [
@@ -166,65 +230,8 @@ export const submenuData = [
     ]
   },
   {
-    title: 'Voronoi',
-    slug: 'voronoi',
-    items: [
-      { name: '001', slug: '001' },
-      { name: '002', slug: '002' },
-      { name: '003', slug: '003' },
-      { name: '004', slug: '004' },
-      { name: '005', slug: '005' }
-    ]
-  },
-  {
-    title: 'Terrain',
-    slug: 'terrain',
-    items: [
-      { name: 'Simple Polygon', slug: 'simple-polygon' },
-      { name: 'Simple Flyover', slug: 'simple-flyover' },
-      { name: 'Infinite Flyover 01', slug: 'infinite-flyover-01' },
-      { name: 'Infinite Flyover 02', slug: 'infinite-flyover-02' },
-      { name: 'Hexagonal Plane', slug: 'hexagonal-plane' },
-      { name: 'Mountain Ridges', slug: 'mountain-ridges' }
-    ]
-  },
-  {
-    title: 'Critter Models 01',
-    slug: 'critter-models-01',
-    items: [
-      { name: 'Wireframe Spider', slug: 'wireframe-spider' },
-      { name: 'Wireframe Fly', slug: 'wireframe-fly' },
-      { name: 'Wireframe Scorpion', slug: 'wireframe-scorpion' },
-      { name: 'Wireframe Mosquito', slug: 'wireframe-mosquito' },
-      { name: 'Wireframe Bee', slug: 'wireframe-bee' },
-      { name: 'Wireframe Butterfly', slug: 'wireframe-butterfly' },
-      { name: 'Wireframe Locust', slug: 'wireframe-locust' }
-    ]
-  },
-  {
-    title: 'Chromatophores',
-    slug: 'chromatophores',
-    items: [
-      { name: '01', slug: '01' },
-      { name: '02', slug: '02' },
-      { name: '03', slug: '03' },
-      { name: '04', slug: '04' }
-    ]
-  },
-  {
-    title: 'Conformal Maps',
-    slug: 'conformal-maps',
-    items: [
-      { name: '01', slug: '01' },
-      { name: '02', slug: '02' },
-      { name: '03', slug: '03' },
-      { name: '04', slug: '04' },
-      { name: '05', slug: '05' }
-    ]
-  },
-  {
-    title: 'Apps',
-    slug: 'apps',
+    title: 'Creative Instruments & Explorers',
+    slug: 'creative-instruments-and-explorers',
     coverImage: '/assets/ui/apps-2026.png',
     items: [
       { name: 'OwnZones', slug: 'ownzones' },
@@ -232,31 +239,44 @@ export const submenuData = [
       { name: 'Gutindex', slug: 'gutindex' },
       { name: 'OpenLayers', slug: 'openlayers' },
       { name: 'Pip', slug: 'pip' },
-      { name: 'Great White', slug: 'great-white' },
+      { name: 'Great White', slug: 'great-white' }
+    ]
+  },
+  {
+    title: 'Language, Signals & Text',
+    slug: 'language-signals-and-text',
+    items: [
       { name: 'Morse Code', slug: 'morse-code' },
       { name: 'Nimi Pona', slug: 'nimi-pona' },
       { name: 'Semaphore', slug: 'semaphore' },
       { name: 'Phonetic Alphabet', slug: 'phonetic-alphabet' },
       { name: 'Cut Up Machine', slug: 'cut-up-machine' },
       { name: 'Text Mixer', slug: 'text-mixer' },
-      { name: 'Web Speech API', slug: 'web-speech-api' },
+      { name: 'Web Speech API', slug: 'web-speech-api' }
+    ]
+  },
+  {
+    title: 'Developer & Web Utilities',
+    slug: 'developer-and-web-utilities',
+    items: [
       { name: 'PrismJS', slug: 'prismjs' },
       { name: 'URL Extractor', slug: 'url-extractor' },
       { name: 'Entity Escaper', slug: 'html-entity-escaper' },
       { name: 'Host IO', slug: 'host-io' },
       { name: 'CrUX API', slug: 'crux-api' },
-      { name: 'Logo Dev', slug: 'logo-dev' },
+      { name: 'Logo Dev', slug: 'logo-dev' }
+    ]
+  },
+  {
+    title: 'Generators & Data',
+    slug: 'generators-and-data',
+    items: [
       { name: 'Robohash', slug: 'robohash' },
       { name: 'Binary Jazz', slug: 'binaryjazz' },
       { name: 'Horoscope', slug: 'horoscope' },
       { name: 'Currency Freaks', slug: 'currency-freaks' },
       { name: 'GEO DB', slug: 'geo-db' }
     ]
-  },
-  {
-    title: 'Music 26',
-    slug: 'music-26',
-    items: MUSIC_ALBUMS.map((album) => ({ name: album.name, slug: album.slug }))
   },
   {
     title: 'Colour Theory',
@@ -267,5 +287,15 @@ export const submenuData = [
       { name: 'Colour Palette', slug: 'colour-palette' },
       { name: 'Color API', slug: 'color-api' }
     ]
+  },
+  {
+    title: 'Music 26',
+    slug: 'music-26',
+    items: MUSIC_ALBUMS.map((album) => ({ name: album.name, slug: album.slug }))
+  },
+  {
+    title: '3D, Shaders & Visuals',
+    slug: 'visuals',
+    items: visualSubcollections.map((c) => ({ name: c.title, slug: c.slug }))
   }
 ];
