@@ -1,36 +1,111 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { ArchiveSidebar } from '../../components/ArchiveSidebar';
+import { navigationData, submenuData } from '../../data/mockData';
+
+const groups = [
+  { title: 'Games', slugs: ['games-26', 'board-games'] },
+  { title: 'Apps & Tools', slugs: ['app-bundle-01', 'app-bundle-02', 'colour-theory'] },
+  { title: 'Music & Audio', slugs: ['music-26'] },
+  {
+    title: '3D, Shaders & Visuals',
+    slugs: [
+      'retroscopic',
+      'vantajs',
+      'cathedrals',
+      'critter-models-02',
+      'critter-models-01',
+      'css-insects',
+      'voronoi',
+      'terrain',
+      'chromatophores',
+      'conformal-maps',
+    ],
+  },
+];
+
+const projectBySlug = new Map(navigationData.archiveProjects.map((p) => [p.slug, p]));
+const subBySlug = new Map(submenuData.map((s) => [s.slug, s]));
 ---
 
 <Layout 
   title="Archive | OBYS Archive" 
-  description="Explore the OBYS archive. Procedural fauna, spatial systems, generative art, and technical experiments."
+  description="Explore the OBYS archive. Procedural fauna, spatial systems, generative art, games, music, and interactive tools."
 >
-  <main class="flex-1 w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] text-primary dark:text-on-primary">
-    <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load forceVisible={true} />
-
-    <!-- 70% Right Side: Content -->
-    <section class="w-full md:w-[70%] flex flex-col px-12 md:px-24 pt-2 pb-12 md:pb-24 relative">
-      <div class="max-w-4xl relative z-10">
-        <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4 opacity-0">
-          Placeholder
+  <main class="flex-1 w-full max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop pt-[128px] pb-20 text-primary dark:text-on-primary">
+    <div class="mb-14 border-b border-primary/20 dark:border-outline-variant pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-3">
+          Archive Directory // {navigationData.archiveProjects.length} Collections
         </span>
-        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold opacity-0">
-          Placeholder
+        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter font-extrabold">
+          INDEX
         </h1>
-        <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-          <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed opacity-0">
-            Placeholder text to force layout dimensions exactly.
-          </p>
-          <div class="mt-12 flex justify-center opacity-30">
-            <div class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed text-center select-none">
-              Select a project from the archive
-            </div>
-          </div>
-        </div>
       </div>
-    </section>
+      <p class="font-label-mono text-[11px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+        Press <kbd class="px-1.5 py-0.5 border border-primary/30 dark:border-outline-variant">⌘K</kbd> anywhere to search
+      </p>
+    </div>
+
+    <div class="space-y-14">
+      {groups.map((group) => (
+        <section>
+          <h2 class="font-label-mono text-xs uppercase tracking-widest text-secondary dark:text-secondary-fixed mb-5">
+            {group.title}
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {group.slugs.map((slug) => {
+              const proj = projectBySlug.get(slug);
+              if (!proj) return null;
+              const sub = subBySlug.get(slug);
+              const previewItems = sub ? sub.items.slice(0, 6) : [];
+              const extraCount = sub ? Math.max(0, sub.items.length - previewItems.length) : 0;
+              return (
+                <div class="border border-primary/20 dark:border-outline-variant p-5 flex flex-col justify-between gap-4 hover:border-primary dark:hover:border-on-primary transition-colors">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                        Ref // {proj.number}
+                      </span>
+                      {sub && (
+                        <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                          {sub.items.length} items
+                        </span>
+                      )}
+                    </div>
+                    <a
+                      href={`/notes/${proj.slug}`}
+                      class="font-display text-xl uppercase tracking-tight font-bold hover:underline block"
+                    >
+                      {proj.title}
+                    </a>
+                  </div>
+
+                  {previewItems.length > 0 && (
+                    <div class="flex flex-wrap gap-1.5 pt-3 border-t border-primary/10 dark:border-outline-variant/50">
+                      {previewItems.map((item) => (
+                        <a
+                          href={`/notes/${proj.slug}/${item.slug}`}
+                          class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-primary/20 dark:border-outline-variant text-secondary dark:text-secondary-fixed hover:bg-primary hover:text-on-primary hover:border-primary dark:hover:bg-on-primary dark:hover:text-primary dark:hover:border-on-primary transition-colors"
+                        >
+                          {item.name}
+                        </a>
+                      ))}
+                      {extraCount > 0 && (
+                        <a
+                          href={`/notes/${proj.slug}`}
+                          class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary"
+                        >
+                          +{extraCount} more →
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
   </main>
 </Layout>

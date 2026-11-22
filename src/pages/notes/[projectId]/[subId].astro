@@ -1,6 +1,5 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import { ArchiveSidebar } from '../../../components/ArchiveSidebar';
 import { CritterViewer } from '../../../components/CritterViewer';
 import { VantaViewer } from '../../../components/VantaViewer';
 import { CathedralViewer } from '../../../components/CathedralViewer';
@@ -539,13 +538,8 @@ const isFullScreenPage = item === 'nimi-pona' || item === 'morse-code' || type =
   title={titleText} 
   description={descText}
 >
-  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code'].includes(item) || type === 'music' ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col md:flex-row ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code'].includes(item) || type === 'music' ? 'pt-[81px]' : 'pt-[140px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
-    <!-- 30% Left Side: Archive List -->
-    <div class={['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code'].includes(item) || type === 'music' ? 'hidden' : 'contents'}>
-      <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug={projectId} forceDark={isDarkShaderPage} defaultHidden={type === 'binaural' || type === 'games' || type === 'board-games' || type === 'app-bundle-02' || type === 'music' || type === 'colour-theory'} forceVisible={type === 'voronoi' || type === 'terrain' || type === 'app-bundle-01'} />
-    </div>
-
-    <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
+  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code'].includes(item) || type === 'music' ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'pip', 'great-white', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code'].includes(item) || type === 'music' ? 'pt-[81px]' : 'pt-[128px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
+    <!-- Content & 3D WebGL / Shader Island -->
     <section class={`transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 ${type === 'gutindex' ? 'static' : 'relative'} ${isFullScreenPage ? 'min-h-0' : 'px-12 md:px-24 pt-2 pb-12 md:pb-24 min-h-[700px]'}`}>
       {type === 'vanta' ? (
         <VantaViewer client:only="react" shader={item} code={code} />

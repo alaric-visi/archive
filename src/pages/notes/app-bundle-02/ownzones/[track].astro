@@ -1,6 +1,5 @@
 ---
 import Layout from '../../../../layouts/Layout.astro';
-import { ArchiveSidebar } from '../../../../components/ArchiveSidebar';
 import { OwnZonesViewer } from '../../../../components/OwnZonesViewer';
 import rawOwnZonesHtml from '../../../../data/ownzones.html?raw';
 
@@ -34,13 +33,7 @@ const descText = `Interactive Generative Sound & Tile Instrument — ${title}.`;
   title={titleText} 
   description={descText}
 >
-  <main class="flex-1 w-full max-w-full mx-auto flex flex-col md:flex-row pt-[81px] overflow-clip text-primary dark:text-on-primary relative z-10 pointer-events-none">
-    <!-- 30% Left Side: Archive List -->
-    <div class="hidden">
-      <ArchiveSidebar client:load transition:persist="archive-sidebar" currentSlug="app-bundle-02" defaultHidden={true} />
-    </div>
-
-    <!-- 70% Right Side: Content & 3D WebGL / Shader Island -->
+  <main class="flex-1 w-full max-w-full mx-auto flex flex-col pt-[81px] overflow-clip text-primary dark:text-on-primary relative z-10 pointer-events-none">
     <section class="transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 relative min-h-0">
       <OwnZonesViewer client:only="react" code={rawOwnZonesHtml} initialTrack={track} />
 

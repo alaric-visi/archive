@@ -1,6 +1,59 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { navigate } from 'astro:transitions/client';
-import { navigationData } from '../data/mockData';
+import { navigationData, submenuData } from '../data/mockData';
+import { MUSIC_PLAYLIST } from '../data/musicPlaylist';
+import { ArchiveIndexDrawer } from './ArchiveIndexDrawer';
+
+const formatSlugLabel = (slug: string) =>
+  slug
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+function buildBreadcrumbs(pathname: string): { label: string; href: string }[] {
+  const clean = pathname.replace(/\/+$/, '');
+  if (!clean || clean === '/') return [];
+
+  const parts = clean.split('/').filter(Boolean);
+  if (parts[0] !== 'notes') return [];
+
+  const crumbs: { label: string; href: string }[] = [{ label: 'Notes', href: '/notes' }];
+  if (parts.length === 1) return crumbs;
+
+  const projectSlug = parts[1];
+  const project = navigationData.archiveProjects.find((p) => p.slug === projectSlug);
+  crumbs.push({
+    label: project ? project.title : formatSlugLabel(projectSlug),
+    href: `/notes/${projectSlug}`,
+  });
+
+  if (parts.length === 2) return crumbs;
+
+  const subSlug = parts[2];
+  const subCat = submenuData.find((s) => s.slug === projectSlug);
+  const subItem = subCat?.items.find((i) => i.slug === subSlug);
+  crumbs.push({
+    label: subItem ? subItem.name : formatSlugLabel(subSlug),
+    href: `/notes/${projectSlug}/${subSlug}`,
+  });
+
+  if (parts.length >= 4) {
+    const leafSlug = parts[3];
+    if (projectSlug === 'music-26') {
+      const track = MUSIC_PLAYLIST.find((t) => t.albumSlug === subSlug && t.trackSlug === leafSlug);
+      crumbs.push({
+        label: track ? track.title : formatSlugLabel(leafSlug),
+        href: `/notes/${projectSlug}/${subSlug}/${leafSlug}/`,
+      });
+    } else {
+      crumbs.push({
+        label: formatSlugLabel(leafSlug),
+        href: `/notes/${projectSlug}/${subSlug}/${leafSlug}`,
+      });
+    }
+  }
+
+  return crumbs;
+}
 
 export interface NavigationBarProps {
   className?: string;
@@ -24,6 +77,23 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
   const [isDark, setIsDark] = useState(false);
   const [currentPath, setCurrentPath] = useState('');
   const [busy, setBusy] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const breadcrumbs = useMemo(() => buildBreadcrumbs(currentPath), [currentPath]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('obys_archive_menu_hidden', 'true');
+    } catch {}
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setDrawerOpen((o) => !o);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     // Re-initialize glitch animation safely after React hydration
@@ -225,37 +295,50 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
           />
         </div>
 
-        {/* Center Section */}
-        <div className="hidden md:flex md:flex-1 justify-center">
+        {/* Center Section: Live Breadcrumbs */}
+        <div className="hidden lg:flex lg:flex-1 justify-center items-center min-w-0 px-4">
+          {breadcrumbs.length > 0 && (
+            <div className="flex items-center gap-2 font-label-mono text-[11px] uppercase tracking-widest truncate">
+              {breadcrumbs.map((crumb, idx) => {
+                const isLast = idx === breadcrumbs.length - 1;
+                return (
+                  <React.Fragment key={crumb.href}>
+                    {idx > 0 && (
+                      <span className="text-secondary/50 dark:text-secondary-fixed/40 select-none">/</span>
+                    )}
+                    {isLast ? (
+                      <span className="font-bold text-primary dark:text-on-primary truncate">
+                        {crumb.label}
+                      </span>
+                    ) : (
+                      <a
+                        href={crumb.href}
+                        onClick={(e) => handleLinkClick(e, crumb.href, 'notes')}
+                        className="text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary transition-colors truncate"
+                      >
+                        {crumb.label}
+                      </a>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Right Section: Navigation Links & Toggle */}
-        <div className="flex flex-row items-center justify-end gap-6 md:flex-1">
-          <div className="flex items-center gap-1 font-nav-link text-nav-link uppercase">
-            {navigationData.leftLinks.map((link, index) => {
-              const isActive = currentPath === link.url || (link.id === 'notes' && currentPath.startsWith('/notes'));
-              return (
-                <React.Fragment key={link.id}>
-                  <span 
-                    className="inline-block"
-                  >
-                    <a 
-                      href={link.url} 
-                      onClick={(e) => handleLinkClick(e, link.url, link.id)}
-                      className={isActive 
-                        ? "font-bold line-through text-primary dark:text-on-primary" 
-                        : "nav-hover text-secondary dark:text-secondary-fixed"}
-                    >
-                      {link.label}
-                    </a>
-                  </span>
-                  {index < navigationData.leftLinks.length - 1 && (
-                    <span className="text-secondary dark:text-secondary-fixed">,</span>
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </div>
+        {/* Right Section: Index Trigger & Theme Toggle */}
+        <div className="flex flex-row items-center justify-end gap-4 md:gap-6 md:flex-1">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="inline-flex items-center gap-2 font-nav-link text-nav-link uppercase text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer"
+            aria-label="Open archive index and search"
+          >
+            <span>Index</span>
+            <kbd className="hidden sm:inline-block font-label-mono text-[10px] px-1.5 py-0.5 border border-primary/25 dark:border-outline-variant text-secondary dark:text-secondary-fixed">
+              ⌘K
+            </kbd>
+          </button>
           <button 
             onClick={toggleTheme}
             className="font-nav-link text-nav-link text-right text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer uppercase"
@@ -264,6 +347,11 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
           </button>
         </div>
       </nav>
+      <ArchiveIndexDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        currentPath={currentPath}
+      />
     </>
   );
 };

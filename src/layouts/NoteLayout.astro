@@ -1,6 +1,5 @@
 ---
 import Layout from './Layout.astro';
-import { ArchiveSidebar } from '../components/ArchiveSidebar';
 import { navigationData } from '../data/mockData';
 import '../index.css';
 
@@ -24,12 +23,8 @@ const projectNumber = project ? project.number : '';
 ---
 
 <Layout title={title} description={description}>
-  <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col md:flex-row pt-[140px] overflow-clip text-primary dark:text-on-primary relative z-10`}>
-    <!-- 30% Left Side: Archive List -->
-    <ArchiveSidebar client:load currentSlug={projectId} forceVisible={true} />
-
-    <!-- 70% Right Side: Content -->
-    <section class="w-full md:w-[70%] flex flex-col relative pl-6 pr-edge-margin-mobile md:pl-12 md:pr-edge-margin-desktop pt-2 pb-12 md:pb-24 overflow-y-auto min-h-[700px]">
+  <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col pt-[128px] overflow-clip text-primary dark:text-on-primary relative z-10`}>
+    <section class="w-full max-w-4xl mx-auto flex flex-col relative px-edge-margin-mobile md:px-12 pt-2 pb-16 md:pb-24 min-h-[700px]">
       <div class="w-full relative z-10">
         {projectNumber && (
           <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
