@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { navigationData } from '../../data/mockData';
-import { MUSIC_ALBUMS } from '../../data/musicPlaylist';
+import { getCategoryIndexConfig } from '../../data/categoryIndexData';
 
 export function getStaticPaths() {
   return navigationData.archiveProjects.map((project) => {
@@ -16,728 +16,162 @@ export function getStaticPaths() {
 const { projectId } = Astro.params;
 const { project } = Astro.props;
 
-const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'brazilian-treehopper', 'tardigrade', 'diatoms', 'bumblebee', 'wasp', 'hammerhead-worm', 'giraffe-weevil', 'trilobite-beetle'];
-const vantaShaders = ['clouds', 'waves', 'cells', 'rings', 'halo', 'globe', 'net', 'dots', 'birds', 'trunk', 'topology', 'about-vantajs'];
-const cathedrals = ['lattice', 'lost', 'lucent', 'lumen', 'glass', 'disco', 'hyperion', 'latent'];
-const retroscopics = ['galaxy', 'ocean', 'slime', '24-cell', 'unicorn', 'polyp', 'oneiric-1', 'oneiric-2', 'node', 'torus-knot', 'glsl-grid', 'liquid-crystal', 'silky', 'butterfly', 'ocean-2', 'icosahedron', 'luma', 'swarm', 'broken-solid', 'hypersphere', 'constraints', 'psycho-killer'];
-const games = ['rockfall', 'speak-and-math', 'signal-lost', 'apache-canyon', 'asteroid-field', 'molly-roger', 'anagrams'];
-const boardGames = ['chess', 'carrom', 'connect-4'];
-const voronois = ['001', '002', '003', '004', '005'];
-const terrains = ['simple-polygon', 'simple-flyover', 'infinite-flyover-01', 'infinite-flyover-02', 'hexagonal-plane', 'mountain-ridges'];
-const critterModels01 = ['wireframe-spider', 'wireframe-fly', 'wireframe-scorpion', 'wireframe-mosquito', 'wireframe-bee', 'wireframe-butterfly', 'wireframe-locust', 'about-mesh-insects'];
-const isCrittersProject = projectId === 'critter-models-02';
-const isVantaProject = projectId === 'vantajs';
-const isCathedralsProject = projectId === 'cathedrals';
+const config = getCategoryIndexConfig(projectId);
+const totalItems = config
+  ? config.groups.reduce((sum, g) => sum + g.items.length, 0)
+  : 0;
 
-const isRetroscopicProject = projectId === 'retroscopic';
-const isGamesProject = projectId === 'games' || projectId === 'games-26';
-const isBoardGamesProject = projectId === 'board-games';
-const isVoronoiProject = projectId === 'voronoi';
-const isTerrainProject = projectId === 'terrain';
-const isCritter01Project = projectId === 'critter-models-01';
-const isAppBundle02Project = projectId === 'app-bundle-02';
-const isChromatophoresProject = projectId === 'chromatophores';
-const isConformalMapProject = projectId === 'conformal-maps';
-const isAppsProject = projectId === 'app-bundle-01';
-const isColourTheoryProject = projectId === 'colour-theory';
-const isCssInsectsProject = projectId === 'css-insects';
-const isMusicProject = projectId === 'junkies-for-the-808' || projectId === 'junies-for-the-808' || projectId === 'music-26' || projectId === 'music';
+let runningIndex = 0;
 ---
 
-<Layout 
-  title={`${project.title} | OBYS Archive`} 
-  description={isCrittersProject ? "Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls." : isVantaProject ? "Interactive procedural GPU background shaders and reactive dynamic atmospheres with real-time WebGL canvas controls." : isCathedralsProject ? "Architectural WebGL procedural geometry shaders and intricate volumetric light fields engineered with real-time reactive kinematics." : isRetroscopicProject ? "Real-time procedural CRT analog visualization shaders and retroscope frequency explorations. Engineered with authentic phosphor bloom and scanline oscillations." : isGamesProject ? "Original interactive retro arcade games and algorithmic puzzle challenges engineered with custom audio synthesis and high-performance canvas pixel rendering." : isBoardGamesProject ? "Classic tabletop board games recreated in the browser featuring interactive 3D WebGL boards, custom sound effects, and intelligent gameplay." : isVoronoiProject ? "Real-time procedural WebGL Voronoi gradient flow fields engineered with custom algorithmic shaders and interactive gradient blending." : isTerrainProject ? "Real-time procedural WebGL Terrain generation and exploration." : isCritter01Project ? "Real-time wireframe WebGL procedural 3D model exploration of Critter Models 01." : isChromatophoresProject ? "Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms." : isConformalMapProject ? "Conformal mapping and recursive projection WebGL visualisations." : isAppsProject || isAppBundle02Project ? "Interactive tools and utilities." : isCssInsectsProject ? "Pure CSS Insect Animations." : isMusicProject ? "Interactive reactive audio visualizer and algorithmic sound synthesis." : `Project archive entry ${project.number}: ${project.title}`}
+<Layout
+  title={`${project.title} | OBYS Archive`}
+  description={config?.metaDescription || `Project archive entry ${project.number}: ${project.title}`}
 >
-  <main class="flex-1 w-full max-w-container-max mx-auto flex flex-col pt-[128px] overflow-clip text-primary dark:text-on-primary">
-    <section class={`w-full max-w-5xl mx-auto flex flex-col px-edge-margin-mobile md:px-16 pt-2 pb-16 md:pb-24 ${isAppBundle02Project ? 'static' : 'relative'}`}>
-      {isCrittersProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            CRITTER MODELS 02
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Procedural 3D fauna. Real-time interactive WebGL models engineered with algorithmic kinematics and dynamic camera orbit controls.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {critters.map((critter) => (
-                <a 
-                  href={`/critter-models-02/${critter}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {critter.replace(/-/g, ' ').toUpperCase()}
-                </a>
-              ))}
+  <main class="flex-1 w-full max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop pt-[128px] pb-20 text-primary dark:text-on-primary">
+    <div class="mb-14 border-b border-primary/20 dark:border-outline-variant pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="max-w-3xl">
+        <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-3">
+          Project Ref // {project.number}{totalItems > 0 ? ` · ${totalItems} ${totalItems === 1 ? 'Item' : 'Items'}` : ''}
+        </span>
+        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter font-extrabold">
+          {config?.heading || project.title}
+        </h1>
+        {config?.description && (
+          <p class="mt-5 font-body-lg text-body-lg text-secondary dark:text-secondary-fixed leading-relaxed max-w-2xl">
+            {config.description}
+          </p>
+        )}
+      </div>
+      <div class="flex items-center gap-4 shrink-0">
+        <a
+          href="/"
+          class="font-label-mono text-[11px] uppercase tracking-widest text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary transition-colors"
+        >
+          ← All Collections
+        </a>
+        <span class="hidden md:inline font-label-mono text-[11px] text-primary/30 dark:text-outline-variant">|</span>
+        <p class="hidden md:block font-label-mono text-[11px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+          <kbd class="px-1.5 py-0.5 border border-primary/30 dark:border-outline-variant">⌘K</kbd> Search
+        </p>
+      </div>
+    </div>
+
+    {config ? (
+      <div class="space-y-14">
+        {config.groups.map((group) => (
+          <section>
+            {group.title && (
+              <h2 class="font-label-mono text-xs uppercase tracking-widest text-secondary dark:text-secondary-fixed mb-5">
+                {group.title}
+              </h2>
+            )}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {group.items.map((item) => {
+                runningIndex += 1;
+                const refNum = String(runningIndex).padStart(2, '0');
+                const hasChips = item.chips && item.chips.length > 0;
+                return hasChips ? (
+                  <div class="border border-primary/20 dark:border-outline-variant p-5 flex flex-col justify-between gap-4 hover:border-primary dark:hover:border-on-primary transition-colors">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                          Ref // {refNum}
+                        </span>
+                        {item.countLabel && (
+                          <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                            {item.countLabel}
+                          </span>
+                        )}
+                      </div>
+                      <a
+                        href={item.href}
+                        class="font-display text-xl uppercase tracking-tight font-bold hover:underline block"
+                      >
+                        {item.name}
+                      </a>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 pt-3 border-t border-primary/10 dark:border-outline-variant/50">
+                      {item.chips!.map((chip) => (
+                        <a
+                          href={chip.href}
+                          class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-primary/20 dark:border-outline-variant text-secondary dark:text-secondary-fixed hover:bg-primary hover:text-on-primary hover:border-primary dark:hover:bg-on-primary dark:hover:text-primary dark:hover:border-on-primary transition-colors"
+                        >
+                          {chip.label}
+                        </a>
+                      ))}
+                      {item.extraCount && item.extraCount > 0 && (
+                        <a
+                          href={item.href}
+                          class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary"
+                        >
+                          +{item.extraCount} more →
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <a
+                    href={item.href}
+                    class="group border border-primary/20 dark:border-outline-variant p-5 flex flex-col justify-between gap-4 hover:border-primary dark:hover:border-on-primary transition-colors"
+                  >
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                          Ref // {refNum}
+                        </span>
+                        {item.tag && (
+                          <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                            {item.tag}
+                          </span>
+                        )}
+                      </div>
+                      <h3 class="font-display text-xl uppercase tracking-tight font-bold group-hover:underline">
+                        {item.name}
+                      </h3>
+                      {item.summary && (
+                        <p class="mt-2 text-xs leading-relaxed text-secondary dark:text-secondary-fixed">
+                          {item.summary}
+                        </p>
+                      )}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-primary/10 dark:border-outline-variant/50">
+                      <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed group-hover:text-primary dark:group-hover:text-on-primary transition-colors">
+                        Open
+                      </span>
+                      <span class="font-label-mono text-xs text-secondary dark:text-secondary-fixed group-hover:translate-x-1 group-hover:text-primary dark:group-hover:text-on-primary transition-all">
+                        →
+                      </span>
+                    </div>
+                  </a>
+                );
+              })}
             </div>
-          </div>
-        </div>
-      ) : isVantaProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            VANTAJS SHADERS 2026
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Interactive procedural GPU background shaders and reactive dynamic atmospheres. These visualisations are imported directly from <a href="https://www.vantajs.com/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:opacity-70 transition-opacity">VantaJS</a>, tailored with customised algorithmic parameters and real-time retroscope visualisation controls.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {vantaShaders.map((shader) => (
-                <a 
-                  href={`/vantajs/${shader}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {shader.toUpperCase()}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : isCathedralsProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            CATHEDRALS
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Architectural WebGL procedural geometry shaders and intricate volumetric light fields engineered with real-time reactive kinematics and dynamic lattice folds.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {cathedrals.map((item) => (
-                <a 
-                  href={`/cathedrals/${item}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {item.toUpperCase()}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>) : isRetroscopicProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            RETROSCOPIC
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Real-time procedural CRT analog visualization shaders and retroscope frequency explorations. Engineered with authentic phosphor bloom, scanline oscillation, and an integrated real-time GLSL compiler.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {retroscopics.map((item) => (
-                <a 
-                  href={`/retroscopic/${item}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {item.toUpperCase()}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : isGamesProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            GAMES 26
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Original interactive retro arcade games and algorithmic puzzle challenges engineered with custom audio synthesis and high-performance canvas pixel rendering.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {games.map((item) => (
-                <a 
-                  href={`/games-26/${item}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {item === 'signal-lost' ? 'SIGNAL LOST' : item === 'apache-canyon' ? 'APACHE CANYON' : item.toUpperCase()}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : isBoardGamesProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            BOARD GAMES
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Classic tabletop board games recreated in the browser featuring interactive 3D WebGL boards, custom sound effects, and intelligent gameplay.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {boardGames.map((item) => (
-                <a 
-                  href={`/board-games/${item}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {item.toUpperCase().replace('-', ' ')}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : isVoronoiProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            VORONOI
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Real-time procedural WebGL Voronoi gradient flow fields. Engineered with custom algorithmic shaders and interactive gradient blending.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {voronois.map((item) => (
-                <a 
-                  href={`/voronoi/${item}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {item.toUpperCase()}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : isTerrainProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            TERRAIN
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Real-time procedural WebGL Terrain generation and exploration.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {terrains.map((item) => (
-                <a 
-                  href={`/terrain/${item}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {item.toUpperCase().replace('-', ' ')}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : isCritter01Project ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            CRITTER MODELS 01
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Real-time wireframe WebGL procedural 3D model exploration.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {critterModels01.map((item) => (
-                <a 
-                  href={`/critter-models-01/${item}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {item.toUpperCase().replace('-', ' ')}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : isChromatophoresProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            CHROMATOPHORES
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              <a 
-                href="/chromatophores/01" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                01
-              </a>
-              <a 
-                href="/chromatophores/02" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                02
-              </a>
-              <a 
-                href="/chromatophores/03" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                03
-              </a>
-              <a 
-                href="/chromatophores/04" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                04
-              </a>
-            </div>
-          </div>
-        </div>
-      ) : isConformalMapProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            CONFORMAL MAPS
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Conformal mapping and recursive projection WebGL visualisations. Complex logarithmic spiral mappings demonstrating the Droste effect.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              <a 
-                href="/conformal-maps/01" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                01
-              </a>
-              <a 
-                href="/conformal-maps/02" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                02
-              </a>
-              <a 
-                href="/conformal-maps/03" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                03
-              </a>
-              <a 
-                href="/conformal-maps/04" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                04
-              </a>
-              <a 
-                href="/conformal-maps/05" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                05
-              </a>
-            </div>
-          </div>
-        </div>
-      ) : isAppBundle02Project ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            APP BUNDLE 02
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              A curated collection of web-based utilities and experimental applications. Featuring a Gutenberg text explorer, an interactive 3D insect builder, dynamic geospatial mapping, and a monophonic synthesizer.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              <a 
-                href="/app-bundle-02/ownzones"
-                onclick="localStorage.setItem('obys_archive_menu_hidden', 'true'); window.dispatchEvent(new Event('archive-menu-toggle'));"
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                OWNZONES
-              </a>
-              <a 
-                href="/app-bundle-02/gutindex"
-                onclick="localStorage.setItem('obys_archive_menu_hidden', 'true'); window.dispatchEvent(new Event('archive-menu-toggle'));"
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                GUTINDEX
-              </a>
-
-              <a 
-                href="/app-bundle-02/openlayers"
-                onclick="localStorage.setItem('obys_archive_menu_hidden', 'true'); window.dispatchEvent(new Event('archive-menu-toggle'));"
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                OPENLAYERS
-              </a>
-              <a 
-                href="/app-bundle-02/sh-101"
-                onclick="localStorage.setItem('obys_archive_menu_hidden', 'true'); window.dispatchEvent(new Event('archive-menu-toggle'));"
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                SH-101
-              </a>
-              <a 
-                href="/app-bundle-02/pip"
-                onclick="localStorage.setItem('obys_archive_menu_hidden', 'true'); window.dispatchEvent(new Event('archive-menu-toggle'));"
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                PIP
-              </a>
-              <a 
-                href="/app-bundle-02/great-white"
-                onclick="localStorage.setItem('obys_archive_menu_hidden', 'true'); window.dispatchEvent(new Event('archive-menu-toggle'));"
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                GREAT WHITE
-              </a>
-            </div>
-          </div>
-        </div>
-      ) : isAppsProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            APPS 2026
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Interactive tools and utilities.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              <a 
-                href="/app-bundle-01/robohash" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                ROBOHASH
-              </a>
-              <a 
-                href="/app-bundle-01/prismjs" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                PRISMJS
-              </a>
-
-              <a 
-                href="/app-bundle-01/horoscope" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                HOROSCOPE
-              </a>
-              <a 
-                href="/app-bundle-01/binaryjazz" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                BINARY JAZZ
-              </a>
-
-              <a 
-                href="/app-bundle-01/morse-code" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                MORSE CODE
-              </a>
-              <a 
-                href="/app-bundle-01/url-extractor" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                URL EXTRACTOR
-              </a>
-              <a 
-                href="/app-bundle-01/html-entity-escaper" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                HTML ENTITY ESCAPER
-              </a>
-              <a 
-                href="/app-bundle-01/phonetic-alphabet" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                PHONETIC ALPHABET
-              </a>
-              <a 
-                href="/app-bundle-01/nimi-pona" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                NIMI PONA
-              </a>
-
-              <a 
-                href="/app-bundle-01/semaphore" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                SEMAPHORE
-              </a>
-              <a 
-                href="/app-bundle-01/cut-up-machine" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                CUT UP MACHINE
-              </a>
-              <a 
-                href="/app-bundle-01/text-mixer" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                TEXT MIXER
-              </a>
-              <a 
-                href="/app-bundle-01/currency-freaks" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                CURRENCY FREAKS
-              </a>
-              <a 
-                href="/app-bundle-01/host-io" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                HOST IO
-              </a>
-              <a 
-                href="/app-bundle-01/crux-api" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                CRUX API
-              </a>
-              <a 
-                href="/app-bundle-01/logo-dev" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                LOGO DEV
-              </a>
-
-              <a 
-                href="/app-bundle-01/web-speech-api" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                WEB SPEECH API
-              </a>
-              <a 
-                href="/app-bundle-01/geo-db" 
-
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                GEO DB
-              </a>
-            </div>
-          </div>
-        </div>
-      ) : isColourTheoryProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            COLOUR THEORY
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Algorithmic colour harmony generators, procedural gradient designers, and semantic CSS palette architectures.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              <a 
-                href="/colour-theory/colormind" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                COLORMIND
-              </a>
-              <a 
-                href="/colour-theory/css-gradient-lab" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                CSS GRADIENT LAB
-              </a>
-              <a 
-                href="/colour-theory/colour-palette" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                COLOUR PALETTE
-              </a>
-              <a 
-                href="/colour-theory/color-api" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                COLOR API
-              </a>
-            </div>
-          </div>
-        </div>
-      ) : isCssInsectsProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            CSS INSECTS
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Pure CSS insect animations engineered with advanced CSS properties and no JavaScript.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              <a 
-                href="/css-insects/css-beetle" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                CSS BEETLE
-              </a>
-              <a 
-                href="/css-insects/css-ladybird" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                CSS LADYBIRD
-              </a>
-              <a 
-                href="/css-insects/css-bluebottle" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                CSS BLUEBOTTLE
-              </a>
-              <a 
-                href="/css-insects/css-dragonfly" 
-                class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-              >
-                <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                CSS DRAGONFLY
-              </a>
-            </div>
-          </div>
-        </div>
-      ) : isMusicProject ? (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            MUSIC 26
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Interactive reactive audio visualizer and algorithmic sound synthesis.
-            </p>
-            <div class="mt-10 flex flex-wrap gap-3.5">
-              {MUSIC_ALBUMS.map((album) => (
-                <a 
-                  href={`/music-26/${album.slug}`} 
-                  class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-                >
-                  <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-                  {album.name.toUpperCase()}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div class="max-w-4xl relative z-10">
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {project.number}
-          </span>
-          <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-            {project.title}
-          </h1>
-          <div class="mt-8 max-w-2xl border-t border-primary/20 dark:border-outline-variant pt-8">
-            <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
-              Experimental project data and conceptual documentation for this archive sequence are undergoing synthesis or remain restricted under developmental protocols.
-            </p>
-            <div class="mt-12">
-              <a href="/" class="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase hover:bg-background hover:text-primary dark:hover:bg-background dark:hover:text-on-primary border-2 border-primary dark:border-on-primary transition-all duration-0">
-                Return to Archive
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <!-- Atmospheric Element -->
-      <div class="mt-32 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
-        <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed">
-          {`SCANNING_PROJECT_${project.number}`}
+          </section>
+        ))}
+      </div>
+    ) : (
+      <div class="max-w-2xl">
+        <p class="font-body-lg text-body-lg text-primary dark:text-on-primary leading-relaxed">
+          Experimental project data and conceptual documentation for this archive sequence are undergoing synthesis.
+        </p>
+        <div class="mt-10">
+          <a
+            href="/"
+            class="inline-block bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-8 py-4 font-label-mono text-label-mono uppercase border-2 border-primary dark:border-on-primary hover:bg-transparent hover:text-primary dark:hover:bg-transparent dark:hover:text-on-primary transition-colors"
+          >
+            Return to Archive
+          </a>
         </div>
       </div>
-    </section>
+    )}
+
+    <div class="mt-24 w-full h-[1px] bg-primary/20 dark:bg-outline-variant relative overflow-visible">
+      <div class="absolute -top-2 right-0 font-label-mono text-[10px] text-secondary dark:text-secondary-fixed bg-background px-2">
+        {`SCANNING_PROJECT_${project.number}`}
+      </div>
+    </div>
   </main>
 </Layout>

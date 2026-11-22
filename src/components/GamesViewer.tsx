@@ -114,7 +114,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
-              href={item === 'connect-4' ? '/board-games' : '/games-26'}
+              href="/games"
               onClick={() => {
                 if (typeof window !== 'undefined') {
                   localStorage.setItem('obys_archive_menu_hidden', 'false');
@@ -126,7 +126,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
                   ? 'bg-white text-black border-white hover:bg-black hover:text-white'
                   : 'bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary'
               }`}
-              title={item === 'connect-4' ? 'Back to Board Games' : 'Back to Games 26'}
+              title="Back to Games"
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
@@ -144,7 +144,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
           <div className="flex gap-4 pointer-events-auto">
             {item === 'rockfall' && (
               <a 
-                href="/games-26/about-rockfall/"
+                href="/games/about-rockfall/"
                 className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary flex items-center justify-center"
               >
                 About Rockfall
@@ -152,7 +152,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
             )}
             {item === 'speak-and-math' && (
               <a 
-                href="/games-26/about-speak-and-math/"
+                href="/games/about-speak-and-math/"
                 className="px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary flex items-center justify-center"
               >
                 About Speak & Math

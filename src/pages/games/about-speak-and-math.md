@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/NoteLayout.astro
 title: "ABOUT SPEAK & MATH"
-projectId: "games-26"
+projectId: "games"
 subId: "about-speak-and-math"
 order: 1
 image: "/images/speak-and-math.png"

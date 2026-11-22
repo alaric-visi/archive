@@ -22,10 +22,9 @@ export const navigationData = {
     { number: '03', title: 'VantaJS Shaders', slug: 'vantajs' },
     { number: '04', title: 'App Bundle 02', slug: 'app-bundle-02' },
     { number: '05', title: 'Cathedrals', slug: 'cathedrals' },
-    { number: '06', title: 'Board Games', slug: 'board-games' },
     { number: '07', title: 'App Bundle 01', slug: 'app-bundle-01' },
     { number: '08', title: 'Retroscopic', slug: 'retroscopic' },
-    { number: '09', title: 'Games 26', slug: 'games-26' },
+    { number: '09', title: 'Games', slug: 'games' },
     { number: '10', title: 'Voronoi', slug: 'voronoi' },
     { number: '11', title: 'Terrain', slug: 'terrain' },
     { number: '12', title: 'Critter Models 01', slug: 'critter-models-01' },
@@ -152,17 +151,8 @@ export const submenuData = [
     ]
   },
   {
-    title: 'Board Games',
-    slug: 'board-games',
-    items: [
-      { name: 'Chess', slug: 'chess' },
-      { name: 'Carrom', slug: 'carrom' },
-      { name: 'Connect 4', slug: 'connect-4' }
-    ]
-  },
-  {
-    title: 'Games 26',
-    slug: 'games-26',
+    title: 'Games',
+    slug: 'games',
     items: [
       { name: 'Rockfall', slug: 'rockfall' },
       { name: 'Speak & Math', slug: 'speak-and-math' },
@@ -170,7 +160,10 @@ export const submenuData = [
       { name: 'Apache Canyon', slug: 'apache-canyon' },
       { name: 'Asteroid Field', slug: 'asteroid-field' },
       { name: 'Molly Roger', slug: 'molly-roger' },
-      { name: 'Anagrams', slug: 'anagrams' }
+      { name: 'Anagrams', slug: 'anagrams' },
+      { name: 'Chess', slug: 'chess' },
+      { name: 'Carrom', slug: 'carrom' },
+      { name: 'Connect 4', slug: 'connect-4' }
     ]
   },
   {
