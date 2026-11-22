@@ -33,14 +33,14 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
         )}
       </AnimatePresence>
 
-      <div className="hidden xl:flex flex-1 w-full pointer-events-auto bg-[#0f1011] relative overflow-hidden h-[calc(100svh-81px)]">
+      <div className="hidden md:flex flex-none w-full pointer-events-auto bg-[#0f1011] relative overflow-hidden h-[calc(100svh-81px)] min-h-[600px]">
         <div className="w-full h-full flex flex-col relative z-0">
           <header className="flex items-center justify-between border-b border-white/10 px-5 py-3 shrink-0 relative z-10 bg-[#0f1011]">
             <div className="flex items-center gap-4">
             <a
-              href="/app-bundle-02" data-astro-reload
+              href="/apps" data-astro-reload
               className="group inline-flex items-center justify-center w-7 h-7 border border-white/40 hover:border-white text-white hover:bg-white hover:text-black transition-all duration-200"
-              title="Back to App Bundle 02"
+              title="Back to Apps"
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
@@ -67,7 +67,7 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
         </div>
       </div>
 
-      <div className="flex xl:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50">
+      <div className="flex md:hidden flex-col items-center justify-center w-full h-[calc(100svh-81px)] bg-primary text-center px-6 gap-8 overflow-hidden relative z-50 pointer-events-auto">
           <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
               <span>Notice</span>
               <span>Viewport Too Small</span>
@@ -88,11 +88,11 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
           
           <div>
               <a 
-                  href="/app-bundle-02" data-astro-reload
+                  href="/apps" data-astro-reload
                   className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-on-primary border border-on-primary/40 hover:border-on-primary hover:bg-on-primary hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
               >
                   <span className="w-1 h-1 rounded-full bg-on-primary/60 group-hover:bg-primary transition-colors"></span>
-                  RETURN TO APP BUNDLE 02
+                  RETURN TO APPS
               </a>
           </div>
       </div>

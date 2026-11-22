@@ -53,14 +53,14 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
           </motion.div>
         )}
       </AnimatePresence>
-      <div ref={containerRef} className="hidden xl:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-full">
+      <div ref={containerRef} className="hidden md:flex flex-none w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)] min-h-[600px]">
         <div className="w-full bg-primary/20 backdrop-blur-sm border-t border-primary/5 dark:border-on-primary/5 overflow-hidden h-full flex flex-col text-foreground relative">
           <header className="absolute top-0 left-0 w-full z-10 flex items-center justify-between border-b border-primary/10 dark:border-on-primary/10 bg-surface-container-low/50 dark:bg-[oklch(0.18_0.02_250)]/50 backdrop-blur-md px-5 py-3 pointer-events-auto">
             <div className="flex items-center gap-4">
               <a
-                href="/app-bundle-02" data-astro-reload
+                href="/apps" data-astro-reload
                 className="group inline-flex items-center justify-center w-7 h-7 border border-primary/20 dark:border-primary/40 hover:border-primary dark:hover:border-primary text-primary dark:text-primary hover:bg-primary dark:hover:bg-primary hover:text-on-primary dark:hover:text-on-primary transition-all duration-200"
-                title="Back to App Bundle 02"
+                title="Back to Apps"
               >
                 <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
@@ -108,7 +108,7 @@ export const PipViewer: React.FC<PipViewerProps> = ({ code }) => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="flex xl:hidden flex-col items-center justify-center w-full h-full bg-primary text-center px-6 py-24 gap-8 overflow-hidden relative z-50 pointer-events-auto"
+          className="flex md:hidden flex-col items-center justify-center w-full min-h-[calc(100svh-81px)] bg-primary text-center px-6 py-24 gap-8 overflow-hidden relative z-50 pointer-events-auto"
       >
           <div className="flex justify-between text-secondary-fixed font-label-mono text-[14px] uppercase tracking-widest w-full max-w-sm">
               <span>Notice</span>

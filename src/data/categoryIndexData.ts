@@ -132,56 +132,97 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         ],
       };
 
-    case 'app-bundle-01':
+    case 'apps':
       return {
-        heading: 'APP BUNDLE 01',
+        heading: 'APPS',
         description:
-          'Interactive web utilities, encoding trainers, text transformation machines, and live API explorers.',
+          'Standalone creative instruments, language & signal trainers, literary archives, geospatial maps, and interactive web utilities.',
         metaDescription:
-          'Interactive tools and utilities including Morse Code, Nimi Pona, Semaphore, PrismJS, Cut Up Machine, and API explorers.',
+          'Interactive web applications, creative instruments, language trainers, and developer utilities including OwnZones, SH-101, Gutindex, OpenLayers, Morse Code, and Nimi Pona.',
         groups: [
+          {
+            title: 'Creative Instruments & Explorers',
+            items: [
+              {
+                name: 'OwnZones',
+                href: '/apps/ownzones',
+                tag: 'Audio Archive',
+                summary: 'Ambient audio zones and spatial tile instrument.',
+              },
+              {
+                name: 'SH-101',
+                href: '/apps/sh-101',
+                tag: 'Synthesizer',
+                summary: 'Browser-based monophonic analog synthesizer inspired by the Roland SH-101.',
+              },
+              {
+                name: 'Gutindex',
+                href: '/apps/gutindex',
+                tag: 'Library',
+                summary: 'Fast searchable index and reader for Project Gutenberg texts.',
+              },
+              {
+                name: 'OpenLayers',
+                href: '/apps/openlayers',
+                tag: 'Geospatial',
+                summary: 'Dynamic cartography and interactive layered map viewer.',
+              },
+              {
+                name: 'Pip',
+                href: '/apps/pip',
+                tag: 'Interactive',
+                summary: 'Interactive pufferfish physics and viewport demo.',
+              },
+              {
+                name: 'Great White',
+                href: '/apps/great-white',
+                tag: '3D / Visual',
+                summary: 'Interactive visual study and oceanic specimen showcase.',
+              },
+            ],
+          },
           {
             title: 'Language, Signals & Text',
             items: [
               {
                 name: 'Morse Code',
-                href: '/app-bundle-01/morse-code',
+                href: '/apps/morse-code',
                 tag: 'Trainer / Audio',
                 summary: 'Interactive Morse code translator, telegraph key, and ear-training suite.',
               },
               {
                 name: 'Nimi Pona',
-                href: '/app-bundle-01/nimi-pona',
+                href: '/apps/nimi-pona',
                 tag: 'Language',
                 summary: 'Toki Pona vocabulary trainer, dictionary, and sitelen pona study tool.',
               },
               {
                 name: 'Semaphore',
-                href: '/app-bundle-01/semaphore',
+                href: '/apps/semaphore',
                 tag: 'Signals',
                 summary: 'Flag semaphore encoder and visual signal animator.',
               },
               {
                 name: 'Phonetic Alphabet',
-                href: '/app-bundle-01/phonetic-alphabet',
+                href: '/apps/phonetic-alphabet',
                 tag: 'Reference',
                 summary: 'NATO phonetic alphabet converter and spelling utility.',
               },
               {
                 name: 'Cut Up Machine',
-                href: '/app-bundle-01/cut-up-machine',
+                href: '/apps/cut-up-machine',
                 tag: 'Experimental',
                 summary: 'Burroughs-inspired aleatoric text slicer and recombinator.',
               },
               {
                 name: 'Text Mixer',
-                href: '/app-bundle-01/text-mixer',
+                href: '/apps/text-mixer',
                 tag: 'Text',
                 summary: 'Multi-source prose and poetry permutation utility.',
               },
               {
                 name: 'Web Speech API',
-                href: '/app-bundle-01/web-speech-api',
+                href: '/apps/web-speech-api',
                 tag: 'Voice / Browser',
                 summary: 'Browser speech synthesis and voice parameter playground.',
               },
@@ -192,37 +233,37 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
             items: [
               {
                 name: 'PrismJS',
-                href: '/app-bundle-01/prismjs',
+                href: '/apps/prismjs',
                 tag: 'Syntax',
                 summary: 'Live code syntax highlighting tester and theme previewer.',
               },
               {
                 name: 'URL Extractor',
-                href: '/app-bundle-01/url-extractor',
+                href: '/apps/url-extractor',
                 tag: 'Parser',
                 summary: 'Extract, deduplicate, and inspect URLs from arbitrary text.',
               },
               {
                 name: 'Entity Escaper',
-                href: '/app-bundle-01/html-entity-escaper',
+                href: '/apps/html-entity-escaper',
                 tag: 'HTML',
                 summary: 'Encode and decode HTML entities cleanly.',
               },
               {
                 name: 'Host IO',
-                href: '/app-bundle-01/host-io',
+                href: '/apps/host-io',
                 tag: 'Network API',
                 summary: 'Domain DNS, IP, and hosting metadata lookup.',
               },
               {
                 name: 'CrUX API',
-                href: '/app-bundle-01/crux-api',
+                href: '/apps/crux-api',
                 tag: 'Performance',
                 summary: 'Chrome User Experience Report Core Web Vitals explorer.',
               },
               {
                 name: 'Logo Dev',
-                href: '/app-bundle-01/logo-dev',
+                href: '/apps/logo-dev',
                 tag: 'Brand API',
                 summary: 'Instant company logo and domain brand asset lookup.',
               },
@@ -233,90 +274,33 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
             items: [
               {
                 name: 'Robohash',
-                href: '/app-bundle-01/robohash',
+                href: '/apps/robohash',
                 tag: 'Generator',
                 summary: 'Deterministic robot, monster, and avatar generator from any string.',
               },
               {
                 name: 'Binary Jazz',
-                href: '/app-bundle-01/binaryjazz',
+                href: '/apps/binaryjazz',
                 tag: 'Generator',
                 summary: 'Procedural music genre and story prompt generator.',
               },
               {
                 name: 'Horoscope',
-                href: '/app-bundle-01/horoscope',
+                href: '/apps/horoscope',
                 tag: 'Daily API',
                 summary: 'Zodiac daily readings and astrological compatibility lookup.',
               },
               {
                 name: 'Currency Freaks',
-                href: '/app-bundle-01/currency-freaks',
+                href: '/apps/currency-freaks',
                 tag: 'Finance API',
                 summary: 'Live foreign exchange rates and currency conversion.',
               },
               {
                 name: 'GEO DB',
-                href: '/app-bundle-01/geo-db',
+                href: '/apps/geo-db',
                 tag: 'Geography API',
                 summary: 'Global cities, regions, and geographic coordinate search.',
-              },
-            ],
-          },
-        ],
-      };
-
-    case 'app-bundle-02':
-      return {
-        heading: 'APP BUNDLE 02',
-        description:
-          'Standalone creative instruments, literary archives, geospatial maps, and interactive spatial experiments.',
-        metaDescription:
-          'Curated web applications including OwnZones, Gutindex, OpenLayers, SH-101 synthesizer, Pip, and Great White.',
-        groups: [
-          {
-            title: 'Audio & Literature',
-            items: [
-              {
-                name: 'OwnZones',
-                href: '/app-bundle-02/ownzones',
-                tag: 'Audio Archive',
-                summary: 'Ambient audio zones and spatial track explorer.',
-              },
-              {
-                name: 'SH-101',
-                href: '/app-bundle-02/sh-101',
-                tag: 'Synthesizer',
-                summary: 'Browser-based monophonic analog synthesizer inspired by the Roland SH-101.',
-              },
-              {
-                name: 'Gutindex',
-                href: '/app-bundle-02/gutindex',
-                tag: 'Library',
-                summary: 'Fast searchable index and reader for Project Gutenberg texts.',
-              },
-            ],
-          },
-          {
-            title: 'Maps & Interactive',
-            items: [
-              {
-                name: 'OpenLayers',
-                href: '/app-bundle-02/openlayers',
-                tag: 'Geospatial',
-                summary: 'Dynamic cartography and interactive layered map viewer.',
-              },
-              {
-                name: 'Pip',
-                href: '/app-bundle-02/pip',
-                tag: 'Interactive',
-                summary: 'Experimental interactive utility and viewport study.',
-              },
-              {
-                name: 'Great White',
-                href: '/app-bundle-02/great-white',
-                tag: '3D / Visual',
-                summary: 'Interactive visual study and oceanic specimen showcase.',
               },
             ],
           },

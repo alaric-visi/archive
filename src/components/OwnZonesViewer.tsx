@@ -38,12 +38,12 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code, initialTra
   useEffect(() => {
     const handleMessage = (e: MessageEvent) => {
       if (e.data && e.data.type === 'URL_CHANGE' && e.data.slug) {
-        const newUrl = `/app-bundle-02/ownzones/${e.data.slug}`;
+        const newUrl = `/apps/ownzones/${e.data.slug}`;
         if (window.location.pathname !== newUrl) {
           window.history.pushState({ track: e.data.slug }, '', newUrl);
         }
         if (e.data.title) {
-          document.title = `${e.data.title.toUpperCase()} | OwnZones | App Bundle 02`;
+          document.title = `${e.data.title.toUpperCase()} | OwnZones | Apps`;
         }
       }
     };
@@ -54,7 +54,7 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code, initialTra
   // Handle browser back and forward button navigation
   useEffect(() => {
     const handlePopState = () => {
-      const match = window.location.pathname.match(/\/app-bundle-02\/ownzones\/?([^\/]*)/);
+      const match = window.location.pathname.match(/\/apps\/ownzones\/?([^\/]*)/);
       const trackSlug = match && match[1] ? match[1] : 'nomo-chant';
       if (iframeRef.current && iframeRef.current.contentWindow) {
         iframeRef.current.contentWindow.postMessage({ type: 'SELECT_TRACK', slug: trackSlug }, '*');
@@ -64,11 +64,11 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code, initialTra
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // If directly at /app-bundle-02/ownzones, sync address bar to track 1
+  // If directly at /apps/ownzones, sync address bar to track 1
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      if (window.location.pathname === '/app-bundle-02/ownzones' || window.location.pathname === '/app-bundle-02/ownzones/') {
-        window.history.replaceState({ track: 'nomo-chant' }, '', '/app-bundle-02/ownzones/nomo-chant');
+      if (window.location.pathname === '/apps/ownzones' || window.location.pathname === '/apps/ownzones/') {
+        window.history.replaceState({ track: 'nomo-chant' }, '', '/apps/ownzones/nomo-chant');
       }
     }
   }, []);
@@ -89,14 +89,14 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code, initialTra
 
   return (
     <>
-      <div ref={containerRef} className="hidden md:flex flex-1 w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-full">
+      <div ref={containerRef} className="hidden md:flex flex-none w-full pointer-events-auto bg-background relative overflow-hidden selection:bg-foreground selection:text-background h-[calc(100svh-81px)] min-h-[600px]">
         <div className="w-full bg-primary/20 backdrop-blur-sm border-t border-primary/5 dark:border-on-primary/5 overflow-hidden h-full flex flex-col text-foreground relative">
           <header className="shrink-0 w-full z-10 flex items-center justify-between border-b border-primary/10 dark:border-on-primary/10 bg-surface-container-low/50 dark:bg-[oklch(0.18_0.02_250)]/50 backdrop-blur-md px-5 py-3 pointer-events-auto">
             <div className="flex items-center gap-4">
               <a
-                href="/app-bundle-02" data-astro-reload
+                href="/apps" data-astro-reload
                 className="group inline-flex items-center justify-center w-7 h-7 border border-primary/20 dark:border-primary/40 hover:border-primary dark:hover:border-primary text-primary dark:text-primary hover:bg-primary dark:hover:bg-primary hover:text-on-primary dark:hover:text-on-primary transition-all duration-200"
-                title="Back to App Bundle 02"
+                title="Back to Apps"
               >
                 <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
@@ -167,11 +167,11 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code, initialTra
 
           <div>
               <a 
-                  href="/app-bundle-02" data-astro-reload
+                  href="/apps" data-astro-reload
                   className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-on-primary border border-on-primary/40 hover:border-on-primary hover:bg-on-primary hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
               >
                   <span className="w-1 h-1 rounded-full bg-on-primary/60 group-hover:bg-primary transition-colors"></span>
-                  RETURN TO APP BUNDLE 02
+                  RETURN TO APPS
               </a>
           </div>
       </motion.div>

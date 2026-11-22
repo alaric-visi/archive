@@ -12,6 +12,10 @@
 /board-games                         /games                                  301
 /games-26/*                          /games/:splat                           301
 /games-26                            /games                                  301
+/app-bundle-01/*                     /apps/:splat                            301
+/app-bundle-01                       /apps                                   301
+/app-bundle-02/*                     /apps/:splat                            301
+/app-bundle-02                       /apps                                   301
 /sitemap-index.xml                   /sitemap.xml                            301
 /sitemap-0.xml                       /sitemap.xml                            301
 /*                                   /404.html                               404

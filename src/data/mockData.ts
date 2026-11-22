@@ -20,9 +20,8 @@ export const navigationData = {
     { number: '01', title: 'CSS: Insects', slug: 'css-insects' },
     { number: '02', title: 'Critter Models 02', slug: 'critter-models-02' },
     { number: '03', title: 'VantaJS Shaders', slug: 'vantajs' },
-    { number: '04', title: 'App Bundle 02', slug: 'app-bundle-02' },
+    { number: '04', title: 'Apps', slug: 'apps' },
     { number: '05', title: 'Cathedrals', slug: 'cathedrals' },
-    { number: '07', title: 'App Bundle 01', slug: 'app-bundle-01' },
     { number: '08', title: 'Retroscopic', slug: 'retroscopic' },
     { number: '09', title: 'Games', slug: 'games' },
     { number: '10', title: 'Voronoi', slug: 'voronoi' },
@@ -224,43 +223,34 @@ export const submenuData = [
     ]
   },
   {
-    title: 'App Bundle 01',
-    slug: 'app-bundle-01',
-    coverImage: '/assets/ui/apps-2026.png',
-    items: [
-      { name: 'Robohash', slug: 'robohash' },
-      { name: 'PrismJS', slug: 'prismjs' },
-      { name: 'Horoscope', slug: 'horoscope' },
-      { name: 'Binary Jazz', slug: 'binaryjazz' },
-      { name: 'Morse Code', slug: 'morse-code' },
-      { name: 'URL Extractor', slug: 'url-extractor' },
-      { name: 'Entity Escaper', slug: 'html-entity-escaper' },
-      { name: 'Phonetic Alphabet', slug: 'phonetic-alphabet' },
-      { name: 'Nimi Pona', slug: 'nimi-pona' },
-
-      { slug: 'semaphore', name: 'Semaphore' },
-      { slug: 'cut-up-machine', name: 'Cut Up Machine' },
-      { slug: 'text-mixer', name: 'Text Mixer' },
-      { slug: 'currency-freaks', name: 'Currency Freaks' },
-      { name: 'Host IO', slug: 'host-io' },
-      { name: 'CrUX API', slug: 'crux-api' },
-      { name: 'Logo Dev', slug: 'logo-dev' },
-      { name: 'Web Speech API', slug: 'web-speech-api' },
-      { name: 'GEO DB', slug: 'geo-db' }
-    ]
-  },
-
-  {
-    title: 'App Bundle 02',
-    slug: 'app-bundle-02',
+    title: 'Apps',
+    slug: 'apps',
     coverImage: '/assets/ui/apps-2026.png',
     items: [
       { name: 'OwnZones', slug: 'ownzones' },
+      { name: 'SH-101', slug: 'sh-101' },
       { name: 'Gutindex', slug: 'gutindex' },
       { name: 'OpenLayers', slug: 'openlayers' },
-      { name: 'SH-101', slug: 'sh-101' },
       { name: 'Pip', slug: 'pip' },
-      { name: 'Great White', slug: 'great-white' }
+      { name: 'Great White', slug: 'great-white' },
+      { name: 'Morse Code', slug: 'morse-code' },
+      { name: 'Nimi Pona', slug: 'nimi-pona' },
+      { name: 'Semaphore', slug: 'semaphore' },
+      { name: 'Phonetic Alphabet', slug: 'phonetic-alphabet' },
+      { name: 'Cut Up Machine', slug: 'cut-up-machine' },
+      { name: 'Text Mixer', slug: 'text-mixer' },
+      { name: 'Web Speech API', slug: 'web-speech-api' },
+      { name: 'PrismJS', slug: 'prismjs' },
+      { name: 'URL Extractor', slug: 'url-extractor' },
+      { name: 'Entity Escaper', slug: 'html-entity-escaper' },
+      { name: 'Host IO', slug: 'host-io' },
+      { name: 'CrUX API', slug: 'crux-api' },
+      { name: 'Logo Dev', slug: 'logo-dev' },
+      { name: 'Robohash', slug: 'robohash' },
+      { name: 'Binary Jazz', slug: 'binaryjazz' },
+      { name: 'Horoscope', slug: 'horoscope' },
+      { name: 'Currency Freaks', slug: 'currency-freaks' },
+      { name: 'GEO DB', slug: 'geo-db' }
     ]
   },
   {

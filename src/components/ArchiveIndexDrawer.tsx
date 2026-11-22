@@ -18,7 +18,7 @@ interface SearchEntry {
 
 const GROUPS: { title: string; slugs: string[] }[] = [
   { title: 'Games', slugs: ['games'] },
-  { title: 'Apps & Tools', slugs: ['app-bundle-01', 'app-bundle-02', 'colour-theory'] },
+  { title: 'Apps & Tools', slugs: ['apps', 'colour-theory'] },
   { title: 'Music & Audio', slugs: ['music-26'] },
   {
     title: '3D, Shaders & Visuals',

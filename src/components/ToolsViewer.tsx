@@ -1154,7 +1154,7 @@ const NimiPonaFrame: React.FC = () => {
     <div className="w-full bg-[#f4efe4] dark:bg-[#12161f] relative pointer-events-auto">
       <iframe
         ref={iframeRef}
-        src="/apps/nimi-pona/index.html"
+        src="/embedded-apps/nimi-pona/index.html"
         scrolling="no"
         style={{ height: `${height}px` }}
         allow="fullscreen; autoplay; clipboard-write; clipboard-read"
@@ -1221,7 +1221,7 @@ const MorseCodeFrame: React.FC = () => {
     <div className="w-full bg-[#f3ecde] dark:bg-[#110e0a] relative pointer-events-auto">
       <iframe
         ref={iframeRef}
-        src="/apps/morse-code/index.html"
+        src="/embedded-apps/morse-code/index.html"
         scrolling="no"
         style={{ height: `${height}px` }}
         allow="fullscreen; autoplay; clipboard-write; clipboard-read; microphone"
@@ -2966,8 +2966,8 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
   }
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
-  const parentUrl = isOverlayHeader ? "/colour-theory" : "/app-bundle-01";
-  const parentTitle = isOverlayHeader ? "Back to Colour Theory" : "Back to Apps 2026";
+  const parentUrl = isOverlayHeader ? "/colour-theory" : "/apps";
+  const parentTitle = isOverlayHeader ? "Back to Colour Theory" : "Back to Apps";
 
   return (
     <div className={`w-full h-full flex flex-col relative z-10 min-w-0 pointer-events-auto overflow-y-auto scrollbar-custom ${isOverlayHeader ? 'min-h-[calc(100svh-81px)] px-8 pt-20 pb-12 md:pb-24' : ''}`}>
