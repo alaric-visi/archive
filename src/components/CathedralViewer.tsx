@@ -46,7 +46,7 @@ export const CathedralViewer: React.FC<CathedralViewerProps> = ({ item, code }) 
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
-              href="/notes/cathedrals"
+              href="/cathedrals"
               className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-white text-black border-white hover:bg-black hover:text-white hover:border-black"
               title="Back to Cathedrals"
             >

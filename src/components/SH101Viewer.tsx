@@ -38,7 +38,7 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
           <header className="flex items-center justify-between border-b border-white/10 px-5 py-3 shrink-0 relative z-10 bg-[#0f1011]">
             <div className="flex items-center gap-4">
             <a
-              href="/notes/app-bundle-02" data-astro-reload
+              href="/app-bundle-02" data-astro-reload
               className="group inline-flex items-center justify-center w-7 h-7 border border-white/40 hover:border-white text-white hover:bg-white hover:text-black transition-all duration-200"
               title="Back to App Bundle 02"
             >
@@ -88,7 +88,7 @@ export const SH101Viewer: React.FC<SH101ViewerProps> = ({ code }) => {
           
           <div>
               <a 
-                  href="/notes/app-bundle-02" data-astro-reload
+                  href="/app-bundle-02" data-astro-reload
                   className="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-on-primary border border-on-primary/40 hover:border-on-primary hover:bg-on-primary hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
               >
                   <span className="w-1 h-1 rounded-full bg-on-primary/60 group-hover:bg-primary transition-colors"></span>

@@ -1,7 +1,7 @@
 ---
-import Layout from '../../../../layouts/Layout.astro';
-import AudioAura from '../../../../components/AudioAura';
-import { MUSIC_PLAYLIST, type MusicTrack } from '../../../../data/musicPlaylist';
+import Layout from '../../../layouts/Layout.astro';
+import AudioAura from '../../../components/AudioAura';
+import { MUSIC_PLAYLIST, type MusicTrack } from '../../../data/musicPlaylist';
 
 export function getStaticPaths() {
   return MUSIC_PLAYLIST.map((track) => ({

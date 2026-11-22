@@ -153,7 +153,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                 } transition-colors group`}
               >
                 <a 
-                  href={`/notes/${slug}`}
+                  href={`/${slug}`}
                   tabIndex={isMenuHidden ? -1 : 0}
                   className="flex-grow flex justify-between items-center cursor-pointer"
                 >
@@ -183,7 +183,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
                       {subcategory.items.map((item, i) => (
                         <a 
                           key={item.slug}
-                          href={`/notes/${slug}/${item.slug}`}
+                          href={`/${slug}/${item.slug}`}
                           tabIndex={isExpanded && !isMenuHidden ? 0 : -1}
                           style={{ transitionDelay: isExpanded && !isMenuHidden ? `${i * 35}ms` : '0ms' }}
                           className={`font-label-mono text-[10px] px-2 -mx-2 py-1.5 text-secondary dark:text-secondary-fixed ${

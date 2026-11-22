@@ -182,7 +182,7 @@ const GradientDesigner = () => {
                 <header className="flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-lowest dark:bg-primary px-5 py-3">
                     <div className="flex items-center gap-4">
                         <a
-                            href="/notes/colour-theory"
+                            href="/colour-theory"
                             className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary hover:bg-primary dark:hover:bg-on-primary hover:text-white dark:hover:text-primary transition-all duration-200"
                             title="Back to Colour Theory"
                         >

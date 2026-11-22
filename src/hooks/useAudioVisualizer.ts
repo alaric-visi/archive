@@ -365,8 +365,8 @@ export function useAudioVisualizer(initialAlbum?: string, initialTrack?: string)
     audioElement.load();
 
     try {
-      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/notes/music-26')) {
-        window.history.replaceState(null, '', `/notes/music-26/${track.albumSlug}/${track.trackSlug}/`);
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/music-26')) {
+        window.history.replaceState(null, '', `/music-26/${track.albumSlug}/${track.trackSlug}/`);
       }
     } catch {
       // ignore

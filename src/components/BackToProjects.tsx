@@ -6,7 +6,7 @@ interface BackToProjectsProps {
 }
 
 export const BackToProjects = ({ className = "", projectId }: BackToProjectsProps) => {
-    let backLink = projectId ? `/notes/${projectId}` : "/notes";
+    let backLink = projectId ? `/${projectId}` : "/";
 
     return (
         <a

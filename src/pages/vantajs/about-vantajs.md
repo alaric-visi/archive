@@ -1,5 +1,5 @@
 ---
-layout: ../../../layouts/NoteLayout.astro
+layout: ../../layouts/NoteLayout.astro
 title: "ABOUT VANTAJS"
 projectId: "vantajs"
 subId: "about-vantajs"

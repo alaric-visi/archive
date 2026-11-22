@@ -64,7 +64,7 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
       entries.push({
         label: proj.title,
         sublabel: `Project ${proj.number}`,
-        href: `/notes/${proj.slug}`,
+        href: `/${proj.slug}`,
         badge: 'Collection',
       });
     }
@@ -73,7 +73,7 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
         entries.push({
           label: item.name,
           sublabel: cat.title,
-          href: `/notes/${cat.slug}/${item.slug}`,
+          href: `/${cat.slug}/${item.slug}`,
         });
       }
     }
@@ -81,7 +81,7 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
       entries.push({
         label: track.title,
         sublabel: `Music 26 / ${track.album}`,
-        href: `/notes/music-26/${track.albumSlug}/${track.trackSlug}/`,
+        href: `/music-26/${track.albumSlug}/${track.trackSlug}/`,
         badge: 'Track',
       });
     }
@@ -236,7 +236,7 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
             <div className="space-y-7">
               <div className="flex items-center justify-between pb-3 border-b border-primary/15 dark:border-outline-variant/60">
                 <a
-                  href="/notes"
+                  href="/"
                   onClick={onClose}
                   className="font-label-mono text-[11px] uppercase tracking-widest font-bold hover:underline"
                 >
@@ -258,7 +258,7 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
                       if (!proj) return null;
                       const sub = subBySlug.get(slug);
                       const isExpanded = expandedSlug === slug;
-                      const isCurrent = currentPath.startsWith(`/notes/${slug}`);
+                      const isCurrent = currentPath.startsWith(`/${slug}`);
                       return (
                         <div
                           key={slug}
@@ -266,7 +266,7 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
                         >
                           <div className="flex items-center justify-between gap-2 py-2">
                             <a
-                              href={`/notes/${slug}`}
+                              href={`/${slug}`}
                               onClick={onClose}
                               className={`flex items-baseline gap-3 flex-1 min-w-0 group ${
                                 isCurrent ? 'font-bold' : ''
@@ -302,7 +302,7 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
                           {sub && isExpanded && (
                             <div className="pb-3 pl-8 flex flex-wrap gap-1.5">
                               {sub.items.map((item) => {
-                                const href = `/notes/${slug}/${item.slug}`;
+                                const href = `/${slug}/${item.slug}`;
                                 const itemActive =
                                   currentPath === href || currentPath === `${href}/` || currentPath.startsWith(`${href}/`);
                                 return (

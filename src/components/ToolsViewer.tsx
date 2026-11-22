@@ -2966,7 +2966,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
   }
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
-  const parentUrl = isOverlayHeader ? "/notes/colour-theory" : "/notes/app-bundle-01";
+  const parentUrl = isOverlayHeader ? "/colour-theory" : "/app-bundle-01";
   const parentTitle = isOverlayHeader ? "Back to Colour Theory" : "Back to Apps 2026";
 
   return (

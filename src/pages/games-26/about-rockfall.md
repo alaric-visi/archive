@@ -1,5 +1,5 @@
 ---
-layout: ../../../layouts/NoteLayout.astro
+layout: ../../layouts/NoteLayout.astro
 title: "ABOUT ROCKFALL"
 projectId: "games-26"
 subId: "about-rockfall"

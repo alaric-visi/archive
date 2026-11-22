@@ -18,7 +18,7 @@ export default function AudioAura({ initialAlbum, initialTrack }: AudioAuraProps
             <header className="shrink-0 w-full z-30 flex items-center justify-between border-b border-white/10 bg-[#0a0a0a]/90 backdrop-blur-md px-5 py-2.5 text-white">
                 <div className="flex items-center gap-3">
                     <a
-                        href="/notes/music-26"
+                        href="/music-26"
                         className="group inline-flex items-center justify-center w-7 h-7 border border-white/20 hover:border-white text-white hover:bg-white hover:text-black transition-all duration-200"
                         title="Back to Music 26"
                     >

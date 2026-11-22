@@ -1,5 +1,5 @@
 ---
-layout: ../../../layouts/NoteLayout.astro
+layout: ../../layouts/NoteLayout.astro
 title: "ABOUT SPEAK & MATH"
 projectId: "games-26"
 subId: "about-speak-and-math"

@@ -200,7 +200,7 @@ export function AudioControls({
             return (
               <a
                 key={track.id}
-                href={`/notes/music-26/${track.albumSlug}/${track.trackSlug}/`}
+                href={`/music-26/${track.albumSlug}/${track.trackSlug}/`}
                 onClick={(e) => {
                   if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                     e.preventDefault();

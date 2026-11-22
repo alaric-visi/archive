@@ -2,7 +2,7 @@ import { MUSIC_ALBUMS } from './musicPlaylist';
 
 export const navigationData = {
   leftLinks: [
-    { id: 'notes', label: 'Notes', url: '/notes', active: true }
+    { id: 'notes', label: 'Notes', url: '/', active: true }
   ],
   themeOptions: {
     light: 'Light / Mode',

@@ -122,7 +122,7 @@ const GradientShowcase = ({ config: externalConfig, onConfigChange, onBack, disa
             dir: config.direction,
             format: config.format,
         });
-        return `/notes/colour-theory/css-gradient-lab?${params.toString()}`;
+        return `/colour-theory/css-gradient-lab?${params.toString()}`;
     };
 
     const containerVariants: Variants = {
@@ -166,7 +166,7 @@ const GradientShowcase = ({ config: externalConfig, onConfigChange, onBack, disa
                 <header className="flex-shrink-0 sticky top-0 z-50 flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-lowest dark:bg-primary px-5 py-3">
                     <div className="flex items-center gap-4">
                         <a
-                            href={onBack ? "#" : "/notes/colour-theory"}
+                            href={onBack ? "#" : "/colour-theory"}
                             onClick={(e) => {
                                 if (onBack) {
                                     e.preventDefault();

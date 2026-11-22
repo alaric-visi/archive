@@ -14,40 +14,39 @@ function buildBreadcrumbs(pathname: string): { label: string; href: string }[] {
   if (!clean || clean === '/') return [];
 
   const parts = clean.split('/').filter(Boolean);
-  if (parts[0] !== 'notes') return [];
+  const projectSlug = parts[0];
+  const project = navigationData.archiveProjects.find((p) => p.slug === projectSlug);
+  if (!project) return [];
 
-  const crumbs: { label: string; href: string }[] = [{ label: 'Notes', href: '/notes' }];
+  const crumbs: { label: string; href: string }[] = [
+    {
+      label: project.title,
+      href: `/${projectSlug}`,
+    },
+  ];
+
   if (parts.length === 1) return crumbs;
 
-  const projectSlug = parts[1];
-  const project = navigationData.archiveProjects.find((p) => p.slug === projectSlug);
-  crumbs.push({
-    label: project ? project.title : formatSlugLabel(projectSlug),
-    href: `/notes/${projectSlug}`,
-  });
-
-  if (parts.length === 2) return crumbs;
-
-  const subSlug = parts[2];
+  const subSlug = parts[1];
   const subCat = submenuData.find((s) => s.slug === projectSlug);
   const subItem = subCat?.items.find((i) => i.slug === subSlug);
   crumbs.push({
     label: subItem ? subItem.name : formatSlugLabel(subSlug),
-    href: `/notes/${projectSlug}/${subSlug}`,
+    href: `/${projectSlug}/${subSlug}`,
   });
 
-  if (parts.length >= 4) {
-    const leafSlug = parts[3];
+  if (parts.length >= 3) {
+    const leafSlug = parts[2];
     if (projectSlug === 'music-26') {
       const track = MUSIC_PLAYLIST.find((t) => t.albumSlug === subSlug && t.trackSlug === leafSlug);
       crumbs.push({
         label: track ? track.title : formatSlugLabel(leafSlug),
-        href: `/notes/${projectSlug}/${subSlug}/${leafSlug}/`,
+        href: `/${projectSlug}/${subSlug}/${leafSlug}/`,
       });
     } else {
       crumbs.push({
         label: formatSlugLabel(leafSlug),
-        href: `/notes/${projectSlug}/${subSlug}/${leafSlug}`,
+        href: `/${projectSlug}/${subSlug}/${leafSlug}`,
       });
     }
   }

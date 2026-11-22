@@ -111,7 +111,7 @@ export const CarromViewer: React.FC = () => {
       >
         <div className="flex items-center gap-3">
             <a
-              href="/notes/board-games"
+              href="/board-games"
               onClick={() => {
                 if (typeof window !== 'undefined') {
                   localStorage.setItem('obys_archive_menu_hidden', 'false');
