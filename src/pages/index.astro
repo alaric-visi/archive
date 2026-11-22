@@ -2,23 +2,6 @@
 import Layout from '../layouts/Layout.astro';
 import { navigationData, submenuData } from '../data/mockData';
 
-const groups = [
-  { title: 'Games', slugs: ['games'] },
-  {
-    title: 'Instruments, Tools & Utilities',
-    slugs: [
-      'creative-instruments-and-explorers',
-      'language-signals-and-text',
-      'developer-and-web-utilities',
-      'generators-and-data',
-      'colour-theory',
-    ],
-  },
-  { title: 'Music & Audio', slugs: ['music-26'] },
-  { title: '3D, Shaders & Visuals', slugs: ['visuals'] },
-];
-
-const projectBySlug = new Map(navigationData.archiveProjects.map((p) => [p.slug, p]));
 const subBySlug = new Map(submenuData.map((s) => [s.slug, s]));
 ---
 
@@ -41,66 +24,55 @@ const subBySlug = new Map(submenuData.map((s) => [s.slug, s]));
       </p>
     </div>
 
-    <div class="space-y-14">
-      {groups.map((group) => (
-        <section>
-          <h2 class="font-label-mono text-xs uppercase tracking-widest text-secondary dark:text-secondary-fixed mb-5">
-            {group.title}
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {group.slugs.map((slug) => {
-              const proj = projectBySlug.get(slug);
-              if (!proj) return null;
-              const sub = subBySlug.get(slug);
-              const previewItems = sub ? sub.items.slice(0, 6) : [];
-              const extraCount = sub ? Math.max(0, sub.items.length - previewItems.length) : 0;
-              return (
-                <div class="border border-primary/20 dark:border-outline-variant p-5 flex flex-col justify-between gap-4 hover:border-primary dark:hover:border-on-primary transition-colors">
-                  <div>
-                    <div class="flex items-center justify-between mb-2">
-                      <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
-                        Ref // {proj.number}
-                      </span>
-                      {sub && (
-                        <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
-                          {sub.items.length} items
-                        </span>
-                      )}
-                    </div>
-                    <a
-                      href={`/${proj.slug}`}
-                      class="font-display text-xl uppercase tracking-tight font-bold hover:underline block"
-                    >
-                      {proj.title}
-                    </a>
-                  </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {navigationData.archiveProjects.map((proj) => {
+        const sub = subBySlug.get(proj.slug);
+        const previewItems = sub ? sub.items.slice(0, 6) : [];
+        const extraCount = sub ? Math.max(0, sub.items.length - previewItems.length) : 0;
+        return (
+          <div class="border border-primary/20 dark:border-outline-variant p-5 flex flex-col justify-between gap-4 hover:border-primary dark:hover:border-on-primary transition-colors">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                  Ref // {proj.number}
+                </span>
+                {sub && (
+                  <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
+                    {sub.items.length} items
+                  </span>
+                )}
+              </div>
+              <a
+                href={`/${proj.slug}`}
+                class="font-display text-xl uppercase tracking-tight font-bold hover:underline block"
+              >
+                {proj.title}
+              </a>
+            </div>
 
-                  {previewItems.length > 0 && (
-                    <div class="flex flex-wrap gap-1.5 pt-3 border-t border-primary/10 dark:border-outline-variant/50">
-                      {previewItems.map((item) => (
-                        <a
-                          href={`/${proj.slug}/${item.slug}`}
-                          class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-primary/20 dark:border-outline-variant text-secondary dark:text-secondary-fixed hover:bg-primary hover:text-on-primary hover:border-primary dark:hover:bg-on-primary dark:hover:text-primary dark:hover:border-on-primary transition-colors"
-                        >
-                          {item.name}
-                        </a>
-                      ))}
-                      {extraCount > 0 && (
-                        <a
-                          href={`/${proj.slug}`}
-                          class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary"
-                        >
-                          +{extraCount} more →
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+            {previewItems.length > 0 && (
+              <div class="flex flex-wrap gap-1.5 pt-3 border-t border-primary/10 dark:border-outline-variant/50">
+                {previewItems.map((item) => (
+                  <a
+                    href={`/${proj.slug}/${item.slug}`}
+                    class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-primary/20 dark:border-outline-variant text-secondary dark:text-secondary-fixed hover:bg-primary hover:text-on-primary hover:border-primary dark:hover:bg-on-primary dark:hover:text-primary dark:hover:border-on-primary transition-colors"
+                  >
+                    {item.name}
+                  </a>
+                ))}
+                {extraCount > 0 && (
+                  <a
+                    href={`/${proj.slug}`}
+                    class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary"
+                  >
+                    +{extraCount} more →
+                  </a>
+                )}
+              </div>
+            )}
           </div>
-        </section>
-      ))}
+        );
+      })}
     </div>
   </main>
 </Layout>
