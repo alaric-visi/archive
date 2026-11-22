@@ -10,15 +10,10 @@ const subBySlug = new Map(submenuData.map((s) => [s.slug, s]));
   description="Explore the OBYS archive. Procedural fauna, spatial systems, generative art, games, music, and interactive tools."
 >
   <main class="flex-1 w-full max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop pt-[128px] pb-20 text-primary dark:text-on-primary">
-    <div class="mb-14 border-b border-primary/20 dark:border-outline-variant pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-      <div>
-        <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-3">
-          Archive Directory // {navigationData.archiveProjects.length} Collections
-        </span>
-        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter font-extrabold">
-          INDEX
-        </h1>
-      </div>
+    <div class="mb-10 border-b border-primary/20 dark:border-outline-variant pb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block">
+        Archive Directory // {navigationData.archiveProjects.length} Collections
+      </span>
       <p class="font-label-mono text-[11px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
         Press <kbd class="px-1.5 py-0.5 border border-primary/30 dark:border-outline-variant">⌘K</kbd> anywhere to search
       </p>
