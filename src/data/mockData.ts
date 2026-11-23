@@ -261,7 +261,7 @@ export const submenuData = [
     items: [
       { name: 'PrismJS', slug: 'prismjs' },
       { name: 'URL Extractor', slug: 'url-extractor' },
-      { name: 'Entity Escaper', slug: 'html-entity-escaper' },
+      { name: 'Entity Escaper', slug: 'entity-escaper' },
       { name: 'Host IO', slug: 'host-io' },
       { name: 'CrUX API', slug: 'crux-api' },
       { name: 'Logo Dev', slug: 'logo-dev' }

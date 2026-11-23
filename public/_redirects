@@ -30,7 +30,8 @@
 /apps/web-speech-api                 /language-signals-and-text/web-speech-api       301
 /apps/prismjs                        /developer-and-web-utilities/prismjs            301
 /apps/url-extractor                  /developer-and-web-utilities/url-extractor      301
-/apps/html-entity-escaper            /developer-and-web-utilities/html-entity-escaper 301
+/apps/html-entity-escaper            /developer-and-web-utilities/entity-escaper     301
+/developer-and-web-utilities/html-entity-escaper /developer-and-web-utilities/entity-escaper 301
 /apps/host-io                        /developer-and-web-utilities/host-io            301
 /apps/crux-api                       /developer-and-web-utilities/crux-api           301
 /apps/logo-dev                       /developer-and-web-utilities/logo-dev           301
@@ -49,7 +50,7 @@
 /app-bundle-01/web-speech-api        /language-signals-and-text/web-speech-api       301
 /app-bundle-01/prismjs               /developer-and-web-utilities/prismjs            301
 /app-bundle-01/url-extractor         /developer-and-web-utilities/url-extractor      301
-/app-bundle-01/html-entity-escaper   /developer-and-web-utilities/html-entity-escaper 301
+/app-bundle-01/html-entity-escaper   /developer-and-web-utilities/entity-escaper     301
 /app-bundle-01/host-io               /developer-and-web-utilities/host-io            301
 /app-bundle-01/crux-api              /developer-and-web-utilities/crux-api           301
 /app-bundle-01/logo-dev              /developer-and-web-utilities/logo-dev           301

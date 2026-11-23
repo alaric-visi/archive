@@ -2941,7 +2941,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'colour-palette': rawColourPaletteHtml,
     'morse-code': rawMorseCodeHtml,
     'url-extractor': rawUrlExtractorHtml,
-    'html-entity-escaper': rawHtmlEntityEscaperHtml,
+    'entity-escaper': rawHtmlEntityEscaperHtml,
     'phonetic-alphabet': rawPhoneticAlphabetHtml,
     'nimi-pona': rawTokiPonaHtml,
     'semaphore': rawSemaphoreHtml,
@@ -2967,7 +2967,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
   const isLanguageItem = ['morse-code', 'nimi-pona', 'semaphore', 'phonetic-alphabet', 'cut-up-machine', 'text-mixer', 'web-speech-api'].includes(item);
-  const isDeveloperItem = ['prismjs', 'url-extractor', 'html-entity-escaper', 'host-io', 'crux-api', 'logo-dev'].includes(item);
+  const isDeveloperItem = ['prismjs', 'url-extractor', 'entity-escaper', 'host-io', 'crux-api', 'logo-dev'].includes(item);
   const parentUrl = isOverlayHeader
     ? "/colour-theory"
     : isLanguageItem
@@ -3028,7 +3028,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
           {item === 'colour-palette' && <ColourPaletteApp />}
           {item === 'morse-code' && <MorseCodeApp />}
           {item === 'url-extractor' && <UrlExtractorApp />}
-          {item === 'html-entity-escaper' && <HtmlEntityEscaperApp />}
+          {item === 'entity-escaper' && <HtmlEntityEscaperApp />}
           {item === 'phonetic-alphabet' && <PhoneticAlphabetApp />}
           {item === 'semaphore' && <SemaphoreApp />}
           {item === 'host-io' && <HostIoApp hostToken={hostToken} />}

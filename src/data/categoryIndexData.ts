@@ -277,7 +277,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
               },
               {
                 name: 'Entity Escaper',
-                href: '/developer-and-web-utilities/html-entity-escaper',
+                href: '/developer-and-web-utilities/entity-escaper',
                 tag: 'HTML',
                 summary: 'Encode and decode HTML entities cleanly.',
               },

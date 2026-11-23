@@ -198,7 +198,7 @@ const toolsCodeRegistry: Record<string, string> = {
   'colour-palette': rawToolsColourPaletteHtml,
   'morse-code': rawToolsMorseCodeHtml,
   'url-extractor': rawToolsUrlExtractorHtml,
-  'html-entity-escaper': rawToolsHtmlEntityEscaperHtml,
+  'entity-escaper': rawToolsHtmlEntityEscaperHtml,
   'phonetic-alphabet': rawToolsPhoneticAlphabetHtml,
   'semaphore': rawToolsSemaphoreHtml,
   'cut-up-machine': rawToolsCutUpMachineHtml,
@@ -390,7 +390,7 @@ export function getStaticPaths() {
   }));
 
   const languageItems = ['morse-code', 'nimi-pona', 'semaphore', 'phonetic-alphabet', 'cut-up-machine', 'text-mixer', 'web-speech-api'];
-  const developerItems = ['prismjs', 'url-extractor', 'html-entity-escaper', 'host-io', 'crux-api', 'logo-dev'];
+  const developerItems = ['prismjs', 'url-extractor', 'entity-escaper', 'host-io', 'crux-api', 'logo-dev'];
   const generatorItems = ['robohash', 'binaryjazz', 'horoscope', 'currency-freaks', 'geo-db'];
 
   const bundle02Items = ['ownzones', 'gutindex', 'openlayers', 'sh-101', 'pip', 'great-white'];
