@@ -278,8 +278,8 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
               {
                 name: 'Entity Escaper',
                 href: '/developer-and-web-utilities/entity-escaper',
-                tag: 'HTML',
-                summary: 'Encode and decode HTML entities cleanly.',
+                tag: 'HTML / Codecs',
+                summary: 'Escape and unescape text for HTML, URLs, JavaScript, JSON, Base64, and XML with live preview.',
               },
               {
                 name: 'Host IO',

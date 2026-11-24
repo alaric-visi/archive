@@ -1232,6 +1232,73 @@ const MorseCodeFrame: React.FC = () => {
   );
 };
 
+const EntityEscaperFrame: React.FC = () => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState<number>(820);
+
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    let ro: ResizeObserver | null = null;
+    let mo: MutationObserver | null = null;
+
+    const measure = () => {
+      try {
+        const doc = iframe.contentDocument;
+        const app = doc?.querySelector('.app') || doc?.body;
+        if (!app) return;
+        const next = Math.max(720, Math.ceil(app.scrollHeight) + 16);
+        setHeight((prev) => (Math.abs(prev - next) > 2 ? next : prev));
+      } catch {
+        // ignore
+      }
+    };
+
+    const attach = () => {
+      try {
+        const doc = iframe.contentDocument;
+        const app = doc?.querySelector('.app') || doc?.body;
+        if (!doc || !app) return;
+        measure();
+        ro?.disconnect();
+        mo?.disconnect();
+        ro = new ResizeObserver(measure);
+        ro.observe(app);
+        mo = new MutationObserver(measure);
+        mo.observe(app, { childList: true, subtree: true, attributes: true });
+      } catch {
+        // ignore
+      }
+    };
+
+    iframe.addEventListener('load', attach);
+    if (iframe.contentDocument?.readyState === 'complete') attach();
+    window.addEventListener('resize', measure);
+
+    return () => {
+      iframe.removeEventListener('load', attach);
+      window.removeEventListener('resize', measure);
+      ro?.disconnect();
+      mo?.disconnect();
+    };
+  }, []);
+
+  return (
+    <div className="w-full bg-[#f6f7f9] dark:bg-[#1a1a1a] relative pointer-events-auto">
+      <iframe
+        ref={iframeRef}
+        src="/embedded-apps/entity-escaper/index.html"
+        scrolling="no"
+        style={{ height: `${height}px` }}
+        allow="fullscreen; clipboard-write; clipboard-read"
+        className="w-full border-none pointer-events-auto block overflow-hidden bg-[#f6f7f9] dark:bg-[#1a1a1a]"
+        title="Entity Escaper"
+      />
+    </div>
+  );
+};
+
 const MorseCodeApp = () => {
   return (
     <div className="w-full mt-0 animate-fade-in h-[900px]">
@@ -2963,6 +3030,10 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
 
   if (item === 'morse-code') {
     return <MorseCodeFrame />;
+  }
+
+  if (item === 'entity-escaper') {
+    return <EntityEscaperFrame />;
   }
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
