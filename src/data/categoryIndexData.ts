@@ -272,8 +272,8 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
               {
                 name: 'URL Extractor',
                 href: '/developer-and-web-utilities/url-extractor',
-                tag: 'Parser',
-                summary: 'Extract, deduplicate, and inspect URLs from arbitrary text.',
+                tag: 'Crawler / SEO',
+                summary: 'Fetch any web page and extract, classify, filter, and export every link, image, script, and stylesheet.',
               },
               {
                 name: 'Entity Escaper',

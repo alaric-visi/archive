@@ -1245,6 +1245,19 @@ const EntityEscaperFrame: React.FC = () => {
   );
 };
 
+const UrlExtractorFrame: React.FC = () => {
+  return (
+    <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[680px] bg-[#ffffff] dark:bg-[#0f172a] relative overflow-hidden pointer-events-auto">
+      <iframe
+        src="/embedded-apps/url-extractor/index.html"
+        allow="fullscreen; clipboard-write; clipboard-read"
+        className="w-full h-full border-none pointer-events-auto block bg-[#ffffff] dark:bg-[#0f172a]"
+        title="URL Extractor"
+      />
+    </div>
+  );
+};
+
 const MorseCodeApp = () => {
   return (
     <div className="w-full mt-0 animate-fade-in h-[900px]">
@@ -2980,6 +2993,10 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
 
   if (item === 'entity-escaper') {
     return <EntityEscaperFrame />;
+  }
+
+  if (item === 'url-extractor') {
+    return <UrlExtractorFrame />;
   }
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
