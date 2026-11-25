@@ -12,10 +12,12 @@ import { ConformalMapViewer } from '../../../components/ConformalMapViewer';
 import { CssInsectsViewer } from '../../../components/CssInsectsViewer';
 import { PipViewer } from '../../../components/PipViewer';
 import { GreatWhiteViewer } from '../../../components/GreatWhiteViewer';
+import { CanyonRunViewer } from '../../../components/CanyonRunViewer';
 import { visualSubcollections } from '../../../data/mockData';
 
 import rawPipHtml from '../../../data/pip.html?raw';
 import rawGreatWhiteHtml from '../../../data/great-white.html?raw';
+import rawCanyonRunHtml from '../../../data/canyon-run.html?raw';
 import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
 import rawCssLadybirdHtml from '../../../data/css-ladybird.html?raw';
 import rawCssBluebottleHtml from '../../../data/css-bluebottle.html?raw';
@@ -198,6 +200,7 @@ const cssInsectsCodeRegistry: Record<string, string> = {
 const scenes3dCodeRegistry: Record<string, string> = {
   pip: rawPipHtml,
   'great-white': rawGreatWhiteHtml,
+  'canyon-run': rawCanyonRunHtml,
 };
 
 export function getStaticPaths() {
@@ -211,7 +214,7 @@ export function getStaticPaths() {
   const terrainItems = ['simple-polygon', 'simple-flyover', 'infinite-flyover-01', 'infinite-flyover-02', 'hexagonal-plane', 'mountain-ridges'];
   const critter01Items = ['wireframe-spider', 'wireframe-fly', 'wireframe-scorpion', 'wireframe-mosquito', 'wireframe-bee', 'wireframe-butterfly', 'wireframe-locust'];
   const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle', 'css-dragonfly'];
-  const scenes3dItems = ['pip', 'great-white'];
+  const scenes3dItems = ['pip', 'great-white', 'canyon-run'];
 
   return [
     ...scenes3dItems.map((item) => ({ params: { collection: '3d-scenes', subId: item }, props: { type: '3d-scenes', item } })),
@@ -279,6 +282,8 @@ const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'c
       {type === '3d-scenes' ? (
         item === 'pip' ? (
           <PipViewer client:only="react" code={code} />
+        ) : item === 'canyon-run' ? (
+          <CanyonRunViewer client:only="react" code={code} />
         ) : (
           <GreatWhiteViewer client:only="react" code={code} />
         )

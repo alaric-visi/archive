@@ -121,7 +121,8 @@ export const visualSubcollections = [
     slug: '3d-scenes',
     items: [
       { name: 'Pip', slug: 'pip' },
-      { name: 'Great White', slug: 'great-white' }
+      { name: 'Great White', slug: 'great-white' },
+      { name: 'Canyon Run', slug: 'canyon-run' }
     ]
   },
   {

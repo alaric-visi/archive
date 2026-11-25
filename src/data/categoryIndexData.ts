@@ -446,9 +446,9 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
       return {
         heading: '3D SCENES',
         description:
-          'Interactive procedural ThreeJS marine environments and physics-driven 3D character studies.',
+          'Interactive and procedural ThreeJS environments — physics-driven marine fauna and choreographed low-altitude canyon flight.',
         metaDescription:
-          'Interactive 3D WebGL scenes in ThreeJS including Pip the Pufferfish and Great White.',
+          'Interactive and procedural 3D WebGL scenes in ThreeJS including Pip the Pufferfish, Great White, and Canyon Run.',
         groups: [
           {
             items: [
@@ -463,6 +463,12 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 href: '/visuals/3d-scenes/great-white',
                 tag: 'ThreeJS / Scene',
                 summary: 'Interactive great white shark kelp-forest scene with surface hunting.',
+              },
+              {
+                name: 'Canyon Run',
+                href: '/visuals/3d-scenes/canyon-run',
+                tag: 'ThreeJS / Audio',
+                summary: 'Swing-wing courier flying a procedural desert canyon circuit with a generative minimal-techno soundtrack.',
               },
             ],
           },
