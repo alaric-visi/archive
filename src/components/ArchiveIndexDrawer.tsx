@@ -196,20 +196,18 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
                     href={entry.href}
                     onClick={onClose}
                     onMouseEnter={() => setActiveResult(idx)}
-                    className={`flex items-center justify-between gap-3 px-3 py-2.5 border transition-colors ${
-                      idx === activeResult
-                        ? 'bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary'
-                        : 'border-transparent hover:border-primary/20 dark:hover:border-outline-variant'
-                    }`}
+                    className={`flex items-center justify-between gap-3 px-3 py-2.5 border transition-colors ${idx === activeResult
+                      ? 'bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary'
+                      : 'border-transparent hover:border-primary/20 dark:hover:border-outline-variant'
+                      }`}
                   >
                     <div className="min-w-0">
                       <div className="text-xs font-medium truncate">{entry.label}</div>
                       <div
-                        className={`font-label-mono text-[10px] uppercase tracking-wider truncate ${
-                          idx === activeResult
-                            ? 'opacity-75'
-                            : 'text-secondary dark:text-secondary-fixed'
-                        }`}
+                        className={`font-label-mono text-[10px] uppercase tracking-wider truncate ${idx === activeResult
+                          ? 'opacity-75'
+                          : 'text-secondary dark:text-secondary-fixed'
+                          }`}
                       >
                         {entry.sublabel}
                       </div>
@@ -217,11 +215,10 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
                     <div className="flex items-center gap-2 shrink-0">
                       {entry.badge && (
                         <span
-                          className={`font-label-mono text-[9px] uppercase tracking-widest px-1.5 py-0.5 border ${
-                            idx === activeResult
-                              ? 'border-current/40'
-                              : 'border-primary/20 dark:border-outline-variant text-secondary dark:text-secondary-fixed'
-                          }`}
+                          className={`font-label-mono text-[9px] uppercase tracking-widest px-1.5 py-0.5 border ${idx === activeResult
+                            ? 'border-current/40'
+                            : 'border-primary/20 dark:border-outline-variant text-secondary dark:text-secondary-fixed'
+                            }`}
                         >
                           {entry.badge}
                         </span>
@@ -272,9 +269,8 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
                             <a
                               href={`/${slug}`}
                               onClick={onClose}
-                              className={`flex items-baseline gap-3 flex-1 min-w-0 group ${
-                                isCurrent ? 'font-bold' : ''
-                              }`}
+                              className={`flex items-baseline gap-3 flex-1 min-w-0 group ${isCurrent ? 'font-bold' : ''
+                                }`}
                             >
                               <span className="font-label-mono text-[10px] text-secondary dark:text-secondary-fixed w-5 shrink-0">
                                 {proj.number}
@@ -296,9 +292,8 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
                                 className="inline-flex items-center justify-center w-7 h-7 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary cursor-pointer"
                               >
                                 <ChevronRight
-                                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                    isExpanded ? 'rotate-90' : ''
-                                  }`}
+                                  className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''
+                                    }`}
                                 />
                               </button>
                             )}
@@ -314,11 +309,10 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
                                     key={item.slug}
                                     href={href}
                                     onClick={onClose}
-                                    className={`font-label-mono text-[10px] uppercase tracking-wider px-2.5 py-1 border transition-colors ${
-                                      itemActive
-                                        ? 'bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary'
-                                        : 'border-primary/25 dark:border-outline-variant text-secondary dark:text-secondary-fixed hover:border-primary dark:hover:border-on-primary hover:text-primary dark:hover:text-on-primary'
-                                    }`}
+                                    className={`font-label-mono text-[10px] uppercase tracking-wider px-2.5 py-1 border transition-colors ${itemActive
+                                      ? 'bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary'
+                                      : 'border-primary/25 dark:border-outline-variant text-secondary dark:text-secondary-fixed hover:border-primary dark:hover:border-on-primary hover:text-primary dark:hover:text-on-primary'
+                                      }`}
                                   >
                                     {item.name}
                                   </a>
