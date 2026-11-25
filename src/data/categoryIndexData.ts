@@ -137,9 +137,9 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
       return {
         heading: 'CREATIVE INSTRUMENTS & EXPLORERS',
         description:
-          'Standalone creative instruments, literary archives, geospatial maps, and interactive spatial experiments.',
+          'Standalone creative instruments, literary archives, and geospatial map explorers.',
         metaDescription:
-          'Standalone web instruments and explorers including OwnZones, SH-101 synthesizer, Gutindex, OpenLayers, Pip, and Great White.',
+          'Standalone web instruments and explorers including OwnZones, SH-101 synthesizer, Gutindex, and OpenLayers.',
         groups: [
           {
             title: 'Audio & Literature',
@@ -165,25 +165,13 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
             ],
           },
           {
-            title: 'Maps & Interactive',
+            title: 'Maps & Geospatial',
             items: [
               {
                 name: 'OpenLayers',
                 href: '/creative-instruments-and-explorers/openlayers',
                 tag: 'Geospatial',
                 summary: 'Dynamic cartography and interactive layered map viewer.',
-              },
-              {
-                name: 'Pip',
-                href: '/creative-instruments-and-explorers/pip',
-                tag: 'Interactive',
-                summary: 'Interactive pufferfish physics and viewport demo.',
-              },
-              {
-                name: 'Great White',
-                href: '/creative-instruments-and-explorers/great-white',
-                tag: '3D / Visual',
-                summary: 'Interactive visual study and oceanic specimen showcase.',
               },
             ],
           },
@@ -434,17 +422,17 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
       return {
         heading: '3D, SHADERS & VISUALS',
         description:
-          'Real-time WebGL shaders, procedural 3D fauna, CRT retroscopes, generative landscapes, and mathematical visualisations.',
+          'Real-time WebGL shaders, interactive 3D scenes, procedural fauna, CRT retroscopes, generative landscapes, and mathematical visualisations.',
         metaDescription:
-          'Explore procedural 3D fauna, WebGL shaders, CRT retroscopes, VantaJS atmospheres, Cathedrals, Voronoi flow fields, terrain, chromatophores, and conformal maps.',
+          'Explore interactive 3D scenes, procedural 3D fauna, WebGL shaders, CRT retroscopes, VantaJS atmospheres, Cathedrals, Voronoi flow fields, terrain, chromatophores, and conformal maps.',
         groups: [
           {
             title: 'Procedural Shaders & Atmospheres',
             items: ['retroscopic', 'vantajs', 'cathedrals'].map(buildVisualCard),
           },
           {
-            title: 'Procedural Fauna & Models',
-            items: ['critter-models-02', 'critter-models-01', 'css-insects'].map(buildVisualCard),
+            title: '3D Scenes & Procedural Fauna',
+            items: ['3d-scenes', 'critter-models-02', 'critter-models-01', 'css-insects'].map(buildVisualCard),
           },
           {
             title: 'Generative Fields & Geometry',
@@ -453,6 +441,33 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         ],
       };
     }
+
+    case '3d-scenes':
+      return {
+        heading: '3D SCENES',
+        description:
+          'Interactive procedural ThreeJS marine environments and physics-driven 3D character studies.',
+        metaDescription:
+          'Interactive 3D WebGL scenes in ThreeJS including Pip the Pufferfish and Great White.',
+        groups: [
+          {
+            items: [
+              {
+                name: 'Pip',
+                href: '/visuals/3d-scenes/pip',
+                tag: 'ThreeJS / Scene',
+                summary: 'Interactive pufferfish aquarium with puff physics and feeding.',
+              },
+              {
+                name: 'Great White',
+                href: '/visuals/3d-scenes/great-white',
+                tag: 'ThreeJS / Scene',
+                summary: 'Interactive great white shark kelp-forest scene with surface hunting.',
+              },
+            ],
+          },
+        ],
+      };
 
     case 'retroscopic':
       return {

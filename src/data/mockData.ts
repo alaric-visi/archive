@@ -117,6 +117,15 @@ export const visualSubcollections = [
   },
   {
     number: '04',
+    title: '3D Scenes',
+    slug: '3d-scenes',
+    items: [
+      { name: 'Pip', slug: 'pip' },
+      { name: 'Great White', slug: 'great-white' }
+    ]
+  },
+  {
+    number: '05',
     title: 'Critter Models 02',
     slug: 'critter-models-02',
     items: [
@@ -137,7 +146,7 @@ export const visualSubcollections = [
     ]
   },
   {
-    number: '05',
+    number: '06',
     title: 'Critter Models 01',
     slug: 'critter-models-01',
     items: [
@@ -152,7 +161,7 @@ export const visualSubcollections = [
     ]
   },
   {
-    number: '06',
+    number: '07',
     title: 'CSS: Insects',
     slug: 'css-insects',
     items: [
@@ -163,7 +172,7 @@ export const visualSubcollections = [
     ]
   },
   {
-    number: '07',
+    number: '08',
     title: 'Voronoi',
     slug: 'voronoi',
     items: [
@@ -175,7 +184,7 @@ export const visualSubcollections = [
     ]
   },
   {
-    number: '08',
+    number: '09',
     title: 'Terrain',
     slug: 'terrain',
     items: [
@@ -188,7 +197,7 @@ export const visualSubcollections = [
     ]
   },
   {
-    number: '09',
+    number: '10',
     title: 'Chromatophores',
     slug: 'chromatophores',
     items: [
@@ -199,7 +208,7 @@ export const visualSubcollections = [
     ]
   },
   {
-    number: '10',
+    number: '11',
     title: 'Conformal Maps',
     slug: 'conformal-maps',
     items: [
@@ -237,9 +246,7 @@ export const submenuData = [
       { name: 'OwnZones', slug: 'ownzones' },
       { name: 'SH-101', slug: 'sh-101' },
       { name: 'Gutindex', slug: 'gutindex' },
-      { name: 'OpenLayers', slug: 'openlayers' },
-      { name: 'Pip', slug: 'pip' },
-      { name: 'Great White', slug: 'great-white' }
+      { name: 'OpenLayers', slug: 'openlayers' }
     ]
   },
   {

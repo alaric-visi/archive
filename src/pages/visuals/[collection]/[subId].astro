@@ -10,8 +10,12 @@ import { Critter01Viewer } from '../../../components/Critter01Viewer';
 import { ChromatophoresViewer } from '../../../components/ChromatophoresViewer';
 import { ConformalMapViewer } from '../../../components/ConformalMapViewer';
 import { CssInsectsViewer } from '../../../components/CssInsectsViewer';
+import { PipViewer } from '../../../components/PipViewer';
+import { GreatWhiteViewer } from '../../../components/GreatWhiteViewer';
 import { visualSubcollections } from '../../../data/mockData';
 
+import rawPipHtml from '../../../data/pip.html?raw';
+import rawGreatWhiteHtml from '../../../data/great-white.html?raw';
 import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
 import rawCssLadybirdHtml from '../../../data/css-ladybird.html?raw';
 import rawCssBluebottleHtml from '../../../data/css-bluebottle.html?raw';
@@ -191,6 +195,11 @@ const cssInsectsCodeRegistry: Record<string, string> = {
   'css-dragonfly': rawCssDragonflyHtml,
 };
 
+const scenes3dCodeRegistry: Record<string, string> = {
+  pip: rawPipHtml,
+  'great-white': rawGreatWhiteHtml,
+};
+
 export function getStaticPaths() {
   const critters = ['locust', 'butterfly', 'cockroach', 'spider', 'scorpion', 'dragon', 'brazilian-treehopper', 'tardigrade', 'diatoms', 'bumblebee', 'wasp', 'hammerhead-worm', 'giraffe-weevil', 'trilobite-beetle'];
   const vantaShaders = ['clouds', 'waves', 'cells', 'rings', 'halo', 'globe', 'net', 'dots', 'birds', 'trunk', 'topology'];
@@ -202,8 +211,10 @@ export function getStaticPaths() {
   const terrainItems = ['simple-polygon', 'simple-flyover', 'infinite-flyover-01', 'infinite-flyover-02', 'hexagonal-plane', 'mountain-ridges'];
   const critter01Items = ['wireframe-spider', 'wireframe-fly', 'wireframe-scorpion', 'wireframe-mosquito', 'wireframe-bee', 'wireframe-butterfly', 'wireframe-locust'];
   const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle', 'css-dragonfly'];
+  const scenes3dItems = ['pip', 'great-white'];
 
   return [
+    ...scenes3dItems.map((item) => ({ params: { collection: '3d-scenes', subId: item }, props: { type: '3d-scenes', item } })),
     ...cssInsectsItems.map((item) => ({ params: { collection: 'css-insects', subId: item }, props: { type: 'css-insects', item } })),
     ...critters.map((item) => ({ params: { collection: 'critter-models-02', subId: item }, props: { type: 'critter', item } })),
     ...vantaShaders.map((item) => ({ params: { collection: 'vantajs', subId: item }, props: { type: 'vanta', item } })),
@@ -217,12 +228,13 @@ export function getStaticPaths() {
   ];
 }
 
-type VisualType = 'critter' | 'vanta' | 'cathedral' | 'retroscopic' | 'voronoi' | 'terrain' | 'critter-01' | 'chromatophores' | 'conformal-maps' | 'css-insects';
+type VisualType = 'critter' | 'vanta' | 'cathedral' | 'retroscopic' | 'voronoi' | 'terrain' | 'critter-01' | 'chromatophores' | 'conformal-maps' | 'css-insects' | '3d-scenes';
 const { collection } = Astro.params;
 const { type = 'critter', item } = Astro.props as { type: VisualType; item: string };
 const siblingCollection = visualSubcollections.find((c) => c.slug === collection);
 
 const titleText =
+  type === '3d-scenes' ? `${item.toUpperCase().replace(/-/g, ' ')} | 3D Scenes` :
   type === 'css-insects' ? `${item.toUpperCase().replace(/-/g, ' ')} | CSS Insects` :
   type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders` :
   type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals` :
@@ -235,6 +247,7 @@ const titleText =
   `${item.toUpperCase().replace(/-/g, ' ')} | Critter Models 02`;
 
 const descText =
+  type === '3d-scenes' ? `Interactive 3D WebGL scene exploration of ${item.replace(/-/g, ' ')}.` :
   type === 'css-insects' ? `Pure CSS Insect Animation for ${item.replace(/-/g, ' ')}.` :
   type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item}.` :
   type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item}.` :
@@ -255,6 +268,7 @@ else if (type === 'terrain') code = terrainCodeRegistry[item];
 else if (type === 'critter-01') code = critter01CodeRegistry[item];
 else if (type === 'critter') code = critterCodeRegistry[item];
 else if (type === 'css-insects') code = cssInsectsCodeRegistry[item];
+else if (type === '3d-scenes') code = scenes3dCodeRegistry[item];
 
 const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'css-insects';
 ---
@@ -262,7 +276,13 @@ const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'c
 <Layout title={titleText} description={descText}>
   <main class={`flex-1 w-full max-w-full mx-auto flex flex-col pt-[81px] overflow-clip text-primary dark:text-on-primary relative z-10 pointer-events-none ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <section class="transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 relative min-h-[calc(100svh-81px)]">
-      {type === 'vanta' ? (
+      {type === '3d-scenes' ? (
+        item === 'pip' ? (
+          <PipViewer client:only="react" code={code} />
+        ) : (
+          <GreatWhiteViewer client:only="react" code={code} />
+        )
+      ) : type === 'vanta' ? (
         <VantaViewer client:only="react" shader={item} code={code} />
       ) : type === 'cathedral' ? (
         <CathedralViewer client:only="react" item={item} code={code} />
