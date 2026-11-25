@@ -20,7 +20,7 @@ export const VisualSiblingNav: React.FC<VisualSiblingNavProps> = ({
   return (
     <nav
       aria-label={`${col.title} pages`}
-      className={`pointer-events-auto flex flex-wrap gap-1.5 items-center ${className}`}
+      className={`pointer-events-auto flex flex-wrap gap-1.5 items-center md:mb-6 ${className}`}
     >
       {col.items.map((entry) => {
         const isActive = entry.slug === current;
