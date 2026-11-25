@@ -12,6 +12,7 @@ import rawTrunkHtml from '../data/vantajs-trunk.html?raw';
 import rawTopologyHtml from '../data/vantajs-topology.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface VantaViewerProps {
   shader: string;
@@ -70,7 +71,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
       />
 
       {/* OBYS Navigation Bar Overlay inside Right Section */}
-      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-8 dark text-on-primary">
+      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-5 dark text-on-primary">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
@@ -88,21 +89,21 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
           </div>
 
           <div className="flex gap-4 pointer-events-auto">
-            <a 
+            <a
               href="/visuals/vantajs/about-vantajs/"
               className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer flex items-center justify-center"
             >
               About VantaJS
             </a>
             {viewMode === 'code' && (
-              <button 
+              <button
                 onClick={() => navigator.clipboard.writeText(activeCode)}
                 className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
               >
                 Copy
               </button>
             )}
-            <button 
+            <button
               onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
               className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
             >
@@ -111,24 +112,27 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
           </div>
         </div>
 
-        {/* Retroscope Control Button */}
-        {viewMode === 'animation' && (
-          <div className="flex justify-end items-end pb-16 md:pb-20 pointer-events-none">
-            <button 
-              onClick={toggleRetro} 
-              className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer flex items-center gap-2 pointer-events-auto" 
-              type="button"
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${isRetro ? 'bg-green-500 shadow-[0_0_6px_#22c55e]' : 'bg-current opacity-40'}`} aria-hidden="true"></span>
-              <span>{isRetro ? 'Normal Mode' : 'Retroscope Mode'}</span>
-            </button>
-          </div>
-        )}
+        <div className="flex flex-col gap-3">
+          {/* Retroscope Control Button */}
+          {viewMode === 'animation' && (
+            <div className="flex justify-end items-end pointer-events-none">
+              <button
+                onClick={toggleRetro}
+                className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer flex items-center gap-2 pointer-events-auto"
+                type="button"
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${isRetro ? 'bg-green-500 shadow-[0_0_6px_#22c55e]' : 'bg-current opacity-40'}`} aria-hidden="true"></span>
+                <span>{isRetro ? 'Normal Mode' : 'Retroscope Mode'}</span>
+              </button>
+            </div>
+          )}
+          <VisualSiblingNav collection="vantajs" current={shader} variant="dark" />
+        </div>
       </div>
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-8 z-[80] pointer-events-auto bg-[#e6ebef]/60 dark:bg-black/60 backdrop-blur-lg overflow-hidden">
+        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-20 z-[80] pointer-events-auto bg-[#e6ebef]/60 dark:bg-black/60 backdrop-blur-lg overflow-hidden">
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
             <SyntaxHighlighter
               language="html"

@@ -5,6 +5,7 @@ import rawCssBluebottleHtml from '../data/css-bluebottle.html?raw';
 import rawCssDragonflyHtml from '../data/css-dragonfly.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface CssInsectsViewerProps {
   item: string;
@@ -25,7 +26,7 @@ export const CssInsectsViewer: React.FC<CssInsectsViewerProps> = ({ item, code }
         setIsDark(checkDark());
       });
       observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      
+
       return () => observer.disconnect();
     }
   }, []);
@@ -47,7 +48,7 @@ export const CssInsectsViewer: React.FC<CssInsectsViewerProps> = ({ item, code }
         title={`CSS Insects ${item.toUpperCase().replace('-', ' ')}`}
       />
 
-      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-8 dark:text-on-primary text-primary">
+      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-5 dark:text-on-primary text-primary">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
@@ -66,14 +67,14 @@ export const CssInsectsViewer: React.FC<CssInsectsViewerProps> = ({ item, code }
 
           <div className="flex gap-4 pointer-events-auto">
             {viewMode === 'code' && (
-              <button 
+              <button
                 onClick={() => navigator.clipboard.writeText(activeCode)}
                 className="bg-transparent text-primary dark:text-on-primary border border-primary dark:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
               >
                 Copy
               </button>
             )}
-            <button 
+            <button
               onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
               className="bg-transparent text-primary dark:text-on-primary border border-primary dark:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
             >
@@ -81,10 +82,11 @@ export const CssInsectsViewer: React.FC<CssInsectsViewerProps> = ({ item, code }
             </button>
           </div>
         </div>
+        <VisualSiblingNav collection="css-insects" current={item} variant="dark" />
       </div>
 
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-8 z-[80] pointer-events-auto bg-[#e6ebef]/60 dark:bg-black/60 backdrop-blur-lg overflow-hidden">
+        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-20 z-[80] pointer-events-auto bg-[#e6ebef]/60 dark:bg-black/60 backdrop-blur-lg overflow-hidden">
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
             <SyntaxHighlighter
               language="html"

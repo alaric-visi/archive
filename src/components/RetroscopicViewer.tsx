@@ -23,36 +23,12 @@ import rawConstraintsHtml from '../data/retroscopic-constraints.html?raw';
 import rawPsychoKillerHtml from '../data/retroscopic-psycho-killer.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface RetroscopicViewerProps {
   item: string;
   code?: string;
 }
-
-const RETROSCOPIC_ITEMS: { name: string; slug: string }[] = [
-  { name: 'Galaxy', slug: 'galaxy' },
-  { name: 'Ocean', slug: 'ocean' },
-  { name: 'Slime', slug: 'slime' },
-  { name: '24-Cell', slug: '24-cell' },
-  { name: 'Unicorn', slug: 'unicorn' },
-  { name: 'Polyp', slug: 'polyp' },
-  { name: 'Oneiric 1', slug: 'oneiric-1' },
-  { name: 'Oneiric 2', slug: 'oneiric-2' },
-  { name: 'Node', slug: 'node' },
-  { name: 'Torus Knot', slug: 'torus-knot' },
-  { name: 'GLSL Grid', slug: 'glsl-grid' },
-  { name: 'Liquid Crystal', slug: 'liquid-crystal' },
-  { name: 'Silky', slug: 'silky' },
-  { name: 'Butterfly', slug: 'butterfly' },
-  { name: 'Ocean 2', slug: 'ocean-2' },
-  { name: 'Icosahedron', slug: 'icosahedron' },
-  { name: 'Luma', slug: 'luma' },
-  { name: 'Swarm', slug: 'swarm' },
-  { name: 'Broken Solid', slug: 'broken-solid' },
-  { name: 'Hypersphere', slug: 'hypersphere' },
-  { name: 'Constraints', slug: 'constraints' },
-  { name: 'Psycho Killer', slug: 'psycho-killer' },
-];
 
 export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
@@ -130,28 +106,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
           </div>
         </div>
 
-        <nav
-          aria-label="Retroscopic shaders"
-          className="pointer-events-auto flex flex-wrap gap-1.5 items-center"
-        >
-          {RETROSCOPIC_ITEMS.map((entry) => {
-            const isActive = entry.slug === item;
-            return (
-              <a
-                key={entry.slug}
-                href={`/visuals/retroscopic/${entry.slug}`}
-                aria-current={isActive ? 'page' : undefined}
-                className={`font-label-mono text-[10px] uppercase tracking-wider px-2.5 py-1 border transition-colors ${
-                  isActive
-                    ? 'bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary font-bold'
-                    : 'bg-surface-container-lowest/85 dark:bg-black/75 backdrop-blur-sm text-primary dark:text-on-primary border-primary/50 dark:border-on-primary/40 hover:bg-primary hover:text-on-primary hover:border-primary dark:hover:bg-on-primary dark:hover:text-primary dark:hover:border-on-primary'
-                }`}
-              >
-                {entry.name}
-              </a>
-            );
-          })}
-        </nav>
+        <VisualSiblingNav collection="retroscopic" current={item} />
       </div>
       {/* Code View Overlay */}
       {viewMode === 'code' && (

@@ -218,7 +218,9 @@ export function getStaticPaths() {
 }
 
 type VisualType = 'critter' | 'vanta' | 'cathedral' | 'retroscopic' | 'voronoi' | 'terrain' | 'critter-01' | 'chromatophores' | 'conformal-maps' | 'css-insects';
+const { collection } = Astro.params;
 const { type = 'critter', item } = Astro.props as { type: VisualType; item: string };
+const siblingCollection = visualSubcollections.find((c) => c.slug === collection);
 
 const titleText =
   type === 'css-insects' ? `${item.toUpperCase().replace(/-/g, ' ')} | CSS Insects` :
@@ -282,16 +284,14 @@ const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'c
         <CritterViewer client:only="react" critter={item} />
       )}
 
-      {type === 'retroscopic' && (
-        <nav aria-label="All Retroscopic Shaders" class="sr-only">
+      {siblingCollection && (
+        <nav aria-label={`All ${siblingCollection.title} pages`} class="sr-only">
           <ul>
-            {visualSubcollections
-              .find((c) => c.slug === 'retroscopic')
-              ?.items.map((entry) => (
-                <li>
-                  <a href={`/visuals/retroscopic/${entry.slug}`}>{entry.name}</a>
-                </li>
-              ))}
+            {siblingCollection.items.map((entry) => (
+              <li>
+                <a href={`/visuals/${siblingCollection.slug}/${entry.slug}`}>{entry.name}</a>
+              </li>
+            ))}
           </ul>
         </nav>
       )}

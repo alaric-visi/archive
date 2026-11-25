@@ -1,6 +1,6 @@
 ---
 import Layout from './Layout.astro';
-import { navigationData } from '../data/mockData';
+import { navigationData, visualSubcollections } from '../data/mockData';
 import '../index.css';
 
 export interface Props {
@@ -20,6 +20,8 @@ const project = navigationData.archiveProjects.find(p => {
   return slug === projectId;
 });
 const projectNumber = project ? project.number : '';
+const visualSlug = projectId?.startsWith('visuals/') ? projectId.slice('visuals/'.length) : null;
+const visualCollection = visualSlug ? visualSubcollections.find((c) => c.slug === visualSlug) : null;
 ---
 
 <Layout title={title} description={description}>
@@ -54,6 +56,30 @@ const projectNumber = project ? project.number : '';
       <div class="blog-content w-full relative z-10 border-t border-primary/20 dark:border-outline-variant pt-8">
         <slot />
       </div>
+
+      {visualCollection && (
+        <nav
+          aria-label={`${visualCollection.title} pages`}
+          class="mt-16 pt-8 border-t border-primary/20 dark:border-outline-variant flex flex-wrap gap-1.5 items-center relative z-10"
+        >
+          {visualCollection.items.map((entry) => {
+            const isActive = entry.slug === subId;
+            return (
+              <a
+                href={`/visuals/${visualCollection.slug}/${entry.slug}`}
+                aria-current={isActive ? 'page' : undefined}
+                class={`font-label-mono text-[10px] uppercase tracking-wider px-2.5 py-1 border transition-colors ${
+                  isActive
+                    ? 'bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary font-bold'
+                    : 'bg-surface-container-lowest/85 dark:bg-black/75 text-primary dark:text-on-primary border-primary/50 dark:border-on-primary/40 hover:bg-primary hover:text-on-primary hover:border-primary dark:hover:bg-on-primary dark:hover:text-primary dark:hover:border-on-primary'
+                }`}
+              >
+                {entry.name}
+              </a>
+            );
+          })}
+        </nav>
+      )}
     </section>
   </main>
 </Layout>

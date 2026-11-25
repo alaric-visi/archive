@@ -6,6 +6,7 @@ import rawConformalMap04Html from '../data/conformal-map-04.html?raw';
 import rawConformalMap05Html from '../data/conformal-map-05.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface ConformalMapViewerProps {
   item: string;
@@ -64,7 +65,7 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
       />
 
       {/* OBYS Navigation Bar Overlay inside Right Section */}
-      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-8 dark:text-on-primary text-primary">
+      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-5 dark:text-on-primary text-primary">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
@@ -98,11 +99,12 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
             </button>
           </div>
         </div>
+        <VisualSiblingNav collection="conformal-maps" current={item} />
       </div>
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-8 z-[80] pointer-events-auto bg-[#e6ebef]/60 dark:bg-black/60 backdrop-blur-lg overflow-hidden">
+        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-20 z-[80] pointer-events-auto bg-[#e6ebef]/60 dark:bg-black/60 backdrop-blur-lg overflow-hidden">
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
             <SyntaxHighlighter
               language="html"

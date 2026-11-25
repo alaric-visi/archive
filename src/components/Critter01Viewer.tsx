@@ -8,6 +8,7 @@ import rawCritter01WireframeButterflyHtml from '../data/critter01-wireframe-butt
 import rawCritter01WireframeLocustHtml from '../data/critter01-wireframe-locust.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface Critter01ViewerProps {
   item: string;
@@ -69,6 +70,9 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
           </button>
         </div>
       </div>
+      <div className="absolute bottom-5 inset-x-0 px-edge-margin-mobile md:px-edge-margin-desktop z-[100] pointer-events-none">
+        <VisualSiblingNav collection="critter-models-01" current={item} />
+      </div>
       {viewMode === 'animation' ? (
         <iframe
           ref={iframeRef}
@@ -77,7 +81,7 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
           title={`Critter Models 01 ${item.toUpperCase().replace('-', ' ')} WebGL`}
         />
       ) : (
-        <div className="w-full h-full pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-8 relative z-30 pointer-events-auto overflow-hidden">
+        <div className="w-full h-full pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-20 relative z-30 pointer-events-auto overflow-hidden">
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px]">
             <SyntaxHighlighter
               language="html"

@@ -29,6 +29,7 @@ import { TrilobiteBeetleAnimation } from './TrilobiteBeetleAnimation';
 import rawTrilobiteBeetleHtml from '../data/trilobite-beetle.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface CritterViewerProps {
   critter: string;
@@ -90,10 +91,13 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
           </button>
         </div>
       </div>
+      <div className="absolute bottom-5 inset-x-0 px-edge-margin-mobile md:px-edge-margin-desktop z-[100] pointer-events-none">
+        <VisualSiblingNav collection="critter-models-02" current={critter} />
+      </div>
       {viewMode === 'animation' ? (
         <AnimationComponent />
       ) : (
-        <div className="w-full h-full pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-8 relative z-30 pointer-events-auto overflow-hidden">
+        <div className="w-full h-full pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-24 relative z-30 pointer-events-auto overflow-hidden">
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px]">
             <SyntaxHighlighter
               language="html"
