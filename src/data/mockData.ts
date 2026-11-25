@@ -123,7 +123,8 @@ export const visualSubcollections = [
       { name: 'Pip', slug: 'pip' },
       { name: 'Great White', slug: 'great-white' },
       { name: 'Canyon Run', slug: 'canyon-run' },
-      { name: 'Diamond Vessel', slug: 'diamond-vessel' }
+      { name: 'Diamond Vessel', slug: 'diamond-vessel' },
+      { name: 'T-6 Jedi Shuttle', slug: 't-6-jedi-shuttle' }
     ]
   },
   {

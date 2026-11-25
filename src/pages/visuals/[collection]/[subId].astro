@@ -14,12 +14,14 @@ import { PipViewer } from '../../../components/PipViewer';
 import { GreatWhiteViewer } from '../../../components/GreatWhiteViewer';
 import { CanyonRunViewer } from '../../../components/CanyonRunViewer';
 import { DiamondVesselViewer } from '../../../components/DiamondVesselViewer';
+import { T6JediShuttleViewer } from '../../../components/T6JediShuttleViewer';
 import { visualSubcollections } from '../../../data/mockData';
 
 import rawPipHtml from '../../../data/pip.html?raw';
 import rawGreatWhiteHtml from '../../../data/great-white.html?raw';
 import rawCanyonRunHtml from '../../../data/canyon-run.html?raw';
 import rawDiamondVesselHtml from '../../../data/diamond-vessel.html?raw';
+import rawT6JediShuttleHtml from '../../../data/t-6-jedi-shuttle.html?raw';
 import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
 import rawCssLadybirdHtml from '../../../data/css-ladybird.html?raw';
 import rawCssBluebottleHtml from '../../../data/css-bluebottle.html?raw';
@@ -204,6 +206,7 @@ const scenes3dCodeRegistry: Record<string, string> = {
   'great-white': rawGreatWhiteHtml,
   'canyon-run': rawCanyonRunHtml,
   'diamond-vessel': rawDiamondVesselHtml,
+  't-6-jedi-shuttle': rawT6JediShuttleHtml,
 };
 
 export function getStaticPaths() {
@@ -217,7 +220,7 @@ export function getStaticPaths() {
   const terrainItems = ['simple-polygon', 'simple-flyover', 'infinite-flyover-01', 'infinite-flyover-02', 'hexagonal-plane', 'mountain-ridges'];
   const critter01Items = ['wireframe-spider', 'wireframe-fly', 'wireframe-scorpion', 'wireframe-mosquito', 'wireframe-bee', 'wireframe-butterfly', 'wireframe-locust'];
   const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle', 'css-dragonfly'];
-  const scenes3dItems = ['pip', 'great-white', 'canyon-run', 'diamond-vessel'];
+  const scenes3dItems = ['pip', 'great-white', 'canyon-run', 'diamond-vessel', 't-6-jedi-shuttle'];
 
   return [
     ...scenes3dItems.map((item) => ({ params: { collection: '3d-scenes', subId: item }, props: { type: '3d-scenes', item } })),
@@ -276,7 +279,7 @@ else if (type === 'critter') code = critterCodeRegistry[item];
 else if (type === 'css-insects') code = cssInsectsCodeRegistry[item];
 else if (type === '3d-scenes') code = scenes3dCodeRegistry[item];
 
-const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'css-insects' || item === 'diamond-vessel';
+const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'css-insects' || item === 'diamond-vessel' || item === 't-6-jedi-shuttle';
 ---
 
 <Layout title={titleText} description={descText}>
@@ -289,6 +292,8 @@ const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'c
           <CanyonRunViewer client:only="react" code={code} />
         ) : item === 'diamond-vessel' ? (
           <DiamondVesselViewer client:only="react" code={code} />
+        ) : item === 't-6-jedi-shuttle' ? (
+          <T6JediShuttleViewer client:only="react" code={code} />
         ) : (
           <GreatWhiteViewer client:only="react" code={code} />
         )

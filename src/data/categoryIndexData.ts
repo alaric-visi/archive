@@ -446,9 +446,9 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
       return {
         heading: '3D SCENES',
         description:
-          'Interactive and procedural ThreeJS environments — physics-driven marine fauna, low-altitude canyon flight, and audio-reactive deep-space structures.',
+          'Interactive and procedural ThreeJS environments — physics-driven marine fauna, low-altitude canyon flight, deep-space structures, and mechanical cutaways.',
         metaDescription:
-          'Interactive and procedural 3D WebGL scenes in ThreeJS including Pip the Pufferfish, Great White, Canyon Run, and Diamond Vessel.',
+          'Interactive and procedural 3D WebGL scenes in ThreeJS including Pip the Pufferfish, Great White, Canyon Run, Diamond Vessel, and T-6 Jedi Shuttle.',
         groups: [
           {
             items: [
@@ -475,6 +475,12 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 href: '/visuals/3d-scenes/diamond-vessel',
                 tag: 'ThreeJS / Audio',
                 summary: 'Audio-reactive 3D diamond vessel unfolding and firing to a 172 BPM drum and bass score.',
+              },
+              {
+                name: 'T-6 Jedi Shuttle',
+                href: '/visuals/3d-scenes/t-6-jedi-shuttle',
+                tag: 'ThreeJS / Mechanical',
+                summary: 'Rotating-wing shuttle landing sequence with internal ring-gear cutaway, cabin interior, and x-ray pass.',
               },
             ],
           },
