@@ -446,9 +446,9 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
       return {
         heading: '3D SCENES',
         description:
-          'Interactive and procedural ThreeJS environments — physics-driven marine fauna and choreographed low-altitude canyon flight.',
+          'Interactive and procedural ThreeJS environments — physics-driven marine fauna, low-altitude canyon flight, and audio-reactive deep-space structures.',
         metaDescription:
-          'Interactive and procedural 3D WebGL scenes in ThreeJS including Pip the Pufferfish, Great White, and Canyon Run.',
+          'Interactive and procedural 3D WebGL scenes in ThreeJS including Pip the Pufferfish, Great White, Canyon Run, and Diamond Vessel.',
         groups: [
           {
             items: [
@@ -469,6 +469,12 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 href: '/visuals/3d-scenes/canyon-run',
                 tag: 'ThreeJS / Audio',
                 summary: 'Swing-wing courier flying a procedural desert canyon circuit with a generative minimal-techno soundtrack.',
+              },
+              {
+                name: 'Diamond Vessel',
+                href: '/visuals/3d-scenes/diamond-vessel',
+                tag: 'ThreeJS / Audio',
+                summary: 'Audio-reactive 3D diamond vessel unfolding and firing to a 172 BPM drum and bass score.',
               },
             ],
           },
