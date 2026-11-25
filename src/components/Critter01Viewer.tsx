@@ -31,7 +31,7 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
 
   return (
     <div className="absolute inset-0 z-10">
-      <div className="absolute top-10 left-8 right-8 z-[100] flex justify-between items-center pointer-events-none">
+      <div className="absolute top-4 inset-x-0 px-edge-margin-mobile md:px-edge-margin-desktop z-[100] flex justify-between items-center pointer-events-none">
         <div className="flex items-center gap-3 pointer-events-auto">
           <a
             href="/visuals/critter-models-01"
@@ -77,7 +77,7 @@ export const Critter01Viewer: React.FC<Critter01ViewerProps> = ({ item, code }) 
           title={`Critter Models 01 ${item.toUpperCase().replace('-', ' ')} WebGL`}
         />
       ) : (
-        <div className="w-full h-full pt-20 px-8 pb-8 relative z-30 pointer-events-auto overflow-hidden">
+        <div className="w-full h-full pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-8 relative z-30 pointer-events-auto overflow-hidden">
           <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px]">
             <SyntaxHighlighter
               language="html"
