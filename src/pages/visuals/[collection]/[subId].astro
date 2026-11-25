@@ -10,6 +10,7 @@ import { Critter01Viewer } from '../../../components/Critter01Viewer';
 import { ChromatophoresViewer } from '../../../components/ChromatophoresViewer';
 import { ConformalMapViewer } from '../../../components/ConformalMapViewer';
 import { CssInsectsViewer } from '../../../components/CssInsectsViewer';
+import { visualSubcollections } from '../../../data/mockData';
 
 import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
 import rawCssLadybirdHtml from '../../../data/css-ladybird.html?raw';
@@ -279,6 +280,20 @@ const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'c
         <CssInsectsViewer client:only="react" item={item} code={code} />
       ) : (
         <CritterViewer client:only="react" critter={item} />
+      )}
+
+      {type === 'retroscopic' && (
+        <nav aria-label="All Retroscopic Shaders" class="sr-only">
+          <ul>
+            {visualSubcollections
+              .find((c) => c.slug === 'retroscopic')
+              ?.items.map((entry) => (
+                <li>
+                  <a href={`/visuals/retroscopic/${entry.slug}`}>{entry.name}</a>
+                </li>
+              ))}
+          </ul>
+        </nav>
       )}
 
       <div aria-hidden="true" style="display: none !important;">
