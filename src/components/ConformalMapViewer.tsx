@@ -4,8 +4,7 @@ import rawConformalMap02Html from '../data/conformal-map-02.html?raw';
 import rawConformalMap03Html from '../data/conformal-map-03.html?raw';
 import rawConformalMap04Html from '../data/conformal-map-04.html?raw';
 import rawConformalMap05Html from '../data/conformal-map-05.html?raw';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus, prism } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualCodeOverlay } from './VisualCodeOverlay';
 import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface ConformalMapViewerProps {
@@ -104,34 +103,7 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-20 z-[80] pointer-events-auto bg-[#e6ebef]/60 dark:bg-black/60 backdrop-blur-lg overflow-hidden">
-          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
-            <SyntaxHighlighter
-              language="html"
-              style={isDark ? vscDarkPlus : prism}
-              showLineNumbers={true}
-              wrapLines={true}
-              wrapLongLines={true}
-              customStyle={{
-                margin: 0,
-                padding: '1.5rem',
-                backgroundColor: 'transparent',
-                minHeight: '100%',
-                fontSize: '12px',
-                border: '1px solid var(--color-primary)',
-                textShadow: 'none',
-              }}
-              codeTagProps={{
-                style: {
-                  fontFamily: 'inherit',
-                  textShadow: 'none',
-                }
-              }}
-            >
-              {activeCode}
-            </SyntaxHighlighter>
-          </div>
-        </div>
+        <VisualCodeOverlay code={activeCode} theme="auto" isDark={isDark} />
       )}
     </>
   );

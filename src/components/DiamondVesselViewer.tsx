@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import rawDiamondVesselHtml from '../data/diamond-vessel.html?raw';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualCodeOverlay } from './VisualCodeOverlay';
 import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface DiamondVesselViewerProps {
@@ -65,41 +64,7 @@ export const DiamondVesselViewer: React.FC<DiamondVesselViewerProps> = ({ code }
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-20 z-[80] pointer-events-auto bg-black/70 backdrop-blur-lg overflow-hidden">
-          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
-            <SyntaxHighlighter
-              language="html"
-              style={vscDarkPlus}
-              showLineNumbers={true}
-              wrapLines={true}
-              wrapLongLines={true}
-              customStyle={{
-                margin: 0,
-                padding: '1.5rem',
-                backgroundColor: 'transparent',
-                minHeight: '100%',
-                border: 'none',
-                boxShadow: 'none',
-                overflowX: 'hidden',
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-                overflowWrap: 'anywhere',
-                textShadow: 'none',
-              }}
-              codeTagProps={{
-                style: {
-                  fontFamily: 'inherit',
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  overflowWrap: 'anywhere',
-                  textShadow: 'none',
-                },
-              }}
-            >
-              {activeCode}
-            </SyntaxHighlighter>
-          </div>
-        </div>
+        <VisualCodeOverlay code={activeCode} theme="dark" />
       )}
     </>
   );

@@ -27,8 +27,7 @@ import { WeevilAnimation } from './WeevilAnimation';
 import rawWeevilHtml from '../data/weevil.html?raw';
 import { TrilobiteBeetleAnimation } from './TrilobiteBeetleAnimation';
 import rawTrilobiteBeetleHtml from '../data/trilobite-beetle.html?raw';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualCodeOverlay } from './VisualCodeOverlay';
 import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface CritterViewerProps {
@@ -97,39 +96,7 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
       {viewMode === 'animation' ? (
         <AnimationComponent />
       ) : (
-        <div className="w-full h-full pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-24 relative z-30 pointer-events-auto overflow-hidden">
-          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px]">
-            <SyntaxHighlighter
-              language="html"
-              style={vscDarkPlus}
-              showLineNumbers={true}
-              wrapLines={true}
-              wrapLongLines={true}
-              customStyle={{
-                backgroundColor: 'transparent',
-                background: 'transparent',
-                padding: '1rem',
-                margin: 0,
-                border: 'none',
-                boxShadow: 'none',
-                overflowX: 'hidden',
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-                overflowWrap: 'anywhere',
-              }}
-              codeTagProps={{
-                style: {
-                  fontFamily: 'inherit',
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  overflowWrap: 'anywhere',
-                }
-              }}
-            >
-              {data.code}
-            </SyntaxHighlighter>
-          </div>
-        </div>
+        <VisualCodeOverlay code={data.code} theme="dark" />
       )}
     </div>
   );

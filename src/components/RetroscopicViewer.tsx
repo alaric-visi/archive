@@ -21,8 +21,7 @@ import rawBrokenSolidHtml from '../data/retroscopic-broken-solid.html?raw';
 import rawHypersphereHtml from '../data/retroscopic-hypersphere.html?raw';
 import rawConstraintsHtml from '../data/retroscopic-constraints.html?raw';
 import rawPsychoKillerHtml from '../data/retroscopic-psycho-killer.html?raw';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualCodeOverlay } from './VisualCodeOverlay';
 import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface RetroscopicViewerProps {
@@ -110,41 +109,7 @@ export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code
       </div>
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-24 z-[80] pointer-events-auto bg-[#e6ebef]/60 dark:bg-black/60 backdrop-blur-lg overflow-hidden">
-          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0">
-            <SyntaxHighlighter
-              language="html"
-              style={vscDarkPlus}
-              showLineNumbers={true}
-              wrapLines={true}
-              wrapLongLines={true}
-              customStyle={{
-                margin: 0,
-                padding: '1.5rem',
-                backgroundColor: 'transparent',
-                minHeight: '100%',
-                border: 'none',
-                boxShadow: 'none',
-                overflowX: 'hidden',
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-                overflowWrap: 'anywhere',
-                textShadow: 'none',
-              }}
-              codeTagProps={{
-                style: {
-                  fontFamily: 'inherit',
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  overflowWrap: 'anywhere',
-                  textShadow: 'none',
-                }
-              }}
-            >
-              {activeCode}
-            </SyntaxHighlighter>
-          </div>
-        </div>
+        <VisualCodeOverlay code={activeCode} theme="dark" />
       )}
     </>
   );

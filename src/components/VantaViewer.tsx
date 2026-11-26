@@ -10,8 +10,7 @@ import rawDotsHtml from '../data/vantajs-dots.html?raw';
 import rawBirdsHtml from '../data/vantajs-birds.html?raw';
 import rawTrunkHtml from '../data/vantajs-trunk.html?raw';
 import rawTopologyHtml from '../data/vantajs-topology.html?raw';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { VisualCodeOverlay } from './VisualCodeOverlay';
 import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface VantaViewerProps {
@@ -132,41 +131,7 @@ export const VantaViewer: React.FC<VantaViewerProps> = ({ shader, code }) => {
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <div className="absolute inset-0 pt-16 px-edge-margin-mobile md:px-edge-margin-desktop pb-20 z-[80] pointer-events-auto bg-[#e6ebef]/60 dark:bg-black/60 backdrop-blur-lg overflow-hidden">
-          <div className="w-full h-full overflow-y-auto overflow-x-hidden font-label-mono text-[10px] pr-2">
-            <SyntaxHighlighter
-              language="html"
-              style={vscDarkPlus}
-              showLineNumbers={true}
-              wrapLines={true}
-              wrapLongLines={true}
-              customStyle={{
-                margin: 0,
-                padding: '1.5rem',
-                backgroundColor: 'transparent',
-                minHeight: '100%',
-                border: 'none',
-                boxShadow: 'none',
-                overflowX: 'hidden',
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-                overflowWrap: 'anywhere',
-                textShadow: 'none',
-              }}
-              codeTagProps={{
-                style: {
-                  fontFamily: 'inherit',
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  overflowWrap: 'anywhere',
-                  textShadow: 'none',
-                }
-              }}
-            >
-              {activeCode}
-            </SyntaxHighlighter>
-          </div>
-        </div>
+        <VisualCodeOverlay code={activeCode} theme="dark" />
       )}
     </>
   );
