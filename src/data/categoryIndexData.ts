@@ -448,7 +448,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         description:
           'Interactive and procedural ThreeJS environments — physics-driven marine fauna, low-altitude canyon flight, deep-space structures, and mechanical cutaways.',
         metaDescription:
-          'Interactive and procedural 3D WebGL scenes in ThreeJS including Pip the Pufferfish, Great White, Canyon Run, Diamond Vessel, and T-6 Jedi Shuttle.',
+          'Interactive and procedural 3D WebGL scenes in ThreeJS including Pip the Pufferfish, Great White, Canyon Run, Diamond Vessel, T-6 Jedi Shuttle, and N1 Starfighter.',
         groups: [
           {
             items: [
@@ -481,6 +481,12 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 href: '/visuals/3d-scenes/t-6-jedi-shuttle',
                 tag: 'ThreeJS / Mechanical',
                 summary: 'Rotating-wing shuttle landing sequence with internal ring-gear cutaway, cabin interior, and x-ray pass.',
+              },
+              {
+                name: 'N1 Starfighter',
+                href: '/visuals/3d-scenes/n1-starfighter',
+                tag: 'ThreeJS / Mechanical',
+                summary: 'Naboo N-1 starfighter flight showcase with spinning twin turbines and dynamic studio camera passes.',
               },
             ],
           },
