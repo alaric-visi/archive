@@ -1258,6 +1258,19 @@ const UrlExtractorFrame: React.FC = () => {
   );
 };
 
+const CutUpMachineFrame: React.FC = () => {
+  return (
+    <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[680px] bg-[#f2f1ec] dark:bg-[#0c0b16] relative overflow-hidden pointer-events-auto">
+      <iframe
+        src="/embedded-apps/cut-up-machine/index.html"
+        allow="fullscreen; clipboard-write; clipboard-read"
+        className="w-full h-full border-none pointer-events-auto block bg-[#f2f1ec] dark:bg-[#0c0b16]"
+        title="The Cut Up Machine"
+      />
+    </div>
+  );
+};
+
 const MorseCodeApp = () => {
   return (
     <div className="w-full mt-0 animate-fade-in h-[900px]">
@@ -2997,6 +3010,10 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
 
   if (item === 'url-extractor') {
     return <UrlExtractorFrame />;
+  }
+
+  if (item === 'cut-up-machine') {
+    return <CutUpMachineFrame />;
   }
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);

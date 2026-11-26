@@ -222,7 +222,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 name: 'Cut Up Machine',
                 href: '/language-signals-and-text/cut-up-machine',
                 tag: 'Experimental',
-                summary: 'Burroughs-inspired aleatoric text slicer and recombinator.',
+                summary: 'Cut up, fold in, and rearrange text with chance operations, after Burroughs, Gysin, and Tzara.',
               },
               {
                 name: 'Text Mixer',
