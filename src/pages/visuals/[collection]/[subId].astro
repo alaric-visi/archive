@@ -16,6 +16,7 @@ import { CanyonRunViewer } from '../../../components/CanyonRunViewer';
 import { DiamondVesselViewer } from '../../../components/DiamondVesselViewer';
 import { T6JediShuttleViewer } from '../../../components/T6JediShuttleViewer';
 import { N1StarfighterViewer } from '../../../components/N1StarfighterViewer';
+import { ClawdiaViewer } from '../../../components/ClawdiaViewer';
 import { visualSubcollections } from '../../../data/mockData';
 
 import rawPipHtml from '../../../data/pip.html?raw';
@@ -24,6 +25,7 @@ import rawCanyonRunHtml from '../../../data/canyon-run.html?raw';
 import rawDiamondVesselHtml from '../../../data/diamond-vessel.html?raw';
 import rawT6JediShuttleHtml from '../../../data/t-6-jedi-shuttle.html?raw';
 import rawN1StarfighterHtml from '../../../data/n1-starfighter.html?raw';
+import rawClawdiaHtml from '../../../data/clawdia.html?raw';
 import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
 import rawCssLadybirdHtml from '../../../data/css-ladybird.html?raw';
 import rawCssBluebottleHtml from '../../../data/css-bluebottle.html?raw';
@@ -210,6 +212,7 @@ const scenes3dCodeRegistry: Record<string, string> = {
   'diamond-vessel': rawDiamondVesselHtml,
   't-6-jedi-shuttle': rawT6JediShuttleHtml,
   'n1-starfighter': rawN1StarfighterHtml,
+  clawdia: rawClawdiaHtml,
 };
 
 export function getStaticPaths() {
@@ -223,7 +226,7 @@ export function getStaticPaths() {
   const terrainItems = ['simple-polygon', 'simple-flyover', 'infinite-flyover-01', 'infinite-flyover-02', 'hexagonal-plane', 'mountain-ridges'];
   const critter01Items = ['wireframe-spider', 'wireframe-fly', 'wireframe-scorpion', 'wireframe-mosquito', 'wireframe-bee', 'wireframe-butterfly', 'wireframe-locust'];
   const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle', 'css-dragonfly'];
-  const scenes3dItems = ['pip', 'great-white', 'canyon-run', 'diamond-vessel', 't-6-jedi-shuttle', 'n1-starfighter'];
+  const scenes3dItems = ['pip', 'great-white', 'canyon-run', 'diamond-vessel', 't-6-jedi-shuttle', 'n1-starfighter', 'clawdia'];
 
   return [
     ...scenes3dItems.map((item) => ({ params: { collection: '3d-scenes', subId: item }, props: { type: '3d-scenes', item } })),
@@ -299,6 +302,8 @@ const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'c
           <T6JediShuttleViewer client:only="react" code={code} />
         ) : item === 'n1-starfighter' ? (
           <N1StarfighterViewer client:only="react" code={code} />
+        ) : item === 'clawdia' ? (
+          <ClawdiaViewer client:only="react" code={code} />
         ) : (
           <GreatWhiteViewer client:only="react" code={code} />
         )
