@@ -10068,7 +10068,7 @@ a.hdr-btn, a.home-link {
   document.querySelectorAll("[data-back-to-games]").forEach(link => {
     link.addEventListener("click", () => {
       try {
-        localStorage.setItem("obys_archive_menu_hidden", "false");
+        localStorage.setItem("archive_menu_hidden", "false");
         window.parent?.dispatchEvent(new Event("archive-menu-toggle"));
       } catch {}
     });

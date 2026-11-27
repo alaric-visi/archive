@@ -13,7 +13,7 @@ const puppeteer = require('puppeteer');
   
   // Open the menu if hidden
   const isHidden = await page.evaluate(() => {
-    return localStorage.getItem('obys_archive_menu_hidden') === 'true';
+    return localStorage.getItem('archive_menu_hidden') === 'true';
   });
   if (isHidden) {
     await page.evaluate(() => {

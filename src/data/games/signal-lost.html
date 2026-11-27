@@ -4260,7 +4260,7 @@ shots ${shots.count}   bombs ${bombs.count}   drops ${drops.count}   particles $
     link.addEventListener("click", e => {
       e.stopPropagation();
       try {
-        localStorage.setItem("obys_archive_menu_hidden", "false");
+        localStorage.setItem("archive_menu_hidden", "false");
         window.parent?.dispatchEvent(new Event("archive-menu-toggle"));
       } catch {}
     });

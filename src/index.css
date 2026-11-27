@@ -56,7 +56,7 @@
 }
 
 /* ---------------------------------------------------- */
-/* OBYS RETROSCOPIC CLEAN SWIPE (VIEW TRANSITION)       */
+/* RETROSCOPIC CLEAN SWIPE (VIEW TRANSITION)            */
 /* ---------------------------------------------------- */
 html:not(.disable-swipe)::view-transition-old(root) {
   animation: 0.5s cubic-bezier(0.4, 0, 0.2, 1) both clean-slide-out;

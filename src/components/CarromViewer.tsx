@@ -46,7 +46,7 @@ export const CarromViewer: React.FC = () => {
 
   const [isMenuHidden, setIsMenuHidden] = useState(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('obys_archive_menu_hidden');
+      const stored = localStorage.getItem('archive_menu_hidden');
       return stored !== null ? stored === 'true' : true;
     }
     return true;
@@ -56,13 +56,13 @@ export const CarromViewer: React.FC = () => {
   useEffect(() => {
     const handleSync = () => {
       if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem('obys_archive_menu_hidden');
+        const stored = localStorage.getItem('archive_menu_hidden');
         setIsMenuHidden(stored !== null ? stored === 'true' : true);
       }
     };
 
     if (typeof window !== 'undefined') {
-      localStorage.setItem('obys_archive_menu_hidden', 'true');
+      localStorage.setItem('archive_menu_hidden', 'true');
       sessionStorage.removeItem('binaural_app_menu_interacted');
       window.dispatchEvent(new Event('archive-menu-toggle'));
     }
@@ -114,7 +114,7 @@ export const CarromViewer: React.FC = () => {
               href="/games"
               onClick={() => {
                 if (typeof window !== 'undefined') {
-                  localStorage.setItem('obys_archive_menu_hidden', 'false');
+                  localStorage.setItem('archive_menu_hidden', 'false');
                   window.dispatchEvent(new Event('archive-menu-toggle'));
                 }
               }}

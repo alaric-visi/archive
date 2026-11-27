@@ -19,7 +19,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
   const [isMenuHidden, setIsMenuHidden] = useState(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('obys_archive_menu_hidden');
+      const stored = localStorage.getItem('archive_menu_hidden');
       return stored !== null ? stored === 'true' : true;
     }
     return true;
@@ -29,14 +29,14 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
   useEffect(() => {
     const handleSync = () => {
       if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem('obys_archive_menu_hidden');
+        const stored = localStorage.getItem('archive_menu_hidden');
         setIsMenuHidden(stored !== null ? stored === 'true' : true);
       }
     };
 
     // Force menu to hide when a game loads
     if (typeof window !== 'undefined') {
-      localStorage.setItem('obys_archive_menu_hidden', 'true');
+      localStorage.setItem('archive_menu_hidden', 'true');
       sessionStorage.removeItem('binaural_app_menu_interacted');
       window.dispatchEvent(new Event('archive-menu-toggle'));
     }
@@ -107,7 +107,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
             />
           </div>
 
-      {/* OBYS Navigation Bar Overlay inside Right Section */}
+      {/* Navigation Bar Overlay inside Right Section */}
       <div className={`fixed top-0 pt-[135px] bottom-0 right-0 ${
         isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
       } z-[100] pointer-events-none flex flex-col justify-between px-8 md:px-12 pb-8 text-on-primary transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]`}>
@@ -117,7 +117,7 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
               href="/games"
               onClick={() => {
                 if (typeof window !== 'undefined') {
-                  localStorage.setItem('obys_archive_menu_hidden', 'false');
+                  localStorage.setItem('archive_menu_hidden', 'false');
                   window.dispatchEvent(new Event('archive-menu-toggle'));
                 }
               }}

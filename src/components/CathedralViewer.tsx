@@ -41,7 +41,7 @@ export const CathedralViewer: React.FC<CathedralViewerProps> = ({ item, code }) 
         title={`Cathedrals ${item.toUpperCase()} WebGL Shader`}
       />
 
-      {/* OBYS Navigation Bar Overlay inside Right Section */}
+      {/* Navigation Bar Overlay inside Right Section */}
       <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-5 dark text-on-primary">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">

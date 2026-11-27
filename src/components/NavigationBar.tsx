@@ -89,7 +89,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
 
   useEffect(() => {
     try {
-      localStorage.setItem('obys_archive_menu_hidden', 'true');
+      localStorage.setItem('archive_menu_hidden', 'true');
     } catch {}
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {

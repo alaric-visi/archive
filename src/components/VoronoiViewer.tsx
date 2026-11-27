@@ -51,7 +51,7 @@ export const VoronoiViewer: React.FC<VoronoiViewerProps> = ({ item, code }) => {
         title={`Voronoi ${item.toUpperCase()} WebGL Shader`}
       />
 
-      {/* OBYS Navigation Bar Overlay inside Right Section */}
+      {/* Navigation Bar Overlay inside Right Section */}
       <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-5 dark:text-on-primary text-primary">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">

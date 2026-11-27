@@ -1844,7 +1844,7 @@ tiny-lru/dist/tiny-lru.js:
       link.addEventListener("click", e => {
         e.stopPropagation();
         try {
-          localStorage.setItem("obys_archive_menu_hidden", "false");
+          localStorage.setItem("archive_menu_hidden", "false");
           window.parent?.dispatchEvent(new Event("archive-menu-toggle"));
         } catch {}
       });

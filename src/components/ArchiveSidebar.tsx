@@ -62,7 +62,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
         const isBinauralIntro = forceVisible;
         if (isBinauralIntro) {
           setIsMenuHidden(false);
-          localStorage.setItem('obys_archive_menu_hidden', 'false');
+          localStorage.setItem('archive_menu_hidden', 'false');
           return;
         }
 
@@ -72,10 +72,10 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
         
         if (isApp && !sessionOverride) {
           setIsMenuHidden(true);
-          localStorage.setItem('obys_archive_menu_hidden', 'true');
+          localStorage.setItem('archive_menu_hidden', 'true');
           window.dispatchEvent(new Event('archive-menu-toggle'));
         } else {
-          const stored = localStorage.getItem('obys_archive_menu_hidden');
+          const stored = localStorage.getItem('archive_menu_hidden');
           if (stored !== null) {
             setIsMenuHidden(stored === 'true');
           } else if (isApp) {
@@ -87,7 +87,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
 
     const handleToggleEvent = () => {
       if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem('obys_archive_menu_hidden');
+        const stored = localStorage.getItem('archive_menu_hidden');
         if (stored !== null) {
           setIsMenuHidden(stored === 'true');
         }
@@ -111,7 +111,7 @@ export const ArchiveSidebar: React.FC<ArchiveSidebarProps> = ({ currentSlug, for
       if (isApp) {
         sessionStorage.setItem('bundle02_app_menu_interacted', 'true');
       }
-      localStorage.setItem('obys_archive_menu_hidden', nextState ? 'true' : 'false');
+      localStorage.setItem('archive_menu_hidden', nextState ? 'true' : 'false');
       window.dispatchEvent(new Event('archive-menu-toggle'));
     }
   };

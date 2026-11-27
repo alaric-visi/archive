@@ -24,7 +24,7 @@ export const DiamondVesselViewer: React.FC<DiamondVesselViewerProps> = ({ code }
         title="Diamond Vessel 3D Scene"
       />
 
-      {/* OBYS Navigation Bar Overlay */}
+      {/* Navigation Bar Overlay */}
       <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-5 dark text-on-primary">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3 pointer-events-auto">
