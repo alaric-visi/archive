@@ -1,0 +1,136 @@
+/* Top archive navigation bar aligned to site header margins */
+.archive-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px;
+    border-bottom: var(--rule-thin) solid var(--rule-soft);
+}
+
+.archive-bar__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.archive-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 3px 10px;
+    border: var(--rule-thin) solid var(--rule-soft);
+    border-radius: 2px;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-decoration: none;
+    transition: border-color 0.15s ease;
+}
+
+.archive-link:hover {
+    border-color: var(--ink);
+}
+
+/* Page layout: input on the left, output on the right; stacked on narrow screens. */
+
+.workspace {
+    width: 100%;
+    margin: 0;
+    padding: 40px 24px 40px;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 64px;
+}
+
+.panel {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel--input {
+    flex: 5 1 380px;
+    gap: 32px;
+}
+
+.panel--output {
+    flex: 7 1 480px;
+    gap: 40px;
+}
+
+.block {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.site-footer {
+    width: 100%;
+    margin: 0;
+    padding: 0 24px 48px;
+    box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+    .archive-bar {
+        padding: 12px 80px;
+    }
+
+    .workspace {
+        padding: 48px 80px 40px;
+    }
+
+    .site-footer {
+        padding: 0 80px 48px;
+    }
+}
+
+.site-footer__rule {
+    border-top: var(--rule-heavy) solid var(--ink);
+    padding-top: 4px;
+}
+
+.site-footer__rule::after {
+    content: '';
+    display: block;
+    height: var(--rule-thin);
+    background: var(--ink);
+}
+
+.site-footer__row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 16px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+@media (max-width: 759px) {
+    .workspace {
+        padding-top: 24px;
+        gap: 36px;
+    }
+
+    .panel--input {
+        gap: 28px;
+    }
+    .panel--output {
+        gap: 36px;
+        flex-basis: 100%;
+    }
+    .section-head h2 {
+        font-size: 14px;
+    }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    #footerShortcut {
+        display: none;
+    }
+}

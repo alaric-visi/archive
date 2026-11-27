@@ -234,7 +234,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 name: 'Text Mixer',
                 href: '/language-signals-and-text/text-mixer',
                 tag: 'Text',
-                summary: 'Multi-source prose and poetry permutation utility.',
+                summary: 'Rule-based text remixer with Markov chains, cut-up, fold-in, N+7, blackout, cento, lipograms, and shuffles.',
               },
               {
                 name: 'Web Speech API',

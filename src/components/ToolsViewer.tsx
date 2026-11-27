@@ -1271,6 +1271,42 @@ const CutUpMachineFrame: React.FC = () => {
   );
 };
 
+const TextMixerFrame: React.FC = () => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const syncIframeTheme = () => {
+    try {
+      const dark = document.documentElement.classList.contains('dark');
+      const doc = iframeRef.current?.contentDocument;
+      if (doc?.documentElement) {
+        doc.documentElement.classList.toggle('dark', dark);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    syncIframeTheme();
+    const observer = new MutationObserver(syncIframeTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[680px] bg-[#f4f1e8] dark:bg-[#1a1918] relative overflow-hidden pointer-events-auto">
+      <iframe
+        ref={iframeRef}
+        src="/embedded-apps/text-mixer/index.html"
+        onLoad={syncIframeTheme}
+        allow="fullscreen; clipboard-write; clipboard-read"
+        className="w-full h-full border-none pointer-events-auto block bg-[#f4f1e8] dark:bg-[#1a1918]"
+        title="Text Mixer"
+      />
+    </div>
+  );
+};
+
 const MorseCodeApp = () => {
   return (
     <div className="w-full mt-0 animate-fade-in h-[900px]">
@@ -3014,6 +3050,10 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
 
   if (item === 'cut-up-machine') {
     return <CutUpMachineFrame />;
+  }
+
+  if (item === 'text-mixer') {
+    return <TextMixerFrame />;
   }
 
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
