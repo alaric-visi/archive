@@ -139,7 +139,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         description:
           'Standalone creative instruments, literary archives, and geospatial map explorers.',
         metaDescription:
-          'Standalone web instruments and explorers including OwnZones, SH-101 synthesizer, Gutindex, and OpenLayers.',
+          'Standalone web instruments and explorers including OwnZones, SH-101 synthesizer, Gutindex, Listen to Wikipedia, and OpenLayers.',
         groups: [
           {
             title: 'Audio & Literature',
@@ -161,6 +161,12 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 href: '/creative-instruments-and-explorers/gutindex',
                 tag: 'Library',
                 summary: 'Fast searchable index and reader for Project Gutenberg texts.',
+              },
+              {
+                name: 'Listen to Wikipedia',
+                href: '/creative-instruments-and-explorers/listen-to-wikipedia',
+                tag: 'Audio / Live Data',
+                summary: 'Real-time Web Audio sonification and visualisation of live Wikipedia edits.',
               },
             ],
           },

@@ -251,6 +251,7 @@ export const submenuData = [
       { name: 'OwnZones', slug: 'ownzones' },
       { name: 'SH-101', slug: 'sh-101' },
       { name: 'Gutindex', slug: 'gutindex' },
+      { name: 'Listen to Wikipedia', slug: 'listen-to-wikipedia' },
       { name: 'OpenLayers', slug: 'openlayers' }
     ]
   },

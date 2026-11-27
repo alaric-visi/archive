@@ -21,6 +21,7 @@ import AudioAura from '../../components/AudioAura';
 import { MUSIC_ALBUMS } from '../../data/musicPlaylist';
 import GradientDesigner from '../../components/gradient-lab/GradientDesigner';
 import { OwnZonesViewer } from '../../components/OwnZonesViewer';
+import { ListenToWikipediaViewer } from '../../components/ListenToWikipediaViewer';
 import { CssInsectsViewer } from '../../components/CssInsectsViewer';
 
 import rawCssBeetleHtml from '../../data/css-beetle.html?raw';
@@ -389,7 +390,7 @@ export function getStaticPaths() {
   const developerItems = ['prismjs', 'url-extractor', 'entity-escaper', 'host-io', 'crux-api', 'logo-dev'];
   const generatorItems = ['robohash', 'binaryjazz', 'horoscope', 'currency-freaks', 'geo-db'];
 
-  const bundle02Items = ['ownzones', 'gutindex', 'openlayers', 'sh-101'];
+  const bundle02Items = ['ownzones', 'gutindex', 'openlayers', 'sh-101', 'listen-to-wikipedia'];
   const bundle02Paths = bundle02Items.map((item) => ({
     params: {
       projectId: 'creative-instruments-and-explorers',
@@ -523,7 +524,7 @@ const isFullScreenPage = item === 'nimi-pona' || item === 'morse-code' || item =
   title={titleText} 
   description={descText}
 >
-  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine'].includes(item) || type === 'music' ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'ownzones', 'junkies-for-the-808', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine'].includes(item) || type === 'music' ? 'pt-[81px]' : 'pt-[128px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
+  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine'].includes(item) || type === 'music' ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col ${['gutindex', 'openlayers', 'css-gradient-lab', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine'].includes(item) || type === 'music' ? 'pt-[81px]' : 'pt-[128px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- Content & 3D WebGL / Shader Island -->
     <section class={`transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 ${type === 'gutindex' ? 'static' : 'relative'} ${isFullScreenPage ? 'min-h-0' : 'px-12 md:px-24 pt-2 pb-12 md:pb-24 min-h-[700px]'}`}>
       {type === 'vanta' ? (
@@ -555,6 +556,9 @@ const isFullScreenPage = item === 'nimi-pona' || item === 'morse-code' || item =
         ) :
         item === 'ownzones' ? (
           <OwnZonesViewer client:only="react" code={code} />
+        ) :
+        item === 'listen-to-wikipedia' ? (
+          <ListenToWikipediaViewer client:only="react" />
         ) : null
       ) : type === 'apps' ? (
         <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
