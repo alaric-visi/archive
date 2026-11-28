@@ -55,7 +55,7 @@ export const CritterViewer: React.FC<CritterViewerProps> = ({ critter }) => {
   const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
   const data = critterRegistry[critter] || critterRegistry.locust;
   const AnimationComponent = data.component;
-  const isDarkCanvas = critter === 'locust' || critter === 'butterfly' || critter === 'cockroach' || critter === 'brazilian-treehopper' || critter === 'bumblebee' || critter === 'wasp' || critter === 'giraffe-weevil' || critter === 'trilobite-beetle' || critter === 'spider' || critter === 'scorpion' || critter === 'tardigrade' || critter === 'diatoms';
+  const isDarkCanvas = critter === 'locust' || critter === 'butterfly' || critter === 'cockroach' || critter === 'brazilian-treehopper' || critter === 'bumblebee' || critter === 'wasp' || critter === 'giraffe-weevil' || critter === 'trilobite-beetle' || critter === 'spider' || critter === 'scorpion' || critter === 'tardigrade' || critter === 'diatoms' || critter === 'hammerhead-worm' || critter === 'dragon';
 
   return (
     <div className={`absolute inset-0 z-10 ${isDarkCanvas ? 'dark text-on-primary' : ''}`}>
