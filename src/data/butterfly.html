@@ -3,1185 +3,608 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ThreeJS: Butterfly — Detailed</title>
+<title>ThreeJS: Butterfly</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { background: #000; overflow: hidden; height: 100%; }
-  #bgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
-  #animationCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; cursor: grab; touch-action: none; }
-  #animationCanvas:active { cursor: grabbing; }
+  html, body { height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 48%, #150b22 0%, #07040c 55%, #000 100%); }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #c:active { cursor: grabbing; }
 </style>
 </head>
 <body>
-<canvas id="bgCanvas"></canvas>
-<canvas id="animationCanvas"></canvas>
-
+<canvas id="c"></canvas>
 <script>
+{
 "use strict";
-
-/* =====================================================================
-   PALETTE
-   ===================================================================== */
-const DARK = {
-  eye:      0x08060a,
-  gloss:    0xffffff,
-  spine:    0x140b09,
-  claw:     0x0e0805,
-  membrane: 0x150c18,
-  peg:      0x120c0a,
-  spiracle: 0x070403,
-  wingedge: 0x0a0410,
-  spotdark: 0x0d0612
-};
-
+if (typeof THREE === 'undefined') throw new Error('three missing');
+const T = THREE;
+const V3 = (x=0,y=0,z=0) => new T.Vector3(x,y,z);
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const lerp = (a,b,t) => a + (b-a)*t;
+const smooth = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+let seed = 4242;
+const rnd = () => (seed = (seed*16807) % 2147483647, (seed-1)/2147483646);
+const rr = (a,b) => a + (b-a)*rnd();
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const UP = V3(0,1,0), DS = T.DoubleSide;
+const lin = h => new T.Color(h).convertSRGBToLinear();
 
 /* =====================================================================
-   BACKGROUND
+   RENDERER / SCENE / ENVIRONMENT
    ===================================================================== */
-const bgCanvas = document.getElementById('bgCanvas');
-const bgCtx = bgCanvas.getContext('2d');
-function initBackground(){
-  bgCanvas.width = innerWidth; bgCanvas.height = innerHeight;
-  const g = bgCtx.createRadialGradient(
-    bgCanvas.width*0.5, bgCanvas.height*0.52, 0,
-    bgCanvas.width*0.5, bgCanvas.height*0.52, Math.max(bgCanvas.width, bgCanvas.height)*0.78
-  );
-  g.addColorStop(0, '#0d0716');
-  g.addColorStop(1, '#000000');
-  bgCtx.fillStyle = g;
-  bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-}
-
-/* =====================================================================
-   RENDERER / SCENE
-   ===================================================================== */
-const renderer = new THREE.WebGLRenderer({
-  canvas: document.getElementById('animationCanvas'),
-  antialias: true, alpha: true, powerPreference: 'high-performance'
-});
-renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const canvas = document.getElementById('c');
+const renderer = new T.WebGLRenderer({ canvas, antialias:true, alpha:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
+const ANISO = renderer.capabilities.getMaxAnisotropy();
 
-let scene, camera, butterfly;
-const foreWingPivots = [];   // both sides share identical animation params
-const hindWingPivots = [];
-const antennaJoints = [];
-const legGroups = [];
-let abdomen = null, proboscis = null, headGroup = null;
+const scene = new T.Scene();
+scene.fog = new T.FogExp2(0x07040c, 0.028);
+const camera = new T.PerspectiveCamera(44, innerWidth/innerHeight, 0.05, 200);
 
-function updateSize(){
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-}
-
-/* =====================================================================
-   PROCEDURAL ENVIRONMENT MAP
-   ===================================================================== */
-function makeEnvironment(r){
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 512;
+function makeEnvironment(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
   const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0.00, '#3a2a63');
-  g.addColorStop(0.30, '#1a1030');
-  g.addColorStop(0.50, '#0a0612');
-  g.addColorStop(0.62, '#1c1024');
-  g.addColorStop(1.00, '#040208');
-  x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
-
-  const blobs = [
-    [ 190, 110, 210, '#7a55ff', 0.60 ],
-    [ 800,  80, 230, '#22d3ff', 0.50 ],
-    [ 560, 300, 280, '#ff3fa4', 0.34 ],
-    [ 960, 250, 200, '#ffd36e', 0.30 ],
-    [  80, 340, 240, '#2affc2', 0.20 ],
-    [ 400, 400, 300, '#5522ff', 0.22 ]
-  ];
-  blobs.forEach(function(b){
-    const rg = x.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
-    rg.addColorStop(0, b[3]);
-    rg.addColorStop(1, 'rgba(0,0,0,0)');
-    x.globalAlpha = b[4];
-    x.fillStyle = rg;
-    x.beginPath(); x.arc(b[0], b[1], b[2], 0, Math.PI*2); x.fill();
-  });
+  const g = x.createLinearGradient(0,0,0,512);
+  g.addColorStop(0,'#3a2a63'); g.addColorStop(.3,'#1a1030'); g.addColorStop(.5,'#0a0612'); g.addColorStop(.62,'#1c1024'); g.addColorStop(1,'#040208');
+  x.fillStyle = g; x.fillRect(0,0,1024,512);
+  [[190,110,210,'#7a55ff',.6],[800,80,230,'#22d3ff',.5],[560,300,280,'#ff3fa4',.34],[960,250,200,'#ffd36e',.3],[80,340,240,'#2affc2',.2],[400,400,300,'#5522ff',.22]].forEach(b=>{
+    const rg = x.createRadialGradient(b[0],b[1],0,b[0],b[1],b[2]); rg.addColorStop(0,b[3]); rg.addColorStop(1,'rgba(0,0,0,0)');
+    x.globalAlpha = b[4]; x.fillStyle = rg; x.beginPath(); x.arc(b[0],b[1],b[2],0,7); x.fill(); });
   x.globalAlpha = 1;
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.mapping = THREE.EquirectangularReflectionMapping;
-  tex.encoding = THREE.sRGBEncoding;
-
-  const pmrem = new THREE.PMREMGenerator(r);
-  pmrem.compileEquirectangularShader();
-  const env = pmrem.fromEquirectangular(tex).texture;
-  pmrem.dispose();
-  tex.dispose();
-  return env;
+  const tex = new T.CanvasTexture(c); tex.mapping = T.EquirectangularReflectionMapping; tex.encoding = T.sRGBEncoding;
+  const pm = new T.PMREMGenerator(renderer); pm.compileEquirectangularShader();
+  const env = pm.fromEquirectangular(tex).texture; pm.dispose(); tex.dispose(); return env;
 }
+scene.environment = makeEnvironment();
 
 /* =====================================================================
-   CAMERA RIG
+   IRIDESCENT MATERIAL
+   Hue cycles over time (as before) and also shifts with viewing angle,
+   like thin-film structural colour. Wing materials read a data texture:
+   R = brightness, G = hue offset, B = structural-colour strength, A = cut-out.
+   Wing materials also flex in the vertex shader (span bend + chord twist).
    ===================================================================== */
-const cam = { dist: 6.5, yaw: 0.5, pitch: 0.30, targetYaw: 0.5, targetPitch: 0.30, targetDist: 6.5, autoYaw: 0 };
-function updateCamera(){
-  const w = innerWidth;
-  if (w < 480) cam.targetDist = Math.min(Math.max(cam.targetDist, 7), 14);
-  camera.fov = w < 480 ? 58 : w < 768 ? 52 : 46;
-  camera.updateProjectionMatrix();
-}
-function applyCamera(){
-  cam.yaw   += (cam.targetYaw   - cam.yaw)   * 0.08;
-  cam.pitch += (cam.targetPitch - cam.pitch) * 0.08;
-  cam.dist  += (cam.targetDist  - cam.dist)  * 0.08;
-  const total = cam.yaw + cam.autoYaw;
-  const p = Math.max(-1.35, Math.min(1.35, cam.pitch));
-  camera.position.set(
-    Math.sin(total)*Math.cos(p)*cam.dist,
-    Math.sin(p)*cam.dist + 0.4,
-    Math.cos(total)*Math.cos(p)*cam.dist
-  );
-  camera.lookAt(0, 0.1, 0);
-}
-
-/* =====================================================================
-   HELPERS
-   ===================================================================== */
-const V = function(x, y, z){ return new THREE.Vector3(x, y, z); };
-const UP = new THREE.Vector3(0, 1, 0);
-const clamp = function(v, a, b){ return Math.max(a, Math.min(b, v)); };
-const sstep = function(a, b, x){ const t = clamp((x-a)/(b-a), 0, 1); return t*t*(3-2*t); };
-
-let SPINE_GEO = null, PEG_GEO = null, HAIR_GEO = null;
-function initSharedGeo(){
-  SPINE_GEO = new THREE.CylinderGeometry(0, 1, 1, 4, 1, false);
-  PEG_GEO   = new THREE.CylinderGeometry(0.55, 1, 1, 4, 1, false);
-  HAIR_GEO  = new THREE.CylinderGeometry(0, 1, 1, 3, 1, false);
-}
-
-function chitin(color, opts){
-  opts = opts || {};
-  return new THREE.MeshStandardMaterial(Object.assign({
-    color: color, roughness: 0.42, metalness: 0.28, side: THREE.DoubleSide
-  }, opts));
-}
-
-const iriMats = [];
-const iriCache = new Map();
-function iri(offset, opts){
-  opts = opts || {};
-  const sat       = opts.sat       !== undefined ? opts.sat       : 0.85;
-  const light     = opts.light     !== undefined ? opts.light     : 0.52;
-  const roughness = opts.roughness !== undefined ? opts.roughness : 0.30;
-  const metalness = opts.metalness !== undefined ? opts.metalness : 0.55;
-  const opacity   = opts.opacity   !== undefined ? opts.opacity   : 1;
-  const transparent = !!opts.transparent;
-  const envInt    = opts.envInt    !== undefined ? opts.envInt    : 1.1;
-
-  const key = offset+'/'+sat+'/'+light+'/'+roughness+'/'+metalness+'/'+opacity+'/'+(transparent?1:0)+'/'+envInt;
-  const cached = iriCache.get(key);
-  if (cached) return cached;
-
-  const m = new THREE.MeshStandardMaterial({
-    color: 0xffffff, roughness: roughness, metalness: metalness,
-    side: THREE.DoubleSide, transparent: transparent, opacity: opacity,
-    envMapIntensity: envInt
-  });
-  m.userData = { offset: offset, sat: sat, light: light };
-  m.color.setHSL(((offset % 1) + 1) % 1, sat, light);
-  iriMats.push(m);
-  iriCache.set(key, m);
+const U_TIME = { value: 0 };
+const HSL_GLSL = `
+vec3 hsl2rgb(vec3 c){ vec3 rgb = clamp(abs(mod(c.x*6.0+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);
+  return c.z + c.y*(rgb-0.5)*(1.0-abs(2.0*c.z-1.0)); }
+`;
+function iriMat(o={}){
+  const m = new T.MeshStandardMaterial({ color:0xffffff, roughness:o.rough??.32, metalness:o.metal??.5,
+    side:o.side??T.FrontSide, envMapIntensity:o.env??1.25, transparent:!!o.transparent, opacity:o.opacity??1 });
+  m.defines = {};
+  if (o.pat){ m.map = o.pat; m.defines.USE_PAT = ''; m.alphaTest = .5; }
+  if (o.bump){ m.bumpMap = o.bump; m.bumpScale = o.bumpScale ?? .003; }
+  if (o.flex) m.defines.USE_FLEX = '';
+  const u = { uTime:U_TIME, uHue:{value:o.hue??0}, uSat:{value:o.sat??.85}, uLight:{value:o.light??.5}, uIri:{value:o.iri??1},
+              uBend:{value:0}, uTwist:{value:0}, uSpan:{value:o.span??1} };
+  m.userData.u = u;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = 'uniform float uBend; uniform float uTwist; uniform float uSpan;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_FLEX
+  float sx = max(transformed.x, 0.0) / uSpan;
+  transformed.y += uBend * sx * sx * uSpan + uTwist * transformed.z * sx;
+#endif`);
+    sh.fragmentShader = 'uniform float uTime; uniform float uHue; uniform float uSat; uniform float uLight; uniform float uIri;\n' + HSL_GLSL +
+      sh.fragmentShader.replace('#include <map_fragment>', `
+#ifdef USE_PAT
+  vec4 patS = texture2D(map, vUv); diffuseColor.a *= patS.a;
+#else
+  vec4 patS = vec4(0.5263, 0.0, 1.0, 1.0);
+#endif`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  {
+    float ndv = clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0);
+    float iriS = patS.b * uIri;
+    float h = fract(uTime*0.05 + uHue + patS.g + (1.0-ndv)*0.45*iriS);
+    float L = clamp(uLight * patS.r * 1.9, 0.0, 0.8);
+    vec3 c = pow(hsl2rgb(vec3(h, uSat*(0.3+0.7*patS.b), L)), vec3(2.2));
+    diffuseColor.rgb = c;
+    metalnessFactor = mix(metalnessFactor, 0.9, iriS*0.55);
+    roughnessFactor = mix(roughnessFactor, 0.16, iriS*0.5);
+    totalEmissiveRadiance += c * 0.14 * iriS * pow(1.0-ndv, 1.5);
+  }`);
+  };
+  m.customProgramCacheKey = () => 'iri' + (o.pat?'p':'') + (o.flex?'f':'') + (o.bump?'b':'');
   return m;
 }
 
-function segmentBetween(p0, p1, r0, r1, material, radialSeg){
-  radialSeg = radialSeg || 10;
-  const dir = new THREE.Vector3().subVectors(p1, p0);
-  const len = dir.length();
-  if (len < 1e-6) return new THREE.Object3D();
-  const geo = new THREE.CylinderGeometry(r1, r0, len, radialSeg, 1, false);
-  const mesh = new THREE.Mesh(geo, material);
-  mesh.position.copy(p0).add(p1).multiplyScalar(0.5);
-  mesh.quaternion.setFromUnitVectors(UP, dir.clone().normalize());
-  return mesh;
+/* =====================================================================
+   SHARED HELPERS
+   ===================================================================== */
+function makeCanvas(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+function dataTex(c){ const t=new T.CanvasTexture(c); t.anisotropy=ANISO; return t; }
+function colTex(c,repeat){ const t=new T.CanvasTexture(c); t.encoding=T.sRGBEncoding; t.anisotropy=ANISO; if(repeat){ t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(repeat,repeat);} return t; }
+const D = (r,g,b,a=1) => `rgba(${Math.round(clamp(r,0,1)*255)},${Math.round(clamp(g,0,1)*255)},${Math.round(clamp(b,0,1)*255)},${a})`;
+
+function lathe(len,rf,n=12,rs=12){ const p=[]; for(let i=0;i<=rs;i++){ const s=i/rs; p.push(new T.Vector2(Math.max(rf(s),.0005), s*len)); } return new T.LatheGeometry(p,n); }
+const alongX = (len,rf,n,rs) => lathe(len,rf,n,rs).rotateZ(-Math.PI/2);
+const alongZ = (len,rf,n,rs) => lathe(len,rf,n,rs).rotateX(Math.PI/2);
+const alongNegZ = (len,rf,n,rs) => lathe(len,rf,n,rs).rotateX(-Math.PI/2);
+const SPH = new T.SphereGeometry(1, 24, 16), SPH_LO = new T.SphereGeometry(1, 10, 8);
+const HAIR = new T.CylinderGeometry(0, 1, 1, 3, 1);
+const _q = new T.Quaternion();
+function mesh(geo,mat,parent,pos,scl){ const m=new T.Mesh(geo,mat); if(pos) m.position.copy(pos); if(scl!==undefined) (typeof scl==='number'?m.scale.setScalar(scl):m.scale.copy(scl)); parent&&parent.add(m); return m; }
+function hairs(parent, n, sampler, mat, l0, l1, rad){
+  const im = new T.InstancedMesh(HAIR, mat, n), m4 = new T.Matrix4();
+  for (let i=0;i<n;i++){ const [p,d] = sampler(i); const len = rr(l0,l1); d.normalize(); _q.setFromUnitVectors(UP,d);
+    m4.compose(p.clone().addScaledVector(d,len*.5), _q, V3(rad,len,rad)); im.setMatrixAt(i,m4); }
+  im.instanceMatrix.needsUpdate = true; parent.add(im); return im;
+}
+function randDir(){ return V3(rr(-1,1),rr(-1,1),rr(-1,1)).normalize(); }
+function ellipsoidSampler(c, a, b, cz, bias, filter){
+  return () => { let d; do { d = randDir(); } while (filter && !filter(d));
+    const p = V3(c.x + d.x*a, c.y + d.y*b, c.z + d.z*cz); const n = V3(d.x/a, d.y/b, d.z/cz).normalize().add(bias); return [p, n]; };
 }
 
-const _iv1 = new THREE.Vector3();
-const _iv2 = new THREE.Vector3();
-const _iq1 = new THREE.Quaternion();
-const _is1 = new THREE.Vector3();
+/* hex facet bump for compound eyes */
+const eyeBump = (()=>{ const c = makeCanvas(256,256,(g,w,h)=>{ g.fillStyle='#000'; g.fillRect(0,0,w,h); const r=4;
+  for (let row=0; row*r*1.5<h+r; row++) for (let col=0; col*r*1.75<w+r; col++){
+    const x=col*r*1.75+(row%2)*r*.87, y=row*r*1.5, gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,'#fff'); gr.addColorStop(.75,'#999'); gr.addColorStop(1,'#000'); g.fillStyle=gr; g.beginPath(); g.arc(x,y,r*.95,0,7); g.fill(); } });
+  const t = new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(3,3); return t; })();
 
-function coneMatrix(a, b, r){
-  _iv1.subVectors(b, a);
-  const len = _iv1.length();
-  if (len < 1e-6) return null;
-  _iq1.setFromUnitVectors(UP, _iv1.clone().normalize());
-  _iv2.copy(a).add(b).multiplyScalar(0.5);
-  _is1.set(r, len, r);
-  return new THREE.Matrix4().compose(_iv2, _iq1, _is1);
+/* =====================================================================
+   WING SHAPES  (x = span outward, y = forward)
+   ===================================================================== */
+function foreShape(){
+  const s = new T.Shape();
+  s.moveTo(0, .12);
+  s.bezierCurveTo(.6,.42, 1.6,.64, 2.5,.58);          // 0 costa
+  s.bezierCurveTo(2.72,.56, 2.82,.42, 2.76,.26);      // 1 apex
+  s.bezierCurveTo(2.6,-.05, 2.3,-.45, 1.88,-.74);     // 2 outer margin
+  s.bezierCurveTo(1.3,-.7, .55,-.42, .05,-.18);       // 3 inner margin
+  s.lineTo(0, .12);                                   // 4
+  return s;
 }
-
-function buildInstanced(parent, geo, mat, matrices){
-  if (!matrices.length) return null;
-  const im = new THREE.InstancedMesh(geo, mat, matrices.length);
-  for (let i = 0; i < matrices.length; i++) im.setMatrixAt(i, matrices[i]);
-  im.instanceMatrix.needsUpdate = true;
-  im.frustumCulled = false;
-  parent.add(im);
-  return im;
-}
-
-function addHairs(parent, a, b, count, len, rad, mat, seed){
-  const mats = [];
-  const along = new THREE.Vector3().subVectors(b, a).normalize();
-  for (let i = 0; i < count; i++){
-    const t = (i + 0.5) / count;
-    const base = new THREE.Vector3().lerpVectors(a, b, t);
-    const ang = (i * 2.399963 + (seed || 0)) % (Math.PI * 2);
-    const out = V(Math.cos(ang) * rad, Math.sin(ang) * rad, 0);
-    const tip = base.clone()
-      .add(out)
-      .add(along.clone().multiplyScalar(len * 0.7))
-      .add(V(0, len * 0.3, 0));
-    const m = coneMatrix(base, tip, len * 0.10);
-    if (m) mats.push(m);
-  }
-  buildInstanced(parent, HAIR_GEO, mat, mats);
-}
-
-/* -- point-in-polygon (for scale placement) -------------------------- */
-function pointInPolygon(x, y, poly){
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++){
-    const xi = poly[i].x, yi = poly[i].y;
-    const xj = poly[j].x, yj = poly[j].y;
-    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)){
-      inside = !inside;
-    }
-  }
-  return inside;
-}
-
-function samplePointsInShape(shape, count){
-  const outline = shape.getPoints(50);
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  outline.forEach(function(p){
-    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
-  });
-  const points = [];
-  let tries = 0;
-  const maxTries = count * 40;
-  while (points.length < count && tries < maxTries){
-    const x = minX + Math.random() * (maxX - minX);
-    const y = minY + Math.random() * (maxY - minY);
-    if (pointInPolygon(x, y, outline)) points.push({ x: x, y: y });
-    tries++;
-  }
-  return points;
+function hindShape(){
+  const s = new T.Shape();
+  s.moveTo(0, .16);
+  s.bezierCurveTo(.7,.38, 1.5,.38, 1.96,.06);         // 0 anterior margin
+  s.bezierCurveTo(2.22,-.14, 2.18,-.54, 1.98,-.8);    // 1 outer margin
+  s.bezierCurveTo(1.88,-.94, 1.78,-1.0, 1.7,-1.05);   // 2
+  s.bezierCurveTo(1.74,-1.4, 1.66,-1.76, 1.52,-1.98); // 3 tail (outer side)
+  s.bezierCurveTo(1.45,-2.03, 1.37,-1.97, 1.4,-1.84); // 4 tail tip
+  s.bezierCurveTo(1.43,-1.52, 1.45,-1.27, 1.34,-1.12);// 5 tail (inner side)
+  s.bezierCurveTo(1.1,-1.06, .86,-.97, .7,-.82);      // 6 tornus
+  s.bezierCurveTo(.45,-.56, .2,-.2, 0,.16);           // 7 anal margin
+  return s;
 }
 
 /* =====================================================================
-   WING SHAPE DEFINITIONS
-   The shape lives in the XY plane:  x = span (outward),  y = forward.
-   It is rotated +PI/2 about X so shape +y maps to world +z (forward)
-   and the flat face lies in the XZ plane.
+   WING TEXTURES (pattern data + scale relief) AND GEOMETRY
    ===================================================================== */
-function makeForewingShape(){
-  const len = 2.7, wid = 1.5;
-  const s = new THREE.Shape();
-  // base (inner margin, trailing side)
-  s.moveTo(0, -wid*0.28);
-  // trailing edge — outward along the back
-  s.bezierCurveTo(len*0.15, -wid*0.38, len*0.50, -wid*0.40, len*0.72, -wid*0.28);
-  // outer margin — tornus to apex
-  s.bezierCurveTo(len*0.85, -wid*0.20, len*0.95, -wid*0.02, len*0.99, wid*0.16);
-  // apex
-  s.bezierCurveTo(len*1.00, wid*0.22, len*0.97, wid*0.28, len*0.90, wid*0.30);
-  // costa (leading edge) back to base
-  s.bezierCurveTo(len*0.60, wid*0.38, len*0.30, wid*0.26, 0, wid*0.10);
-  s.lineTo(0, -wid*0.28);
-  return { shape: s, len: len, wid: wid };
+function makeWing(def){
+  const shape = def.shape;
+  const outline = shape.getPoints(90);
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity, cx=0, cy=0;
+  outline.forEach(p=>{ minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x); minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y); cx+=p.x; cy+=p.y; });
+  cx/=outline.length; cy/=outline.length;
+  const pad=.09; minX-=pad; maxX+=pad; minY-=pad; maxY+=pad;
+  const w=maxX-minX, h=maxY-minY, W=1600, H=Math.round(W*h/w), k=W/w;
+  const C = (x,y) => [(x-minX)*k, (maxY-y)*k];
+
+  // margin polyline with inward normals
+  const marg=[];
+  def.outer.forEach(i=>{ const c=shape.curves[i]; const n=Math.max(6,Math.round(c.getLength()*60)); c.getSpacedPoints(n).forEach((p,j)=>{ if(marg.length&&j===0) return; marg.push(p); }); });
+  const mn = marg.map((p,i)=>{ const a=marg[Math.max(0,i-1)], b=marg[Math.min(marg.length-1,i+1)];
+    let nx=-(b.y-a.y), ny=b.x-a.x; const l=Math.hypot(nx,ny)||1; nx/=l; ny/=l; if(nx*(cx-p.x)+ny*(cy-p.y)<0){nx=-nx;ny=-ny;} return {p,nx,ny}; });
+  const inset = (dist, step) => { const out=[]; let acc=step; for(let i=1;i<mn.length;i++){ acc+=mn[i].p.distanceTo(mn[i-1].p); if(acc>=step){ acc=0; out.push([mn[i].p.x+mn[i].nx*dist, mn[i].p.y+mn[i].ny*dist, mn[i]]); } } return out; };
+
+  const H_ = {
+    C, k, inset, mn,
+    path(g,pts){ g.beginPath(); pts.forEach((p,i)=>{ const [x,y]=C(p[0]??p.x,p[1]??p.y); i?g.lineTo(x,y):g.moveTo(x,y); }); g.closePath(); },
+    circ(g,x,y,r,col){ const [px,py]=C(x,y); g.fillStyle=col; g.beginPath(); g.arc(px,py,r*k,0,7); g.fill(); },
+    ell(g,x,y,rx,ry,rot,col){ const [px,py]=C(x,y); g.fillStyle=col; g.beginPath(); g.ellipse(px,py,rx*k,ry*k,rot,0,7); g.fill(); },
+    radial(g,x,y,r,c0,c1){ const [px,py]=C(x,y), gr=g.createRadialGradient(px,py,0,px,py,r*k); gr.addColorStop(0,c0); gr.addColorStop(1,c1); g.fillStyle=gr; g.fillRect(0,0,W,H); },
+    soft(g,fn,col,blur){ g.save(); g.shadowColor=col; g.shadowBlur=blur*k; g.shadowOffsetX=20000; g.translate(-20000,0); g.fillStyle=col; fn(); g.fill(); g.restore(); },
+    stroke(g,pts,wu,col){ g.strokeStyle=col; g.lineWidth=wu*k; g.lineJoin=g.lineCap='round'; g.beginPath(); pts.forEach((p,i)=>{ const [x,y]=C(p.x??p[0],p.y??p[1]); i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke(); },
+    veins(g,col,scale=1){ g.lineCap='round'; def.veins.forEach(v=>{ g.strokeStyle=col; g.lineWidth=v[6]*k*scale; g.beginPath(); g.moveTo(...C(v[0],v[1])); g.quadraticCurveTo(...C(v[2],v[3]),...C(v[4],v[5])); g.stroke(); }); }
+  };
+
+  const patC = makeCanvas(W,H,g=>{
+    g.save(); H_.path(g,outline); g.clip();
+    def.paint(g,H_,W,H);
+    // scale-level brightness noise (touches only the R channel)
+    g.globalCompositeOperation='multiply';
+    for(let i=0;i<26000;i++){ const v=Math.round(rr(180,255)); g.fillStyle=`rgb(${v},255,255)`; g.fillRect(rnd()*W,rnd()*H,rr(2,4),rr(1.5,3)); }
+    g.globalCompositeOperation='screen';
+    for(let i=0;i<9000;i++){ const v=Math.round(rr(10,45)); g.fillStyle=`rgb(${v},0,0)`; g.fillRect(rnd()*W,rnd()*H,rr(2,4),rr(1.5,3)); }
+    g.globalCompositeOperation='source-over';
+    H_.veins(g,D(.05,.1,.28));
+    g.restore();
+    // marginal fringe (cilia) — chequered light/dark strands outside the outline
+    let acc=0, light=true;
+    for(let i=1;i<mn.length;i++){
+      const a=mn[i-1], b=mn[i], seg=a.p.distanceTo(b.p), steps=Math.max(1,Math.round(seg*k/2.2));
+      for(let s=0;s<steps;s++){ const t=s/steps, x=lerp(a.p.x,b.p.x,t), y=lerp(a.p.y,b.p.y,t); acc+=seg/steps;
+        if(acc>.07){ acc=0; light=!light; }
+        const L=rr(.035,.055), [x0,y0]=C(x+b.nx*.01,y+b.ny*.01), [x1,y1]=C(x-b.nx*L+rr(-.01,.01),y-b.ny*L+rr(-.01,.01));
+        g.strokeStyle=light?D(.85,.12,.15):D(.06,.1,.12); g.lineWidth=2.2; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke(); } }
+  });
+
+  const bumpC = makeCanvas(W,H,g=>{
+    g.fillStyle='#808080'; g.fillRect(0,0,W,H);
+    // overlapping scale rows, like roof tiles
+    const sx=7, sy=5;
+    for(let row=0; row*sy<H+sy; row++) for(let col=-1; col*sx<W+sx; col++){
+      const x=col*sx+(row%2)*sx*.5+rr(-.8,.8), y=row*sy;
+      g.fillStyle=`rgba(255,255,255,${rr(.18,.3)})`; g.beginPath(); g.ellipse(x,y,4.2,2.8,0,0,7); g.fill();
+      g.fillStyle='rgba(0,0,0,.28)'; g.fillRect(x+2.6,y-2.5,1.3,5); }
+    H_.veins(g,'rgba(255,255,255,.9)',1.25);
+  });
+
+  const patT = dataTex(patC), bumpT = new T.CanvasTexture(bumpC); bumpT.anisotropy=ANISO;
+
+  // grid geometry covering the bounding box (alpha-cut to the outline)
+  const NU=56, NV=Math.round(NU*h/w)+4, pos=[], uv=[], idx=[];
+  for(let j=0;j<=NV;j++) for(let i=0;i<=NU;i++){ const u=i/NU, v=j/NV; pos.push(minX+u*w, 0, minY+v*h); uv.push(u,v); }
+  for(let j=0;j<NV;j++) for(let i=0;i<NU;i++){ const a=j*(NU+1)+i, b=a+NU+1; idx.push(a,b,a+1, b,b+1,a+1); }
+  const geo = new T.BufferGeometry(); geo.setAttribute('position',new T.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const mat = iriMat({ pat:patT, bump:bumpT, bumpScale:.0025, flex:true, span:maxX, side:DS, hue:def.hue, light:.5, sat:.88, rough:.34, metal:.3 });
+  return { geo, mat };
 }
 
-function makeHindwingShape(){
-  const len = 2.1, wid = 1.6;
-  const s = new THREE.Shape();
-  // base, anterior side
-  s.moveTo(0, wid*0.10);
-  // anterior margin (near the forewing)
-  s.bezierCurveTo(len*0.25, wid*0.28, len*0.55, wid*0.32, len*0.78, wid*0.22);
-  // outer margin
-  s.bezierCurveTo(len*0.94, wid*0.14, len*1.02, -wid*0.08, len*0.98, -wid*0.30);
-  // toward the tail
-  s.bezierCurveTo(len*0.94, -wid*0.50, len*0.90, -wid*0.70, len*0.84, -wid*0.86);
-  // tail streamer
-  s.bezierCurveTo(len*0.80, -wid*0.98, len*0.74, -wid*1.10, len*0.66, -wid*1.15);
-  s.bezierCurveTo(len*0.66, -wid*0.98, len*0.63, -wid*0.80, len*0.58, -wid*0.64);
-  // posterior margin (anal, near the abdomen)
-  s.bezierCurveTo(len*0.40, -wid*0.36, len*0.15, -wid*0.12, 0, wid*0.10);
-  return { shape: s, len: len, wid: wid };
-}
-
-/* =====================================================================
-   WING DETAILS — venation, eyespots, scales
-   ===================================================================== */
-function addVenation(parent, len, wid, hueBase){
-  // [endX, endY, ctrlX, ctrlY, radius]  (fractions of len / wid)
-  const veins = [
-    [1.00,  0.28, 0.55, 0.42, 0.0135],
-    [0.98,  0.15, 0.55, 0.30, 0.0115],
-    [0.95,  0.02, 0.55, 0.16, 0.0105],
-    [0.92, -0.10, 0.50, 0.02, 0.0095],
-    [0.85, -0.22, 0.50, -0.10, 0.0085],
-    [0.70, -0.30, 0.42, -0.18, 0.0075],
-    [0.50, -0.33, 0.30, -0.22, 0.0065],
-    [0.30, -0.30, 0.18, -0.20, 0.0055]
-  ];
-  veins.forEach(function(v, i){
-    const mat = iri(hueBase + i * 0.018, { roughness: 0.30, metalness: 0.60, light: 0.60 });
-    const curve = new THREE.QuadraticBezierCurve3(
-      V(0.03, 0.03, 0.045),
-      V(len * v[2], wid * v[3], 0.045),
-      V(len * v[0], wid * v[1], 0.045)
-    );
-    parent.add(new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 18, v[4], 4, false), mat
-    ));
-  });
-
-  // cross-veins (reticulum)
-  const crossMat = iri(hueBase + 0.10, { roughness: 0.38, metalness: 0.5, light: 0.55 });
-  [0.30, 0.50, 0.68].forEach(function(f){
-    for (let i = 0; i < veins.length - 1; i++){
-      const a = V(len * veins[i][0] * f, wid * veins[i][1] * f, 0.044);
-      const b = V(len * veins[i + 1][0] * f, wid * veins[i + 1][1] * f, 0.044);
-      parent.add(segmentBetween(a, b, 0.0055, 0.0055, crossMat, 3));
-    }
-  });
-}
-
-function addEyespot(parent, cx, cy, outerR, hueShift){
-  // concentric rings
-  const rings = [
-    { r: outerR,        mat: chitin(DARK.spotdark, { roughness: 0.45, metalness: 0.25 }), y: 0.062 },
-    { r: outerR * 0.78, mat: iri(hueShift, { light: 0.60, metalness: 0.75, roughness: 0.22 }), y: 0.066 },
-    { r: outerR * 0.52, mat: chitin(0x080410, { roughness: 0.42, metalness: 0.3 }), y: 0.070 },
-    { r: outerR * 0.26, mat: iri(hueShift + 0.35, { light: 0.62, metalness: 0.7, roughness: 0.25 }), y: 0.074 },
-    { r: outerR * 0.10, mat: chitin(0xffffff, { roughness: 0.22, metalness: 0.35 }), y: 0.078 }
-  ];
-  rings.forEach(function(ring){
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(ring.r, ring.r, 0.006, 24), ring.mat);
-    disc.rotation.x = Math.PI / 2;   // flat against the shape's XY plane
-    disc.position.set(cx, cy, ring.y);
-    parent.add(disc);
-  });
-}
-
-function addScales(parent, shape, hueBase, count){
-  const pts = samplePointsInShape(shape, count);
-  const mats = [];
-  const dummy = new THREE.Object3D();
-  const scaleGeo = new THREE.PlaneGeometry(1, 1.35);
-  pts.forEach(function(p){
-    dummy.position.set(
-      p.x,
-      p.y,
-      -0.006 - Math.random() * 0.004
-    );
-    dummy.rotation.set(
-      Math.PI + (Math.random() - 0.5) * 0.4,
-      (Math.random() - 0.5) * 0.4,
-      Math.random() * Math.PI * 2
-    );
-    const sz = 0.020 + Math.random() * 0.014;
-    dummy.scale.set(sz, sz, sz);
-    dummy.updateMatrix();
-    mats.push(dummy.matrix.clone());
-  });
-
-  const scaleMat = iri(hueBase + 0.06, {
-    roughness: 0.34, metalness: 0.62, light: 0.62,
-    opacity: 0.94, transparent: true
-  });
-  buildInstanced(parent, scaleGeo, scaleMat, mats);
-}
-
-/* =====================================================================
-   FOREWING
-   ===================================================================== */
-function makeForewing(){
-  const len = 2.7, wid = 1.5;
-
-  const shapeDef = makeForewingShape();
-  const geo = new THREE.ExtrudeGeometry(shapeDef.shape, {
-    depth: 0.035, bevelEnabled: true,
-    bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2,
-    steps: 1, curveSegments: 30
-  });
-
-  const mat = iri(0.05, {
-    roughness: 0.20, metalness: 0.78, light: 0.52,
-    opacity: 0.94, transparent: true, envInt: 1.35
-  });
-  const wing = new THREE.Mesh(geo, mat);
-
-  // dark border behind the wing
-  const border = new THREE.Mesh(geo, chitin(DARK.wingedge, { roughness: 0.48, metalness: 0.28 }));
-  border.scale.set(1.045, 1.055, 0.6);
-  border.position.set(-0.02, -0.02, 0.008);
-  wing.add(border);
-
-  // eyespot near apex
-  addEyespot(wing, len*0.76, wid*0.16, 0.20, 0.60);
-  // secondary spot
-  addEyespot(wing, len*0.52, -wid*0.10, 0.09, 0.35);
-
-  // venation
-  addVenation(wing, len, wid, 0.10);
-
-  // scales
-  addScales(wing, shapeDef.shape, 0.08, 380);
-
-  // fringe hairs along the outer margin
-  const fringeMat = iri(0.15, { roughness: 0.5, metalness: 0.4, light: 0.55 });
-  for (let i = 0; i < 26; i++){
-    const t = i / 25;
-    const px = len * (0.72 + t * 0.26);
-    const py = -wid*0.28 + Math.sin(t * Math.PI) * wid * 0.55;
-    const bx = px + 0.04 + Math.random() * 0.04;
-    const by = py + (Math.random() - 0.5) * 0.05;
-    wing.add(segmentBetween(
-      V(px, py, 0.02), V(bx, by, 0.02),
-      0.006, 0.001, fringeMat, 3
-    ));
-  }
-
-  // pivot
-  const pivot = new THREE.Group();
-  wing.rotation.x = Math.PI / 2;
-  pivot.add(wing);
-  pivot.position.set(0.09, 0.22, 0.42);
-  pivot.rotation.y = -0.20;
-
-  foreWingPivots.push(pivot);
-  return pivot;
-}
-
-/* =====================================================================
-   HINDWING
-   ===================================================================== */
-function makeHindwing(){
-  const len = 2.1, wid = 1.6;
-
-  const shapeDef = makeHindwingShape();
-  const geo = new THREE.ExtrudeGeometry(shapeDef.shape, {
-    depth: 0.030, bevelEnabled: true,
-    bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 2,
-    steps: 1, curveSegments: 28
-  });
-
-  const mat = iri(0.52, {
-    roughness: 0.20, metalness: 0.78, light: 0.52,
-    opacity: 0.94, transparent: true, envInt: 1.35
-  });
-  const wing = new THREE.Mesh(geo, mat);
-
-  const border = new THREE.Mesh(geo, chitin(DARK.wingedge, { roughness: 0.48, metalness: 0.28 }));
-  border.scale.set(1.05, 1.055, 0.6);
-  border.position.set(-0.02, 0.0, 0.007);
-  wing.add(border);
-
-  // eyespot near the tail
-  addEyespot(wing, len*0.56, -wid*0.30, 0.17, 0.82);
-  addEyespot(wing, len*0.80, wid*0.05, 0.075, 0.70);
-
-  addVenation(wing, len, wid, 0.55);
-  addScales(wing, shapeDef.shape, 0.55, 320);
-
-  // fringe along the tail
-  const fringeMat = iri(0.60, { roughness: 0.5, metalness: 0.4, light: 0.58 });
-  for (let i = 0; i < 22; i++){
-    const t = i / 21;
-    const px = len * (0.60 + t * 0.36);
-    const py = -wid*0.30 - Math.sin(t * Math.PI) * wid * 0.60;
-    wing.add(segmentBetween(
-      V(px, py, 0.018), V(px + 0.03, py - 0.03 - Math.random() * 0.04, 0.018),
-      0.005, 0.001, fringeMat, 3
-    ));
-  }
-
-  const pivot = new THREE.Group();
-  wing.rotation.x = Math.PI / 2;
-  pivot.add(wing);
-  pivot.position.set(0.08, 0.18, 0.22);
-  pivot.rotation.y = 0.25;
-
-  hindWingPivots.push(pivot);
-  return pivot;
-}
-
-/* =====================================================================
-   HEAD
-   ===================================================================== */
-function makeCompoundEye(side){
-  const g = new THREE.Group();
-
-  const eyeMat = chitin(DARK.eye, { roughness: 0.08, metalness: 0.82, envInt: 1.7 });
-  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.115, 24, 18), eyeMat);
-  eye.scale.set(0.85, 1.10, 0.95);
-  g.add(eye);
-
-  // ommatidial facets
-  const facets = [];
-  const N = 320;
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < N; i++){
-    const yy = 1 - (i / (N - 1)) * 2;
-    const rr = Math.sqrt(Math.max(0, 1 - yy * yy));
-    const th = i * golden;
-    const px = Math.cos(th) * rr;
-    const pz = Math.sin(th) * rr;
-    if (pz < -0.20) continue;
-    const p = new THREE.Vector3(px * 0.098, yy * 0.126, pz * 0.109);
-    const m = new THREE.Matrix4().compose(
-      p, new THREE.Quaternion(),
-      new THREE.Vector3(0.011, 0.011, 0.011)
-    );
-    facets.push(m);
-  }
-  buildInstanced(g, new THREE.SphereGeometry(1, 5, 3),
-    chitin(DARK.eye, { roughness: 0.10, metalness: 0.90, envInt: 1.9 }), facets);
-
-  // specular highlight
-  const gloss = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8),
-    chitin(DARK.gloss, { roughness: 0.05, metalness: 0.25, envInt: 2.2 }));
-  gloss.position.set(side * 0.02, 0.095, 0.082);
-  g.add(gloss);
-
-  return g;
-}
-
-function makeAntenna(side){
-  const root = new THREE.Group();
-  root.position.set(side * 0.075, 0.20, 0.98);
-  root.rotation.set(-0.55, side * 0.35, 0);
-
-  const joints = [];
-
-  // scape
-  const scapeMat = iri(0.90, { roughness: 0.40, metalness: 0.42, light: 0.52 });
-  const scape = new THREE.Group();
-  scape.userData.bx = -0.04;
-  scape.userData.by = side * 0.012;
-  scape.rotation.set(scape.userData.bx, scape.userData.by, 0);
-  scape.add(segmentBetween(V(0,0,0), V(0,0,0.075), 0.028, 0.024, scapeMat, 6));
-  root.add(scape);
-  joints.push(scape);
-
-  // pedicel
-  const pedHolder = new THREE.Group();
-  pedHolder.position.set(0, 0, 0.075);
-  scape.add(pedHolder);
-  const ped = new THREE.Group();
-  ped.userData.bx = -0.04;
-  ped.userData.by = side * 0.012;
-  ped.rotation.set(ped.userData.bx, ped.userData.by, 0);
-  ped.add(segmentBetween(V(0,0,0), V(0,0,0.055), 0.022, 0.020, scapeMat, 6));
-  pedHolder.add(ped);
-  joints.push(ped);
-
-  // flagellum with 10 segments
-  let parent = new THREE.Group();
-  parent.position.set(0, 0, 0.055);
-  ped.add(parent);
-
-  const N = 10;
-  for (let i = 0; i < N; i++){
-    const t = i / N;
-    const segLen = 0.135 * (1 - t * 0.15);
-    const r0 = 0.020 * (1 - t * 0.10);
-    const r1 = 0.019 * (1 - (t + 1/N) * 0.10);
-
-    const mat = iri(0.88 + t * 0.05, {
-      roughness: 0.42, metalness: 0.40, light: i % 2 ? 0.56 : 0.46
-    });
-
-    const j = new THREE.Group();
-    j.userData.bx = -0.045;
-    j.userData.by = side * 0.014;
-    j.rotation.set(j.userData.bx, j.userData.by, 0);
-    j.add(segmentBetween(V(0,0,0), V(0,0,segLen), r0, r1, mat, 5));
-
-    // fine setae on every other segment
-    if (i % 2 === 0){
-      addHairs(j, V(0,0,0), V(0,0,segLen), 4, 0.030, r0 * 1.1,
-        iri(0.94, { light: 0.60, metalness: 0.4, roughness: 0.5 }), i * 1.3);
-    }
-
-    parent.add(j);
-    const holder = new THREE.Group();
-    holder.position.set(0, 0, segLen);
-    j.add(holder);
-    parent = holder;
-    joints.push(j);
-  }
-
-  // clubbed tip — the butterfly signature
-  const club = new THREE.Mesh(
-    new THREE.SphereGeometry(0.042, 14, 10),
-    iri(0.95, { roughness: 0.30, metalness: 0.60, light: 0.58 })
-  );
-  club.scale.set(0.9, 0.9, 1.5);
-  parent.add(club);
-
-  antennaJoints.push({ joints: joints, side: side });
-  return root;
-}
-
-function makeHead(){
-  const head = new THREE.Group();
-  head.position.set(0, 0.18, 0.86);
-
-  // cranium
-  const skull = new THREE.Mesh(
-    new THREE.SphereGeometry(0.15, 22, 18),
-    iri(0.94, { roughness: 0.35, metalness: 0.5, light: 0.45 })
-  );
-  skull.scale.set(1, 1.05, 0.98);
-  head.add(skull);
-
-  // eyes
-  [-1, 1].forEach(function(sx){
-    const e = makeCompoundEye(sx);
-    e.position.set(sx * 0.095, 0.015, 0.045);
-    head.add(e);
-  });
-
-  // ocelli (three simple eyes)
-  const ocMat = new THREE.MeshStandardMaterial({
-    color: 0xffe0a0, emissive: 0x442200, emissiveIntensity: 0.8,
-    roughness: 0.20, metalness: 0.4
-  });
-  [[0, 0.055, 0.135], [-0.055, 0.11, 0.095], [0.055, 0.11, 0.095]].forEach(function(p){
-    const o = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), ocMat);
-    o.position.set(p[0], p[1], p[2]);
-    head.add(o);
-  });
-
-  // labial palps (3 segments each)
-  [-1, 1].forEach(function(sx){
-    const palp = new THREE.Group();
-    palp.position.set(sx * 0.055, -0.075, 0.105);
-    let prev = V(0, 0, 0);
-    const dirs = [
-      V(sx * 0.040, -0.055, 0.045),
-      V(sx * 0.015, -0.080, 0.025),
-      V(sx * 0.008, -0.070, 0.015)
-    ];
-    const radii = [0.022, 0.018, 0.012];
-    for (let k = 0; k < 3; k++){
-      const nt = prev.clone().add(dirs[k]);
-      palp.add(segmentBetween(prev, nt, radii[k], radii[k] * 0.85,
-        iri(0.88 + k * 0.02, { roughness: 0.4, metalness: 0.4, light: 0.5 - k * 0.04 }), 5));
-      if (k < 2){
-        const kn = new THREE.Mesh(new THREE.SphereGeometry(radii[k] * 0.9, 6, 5),
-          iri(0.90, { roughness: 0.3, metalness: 0.5, light: 0.56 }));
-        kn.position.copy(nt);
-        palp.add(kn);
-      }
-      prev = nt;
-    }
-    head.add(palp);
-  });
-
-  // coiled proboscis
-  const coilPts = [];
-  for (let k = 0; k <= 55; k++){
-    const th = k / 55 * Math.PI * 4.0;
-    const r = 0.075 * (1 - k / 65);
-    coilPts.push(new THREE.Vector3(
-      0,
-      -0.13 - Math.sin(th) * r,
-      0.09 + Math.cos(th) * r
-    ));
-  }
-  const probCurve = new THREE.CatmullRomCurve3(coilPts);
-  const probGeo = new THREE.TubeGeometry(probCurve, 80, 0.0105, 5, false);
-  proboscis = new THREE.Mesh(probGeo,
-    iri(0.02, { roughness: 0.38, metalness: 0.5, light: 0.52 }));
-  proboscis.position.set(0, -0.04, 0.05);
-  head.add(proboscis);
-
-  headGroup = head;
-  return head;
-}
-
-/* =====================================================================
-   THORAX
-   ===================================================================== */
-function makeThorax(){
-  const g = new THREE.Group();
-
-  // prothorax
-  const pro = new THREE.Mesh(
-    new THREE.SphereGeometry(0.16, 18, 14),
-    iri(0.95, { roughness: 0.42, metalness: 0.42, light: 0.44 })
-  );
-  pro.scale.set(0.95, 0.90, 0.80);
-  pro.position.set(0, 0.16, 0.62);
-  g.add(pro);
-
-  // mesothorax (largest, carries forewings)
-  const meso = new THREE.Mesh(
-    new THREE.SphereGeometry(0.24, 22, 16),
-    iri(0.90, { roughness: 0.40, metalness: 0.45, light: 0.46 })
-  );
-  meso.scale.set(1.0, 1.08, 1.25);
-  meso.position.set(0, 0.14, 0.38);
-  g.add(meso);
-
-  // metathorax (carries hindwings)
-  const meta = new THREE.Mesh(
-    new THREE.SphereGeometry(0.20, 20, 14),
-    iri(0.86, { roughness: 0.42, metalness: 0.42, light: 0.42 })
-  );
-  meta.scale.set(0.95, 0.95, 1.05);
-  meta.position.set(0, 0.12, 0.10);
-  g.add(meta);
-
-  // banding rings between thoracic segments
-  [0.22, 0.50].forEach(function(zz, i){
-    const band = new THREE.Mesh(
-      new THREE.TorusGeometry(0.22, 0.012, 5, 20),
-      iri(0.82, { roughness: 0.5, metalness: 0.35, light: 0.32 })
-    );
-    band.rotation.x = Math.PI / 2;
-    band.position.set(0, 0.13, zz);
-    band.scale.set(1, 1, 0.85);
-    g.add(band);
-  });
-
-  // fuzz: instanced hairs all over the thorax
-  const fuzzMat = chitin(0x2a1a30, { roughness: 0.72, metalness: 0.05 });
-  const hairs = [];
-  for (let i = 0; i < 90; i++){
-    const phi = Math.acos(2 * Math.random() - 1);
-    const theta = Math.random() * Math.PI * 2;
-    const nx = Math.sin(phi) * Math.cos(theta);
-    const ny = Math.sin(phi) * Math.sin(theta);
-    const nz = Math.cos(phi);
-    // center on mesothorax
-    const base = new THREE.Vector3(
-      nx * 0.22,
-      0.14 + ny * 0.22,
-      0.38 + nz * 0.28
-    );
-    const tip = base.clone().add(new THREE.Vector3(
-      nx * 0.05, ny * 0.05, nz * 0.05
-    ));
-    const m = coneMatrix(base, tip, 0.0045);
-    if (m) hairs.push(m);
-  }
-  // a few longer hairs on top
-  for (let i = 0; i < 30; i++){
-    const a = Math.random() * Math.PI * 2;
-    const base = new THREE.Vector3(
-      Math.cos(a) * 0.16,
-      0.32,
-      0.38 + Math.sin(a) * 0.22
-    );
-    const tip = base.clone().add(new THREE.Vector3(
-      Math.cos(a) * 0.03, 0.09 + Math.random() * 0.04, Math.sin(a) * 0.03
-    ));
-    const m = coneMatrix(base, tip, 0.0035);
-    if (m) hairs.push(m);
-  }
-  buildInstanced(g, HAIR_GEO, fuzzMat, hairs);
-
-  // coxal sockets for legs
-  [-1, 1].forEach(function(sx){
-    [0.60, 0.38, 0.16].forEach(function(zz, i){
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.048, 0.012, 4, 12),
-        iri(0.80, { roughness: 0.5, metalness: 0.4, light: 0.30 })
-      );
-      ring.position.set(sx * 0.14, 0.02, zz);
-      ring.rotation.y = Math.PI / 2;
-      ring.rotation.x = Math.PI / 2;
-      g.add(ring);
-    });
-  });
-
-  return g;
-}
-
-/* =====================================================================
-   ABDOMEN
-   ===================================================================== */
-function makeAbdomen(){
-  const g = new THREE.Group();
-  const nSeg = 8;
-  const segGeo = new THREE.SphereGeometry(1, 18, 14);
-  const spiGeo = new THREE.SphereGeometry(1, 6, 5);
-  const spiMat = chitin(DARK.spiracle, { roughness: 0.5, metalness: 0.3 });
-
-  for (let i = 0; i < nSeg; i++){
-    const t = i / (nSeg - 1);
-    const r = 0.16 * (1 - t * 0.62);
-    const zz = 0.02 - i * 0.19;
-    const yy = 0.12 - Math.pow(t, 1.3) * 0.22;
-
-    const seg = new THREE.Mesh(segGeo, iri(0.30 + t * 0.42, {
-      light: i % 2 ? 0.52 : 0.44, metalness: 0.55, roughness: 0.34
-    }));
-    seg.scale.set(r, r * 0.92, 0.115);
-    seg.position.set(0, yy, zz);
-    g.add(seg);
-
-    // dark intersegmental ring
-    if (i < nSeg - 1){
-      const r2 = 0.14 * (1 - (t + 0.06) * 0.62);
-      const ring = new THREE.Mesh(segGeo, iri(0.28 + t * 0.42, {
-        light: 0.22, metalness: 0.3, roughness: 0.55
-      }));
-      ring.scale.set(r2 * 1.02, r2 * 0.94, 0.030);
-      ring.position.set(0, yy - 0.005, zz - 0.095);
-      g.add(ring);
-    }
-
-    // spiracles
-    if (i > 0 && i < 6){
-      [-1, 1].forEach(function(sx){
-        const sp = new THREE.Mesh(spiGeo, spiMat);
-        sp.scale.set(0.016, 0.012, 0.024);
-        sp.position.set(sx * r * 0.94, yy - r * 0.15, zz);
-        g.add(sp);
-      });
-    }
-
-    // dorsal stripe / banding
-    if (i % 2 === 0 && i > 0){
-      const band = new THREE.Mesh(segGeo, iri(0.36 + t * 0.42, {
-        light: 0.60, metalness: 0.5, roughness: 0.3
-      }));
-      band.scale.set(r * 0.88, r * 0.42, 0.100);
-      band.position.set(0, yy + r * 0.55, zz);
-      g.add(band);
-    }
-  }
-
-  // terminal tip / cremaster
-  const tailZ = 0.02 - (nSeg - 1) * 0.19;
-  const tailY = 0.12 - Math.pow(1, 1.3) * 0.22;
-  const tip = new THREE.Mesh(
-    new THREE.ConeGeometry(0.028, 0.12, 6),
-    iri(0.78, { roughness: 0.4, metalness: 0.4, light: 0.44 })
-  );
-  tip.position.set(0, tailY - 0.03, tailZ - 0.10);
-  tip.rotation.x = -Math.PI / 2;
-  g.add(tip);
-
-  abdomen = g;
-  return g;
-}
-
-/* =====================================================================
-   LEGS
-   ===================================================================== */
-function makeLeg(side, i){
-  // i = 0 (fore), 1 (mid), 2 (hind)
-  const g = new THREE.Group();
-  const baseZ = 0.60 - i * 0.22;
-  const baseY = 0.02;
-  g.position.set(side * 0.10, baseY, baseZ);
-
-  const mat = iri(0.88 - i * 0.04, { roughness: 0.4, metalness: 0.45, light: 0.48 });
-  const darkMat = iri(0.82 - i * 0.04, { roughness: 0.5, metalness: 0.35, light: 0.32 });
-
-  // coxa
-  const coxaEnd = V(side * 0.05, -0.06, 0.01);
-  g.add(segmentBetween(V(0,0,0), coxaEnd, 0.035, 0.028, darkMat, 6));
-
-  // trochanter + femur
-  const femurEnd = V(side * 0.12, -0.20 - i * 0.02, 0.06 - i * 0.02);
-  g.add(segmentBetween(coxaEnd, femurEnd, 0.024, 0.018, mat, 6));
-
-  // knee joint
-  const knee = new THREE.Mesh(new THREE.SphereGeometry(0.020, 8, 6), darkMat);
-  knee.position.copy(femurEnd);
-  g.add(knee);
-
-  // tibia
-  const tibiaEnd = V(side * 0.15, -0.32 - i * 0.03, 0.11 - i * 0.02);
-  g.add(segmentBetween(femurEnd, tibiaEnd, 0.017, 0.012, mat, 6));
-
-  // tarsus (4 tarsomeres)
-  let prev = tibiaEnd.clone();
-  const dir = V(side * 0.35, -0.85, 0.30).normalize();
-  const tarsLens = [0.055, 0.040, 0.030, 0.045];
-  const tarsRads = [0.011, 0.009, 0.008, 0.007];
-  for (let k = 0; k < 4; k++){
-    const nt = prev.clone().add(dir.clone().multiplyScalar(tarsLens[k]));
-    g.add(segmentBetween(prev, nt, tarsRads[k], tarsRads[k] * 0.9,
-      k % 2 ? mat : darkMat, 5));
-    if (k < 3){
-      const kn = new THREE.Mesh(new THREE.SphereGeometry(tarsRads[k] * 0.85, 6, 5), darkMat);
-      kn.position.copy(nt);
-      g.add(kn);
-    }
-    prev = nt;
-  }
-
-  // claws
-  [-1, 1].forEach(function(cs){
-    g.add(segmentBetween(prev,
-      prev.clone().add(V(side * 0.018, -0.022, cs * 0.015)),
-      0.006, 0.001, chitin(DARK.claw), 3));
-  });
-
-  legGroups.push({ g: g, side: side, i: i });
-  return g;
-}
-
-/* =====================================================================
-   ASSEMBLY — right side assembled first, then mirrored for left
-   ===================================================================== */
-function createButterfly(){
-  const g = new THREE.Group();
-
-  // body
-  g.add(makeThorax());
-  g.add(makeAbdomen());
-  g.add(makeHead());
-  g.add(makeAntenna( 1));
-  g.add(makeAntenna(-1));
-
-  // right wings
-  const rightFore = makeForewing();
-  const rightHind = makeHindwing();
-  g.add(rightFore);
-  g.add(rightHind);
-
-  // left wings — build identical, wrap in mirror group
-  const leftFore = makeForewing();
-  const leftHind = makeHindwing();
-  const mirrorFore = new THREE.Group();
-  mirrorFore.scale.x = -1;
-  mirrorFore.add(leftFore);
-  g.add(mirrorFore);
-  const mirrorHind = new THREE.Group();
-  mirrorHind.scale.x = -1;
-  mirrorHind.add(leftHind);
-  g.add(mirrorHind);
-
-  // legs
-  for (let i = 0; i < 3; i++){
-    g.add(makeLeg( 1, i));
-    g.add(makeLeg(-1, i));
-  }
-
-  g.scale.setScalar(1.15);
-  return g;
-}
-
-/* =====================================================================
-   INIT
-   ===================================================================== */
-function init(){
-  initBackground();
-  updateSize();
-  initSharedGeo();
-
-  scene = new THREE.Scene();
-  scene.background = null;
-  scene.fog = new THREE.FogExp2(0x000000, 0.030);
-  scene.environment = makeEnvironment(renderer);
-
-  camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 1000);
-  updateCamera();
-
-  butterfly = createButterfly();
-  scene.add(butterfly);
-
-  // lights
-  scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x1a1030, 0.50));
-
-  const key = new THREE.DirectionalLight(0xffffff, 1.05);
-  key.position.set(4, 7, 6);
-  scene.add(key);
-
-  const rim = new THREE.PointLight(0x33ccff, 1.9, 70);
-  rim.position.set(-6, 3, -4);
-  scene.add(rim);
-
-  const rim2 = new THREE.PointLight(0xff33aa, 1.6, 70);
-  rim2.position.set(6, -2, -3);
-  scene.add(rim2);
-
-  const under = new THREE.PointLight(0x8855ff, 0.8, 45);
-  under.position.set(0, -5, 3);
-  scene.add(under);
-
-  const glint = new THREE.PointLight(0xffffff, 1.0, 45);
-  glint.position.set(2, 4, 8);
-  scene.add(glint);
-
-  addPointerControls();
-  animate();
-}
-
-/* =====================================================================
-   ANIMATION
-   ===================================================================== */
-let flapSpeed = 1.2, flapTarget = 1.2, nextBurst = 2;
-let hueShift = 0;
-let proboscisUncoil = 0;
-
-function animate(){
-  requestAnimationFrame(animate);
-  const t = performance.now() * 0.001;
-
-  // ---- iridescence ----
-  hueShift = (t * 0.05) % 1;
-  for (let i = 0; i < iriMats.length; i++){
-    const m = iriMats[i];
-    m.color.setHSL((hueShift + m.userData.offset) % 1, m.userData.sat, m.userData.light);
-  }
-
-  // ---- flap speed bursts ----
-  if (!reduceMotion && t > nextBurst){
-    flapTarget = Math.random() < 0.4 ? 0.06 : 1.5 + Math.random() * 1.6;
-    nextBurst = t + 1.0 + Math.random() * 2.4;
-  }
-  flapSpeed += (flapTarget - flapSpeed) * 0.05;
-  const flapPhase = (animate.fp = (animate.fp || 0) + flapSpeed * 0.14);
-  const busy = Math.min(1, flapSpeed / 1.2);
-
-  const stroke = Math.sin(flapPhase);
-  const flapAngle  = 0.30 + stroke * 0.95;
-  const glideAngle = 0.85 + Math.sin(t * 1.4) * 0.06;
-  const foreA = glideAngle * (1 - busy) + flapAngle * busy;
-  const hindStroke = Math.sin(flapPhase - 0.25);
-  const hindA = (glideAngle - 0.06) * (1 - busy) + (0.22 + hindStroke * 0.82) * busy;
-
-  // right and left share identical rotation values — mirroring handles symmetry
-  foreWingPivots.forEach(function(pivot){
-    pivot.rotation.z = foreA;
-    pivot.rotation.x = Math.sin(flapPhase - 0.3) * 0.06 * busy;
-  });
-  hindWingPivots.forEach(function(pivot){
-    pivot.rotation.z = hindA;
-    pivot.rotation.x = Math.sin(flapPhase - 0.55) * 0.05 * busy;
-  });
-
-  // ---- antennae ----
-  antennaJoints.forEach(function(entry){
-    const joints = entry.joints, side = entry.side;
-    for (let i = 0; i < joints.length; i++){
-      const tt = i / joints.length;
-      const j = joints[i];
-      j.rotation.x = j.userData.bx + Math.sin(t * 2.4 - i * 0.5) * 0.10 * tt;
-      j.rotation.y = j.userData.by + Math.sin(t * 1.8 - i * 0.5 + side * 1.3) * 0.14 * tt;
-    }
-  });
-
-  // ---- proboscis uncoiling ----
-  if (proboscis){
-    const sip = Math.max(0, Math.sin(t * 0.3)) * 0.5;
-    proboscisUncoil += (sip - proboscisUncoil) * 0.04;
-    proboscis.rotation.x = proboscisUncoil;
-    proboscis.scale.z = 1 + proboscisUncoil * 0.5;
-    proboscis.scale.x = 1 + proboscisUncoil * 0.2;
-  }
-
-  // ---- abdomen ----
-  if (abdomen){
-    abdomen.rotation.x = 0.10 - stroke * 0.10 * busy + Math.sin(t * 1.1) * 0.03;
-    const br = 1 + Math.sin(t * 1.55) * 0.008;
-    abdomen.scale.set(br, br, 1);
-  }
-
-  // ---- legs ----
-  legGroups.forEach(function(entry){
-    entry.g.rotation.x = 0.15 + Math.sin(t * 2 + entry.i + entry.side) * 0.05;
-  });
-
-  // ---- head bob ----
-  if (headGroup){
-    headGroup.rotation.x = Math.sin(t * 1.3) * 0.02 + (1 - busy) * 0.04;
-    headGroup.rotation.y = Math.sin(t * 0.65) * 0.03;
-  }
-
-  // ---- flight path ----
-  const bob = -Math.cos(flapPhase) * 0.16 * busy;
-  butterfly.position.y = bob + Math.sin(t * 0.7) * 0.28 - (1 - busy) * 0.25;
-  butterfly.position.x = Math.sin(t * 0.45) * 0.5;
-  butterfly.position.z = Math.cos(t * 0.34) * 0.35;
-  butterfly.rotation.z = Math.sin(t * 0.6) * 0.10 + stroke * 0.02 * busy;
-  butterfly.rotation.x = -0.08 + Math.sin(t * 0.5) * 0.06 - busy * 0.10;
-  butterfly.rotation.y = Math.sin(t * 0.28) * 0.30;
-
-  // ---- camera ----
-  if (!dragging && !reduceMotion) cam.autoYaw += 0.0014 + flapSpeed * 0.0003;
-  applyCamera();
-
-  renderer.render(scene, camera);
-}
-
-/* =====================================================================
-   INPUT
-   ===================================================================== */
-let dragging = false, lastX = 0, lastY = 0, pinchD = 0;
-function addPointerControls(){
-  const c = renderer.domElement;
-
-  c.addEventListener('pointerdown', function(e){
-    dragging = true; lastX = e.clientX; lastY = e.clientY;
-    c.setPointerCapture(e.pointerId);
-  });
-  c.addEventListener('pointermove', function(e){
-    if (!dragging) return;
-    cam.targetYaw   += (e.clientX - lastX) * 0.006;
-    cam.targetPitch += (e.clientY - lastY) * 0.006;
-    lastX = e.clientX; lastY = e.clientY;
-  });
-  const stop = function(){ dragging = false; };
-  c.addEventListener('pointerup', stop);
-  c.addEventListener('pointercancel', stop);
-  c.addEventListener('pointerleave', stop);
-
-  c.addEventListener('wheel', function(e){
-    e.preventDefault();
-    cam.targetDist = Math.max(4, Math.min(16, cam.targetDist + e.deltaY * 0.01));
-  }, { passive: false });
-
-  c.addEventListener('touchmove', function(e){
-    if (e.touches.length === 2){
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const d = Math.hypot(dx, dy);
-      if (pinchD) cam.targetDist = Math.max(4, Math.min(16, cam.targetDist + (pinchD - d) * 0.02));
-      pinchD = d;
-    }
-  }, { passive: true });
-  c.addEventListener('touchend', function(){ pinchD = 0; });
-}
-
-/* =====================================================================
-   BOOT
-   ===================================================================== */
-addEventListener('resize', function(){
-  updateSize();
-  initBackground();
-  if (camera){
-    camera.aspect = innerWidth / innerHeight;
-    updateCamera();
+const FORE = makeWing({
+  shape: foreShape(), outer:[1,2], hue:.05,
+  veins: [
+    [.03,.05, .6,.22, 1.22,.26, .022], [.03,.0, .6,-.12, 1.12,-.18, .022], [1.22,.26, 1.18,.04, 1.12,-.18, .016],   // discal cell
+    [.03,.08, .7,.4, 1.5,.62, .02],                       // Sc
+    [1.0,.24, 1.4,.4, 1.85,.66, .016], [1.22,.26, 1.7,.44, 2.2,.64, .016],
+    [1.5,.32, 2.0,.48, 2.55,.62, .014], [1.5,.32, 2.2,.4, 2.85,.42, .014], [1.5,.32, 2.3,.28, 2.85,.2, .014],
+    [1.2,.1, 1.9,.08, 2.75,-.02, .016], [1.17,-.04, 1.8,-.12, 2.55,-.32, .016], [1.12,-.18, 1.7,-.32, 2.32,-.58, .016],
+    [.95,-.17, 1.5,-.4, 2.05,-.8, .016], [.7,-.15, 1.3,-.4, 1.8,-.85, .016], [.05,-.08, .9,-.38, 1.75,-.8, .018],
+  ],
+  paint(g,h,W,H){
+    g.fillStyle=D(.44,.1,1); g.fillRect(0,0,W,H);
+    h.radial(g,0,0,1.15,D(.22,.06,.55,1),D(.22,.06,.55,0));
+    h.soft(g,()=>h.path(g,[[.95,.75],[1.75,.75],[1.55,-.95],[.7,-.95]]),D(.7,.24,1),.32);
+    h.radial(g,2.8,.42,.75,D(.06,.12,.25,1),D(.06,.12,.25,0));
+    h.stroke(g,h.mn.map(m=>m.p),.52,D(.06,.12,.24));
+    h.stroke(g,[[.2,.3],[1,.5],[2.,.62],[2.6,.58]],.1,D(.1,.1,.35));
+    h.inset(.14,.16).forEach(([x,y,m])=>h.ell(g,x,y,.05,.03,Math.atan2(-m.ny,m.nx)+Math.PI/2,D(.86,.55,.72)));
+    h.inset(.3,.3).slice(0,4).forEach(([x,y])=>h.circ(g,x,y,.035,D(.9,.62,.5)));
+    [[2.24,.42,.055],[2.43,.34,.05],[2.06,.46,.042],[2.55,.24,.038]].forEach(([x,y,r])=>h.circ(g,x,y,r,D(.85,.32,.15)));
+    h.stroke(g,[[1.22,.26],[1.12,-.18]],.08,D(.08,.1,.3));
   }
 });
-addEventListener('load', init);
+const HIND = makeWing({
+  shape: hindShape(), outer:[1,2,3,4,5,6], hue:.52,
+  veins: [
+    [.03,.12, .5,.24, .98,.2, .02], [.03,.05, .5,-.12, .92,-.26, .02], [.98,.2, .95,0, .92,-.26, .015],
+    [.03,.14, .8,.36, 1.55,.42, .018], [.98,.2, 1.5,.25, 2.05,.12, .016], [.97,.05, 1.6,-.05, 2.25,-.32, .016],
+    [.95,-.12, 1.5,-.4, 2.1,-.72, .016], [.92,-.26, 1.45,-.9, 1.55,-1.95, .016], [.8,-.3, 1.1,-.75, 1.3,-1.15, .016],
+    [.6,-.28, .85,-.7, 1.0,-1.1, .016], [.05,.08, .4,-.4, .74,-.88, .016],
+  ],
+  paint(g,h,W,H){
+    g.fillStyle=D(.44,.1,1); g.fillRect(0,0,W,H);
+    h.radial(g,0,.1,1.0,D(.22,.06,.55,1),D(.22,.06,.55,0));
+    h.soft(g,()=>{ const [x,y]=h.C(.95,-.15); g.beginPath(); g.ellipse(x,y,.55*h.k,.45*h.k,0,0,7); },D(.7,.24,1),.3);
+    h.stroke(g,h.mn.map(m=>m.p),.62,D(.06,.12,.22));
+    h.soft(g,()=>h.path(g,[[1.38,-1.1],[1.75,-1.05],[1.6,-2.1],[1.35,-2.1]]),D(.06,.12,.22),.03);
+    h.inset(.2,.2).forEach(([x,y,m])=>{ if(y>-1.15) h.ell(g,x,y,.065,.03,Math.atan2(-m.ny,m.nx)+Math.PI/2,D(.82,.56,.95)); });
+    h.stroke(g,[[1.47,-1.2],[1.5,-1.55],[1.48,-1.85]],.035,D(.86,.18,.3));
+    h.stroke(g,[[.05,.1],[.25,-.25],[.5,-.6],[.72,-.84]],.2,D(.72,.68,.35));
+    [[.17,D(.04,.1,.15)],[.14,D(.88,.42,.55)],[.09,D(.04,.1,.2)],[.052,D(.9,.62,.95)],[.018,D(1,.1,0)]].forEach(([r,c],i)=>h.circ(g,1.12-(i===4?.02:0),-.93+(i===4?.02:0),r,c));
+  }
+});
+
+/* =====================================================================
+   BUTTERFLY
+   ===================================================================== */
+const fly = new T.Group(); scene.add(fly);       // world pose
+const body = new T.Group(); fly.add(body);       // flight bob
+fly.scale.setScalar(.7);
+const leftSide = new T.Group(); leftSide.scale.x = -1; body.add(leftSide);
+const sides = [body, leftSide];                   // build right-side parts into both
+
+// --- wings
+const wingPivots = { fore:[], hind:[] };
+sides.forEach(parent=>{
+  const fp = new T.Group(); fp.position.set(.1,.24,.46); parent.add(fp); mesh(FORE.geo,FORE.mat,fp); wingPivots.fore.push(fp);
+  const hp = new T.Group(); hp.position.set(.09,.19,.22); parent.add(hp); mesh(HIND.geo,HIND.mat,hp); wingPivots.hind.push(hp);
+  // tegula (shoulder scale-plate covering the forewing base)
+  const teg = mesh(SPH, iriMat({hue:.92,light:.34,iri:.7,rough:.5}), parent, V3(.15,.27,.48), V3(.07,.035,.15)); teg.rotation.y=-.25;
+});
+
+// --- thorax with dense pile
+const mThor = iriMat({ hue:.9, light:.3, iri:.6, rough:.45, metal:.4 });
+const mFuzz = iriMat({ hue:.86, light:.3, sat:.6, iri:.55, rough:.7, metal:.1 });
+mesh(SPH, mThor, body, V3(0,.12,.38), V3(.25,.26,.4));
+mesh(SPH, mThor, body, V3(0,.14,.7), V3(.16,.15,.1));   // prothorax collar
+hairs(body, 1800, ellipsoidSampler(V3(0,.12,.38),.25,.26,.4,V3(0,.25,-.7)), mFuzz, .05,.11,.006);
+hairs(body, 260, ellipsoidSampler(V3(0,.14,.7),.16,.15,.1,V3(0,.4,.6)), mFuzz, .04,.08,.005);
+
+// --- abdomen: articulated chain of 9 segments
+const abdJoints=[];
+(function(){
+  let parent = new T.Group(); parent.position.set(0,.1,.05); body.add(parent);
+  const N=9, L=.15;
+  for(let i=0;i<N;i++){
+    const t=i/(N-1), r0=lerp(.15,.06,t**1.1), r1=lerp(.15,.06,Math.min(1,(t+1/N))**1.1)*.94;
+    const j=new T.Group(); parent.add(j); abdJoints.push(j);
+    const m=iriMat({ hue:.3+t*.42, light:i%2?.5:.42, iri:.8, rough:.34, metal:.5 });
+    mesh(alongNegZ(L, s=>lerp(r0,r1,s)*(.9+.12*Math.sin(Math.PI*Math.min(1,s*1.1))), 16, 8), m, j).scale.y=.95;
+    mesh(SPH_LO, iriMat({hue:.2,light:.08,iri:.3}), j, V3(r0*.92,-.01,-L*.5), V3(.012,.016,.022));
+    mesh(SPH_LO, iriMat({hue:.2,light:.08,iri:.3}), j, V3(-r0*.92,-.01,-L*.5), V3(.012,.016,.022));
+    hairs(j, 70, ()=>{ const a=rr(0,6.28), s=rr(0,1); const r=lerp(r0,r1,s); return [V3(Math.cos(a)*r,Math.sin(a)*r,-s*L), V3(Math.cos(a),Math.sin(a),-1.4)]; }, mFuzz, .025,.05,.004);
+    const nx=new T.Group(); nx.position.z=-L*.92; j.add(nx); parent=nx;
+  }
+  [-1,1].forEach(s=>mesh(alongNegZ(.07,u=>.018*(1-u)+.003,6,4), mThor, parent, V3(s*.025,-.01,0)).rotation.y=s*.25);   // claspers
+})();
+
+// --- head
+const head = new T.Group(); head.position.set(0,.16,.84); body.add(head);
+mesh(SPH, iriMat({hue:.94,light:.3,iri:.6,rough:.4}), head, null, V3(.14,.14,.13));
+const mEye = iriMat({ hue:.62, light:.13, sat:.7, iri:1, rough:.08, metal:.75, bump:eyeBump, bumpScale:.002, env:1.8 });
+[-1,1].forEach(s=>{ mesh(SPH, mEye, head, V3(s*.095,.02,.04), V3(.105,.12,.115));
+  mesh(SPH_LO, new T.MeshStandardMaterial({color:0xffffff,roughness:.05,metalness:.2,envMapIntensity:2}), head, V3(s*.13,.1,.1), .014); });
+hairs(head, 320, ellipsoidSampler(V3(0,0,0),.13,.13,.12,V3(0,.3,.3),d=>Math.abs(d.x)<.55), mFuzz, .03,.07,.004);
+// labial palps: hairy, curving up in front of the face
+const mPalp = iriMat({ hue:.88, light:.42, iri:.6, rough:.55 });
+[-1,1].forEach(s=>{
+  const pts=[V3(s*.035,-.09,.1),V3(s*.05,-.08,.18),V3(s*.05,-.01,.24),V3(s*.04,.08,.24)];
+  const curve=new T.CatmullRomCurve3(pts);
+  mesh(new T.TubeGeometry(curve,20,.022,8,false), mPalp, head);
+  hairs(head, 90, ()=>{ const p=curve.getPoint(rnd()); return [p, randDir().add(V3(0,.6,.8))]; }, mFuzz, .03,.06,.004);
+});
+// coiled proboscis (rebuilt as it uncoils)
+const mProb = iriMat({ hue:.02, light:.45, iri:.8, rough:.35, metal:.5 });
+const prob = mesh(new T.BufferGeometry(), mProb, head, V3(0,-.1,.12));
+let probU=-1;
+function setProboscis(u){
+  if (Math.abs(u-probU)<.004) return; probU=u;
+  const N=56, Lp=.9, ds=Lp/N, pts=[V3()]; let y=0,z=0,th=lerp(-.25,.3,u);
+  for(let i=0;i<N;i++){ const s=i/N, kc=1/(.085*(1-.88*s)+.008), k=lerp(kc,.6,smooth(u)); th+=k*ds; y-=Math.cos(th)*ds; z+=Math.sin(th)*ds; pts.push(V3(0,y,z)); }
+  prob.geometry.dispose(); prob.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),90,.0095,6,false);
+}
+setProboscis(0);
+
+// --- antennae: ringed shaft, gradual club, slightly hooked tip
+const antennae=[];
+const mAntA = iriMat({ hue:.88, light:.48, iri:.7, rough:.4 }), mAntB = iriMat({ hue:.9, light:.18, iri:.5, rough:.45 });
+const mClub = iriMat({ hue:.95, light:.5, iri:1, rough:.28, metal:.6 });
+[-1,1].forEach(s=>{
+  const root=new T.Group(); root.position.set(s*.04,.12,.08); head.add(root);
+  root.quaternion.setFromUnitVectors(V3(0,0,1), V3(s*.32,.55,1).normalize());
+  const joints=[]; let parent=root; const N=40;
+  for(let i=0;i<N;i++){
+    const t=i/(N-1), club=smooth((t-.72)/.2), tip=t>.95?(t-.95)/.05:0;
+    const L=.042, r=.0105+club*.022*(1-tip*.7);
+    const j=new T.Group(); j.userData.bx=-.008+(t>.9?.06:0); j.userData.by=s*.006; j.rotation.set(j.userData.bx,j.userData.by,0); parent.add(j);
+    mesh(alongZ(L,u=>r*(.9+.1*Math.sin(u*Math.PI)),8,3), club>.05?mClub:(i%2?mAntA:mAntB), j);
+    const nx=new T.Group(); nx.position.z=L; j.add(nx); parent=nx; joints.push(j);
+  }
+  mesh(SPH_LO, mClub, parent, null, V3(.012,.012,.018));
+  antennae.push({joints,s});
+});
+
+// --- legs (built for the right side, mirrored for the left)
+const mLeg = iriMat({ hue:.85, light:.42, iri:.7, rough:.4, metal:.45 }), mLegD = iriMat({ hue:.8, light:.2, iri:.5, rough:.5 });
+const mClaw = new T.MeshStandardMaterial({ color:lin(0x0e0805), roughness:.3, metalness:.6 });
+const LEGS=[ {pos:[.1,-.05,.6],yaw:-.75,f:.3,t:.28,ts:.24}, {pos:[.13,-.08,.43],yaw:.05,f:.34,t:.32,ts:.26}, {pos:[.13,-.08,.25],yaw:.55,f:.36,t:.36,ts:.28} ];
+const legs=[];
+sides.forEach(parentSide=>LEGS.forEach((d,li)=>{
+  const root=new T.Group(); root.position.set(...d.pos); root.rotation.y=d.yaw; parentSide.add(root);
+  const segs=[[.09,.03,mLegD],[d.f,.024,mLeg],[d.t,.018,mLeg],[d.ts,.011,mLegD]];
+  let parent=root; const joints=[];
+  segs.forEach(([L,r,m],si)=>{
+    const j=new T.Group(); parent.add(j); joints.push(j);
+    if(si<3) mesh(alongX(L,u=>r*(.85+.25*Math.sin(Math.PI*u))*(1-.25*u),8,6), m, j);
+    else { let x=0; [.34,.18,.16,.14,.18].forEach((f,k)=>{ mesh(alongX(L*f,u=>r*(1-k*.1)*(.8+.2*u),6,3), m, j, V3(x,0,0)); x+=L*f; });
+      [-1,1].forEach(cs=>{ const c=mesh(alongX(.04,u=>.006*(1-u)+.001,5,3), mClaw, j, V3(L,0,cs*.006)); c.rotation.set(0,cs*.3,-1.0); }); }
+    if(si===1||si===2) hairs(j, si===1?40:26, ()=>{ const x=rnd()*L, a=rr(0,6.28); return [V3(x,Math.cos(a)*r,Math.sin(a)*r), V3(.8,Math.cos(a),Math.sin(a))]; }, mFuzz, .02,.045,.003);
+    if(si===2) [-1,1].forEach(cs=>mesh(alongX(.05,u=>.007*(1-u)+.001,5,3), mLegD, j, V3(L*.97,-.01,cs*.012)).rotation.set(0,cs*.4,-.5));   // tibial spurs
+    const nx=new T.Group(); nx.position.x=L; j.add(nx); parent=nx;
+  });
+  legs.push({joints, li});
+}));
+const POSE = {
+  tuck:  [[-1.3,-.2,-1.9,.3],[-1.35,-.15,-2.0,.3],[-1.4,-.1,-2.1,.3]],
+  stand: [[-1.0,.75,-1.45,.75],[-1.1,.8,-1.4,.7],[-1.1,.75,-1.35,.65]],
+  yawT:  [.55,.45,.35],
+};
+
+/* =====================================================================
+   FLOWER (purple coneflower)
+   ===================================================================== */
+const flower = new T.Group(); flower.position.set(0,-.6,0); scene.add(flower);
+(function(){
+  // central cone of spiky florets
+  const dome = mesh(new T.SphereGeometry(.55,40,20,0,Math.PI*2,0,Math.PI/2), new T.MeshStandardMaterial({color:lin(0x3a160a),roughness:.6}), flower, V3(0,-.3,0), V3(1,.55,1));
+  const N=560, im=new T.InstancedMesh(new T.ConeGeometry(.032,.11,5).translate(0,.055,0), new T.MeshStandardMaterial({color:0xffffff,roughness:.45,metalness:.1}), N);
+  const m4=new T.Matrix4(), col=new T.Color(), gold=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<N;i++){ const r=Math.sqrt((i+.5)/N), a=i*gold, x=Math.cos(a)*r*.53, z=Math.sin(a)*r*.53;
+    const y=-.3+.55*.55*Math.sqrt(Math.max(0,1-(r*.53/.55)**2)); const n=V3(x/.55,(y+.3)/(.55*.55)*.55,z/.55).normalize();
+    _q.setFromUnitVectors(UP,n.lerp(UP,.35).normalize()); m4.compose(V3(x,y,z),_q,V3(1,rr(.8,1.2),1)); im.setMatrixAt(i,m4);
+    col.set(r<.25?0x5a6a22:0x9a3f14).lerp(new T.Color(0xd8741f), rnd()*.5*r).convertSRGBToLinear(); im.setColorAt(i,col); }
+  flower.add(im);
+  // petals
+  const petalC = makeCanvas(512,128,(g,w,h)=>{ let gr=g.createLinearGradient(0,0,w,0); gr.addColorStop(0,'#5e1239'); gr.addColorStop(.25,'#a8336f'); gr.addColorStop(1,'#c65c93');
+    g.fillStyle=gr; g.fillRect(0,0,w,h); for(let i=0;i<22;i++){ g.strokeStyle=`rgba(120,20,70,${rr(.15,.35)})`; g.lineWidth=rr(1,2); const y=h*(i+.5)/22; g.beginPath(); g.moveTo(0,h/2+(y-h/2)*.3); g.quadraticCurveTo(w*.4,y,w,y+(y-h/2)*.1); g.stroke(); }
+    for(let i=0;i<500;i++){ g.fillStyle=`rgba(255,220,240,${rr(.03,.08)})`; g.fillRect(rnd()*w,rnd()*h,2,2); } });
+  const mPetal = new T.MeshStandardMaterial({ map:colTex(petalC), roughness:.55, side:DS });
+  const NP=16;
+  for(let p=0;p<NP;p++){
+    const pos=[],uv=[],idx=[],NU=18,NV=6,L=1.45+rr(-.1,.1);
+    let x=0,y=0; const droop=rr(.8,1.05);
+    for(let i=0;i<=NU;i++){ const s=i/NU, ang=-.2-droop*s*s, wd=.17*Math.pow(Math.sin(Math.PI*Math.min(1,s*1.15+.08)),.5)*(1-.25*s)+.02;
+      if(i){ x+=Math.cos(ang)*L/NU; y+=Math.sin(ang)*L/NU; }
+      for(let j=0;j<=NV;j++){ const v=j/NV*2-1; const notch=s>.95?-.03*Math.abs(Math.sin(v*Math.PI*1.5)):0; pos.push(x+notch, y+.05*v*v, v*wd); uv.push(s,j/NV); } }
+    for(let i=0;i<NU;i++) for(let j=0;j<NV;j++){ const a=i*(NV+1)+j,b=a+NV+1; idx.push(a,b,a+1,b,b+1,a+1); }
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+    const pg=new T.Group(); pg.rotation.y=p/NP*Math.PI*2+rr(-.08,.08); pg.position.y=-.2; flower.add(pg);
+    const pm=mesh(g,mPetal,pg,V3(.42,0,0)); pm.rotation.x=rr(-.15,.15);
+  }
+  // stem & leaves
+  const mGreen = new T.MeshStandardMaterial({ color:lin(0x2c4a1e), roughness:.6 });
+  mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V3(0,-.3,0),V3(.04,-2,.02),V3(.2,-5,.1),V3(.45,-11,.25)]),40,.06,10,false), mGreen, flower);
+  mesh(new T.CylinderGeometry(.18,.06,.2,16), mGreen, flower, V3(0,-.38,0));
+  [[-2.6,.6],[-4.2,3.4]].forEach(([y,a])=>{ const pos=[],idx=[],NU=14; for(let i=0;i<=NU;i++){ const s=i/NU, wd=.28*Math.sin(Math.PI*s)**.8; const px=s*1.8, py=.5*s-.6*s*s;
+      pos.push(px,py,-wd, px,py+.04,0, px,py,wd); }
+    for(let i=0;i<NU;i++){ const a0=i*3; idx.push(a0,a0+3,a0+1, a0+1,a0+3,a0+4, a0+1,a0+4,a0+2, a0+2,a0+4,a0+5); }
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
+    const lf=mesh(g,new T.MeshStandardMaterial({color:lin(0x34561f),roughness:.55,side:DS}),flower,V3(.06,y,0)); lf.rotation.y=a; });
+})();
+
+/* drifting pollen motes */
+const motes = (()=>{ const N=320, pos=new Float32Array(N*3); for(let i=0;i<N;i++){ pos[i*3]=rr(-9,9); pos[i*3+1]=rr(-5,6); pos[i*3+2]=rr(-9,9); }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3));
+  const sp=new T.CanvasTexture(makeCanvas(64,64,(x)=>{ const gr=x.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,240,220,1)'); gr.addColorStop(.3,'rgba(255,200,240,.35)'); gr.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=gr; x.fillRect(0,0,64,64); }));
+  const p=new T.Points(g,new T.PointsMaterial({size:.07,map:sp,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.55})); scene.add(p); return p; })();
+
+/* lights */
+scene.add(new T.HemisphereLight(0xbfd8ff,0x1a1030,.5));
+const key=new T.DirectionalLight(0xffffff,1.1); key.position.set(4,7,6); scene.add(key);
+const rim=new T.PointLight(0x33ccff,2.2,70); rim.position.set(-6,3,-4); scene.add(rim);
+const rim2=new T.PointLight(0xff33aa,1.8,70); rim2.position.set(6,-2,-3); scene.add(rim2);
+const under=new T.PointLight(0x8855ff,.8,45); under.position.set(0,-5,3); scene.add(under);
+const glint=new T.PointLight(0xffffff,1.0,45); glint.position.set(2,4,8); scene.add(glint);
+
+/* =====================================================================
+   BEHAVIOUR: wander-flight around the flower, land, sip, bask, take off
+   ===================================================================== */
+const FLOWER_TOP = () => flower.localToWorld(V3(0,.05,0));
+let tau = 0;
+function wander(t){
+  const c=FLOWER_TOP(), a=t*.42, R=3.1+.8*Math.sin(t*.33);
+  return V3(c.x+Math.cos(a)*R+.3*Math.sin(t*2.3), c.y+1.3+.9*Math.sin(t*.7)+.35*Math.sin(t*1.9), c.z+Math.sin(a)*R+.3*Math.cos(t*1.7));
+}
+const st = { mode:'fly', t:0, dur:rr(7,11), p0:V3(), p1:V3(), c0:V3(), c1:V3(), q0:new T.Quaternion(), q1:new T.Quaternion(), perchYaw:0 };
+const bez=(a,b,c,d,s)=>{ const u=1-s; return a.clone().multiplyScalar(u*u*u).addScaledVector(b,3*u*u*s).addScaledVector(c,3*u*s*s).addScaledVector(d,s*s*s); };
+const eul=new T.Euler(0,0,0,'YXZ');
+function perchPose(){ const top=FLOWER_TOP(), fwd=V3(Math.sin(st.perchYaw),0,Math.cos(st.perchYaw));
+  return { p: top.add(V3(0,.37,0)).addScaledVector(fwd,-.28), q: new T.Quaternion().setFromEuler(eul.set(-.06,st.perchYaw,0)) }; }
+
+let flapPh=0, amp=1, mid=.35, freq=3.6, wingOpen=0, legStand=0, probT=0, probCur=0;
+let prevPos=wander(0), velS=V3(), roll=0, glideT=0, baskT=0;
+fly.position.copy(prevPos);
+
+function setTargets(mode,dt,t){
+  let tAmp=1.05, tMid=.35, tFreq=3.6;
+  if(mode==='fly'){ glideT-=dt; if(glideT<-rr(1.5,4)) glideT=rr(.4,.9); if(glideT>0){ tAmp=.04; tMid=.2; } }
+  else if(mode==='approach'){ const s=st.t/st.dur; tAmp=lerp(1.0,.5,s); tFreq=lerp(3.6,4.4,s); if(s>.82){ tAmp=lerp(.5,.0,(s-.82)/.18); tMid=lerp(.35,1.45,(s-.82)/.18); } }
+  else if(mode==='perch'){ baskT-=dt; if(baskT<-rr(2.5,5)) baskT=rr(2.5,4); const bask=baskT>0;
+    tAmp=bask?.18:.03; tFreq=bask?.55:.8; tMid=bask?.25:1.42; }
+  else if(mode==='takeoff'){ tAmp=1.25; tFreq=4.6; tMid=.4; }
+  const k=1-Math.exp(-dt*4); amp+=(tAmp-amp)*k; mid+=(tMid-mid)*(1-Math.exp(-dt*(mode==='perch'?1.6:5))); freq+=(tFreq-freq)*k;
+}
+
+function updateFlight(dt,t){
+  st.t+=dt;
+  if(st.mode==='fly'){
+    tau+=dt; const p=wander(tau); fly.position.copy(p);
+    if(st.t>st.dur){ st.mode='approach'; st.t=0; st.dur=2.8; st.p0.copy(p); st.c0.copy(p).addScaledVector(velS,1.1);
+      st.perchYaw=Math.atan2(velS.x,velS.z)+rr(-.6,.6); const pp=perchPose(); st.p1.copy(pp.p); st.c1.copy(pp.p).add(V3(0,1.1,0)); st.q0.copy(fly.quaternion); }
+  } else if(st.mode==='approach'){
+    const s=smooth(st.t/st.dur), pp=perchPose(); st.p1.copy(pp.p);
+    fly.position.copy(bez(st.p0,st.c0,st.c1,st.p1,Math.min(1,st.t/st.dur*1.0)));
+    if(st.t>=st.dur){ st.mode='perch'; st.t=0; st.dur=rr(8,12); baskT=-1; }
+  } else if(st.mode==='perch'){
+    const pp=perchPose(); fly.position.copy(pp.p); fly.quaternion.slerp(pp.q,1-Math.exp(-dt*3));
+    if(st.t>st.dur){ st.mode='takeoff'; st.t=0; st.dur=1.8; tau+=2.2; st.p0.copy(fly.position); st.c0.copy(fly.position).add(V3(0,1.3,0));
+      const w=wander(tau); st.p1.copy(w); st.c1.copy(w).sub(wander(tau+.15)).multiplyScalar(6).add(w); }
+  } else if(st.mode==='takeoff'){
+    const w=wander(tau); st.p1.copy(w); fly.position.copy(bez(st.p0,st.c0,st.c1,st.p1,smooth(st.t/st.dur)));
+    if(st.t>=st.dur){ st.mode='fly'; st.t=0; st.dur=rr(8,13); }
+  }
+  // velocity-aligned orientation while airborne
+  const v=fly.position.clone().sub(prevPos).divideScalar(Math.max(dt,1e-4)); prevPos.copy(fly.position);
+  velS.lerp(v,1-Math.exp(-dt*4));
+  if(st.mode!=='perch'){
+    const hs=Math.hypot(velS.x,velS.z), yaw=Math.atan2(velS.x,velS.z);
+    let pitch=-.38-Math.atan2(velS.y,hs+.2)*.45;
+    const fq=fly.quaternion.clone(); const cur=new T.Euler().setFromQuaternion(fq,'YXZ');
+    let dy=yaw-cur.y; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); roll+=(clamp(-dy*1.4,-.5,.5)-roll)*(1-Math.exp(-dt*3));
+    let q=new T.Quaternion().setFromEuler(eul.set(pitch,yaw,roll));
+    if(st.mode==='approach'){ const s=smooth((st.t/st.dur-.55)/.45); q.slerp(perchPose().q,s); }
+    if(hs>.05||st.mode==='approach') fly.quaternion.slerp(q,1-Math.exp(-dt*(st.mode==='approach'?4:3)));
+  }
+}
+
+/* =====================================================================
+   CAMERA / INPUT
+   ===================================================================== */
+const cam={dist:8,yaw:.6,pitch:.28,tYaw:.6,tPitch:.28,tDist:8,auto:0};
+const camTarget=FLOWER_TOP().add(V3(0,.8,0));
+let dragging=false;
+function fitCam(){ const w=innerWidth; camera.fov=w<480?58:w<768?50:44; camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); if(w<480) cam.tDist=Math.max(cam.tDist,10); }
+fitCam();
+const pts=new Map(); let pinch=0,lx=0,ly=0;
+canvas.addEventListener('pointerdown',e=>{ pts.set(e.pointerId,[e.clientX,e.clientY]); canvas.setPointerCapture(e.pointerId); dragging=true; lx=e.clientX; ly=e.clientY; pinch=0; });
+canvas.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){ const [a,b]=[...pts.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) cam.tDist=clamp(cam.tDist+(pinch-d)*.02,3,18); pinch=d; return; }
+  cam.tYaw-=(e.clientX-lx)*.006; cam.tPitch=clamp(cam.tPitch+(e.clientY-ly)*.005,-.9,1.3); lx=e.clientX; ly=e.clientY; });
+const up=e=>{ pts.delete(e.pointerId); pinch=0; if(!pts.size) dragging=false; else { const [p]=[...pts.values()]; lx=p[0]; ly=p[1]; } };
+['pointerup','pointercancel'].forEach(n=>canvas.addEventListener(n,up));
+canvas.addEventListener('wheel',e=>{ e.preventDefault(); cam.tDist=clamp(cam.tDist+e.deltaY*.007,3,18); },{passive:false});
+addEventListener('resize',()=>{ renderer.setSize(innerWidth,innerHeight); fitCam(); });
+
+/* =====================================================================
+   FRAME
+   ===================================================================== */
+const clock=new T.Clock(); let time=0;
+function frame(){
+  requestAnimationFrame(frame);
+  const dt=Math.min(clock.getDelta(),1/20); time+=dt; const t=time;
+  U_TIME.value=t;
+
+  flower.rotation.z=.025*Math.sin(t*.6)+.012*Math.sin(t*1.7); flower.rotation.x=.02*Math.sin(t*.45);
+  updateFlight(dt,t);
+  setTargets(st.mode,dt,t);
+
+  // wings
+  flapPh+=freq*dt*Math.PI*2;
+  const fa=mid+amp*Math.sin(flapPh), ha=mid+amp*.92*Math.sin(flapPh-.38);
+  wingPivots.fore.forEach(p=>{ p.rotation.set(.05*amp*Math.sin(flapPh-.3), -.18+.1*amp*Math.cos(flapPh), fa); });
+  wingPivots.hind.forEach(p=>{ p.rotation.set(.04*amp*Math.sin(flapPh-.6), .22+.06*amp*Math.cos(flapPh), ha); });
+  FORE.mat.userData.u.uBend.value=-.22*amp*Math.cos(flapPh); FORE.mat.userData.u.uTwist.value=.2*amp*Math.cos(flapPh+.3);
+  HIND.mat.userData.u.uBend.value=-.26*amp*Math.cos(flapPh-.38); HIND.mat.userData.u.uTwist.value=.16*amp*Math.cos(flapPh-.1);
+
+  // body response to the stroke
+  const airborne=st.mode!=='perch';
+  body.position.y=airborne?.12*amp*Math.cos(flapPh):0;
+  body.rotation.x=airborne?.06*amp*Math.sin(flapPh+.5):0;
+  abdJoints.forEach((j,i)=>{ j.rotation.x=(airborne?.05*amp*Math.sin(flapPh-.4-i*.25):0)+.03*Math.sin(t*1.3-i*.4)+(i===0?(airborne?.12:-.05):.01); });
+
+  // legs: tucked in flight, planted when perched
+  legStand+=((st.mode==='perch'||(st.mode==='approach'&&st.t/st.dur>.6))?1:0)-legStand; legStand=clamp(legStand,0,1);
+  const ls=smooth(legStandS+=(legStand-legStandS)*(1-Math.exp(-dt*4)));
+  legs.forEach(L=>{ const a=POSE.tuck[L.li], b=POSE.stand[L.li]; L.joints.forEach((j,k)=>j.rotation.z=lerp(a[k],b[k],ls)+(k===2?.04*Math.sin(t*2+L.li):0));
+    L.joints[0].rotation.y=lerp(POSE.yawT[L.li],0,ls); });
+
+  // proboscis: uncoils into the flower while perched
+  probT=st.mode==='perch'&&st.t>1&&st.t<st.dur-1.2?1:0; probCur+=(probT-probCur)*(1-Math.exp(-dt*1.6));
+  setProboscis(probCur+(probT?.02*Math.sin(t*3):0));
+  head.rotation.x=lerp(0,.22,probCur)+.03*Math.sin(t*1.3); head.rotation.y=.04*Math.sin(t*.65);
+
+  // antennae
+  antennae.forEach(({joints,s})=>joints.forEach((j,i)=>{ const u=i/joints.length;
+    j.rotation.x=j.userData.bx+Math.sin(t*2.2-i*.35)*.012*u+(airborne?.004:0);
+    j.rotation.y=j.userData.by+Math.sin(t*1.7-i*.3+s*1.3)*.016*u; }));
+
+  // motes drift
+  const mp=motes.geometry.attributes.position; for(let i=0;i<mp.count;i++){ let y=mp.getY(i)+dt*.06; if(y>6) y=-5; mp.setY(i,y); mp.setX(i,mp.getX(i)+Math.sin(t*.3+i)*.002); } mp.needsUpdate=true;
+
+  // camera follows a point between the flower and the butterfly
+  const want=FLOWER_TOP().add(V3(0,.7,0)).lerp(fly.position,.5);
+  camTarget.lerp(want,1-Math.exp(-dt*1.5));
+  if(!dragging&&!reduceMotion) cam.auto+=dt*.08;
+  cam.yaw+=(cam.tYaw-cam.yaw)*.08; cam.pitch+=(cam.tPitch-cam.pitch)*.08; cam.dist+=(cam.tDist-cam.dist)*.08;
+  const y=cam.yaw+cam.auto, p=cam.pitch;
+  camera.position.set(camTarget.x+Math.sin(y)*Math.cos(p)*cam.dist, camTarget.y+Math.sin(p)*cam.dist, camTarget.z+Math.cos(y)*Math.cos(p)*cam.dist);
+  camera.lookAt(camTarget);
+
+  renderer.render(scene,camera);
+}
+let legStandS=0;
+frame();
+}
 </script>
 </body>
 </html>
