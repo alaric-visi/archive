@@ -679,17 +679,6 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
               { name: 'Wireframe Locust', href: '/visuals/critter-models-01/wireframe-locust', tag: 'Wireframe' },
             ],
           },
-          {
-            title: 'Notes & Documentation',
-            items: [
-              {
-                name: 'About Mesh Insects',
-                href: '/visuals/critter-models-01/about-mesh-insects',
-                tag: 'Essay',
-                summary: 'Notes on constructing procedural wireframe insect anatomy in ThreeJS.',
-              },
-            ],
-          },
         ],
       };
 

@@ -161,8 +161,7 @@ export const visualSubcollections = [
       { name: 'Wireframe Mosquito', slug: 'wireframe-mosquito' },
       { name: 'Wireframe Bee', slug: 'wireframe-bee' },
       { name: 'Wireframe Butterfly', slug: 'wireframe-butterfly' },
-      { name: 'Wireframe Locust', slug: 'wireframe-locust' },
-      { name: 'About Mesh Insects', slug: 'about-mesh-insects' }
+      { name: 'Wireframe Locust', slug: 'wireframe-locust' }
     ]
   },
   {
