@@ -55,7 +55,10 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code, initialTra
   useEffect(() => {
     const handlePopState = () => {
       const match = window.location.pathname.match(/\/creative-instruments-and-explorers\/ownzones\/?([^\/]*)/);
-      const trackSlug = match && match[1] ? match[1] : 'nomo-chant';
+      const trackSlug = match && match[1] ? match[1] : null;
+      if (!trackSlug) {
+        document.title = 'OwnZones | Creative Instruments & Explorers';
+      }
       if (iframeRef.current && iframeRef.current.contentWindow) {
         iframeRef.current.contentWindow.postMessage({ type: 'SELECT_TRACK', slug: trackSlug }, '*');
       }
@@ -64,27 +67,14 @@ export const OwnZonesViewer: React.FC<OwnZonesViewerProps> = ({ code, initialTra
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // If directly at /creative-instruments-and-explorers/ownzones, sync address bar to track 1
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      if (window.location.pathname === '/creative-instruments-and-explorers/ownzones' || window.location.pathname === '/creative-instruments-and-explorers/ownzones/') {
-        window.history.replaceState({ track: 'nomo-chant' }, '', '/creative-instruments-and-explorers/ownzones/nomo-chant');
-      }
-    }
-  }, []);
-
   const activeCode = code || rawOwnZonesHtml;
 
   const srcDoc = useMemo(() => {
-    let html = activeCode;
-    const trackSlug = initialTrack || 'nomo-chant';
-    html = html.replace('</body>', `<script>
-      window.__INITIAL_TRACK__ = ${JSON.stringify(trackSlug)};
-      if (typeof window.selectSongBySlug === 'function') {
-        window.selectSongBySlug(${JSON.stringify(trackSlug)}, false);
-      }
-    </script></body>`);
-    return html;
+    const trackSlug = initialTrack || null;
+    return activeCode.replace(
+      /(<head[^>]*>)/i,
+      `$1<script>window.__INITIAL_TRACK__ = ${JSON.stringify(trackSlug)};<\/script>`
+    );
   }, [activeCode, initialTrack]);
 
   return (

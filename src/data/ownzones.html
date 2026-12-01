@@ -5658,6 +5658,7 @@ SONGS.forEach(song => {
     song.length = song.bars * song.barLen;
 });
 let cur = SONGS[0];
+let songSelected = false;
 // swing only nudges whole odd sixteenths; notes placed between steps keep their exact time
 const timeOf = (song, at) => (at + (Number.isInteger(at) && at % 2 === 1 ? song.swing : 0)) * song.step;
 
@@ -7348,10 +7349,37 @@ function drawPlayIcon() {
         : `M${CX - r * 0.7} ${CY - r}L${CX + r} ${CY}L${CX - r * 0.7} ${CY + r}z`);
 }
 
+function updatePlayWord(on) {
+    playWord.innerHTML = '';
+    if (!songSelected) {
+        playWord.setAttribute('x', CX.toFixed(1));
+        playWord.setAttribute('y', (CY - 3).toFixed(1));
+        playWord.style.fontSize = '11px';
+        const l1 = svgEl('tspan', { x: CX.toFixed(1), dy: '0' }, playWord);
+        l1.textContent = 'select';
+        const l2 = svgEl('tspan', { x: CX.toFixed(1), dy: '13' }, playWord);
+        l2.textContent = 'a song';
+    } else {
+        playWord.setAttribute('x', CX.toFixed(1));
+        playWord.setAttribute('y', (CY + 4.5).toFixed(1));
+        playWord.style.fontSize = '';
+        playWord.textContent = on ? 'stop' : 'play';
+    }
+}
+
 function setPlayingUI(on) {
     stageEl.classList.toggle('playing', on);
-    playWord.textContent = on ? 'stop' : 'play';
+    updatePlayWord(on);
     drawPlayIcon();
+    if (!songSelected) {
+        playHit.setAttribute('aria-label', 'Select a song');
+        hintSpace.textContent = 'select.a.song.to.play';
+        statusMain.textContent = 'Select a song';
+        statusSub.textContent = `${SONGS.length} tracks`;
+        playTrace.style.strokeDasharray = '';
+        lastReadout = '';
+        return;
+    }
     playHit.setAttribute('aria-label', on ? `Stop ${cur.title}` : `Play ${cur.title}`);
     hintSpace.textContent = on ? 'press.space.to.stop' : 'press.space.to.play';
     if (!on) {
@@ -7445,7 +7473,10 @@ function finish() {
     wake();
 }
 
-function toggle() { player.playing ? stop() : play(); }
+function toggle() {
+    if (!songSelected) { openSheet(); return; }
+    player.playing ? stop() : play();
+}
 
 const songsNav = $('songs');
 SONGS.forEach((song, i) => {
@@ -7457,9 +7488,9 @@ SONGS.forEach((song, i) => {
     songsNav.appendChild(b);
 });
 function refreshNav() {
-    [...songsNav.children].forEach((b, i) => b.setAttribute('aria-current', String(SONGS[i] === cur)));
-    if (typeof sheetList !== 'undefined') [...sheetList.querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-current', String(SONGS[i] === cur)));
-    document.title = `${cur.title} · OwnZones`;
+    [...songsNav.children].forEach((b, i) => b.setAttribute('aria-current', String(songSelected && SONGS[i] === cur)));
+    if (typeof sheetList !== 'undefined') [...sheetList.querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-current', String(songSelected && SONGS[i] === cur)));
+    document.title = songSelected ? `${cur.title} · OwnZones` : 'OwnZones';
 }
 
 const sheetEl = $('sheet'), sheetList = $('sheetList');
@@ -7487,7 +7518,10 @@ $('sheetClose').addEventListener('click', closeSheet);
 sheetEl.addEventListener('click', e => { if (e.target === sheetEl) closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
-const stepTrack = d => selectSong(SONGS.indexOf(cur) + d);
+const stepTrack = d => {
+    if (!songSelected) { selectSong(d > 0 ? 0 : SONGS.length - 1); return; }
+    selectSong(SONGS.indexOf(cur) + d);
+};
 document.documentElement.classList.toggle('single', SONGS.length < 2);
 if (SONGS.length < 2) $('trackNow').setAttribute('aria-label', 'Track details and instructions');
 $('prevTrack').addEventListener('click', () => stepTrack(-1));
@@ -7514,10 +7548,11 @@ document.addEventListener('pointerup', e => {
 
 function selectSong(i, notifyParent = true) {
     const next = SONGS[(i + SONGS.length) % SONGS.length];
-    if (next === cur) return;
+    if (songSelected && next === cur) return;
     const resume = player.playing;
     if (player.playing) stop();
     cur = next;
+    songSelected = true;
     applyKit(cur);
     measureCallouts();
     refreshNav();
@@ -7533,9 +7568,22 @@ function selectSong(i, notifyParent = true) {
     if (resume) play();
 }
 
+function clearSongSelection() {
+    if (player.playing) stop();
+    songSelected = false;
+    refreshNav();
+    setPlayingUI(false);
+    releaseStage(0);
+    wake();
+}
+
 function selectSongBySlug(slug, notifyParent = false) {
+    if (!slug) {
+        clearSongSelection();
+        return;
+    }
     const idx = SONGS.findIndex(s => s.slug === slug);
-    if (idx !== -1 && SONGS[idx] !== cur) {
+    if (idx !== -1 && (!songSelected || SONGS[idx] !== cur)) {
         selectSong(idx, notifyParent);
     }
 }
@@ -7543,7 +7591,7 @@ window.selectSongBySlug = selectSongBySlug;
 window.selectSong = selectSong;
 
 window.addEventListener('message', e => {
-    if (e.data && e.data.type === 'SELECT_TRACK' && e.data.slug) {
+    if (e.data && e.data.type === 'SELECT_TRACK') {
         selectSongBySlug(e.data.slug, false);
     }
 });
@@ -7551,7 +7599,7 @@ window.addEventListener('message', e => {
 document.addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
-    selectSong(SONGS.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1));
+    stepTrack(e.key === 'ArrowRight' ? 1 : -1);
 });
 
 playHit.addEventListener('click', toggle);
@@ -7597,8 +7645,7 @@ function layout() {
     setRect(playBase, CX - h, CY - h, cell, cell);
     setRect(playTrace, CX - h, CY - h, cell, cell);
     setRect(playHit, CX - pitch / 2, CY - pitch / 2, pitch, pitch);
-    playWord.setAttribute('x', CX.toFixed(1));
-    playWord.setAttribute('y', (CY + 4.5).toFixed(1));
+    updatePlayWord(stageEl.classList.contains('playing'));
     playWord.style.display = '';
     if (playIcon) playIcon.style.display = 'none';
     playPerimeter = 4 * cell;
