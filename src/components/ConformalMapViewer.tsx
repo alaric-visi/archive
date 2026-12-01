@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import rawConformalMap01Html from '../data/conformal-map-01.html?raw';
-import rawConformalMap02Html from '../data/conformal-map-02.html?raw';
-import rawConformalMap03Html from '../data/conformal-map-03.html?raw';
-import rawConformalMap04Html from '../data/conformal-map-04.html?raw';
-import rawConformalMap05Html from '../data/conformal-map-05.html?raw';
+import rawConformalMapBloomHtml from '../data/conformal-map-bloom.html?raw';
+import rawConformalMapCosmosHtml from '../data/conformal-map-cosmos.html?raw';
+import rawConformalMapEngravingHtml from '../data/conformal-map-engraving.html?raw';
+import rawConformalMapSunriseHtml from '../data/conformal-map-sunrise.html?raw';
+import rawConformalMapTurtlesHtml from '../data/conformal-map-turtles.html?raw';
 import { VisualCodeOverlay } from './VisualCodeOverlay';
 import { VisualSiblingNav } from './VisualSiblingNav';
 
@@ -22,6 +22,14 @@ const getTheme = (): boolean => {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
 };
 
+const conformalMapMap: Record<string, { title: string; html: string }> = {
+  bloom: { title: 'CONFORMAL BLOOM', html: rawConformalMapBloomHtml },
+  cosmos: { title: 'CONFORMAL COSMOS', html: rawConformalMapCosmosHtml },
+  engraving: { title: 'CONFORMAL ENGRAVING', html: rawConformalMapEngravingHtml },
+  sunrise: { title: 'CONFORMAL SUNRISE', html: rawConformalMapSunriseHtml },
+  turtles: { title: 'CONFORMAL TURTLES', html: rawConformalMapTurtlesHtml },
+};
+
 export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -36,15 +44,9 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
     return () => { obs.disconnect(); window.removeEventListener('storage', onStorage); };
   }, []);
 
-  const conformalMapMap: Record<string, string> = {
-    '01': rawConformalMap01Html,
-    '02': rawConformalMap02Html,
-    '03': rawConformalMap03Html,
-    '04': rawConformalMap04Html,
-    '05': rawConformalMap05Html,
-  };
+  const entry = conformalMapMap[item] || conformalMapMap.bloom;
   // Inject theme directly into srcDoc so iframe script can read window.__THEME__ reliably
-  const rawCode = code || conformalMapMap[item] || rawConformalMap01Html;
+  const rawCode = code || entry.html;
   const activeCode = rawCode.replace(
     /(<head[^>]*>)/i,
     `$1<script>window.__THEME__='${isDark ? 'dark' : 'light'}';<\/script>`
@@ -60,7 +62,7 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
         ref={iframeRef}
         srcDoc={activeCode}
         className="fixed inset-0 w-full h-full border-none z-[1] pointer-events-auto bg-transparent"
-        title={`Conformal Maps ${item.toUpperCase()} WebGL`}
+        title={`${entry.title} WebGL`}
       />
 
       {/* Navigation Bar Overlay inside Right Section */}
@@ -77,14 +79,14 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
               </svg>
             </a>
             <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-transparent text-primary dark:text-on-primary border-primary dark:border-on-primary">
-              {item.toUpperCase()}
+              {entry.title}
             </h2>
           </div>
 
           <div className="flex gap-4 pointer-events-auto">
             {viewMode === 'code' && (
               <button 
-                onClick={() => navigator.clipboard.writeText(activeCode)}
+                onClick={() => navigator.clipboard.writeText(rawCode)}
                 className="bg-transparent text-primary dark:text-on-primary border border-primary dark:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
               >
                 Copy
@@ -103,7 +105,7 @@ export const ConformalMapViewer: React.FC<ConformalMapViewerProps> = ({ item, co
 
       {/* Code View Overlay */}
       {viewMode === 'code' && (
-        <VisualCodeOverlay code={activeCode} theme="auto" isDark={isDark} />
+        <VisualCodeOverlay code={rawCode} theme="auto" isDark={isDark} />
       )}
     </>
   );

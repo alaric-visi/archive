@@ -216,11 +216,11 @@ export const visualSubcollections = [
     title: 'Conformal Maps',
     slug: 'conformal-maps',
     items: [
-      { name: '01', slug: '01' },
-      { name: '02', slug: '02' },
-      { name: '03', slug: '03' },
-      { name: '04', slug: '04' },
-      { name: '05', slug: '05' }
+      { name: 'Bloom', slug: 'bloom' },
+      { name: 'Cosmos', slug: 'cosmos' },
+      { name: 'Engraving', slug: 'engraving' },
+      { name: 'Sunrise', slug: 'sunrise' },
+      { name: 'Turtles', slug: 'turtles' }
     ]
   }
 ];

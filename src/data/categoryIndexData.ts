@@ -763,16 +763,16 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
       return {
         heading: 'CONFORMAL MAPS',
         description:
-          'Conformal mapping and recursive projection WebGL visualisations demonstrating complex logarithmic spirals and the Droste effect.',
-        metaDescription: 'Conformal mapping and recursive projection WebGL visualisations.',
+          'Interactive WebGL2 conformal mapping shaders projecting procedural botanical, geometric, woodcut, circadian, and Escher-inspired scenes onto infinite tilings of the complex plane.',
+        metaDescription: 'Interactive WebGL2 conformal mapping shaders projecting procedural scenes onto infinite tilings of the complex plane.',
         groups: [
           {
             items: [
-              { name: 'Map 01', href: '/visuals/conformal-maps/01', tag: 'Complex Plane' },
-              { name: 'Map 02', href: '/visuals/conformal-maps/02', tag: 'Complex Plane' },
-              { name: 'Map 03', href: '/visuals/conformal-maps/03', tag: 'Complex Plane' },
-              { name: 'Map 04', href: '/visuals/conformal-maps/04', tag: 'Droste Effect' },
-              { name: 'Map 05', href: '/visuals/conformal-maps/05', tag: 'Complex Plane' },
+              { name: 'Conformal Bloom', href: '/visuals/conformal-maps/bloom', tag: 'Floral Spiral' },
+              { name: 'Conformal Cosmos', href: '/visuals/conformal-maps/cosmos', tag: 'Geometric Glyphs' },
+              { name: 'Conformal Engraving', href: '/visuals/conformal-maps/engraving', tag: 'Hexagonal Lattice' },
+              { name: 'Conformal Sunrise', href: '/visuals/conformal-maps/sunrise', tag: 'Circadian Mosaic' },
+              { name: 'Conformal Turtles', href: '/visuals/conformal-maps/turtles', tag: 'Escher Tiling' },
             ],
           },
         ],
