@@ -768,11 +768,11 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         groups: [
           {
             items: [
-              { name: 'Conformal Bloom', href: '/visuals/conformal-maps/bloom', tag: 'Floral Spiral' },
-              { name: 'Conformal Cosmos', href: '/visuals/conformal-maps/cosmos', tag: 'Geometric Glyphs' },
-              { name: 'Conformal Engraving', href: '/visuals/conformal-maps/engraving', tag: 'Hexagonal Lattice' },
-              { name: 'Conformal Sunrise', href: '/visuals/conformal-maps/sunrise', tag: 'Circadian Mosaic' },
-              { name: 'Conformal Turtles', href: '/visuals/conformal-maps/turtles', tag: 'Escher Tiling' },
+              { name: 'Bloom', href: '/visuals/conformal-maps/bloom', tag: 'Floral Spiral' },
+              { name: 'Cosmos', href: '/visuals/conformal-maps/cosmos', tag: 'Geometric Glyphs' },
+              { name: 'Engraving', href: '/visuals/conformal-maps/engraving', tag: 'Hexagonal Lattice' },
+              { name: 'Sunrise', href: '/visuals/conformal-maps/sunrise', tag: 'Circadian Mosaic' },
+              { name: 'Turtles', href: '/visuals/conformal-maps/turtles', tag: 'Escher Tiling' },
             ],
           },
         ],
