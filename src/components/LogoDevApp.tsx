@@ -16,11 +16,29 @@ interface LogoSearchResult {
   identifierValue?: string;
 }
 
+interface OklchColor {
+  l?: number;
+  c?: number;
+  h?: number;
+}
+
 interface BrandColorEntry {
   hex?: string;
   rgb?: string;
-  oklch?: string;
+  oklch?: string | OklchColor;
   name?: string;
+}
+
+function formatOklch(val?: string | OklchColor): string {
+  if (!val) return '';
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object') {
+    const l = typeof val.l === 'number' ? val.l.toFixed(2) : '0';
+    const c = typeof val.c === 'number' ? val.c.toFixed(2) : '0';
+    const h = typeof val.h === 'number' ? Math.round(val.h) : '0';
+    return `oklch(${l} ${c} ${h})`;
+  }
+  return '';
 }
 
 interface BrandDescribeData {
@@ -203,7 +221,7 @@ export const LogoDevApp: React.FC = () => {
       if (typeof window !== 'undefined') {
         const params = new URLSearchParams();
         params.set('q', clean);
-        window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.toString()}`);
       }
 
       saveRecent(clean);
@@ -911,7 +929,7 @@ export const LogoDevApp: React.FC = () => {
               )}
               {brandDetail && (
                 <div className="border border-primary/15 dark:border-on-primary/15 p-4 flex flex-col gap-3">
-                  {brandDetail.description && (
+                  {typeof brandDetail.description === 'string' && brandDetail.description.trim().length > 0 && (
                     <div>
                       <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1">
                         Description
@@ -926,7 +944,9 @@ export const LogoDevApp: React.FC = () => {
                     const bmUrl =
                       typeof brandDetail.brandmark === 'string'
                         ? brandDetail.brandmark
-                        : brandDetail.brandmark?.url;
+                        : typeof brandDetail.brandmark?.url === 'string'
+                          ? brandDetail.brandmark.url
+                          : '';
                     if (!bmUrl) return null;
                     return (
                       <div>
@@ -950,8 +970,8 @@ export const LogoDevApp: React.FC = () => {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {brandDetail.colors.map((c, idx) => {
-                          const hex = typeof c === 'string' ? c : c.hex || '';
-                          const oklch = typeof c === 'string' ? '' : c.oklch || '';
+                          const hex = typeof c === 'string' ? c : typeof c?.hex === 'string' ? c.hex : '';
+                          const oklch = typeof c === 'string' ? '' : formatOklch(c?.oklch);
                           if (!hex) return null;
                           return (
                             <button
@@ -974,7 +994,10 @@ export const LogoDevApp: React.FC = () => {
                     </div>
                   )}
 
-                  {brandDetail.socials && Object.keys(brandDetail.socials).length > 0 && (
+                  {brandDetail.socials &&
+                    typeof brandDetail.socials === 'object' &&
+                    !Array.isArray(brandDetail.socials) &&
+                    Object.keys(brandDetail.socials).length > 0 && (
                     <div>
                       <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1.5">
                         Social Profiles
