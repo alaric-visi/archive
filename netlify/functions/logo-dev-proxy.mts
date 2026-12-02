@@ -37,6 +37,8 @@ export default async (req: Request): Promise<Response> => {
     action?: 'search' | 'describe' | 'download';
     q?: string;
     domain?: string;
+    identifierType?: 'domain' | 'ticker' | 'isin' | 'crypto' | 'name';
+    identifierValue?: string;
     url?: string;
     filename?: string;
   };
@@ -93,36 +95,59 @@ export default async (req: Request): Promise<Response> => {
   }
 
   if (action === 'describe') {
-    const cleanDomain = (payload.domain || '')
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//i, '')
-      .replace(/^www\./, '')
-      .split('/')[0];
+    const allowedTypes = new Set(['domain', 'ticker', 'isin', 'crypto', 'name']);
+    const idType = allowedTypes.has(payload.identifierType || '') ? payload.identifierType! : 'domain';
+    const rawVal = (payload.identifierValue || payload.domain || '').trim();
+    const cleanVal =
+      idType === 'domain'
+        ? rawVal.toLowerCase().replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0]
+        : rawVal;
 
-    if (!cleanDomain || !cleanDomain.includes('.')) {
+    if (!cleanVal || (idType === 'domain' && !cleanVal.includes('.'))) {
       return jsonResponse(
-        { error: { code: 'INVALID_DOMAIN', message: 'Please provide a valid domain.' } },
+        { error: { code: 'INVALID_IDENTIFIER', message: 'Please provide a valid brand identifier.' } },
         400
       );
     }
 
     try {
-      const res = await fetch(`https://api.logo.dev/describe/${encodeURIComponent(cleanDomain)}`, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${secretKey}`,
-          Accept: 'application/json',
-        },
-      });
-      if (!res.ok) {
-        return jsonResponse(
-          { error: { code: 'DESCRIBE_UNAVAILABLE', message: `Brand describe returned HTTP ${res.status}` } },
-          res.status
-        );
+      // Try v2 Brand API first (returns brandmark, HEX/RGB/OKLCH colors, socials, description)
+      const v2Res = await fetch(
+        `https://api.logo.dev/v2/brands?${encodeURIComponent(idType)}=${encodeURIComponent(cleanVal)}`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${secretKey}`,
+            Accept: 'application/json',
+          },
+        }
+      );
+
+      if (v2Res.ok) {
+        const v2Json = await v2Res.json();
+        const brand = v2Json?.brand || v2Json?.data || v2Json;
+        return jsonResponse({ brand }, 200, 'public, max-age=3600');
       }
-      const data = await res.json();
-      return jsonResponse({ brand: data }, 200, 'public, max-age=3600');
+
+      // Fallback to legacy /describe/{domain} if domain lookup and v2 unavailable
+      if (idType === 'domain') {
+        const legacyRes = await fetch(`https://api.logo.dev/describe/${encodeURIComponent(cleanVal)}`, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${secretKey}`,
+            Accept: 'application/json',
+          },
+        });
+        if (legacyRes.ok) {
+          const legacyJson = await legacyRes.json();
+          return jsonResponse({ brand: legacyJson }, 200, 'public, max-age=3600');
+        }
+      }
+
+      return jsonResponse(
+        { error: { code: 'DESCRIBE_UNAVAILABLE', message: `Brand API returned HTTP ${v2Res.status}` } },
+        v2Res.status
+      );
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Network error';
       return jsonResponse({ error: { code: 'PROXY_ERROR', message } }, 502);

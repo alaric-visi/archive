@@ -3,21 +3,32 @@ import React, { useState, useEffect, useCallback } from 'react';
 type LogoFormat = 'png' | 'webp' | 'jpg';
 type LogoTheme = 'auto' | 'light' | 'dark';
 type LogoFallback = 'monogram' | '404';
+type LogoRedirect = 'follow' | '404';
 type Backdrop = 'checker' | 'white' | 'black' | 'slate';
-type LookupMode = 'search' | 'direct';
-type DirectKind = 'domain' | 'ticker' | 'crypto';
+type LookupMode = 'search' | 'direct' | 'bulk';
+type DirectKind = 'domain' | 'ticker' | 'crypto' | 'isin' | 'name';
 
 interface LogoSearchResult {
   name?: string;
   domain?: string;
   logo_url?: string;
+  identifierType?: DirectKind;
+  identifierValue?: string;
+}
+
+interface BrandColorEntry {
+  hex?: string;
+  rgb?: string;
+  oklch?: string;
+  name?: string;
 }
 
 interface BrandDescribeData {
   name?: string;
   domain?: string;
   description?: string;
-  colors?: Array<{ hex?: string; name?: string } | string>;
+  brandmark?: string | { url?: string };
+  colors?: Array<BrandColorEntry | string>;
   socials?: Record<string, string>;
 }
 
@@ -25,10 +36,11 @@ const PRESETS = ['Stripe', 'GitHub', 'Spotify', 'Apple', 'Figma', 'OpenAI', 'Clo
 const DIRECT_PRESETS: Array<{ kind: DirectKind; value: string; label: string }> = [
   { kind: 'domain', value: 'stripe.com', label: 'stripe.com' },
   { kind: 'ticker', value: 'AAPL', label: 'Ticker: AAPL' },
-  { kind: 'ticker', value: 'NVDA', label: 'Ticker: NVDA' },
   { kind: 'crypto', value: 'BTC', label: 'Crypto: BTC' },
-  { kind: 'crypto', value: 'ETH', label: 'Crypto: ETH' },
+  { kind: 'isin', value: 'US0378331005', label: 'ISIN: US0378331005' },
+  { kind: 'name', value: 'Figma', label: 'Name: Figma' },
 ];
+const DEFAULT_BULK_DOMAINS = 'stripe.com\ngithub.com\nfigma.com\nlinear.app\nvercel.com\nnetlify.com\ncloudflare.com\nnotion.so';
 const RECENT_KEY = 'logodev_recent_queries_v1';
 
 interface CdnOptions {
@@ -38,6 +50,7 @@ interface CdnOptions {
   greyscale: boolean;
   retina: boolean;
   fallback: LogoFallback;
+  redirect: LogoRedirect;
 }
 
 function buildCustomizedLogoUrl(baseUrl: string, opts: CdnOptions): string {
@@ -62,6 +75,11 @@ function buildCustomizedLogoUrl(baseUrl: string, opts: CdnOptions): string {
       parsed.searchParams.delete('retina');
     }
     parsed.searchParams.set('fallback', opts.fallback);
+    if (opts.redirect === '404') {
+      parsed.searchParams.set('redirect', '404');
+    } else {
+      parsed.searchParams.delete('redirect');
+    }
     return parsed.toString();
   } catch {
     return baseUrl;
@@ -91,6 +109,12 @@ function buildDirectBaseUrl(kind: DirectKind, rawValue: string, pkToken: string)
   if (kind === 'crypto') {
     return `https://img.logo.dev/crypto/${encodeURIComponent(clean.toUpperCase())}?token=${encodeURIComponent(pkToken)}`;
   }
+  if (kind === 'isin') {
+    return `https://img.logo.dev/isin/${encodeURIComponent(clean.toUpperCase())}?token=${encodeURIComponent(pkToken)}`;
+  }
+  if (kind === 'name') {
+    return `https://img.logo.dev/name/${encodeURIComponent(clean)}?token=${encodeURIComponent(pkToken)}`;
+  }
   const domain = clean.toLowerCase().replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0];
   return `https://img.logo.dev/${encodeURIComponent(domain)}?token=${encodeURIComponent(pkToken)}`;
 }
@@ -113,6 +137,7 @@ export const LogoDevApp: React.FC = () => {
   const [query, setQuery] = useState('');
   const [directKind, setDirectKind] = useState<DirectKind>('domain');
   const [directValue, setDirectValue] = useState('stripe.com');
+  const [bulkInput, setBulkInput] = useState(DEFAULT_BULK_DOMAINS);
   const [publishableToken, setPublishableToken] = useState<string | null>(null);
 
   const [size, setSize] = useState<number>(128);
@@ -121,6 +146,7 @@ export const LogoDevApp: React.FC = () => {
   const [greyscale, setGreyscale] = useState<boolean>(false);
   const [retina, setRetina] = useState<boolean>(true);
   const [fallback, setFallback] = useState<LogoFallback>('monogram');
+  const [redirectMode, setRedirectMode] = useState<LogoRedirect>('follow');
   const [backdrop, setBackdrop] = useState<Backdrop>('checker');
 
   const [loading, setLoading] = useState(false);
@@ -135,7 +161,7 @@ export const LogoDevApp: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  const cdnOpts: CdnOptions = { size, format, theme, greyscale, retina, fallback };
+  const cdnOpts: CdnOptions = { size, format, theme, greyscale, retina, fallback, redirect: redirectMode };
 
   const flash = (msg: string) => {
     setNotice(msg);
@@ -206,12 +232,61 @@ export const LogoDevApp: React.FC = () => {
     [query, saveRecent]
   );
 
+  const ensurePublishableToken = useCallback(async (): Promise<string> => {
+    if (publishableToken) return publishableToken;
+    const bootRes = await fetch('/api/logo-dev', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ action: 'search', q: 'stripe' }),
+    });
+    const bootData = await bootRes.json();
+    if (!bootRes.ok || bootData.error) {
+      throw new Error(bootData?.error?.message || 'Unable to initialize Logo.dev CDN token');
+    }
+    const pk = extractPublishableToken(bootData.results || []);
+    if (!pk) throw new Error('Could not resolve Logo.dev publishable CDN token.');
+    setPublishableToken(pk);
+    return pk;
+  }, [publishableToken]);
+
+  const inspectBrand = useCallback(async (item: LogoSearchResult) => {
+    setSelected(item);
+    setBrandDetail(null);
+
+    const identifierType: DirectKind = item.identifierType || 'domain';
+    const identifierValue = item.identifierValue || item.domain || '';
+    if (!identifierValue) return;
+    if (identifierType === 'domain' && !identifierValue.includes('.')) return;
+
+    setBrandLoading(true);
+    try {
+      const res = await fetch('/api/logo-dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          action: 'describe',
+          domain: item.domain,
+          identifierType,
+          identifierValue,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.brand) setBrandDetail(data.brand);
+      }
+    } catch {
+      // Optional enrichment — fail silently if plan doesn't include Brand API
+    } finally {
+      setBrandLoading(false);
+    }
+  }, []);
+
   const performDirectLookup = useCallback(
     async (kind?: DirectKind, rawVal?: string) => {
       const activeKind = kind ?? directKind;
       const activeVal = (rawVal ?? directValue).trim();
       if (!activeVal) {
-        setError('Please enter a domain, stock ticker, or crypto symbol.');
+        setError('Please enter a domain, stock ticker, crypto symbol, ISIN, or brand name.');
         return;
       }
 
@@ -220,62 +295,64 @@ export const LogoDevApp: React.FC = () => {
       setFailedImages({});
 
       try {
-        let pk = publishableToken;
-        if (!pk) {
-          // Bootstrap publishable token via a lightweight search query
-          const bootRes = await fetch('/api/logo-dev', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ action: 'search', q: 'stripe' }),
-          });
-          const bootData = await bootRes.json();
-          if (!bootRes.ok || bootData.error) {
-            throw new Error(bootData?.error?.message || 'Unable to initialize Logo.dev CDN token');
-          }
-          pk = extractPublishableToken(bootData.results || []);
-          if (!pk) throw new Error('Could not resolve Logo.dev publishable CDN token.');
-          setPublishableToken(pk);
-        }
-
+        const pk = await ensurePublishableToken();
         const baseUrl = buildDirectBaseUrl(activeKind, activeVal, pk);
+        const cleanDomain =
+          activeKind === 'domain'
+            ? activeVal.toLowerCase().replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0]
+            : activeVal.toUpperCase();
         const item: LogoSearchResult = {
-          name: activeKind === 'domain' ? activeVal : `${activeKind.toUpperCase()}: ${activeVal.toUpperCase()}`,
-          domain: activeKind === 'domain' ? activeVal.toLowerCase().replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0] : activeVal.toUpperCase(),
+          name: activeKind === 'domain' || activeKind === 'name' ? activeVal : `${activeKind.toUpperCase()}: ${activeVal.toUpperCase()}`,
+          domain: activeKind === 'domain' ? cleanDomain : activeVal,
           logo_url: baseUrl,
+          identifierType: activeKind,
+          identifierValue: activeKind === 'domain' ? cleanDomain : activeVal,
         };
         setResults([item]);
-        setSelected(item);
+        inspectBrand(item);
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : 'Direct lookup failed');
       } finally {
         setLoading(false);
       }
     },
-    [directKind, directValue, publishableToken]
+    [directKind, directValue, ensurePublishableToken, inspectBrand]
   );
 
-  const inspectBrand = useCallback(async (item: LogoSearchResult) => {
-    setSelected(item);
-    setBrandDetail(null);
-    if (!item.domain || !item.domain.includes('.')) return;
+  const performBulkWall = useCallback(async () => {
+    const entries = bulkInput
+      .split(/[\n,]+/)
+      .map((s) => s.trim().toLowerCase().replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0])
+      .filter((s) => s && s.includes('.'));
 
-    setBrandLoading(true);
-    try {
-      const res = await fetch('/api/logo-dev', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ action: 'describe', domain: item.domain }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.brand) setBrandDetail(data.brand);
-      }
-    } catch {
-      // Optional enrichment — fail silently if plan doesn't include describe
-    } finally {
-      setBrandLoading(false);
+    const unique = Array.from(new Set(entries)).slice(0, 48);
+    if (unique.length === 0) {
+      setError('Enter one or more valid domains (comma or newline separated).');
+      return;
     }
-  }, []);
+
+    setLoading(true);
+    setError(null);
+    setSelected(null);
+    setBrandDetail(null);
+    setFailedImages({});
+
+    try {
+      const pk = await ensurePublishableToken();
+      const built: LogoSearchResult[] = unique.map((d) => ({
+        name: d,
+        domain: d,
+        logo_url: buildDirectBaseUrl('domain', d, pk),
+        identifierType: 'domain',
+        identifierValue: d,
+      }));
+      setResults(built);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to build bulk logo wall');
+    } finally {
+      setLoading(false);
+    }
+  }, [bulkInput, ensurePublishableToken]);
 
   const downloadAsset = async (item: LogoSearchResult) => {
     if (!item.logo_url) return;
@@ -339,6 +416,7 @@ export const LogoDevApp: React.FC = () => {
             [
               { id: 'search', label: 'Company Search' },
               { id: 'direct', label: 'Direct Lookup' },
+              { id: 'bulk', label: 'Bulk Wall' },
             ] as const
           ).map((tab) => (
             <button
@@ -348,11 +426,10 @@ export const LogoDevApp: React.FC = () => {
                 setLookupMode(tab.id);
                 setError(null);
               }}
-              className={`px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
-                lookupMode === tab.id
-                  ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                  : 'text-primary dark:text-on-primary hover:bg-primary/5 dark:hover:bg-on-primary/5'
-              }`}
+              className={`px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${lookupMode === tab.id
+                ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                : 'text-primary dark:text-on-primary hover:bg-primary/5 dark:hover:bg-on-primary/5'
+                }`}
             >
               {tab.label}
             </button>
@@ -417,26 +494,27 @@ export const LogoDevApp: React.FC = () => {
               )}
             </div>
           </>
-        ) : (
+        ) : lookupMode === 'direct' ? (
           <>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="inline-flex border border-primary/20 dark:border-on-primary/20 shrink-0">
+            <div className="flex flex-col lg:flex-row gap-3">
+              <div className="inline-flex flex-wrap border border-primary/20 dark:border-on-primary/20 shrink-0">
                 {(
                   [
                     { id: 'domain', label: 'Domain' },
                     { id: 'ticker', label: 'Ticker' },
                     { id: 'crypto', label: 'Crypto' },
+                    { id: 'isin', label: 'ISIN' },
+                    { id: 'name', label: 'Name' },
                   ] as const
                 ).map((k) => (
                   <button
                     key={k.id}
                     type="button"
                     onClick={() => setDirectKind(k.id)}
-                    className={`px-3 py-2 font-label-mono text-[10px] uppercase tracking-wider cursor-pointer transition-colors ${
-                      directKind === k.id
-                        ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                        : 'text-secondary hover:text-primary dark:hover:text-on-primary'
-                    }`}
+                    className={`px-2.5 py-2 font-label-mono text-[10px] uppercase tracking-wider cursor-pointer transition-colors ${directKind === k.id
+                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                      }`}
                   >
                     {k.label}
                   </button>
@@ -452,7 +530,11 @@ export const LogoDevApp: React.FC = () => {
                     ? 'Stock ticker (e.g. AAPL, NVDA)'
                     : directKind === 'crypto'
                       ? 'Crypto symbol (e.g. BTC, ETH)'
-                      : 'Domain (e.g. stripe.com)'
+                      : directKind === 'isin'
+                        ? 'ISIN code (e.g. US0378331005)'
+                        : directKind === 'name'
+                          ? 'Brand name (e.g. Figma)'
+                          : 'Domain (e.g. stripe.com)'
                 }
                 aria-label="Direct logo identifier"
                 className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-sm outline-none text-primary dark:text-on-primary min-w-0 font-mono"
@@ -484,6 +566,63 @@ export const LogoDevApp: React.FC = () => {
               ))}
             </div>
           </>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch">
+              <textarea
+                value={bulkInput}
+                onChange={(e) => setBulkInput(e.target.value)}
+                rows={3}
+                placeholder="Paste domains separated by newlines or commas (e.g. stripe.com, github.com, figma.com)…"
+                aria-label="Bulk domains list"
+                className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-xs outline-none text-primary dark:text-on-primary font-mono resize-y"
+              />
+              <button
+                type="button"
+                onClick={performBulkWall}
+                disabled={loading || !bulkInput.trim()}
+                className="px-6 py-2.5 bg-primary text-on-primary dark:bg-on-primary dark:text-primary border border-primary dark:border-on-primary font-label-mono text-[11px] font-bold uppercase tracking-widest transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.6)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+              >
+                {loading ? 'Building…' : 'Build Wall'}
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-label-mono text-[10px] text-secondary">
+              <span>Up to 48 domains · applies all CDN format, size, theme &amp; greyscale settings below</span>
+              {results.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const urls = results
+                        .map((r) => (r.logo_url ? buildCustomizedLogoUrl(r.logo_url, cdnOpts) : ''))
+                        .filter(Boolean)
+                        .join('\n');
+                      copyText(urls, `Copied ${results.length} URLs`);
+                    }}
+                    className="px-2.5 py-1 border border-primary/20 dark:border-on-primary/20 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary uppercase cursor-pointer"
+                  >
+                    Copy All URLs
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const tags = results
+                        .map((r) => {
+                          const u = r.logo_url ? buildCustomizedLogoUrl(r.logo_url, cdnOpts) : '';
+                          return u ? `<img src="${u}" alt="${r.name || r.domain} logo" width="${size}" height="${size}" />` : '';
+                        })
+                        .filter(Boolean)
+                        .join('\n');
+                      copyText(tags, `Copied ${results.length} HTML tags`);
+                    }}
+                    className="px-2.5 py-1 border border-primary/20 dark:border-on-primary/20 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary uppercase cursor-pointer"
+                  >
+                    Copy All HTML
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         )}
 
         {/* Live CDN Options Strip */}
@@ -498,11 +637,10 @@ export const LogoDevApp: React.FC = () => {
                     key={f}
                     type="button"
                     onClick={() => setFormat(f)}
-                    className={`px-2 py-0.5 font-label-mono text-[10px] uppercase cursor-pointer ${
-                      format === f
-                        ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                        : 'text-secondary hover:text-primary dark:hover:text-on-primary'
-                    }`}
+                    className={`px-2 py-0.5 font-label-mono text-[10px] uppercase cursor-pointer ${format === f
+                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                      }`}
                   >
                     {f}
                   </button>
@@ -519,11 +657,10 @@ export const LogoDevApp: React.FC = () => {
                     key={s}
                     type="button"
                     onClick={() => setSize(s)}
-                    className={`px-2 py-0.5 font-label-mono text-[10px] tabular-nums cursor-pointer ${
-                      size === s
-                        ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                        : 'text-secondary hover:text-primary dark:hover:text-on-primary'
-                    }`}
+                    className={`px-2 py-0.5 font-label-mono text-[10px] tabular-nums cursor-pointer ${size === s
+                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                      }`}
                   >
                     {s}
                   </button>
@@ -540,11 +677,10 @@ export const LogoDevApp: React.FC = () => {
                     key={t}
                     type="button"
                     onClick={() => setTheme(t)}
-                    className={`px-2 py-0.5 font-label-mono text-[10px] uppercase cursor-pointer ${
-                      theme === t
-                        ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                        : 'text-secondary hover:text-primary dark:hover:text-on-primary'
-                    }`}
+                    className={`px-2 py-0.5 font-label-mono text-[10px] uppercase cursor-pointer ${theme === t
+                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                      }`}
                   >
                     {t}
                   </button>
@@ -557,22 +693,20 @@ export const LogoDevApp: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setGreyscale((v) => !v)}
-                className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase cursor-pointer ${
-                  greyscale
-                    ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                    : 'border-primary/20 dark:border-on-primary/20 text-secondary'
-                }`}
+                className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase cursor-pointer ${greyscale
+                  ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                  : 'border-primary/20 dark:border-on-primary/20 text-secondary'
+                  }`}
               >
                 Greyscale
               </button>
               <button
                 type="button"
                 onClick={() => setRetina((v) => !v)}
-                className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase cursor-pointer ${
-                  retina
-                    ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                    : 'border-primary/20 dark:border-on-primary/20 text-secondary'
-                }`}
+                className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase cursor-pointer ${retina
+                  ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                  : 'border-primary/20 dark:border-on-primary/20 text-secondary'
+                  }`}
               >
                 Retina 2x
               </button>
@@ -583,6 +717,17 @@ export const LogoDevApp: React.FC = () => {
                 title="Fallback behavior when logo is missing"
               >
                 Fallback: {fallback}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRedirectMode((v) => (v === 'follow' ? '404' : 'follow'))}
+                className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase cursor-pointer ${redirectMode === '404'
+                  ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                  : 'border-primary/20 dark:border-on-primary/20 text-secondary hover:text-primary dark:hover:text-on-primary'
+                  }`}
+                title="Set redirect=404 to reject redirected domains"
+              >
+                Redirect: {redirectMode}
               </button>
             </div>
           </div>
@@ -608,11 +753,10 @@ export const LogoDevApp: React.FC = () => {
                   key={b.id}
                   type="button"
                   onClick={() => setBackdrop(b.id)}
-                  className={`px-2 py-0.5 font-label-mono text-[10px] uppercase cursor-pointer ${
-                    backdrop === b.id
-                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
-                  }`}
+                  className={`px-2 py-0.5 font-label-mono text-[10px] uppercase cursor-pointer ${backdrop === b.id
+                    ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                    : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                    }`}
                 >
                   {b.label}
                 </button>
@@ -777,14 +921,37 @@ export const LogoDevApp: React.FC = () => {
                       </p>
                     </div>
                   )}
+
+                  {(() => {
+                    const bmUrl =
+                      typeof brandDetail.brandmark === 'string'
+                        ? brandDetail.brandmark
+                        : brandDetail.brandmark?.url;
+                    if (!bmUrl) return null;
+                    return (
+                      <div>
+                        <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1.5">
+                          Wide Brandmark Lockup
+                        </div>
+                        <div
+                          className="h-20 border border-primary/15 dark:border-on-primary/15 flex items-center justify-center p-3"
+                          style={backdropStyle(backdrop)}
+                        >
+                          <img src={bmUrl} alt={`${selected.name} brandmark`} className="max-h-full max-w-full object-contain" />
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   {Array.isArray(brandDetail.colors) && brandDetail.colors.length > 0 && (
                     <div>
                       <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1.5">
-                        Brand Palette (Click to Copy HEX)
+                        Brand Palette (Click to Copy)
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {brandDetail.colors.map((c, idx) => {
                           const hex = typeof c === 'string' ? c : c.hex || '';
+                          const oklch = typeof c === 'string' ? '' : c.oklch || '';
                           if (!hex) return null;
                           return (
                             <button
@@ -792,15 +959,40 @@ export const LogoDevApp: React.FC = () => {
                               type="button"
                               onClick={() => copyText(hex, `Copied ${hex}`)}
                               className="inline-flex items-center gap-1.5 px-2 py-1 border border-primary/20 dark:border-on-primary/20 font-mono text-[11px] cursor-pointer hover:border-primary dark:hover:border-on-primary"
+                              title={oklch ? `${hex} · ${oklch}` : hex}
                             >
                               <span
                                 className="inline-block w-3 h-3 border border-black/20"
                                 style={{ backgroundColor: hex }}
                               />
-                              {hex}
+                              <span>{hex}</span>
+                              {oklch && <span className="text-[10px] text-secondary hidden sm:inline">{oklch}</span>}
                             </button>
                           );
                         })}
+                      </div>
+                    </div>
+                  )}
+
+                  {brandDetail.socials && Object.keys(brandDetail.socials).length > 0 && (
+                    <div>
+                      <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1.5">
+                        Social Profiles
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {Object.entries(brandDetail.socials)
+                          .filter(([, href]) => typeof href === 'string' && href.trim().length > 0)
+                          .map(([platform, href]) => (
+                            <a
+                              key={platform}
+                              href={href.startsWith('http') ? href : `https://${href}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2 py-0.5 border border-primary/20 dark:border-on-primary/20 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary transition-colors"
+                            >
+                              {platform} ↗
+                            </a>
+                          ))}
                       </div>
                     </div>
                   )}
@@ -842,11 +1034,10 @@ export const LogoDevApp: React.FC = () => {
               return (
                 <div
                   key={`${domain}-${idx}`}
-                  className={`border bg-background dark:bg-neutral-950 flex flex-col transition-colors ${
-                    isSelected
-                      ? 'border-primary dark:border-on-primary'
-                      : 'border-primary/20 dark:border-on-primary/20 hover:border-primary/60 dark:hover:border-on-primary/60'
-                  }`}
+                  className={`border bg-background dark:bg-neutral-950 flex flex-col transition-colors ${isSelected
+                    ? 'border-primary dark:border-on-primary'
+                    : 'border-primary/20 dark:border-on-primary/20 hover:border-primary/60 dark:hover:border-on-primary/60'
+                    }`}
                 >
                   <button
                     type="button"
