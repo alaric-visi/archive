@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import rawRobohashHtml from '../data/robohash-loader.html?raw';
-import rawPrismjsHtml from '../data/tools-prismjs.html?raw';
+import { PrismStudioApp } from './PrismStudioApp';
+import rawPrismStudioSource from './PrismStudioApp.tsx?raw';
 import rawColormindHtml from '../data/tools-colormind.html?raw';
 import rawHoroscopeHtml from '../data/tools-horoscope.html?raw';
 import rawBinaryjazzHtml from '../data/tools-binaryjazz.html?raw';
@@ -112,201 +113,6 @@ const RobohashApp = () => {
           </a>
         </div>
       </footer>
-    </div>
-  );
-};
-
-const PrismJSApp = () => {
-  const [theme, setTheme] = useState('default');
-
-  useEffect(() => {
-    const PRISM_VERSION = "1.30.0";
-    const head = document.head;
-
-    const bundles: Record<string, {css: string[], js: string[], preClass: string}> = {
-      default: {
-        css: [`https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/themes/prism.css`],
-        js: [`https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/prism.min.js`],
-        preClass: ""
-      },
-      okaidia: {
-        css: [`https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/themes/prism-okaidia.css`],
-        js: [`https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/prism.min.js`],
-        preClass: ""
-      },
-      dark: {
-        css: [`https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/themes/prism-dark.css`],
-        js: [`https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/prism.min.js`],
-        preClass: ""
-      },
-      "line-numbers": {
-        css: [
-          `https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/themes/prism.css`,
-          `https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/plugins/line-numbers/prism-line-numbers.css`
-        ],
-        js: [
-          `https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/prism.min.js`,
-          `https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}/plugins/line-numbers/prism-line-numbers.min.js`
-        ],
-        preClass: "line-numbers"
-      }
-    };
-
-    function appendScript(url: string) {
-      const script = document.createElement("script");
-      script.src = url;
-      script.defer = true;
-      script.setAttribute("data-prism", "");
-      head.appendChild(script);
-      return script;
-    }
-
-    function cleanupPrismAssets() {
-      document.querySelectorAll("link[data-prism]").forEach(link => link.remove());
-      document.querySelectorAll("script[data-prism]").forEach(script => script.remove());
-    }
-
-    function applyPreClass(className: string) {
-      document.querySelectorAll(".prism-code-container pre").forEach(pre => {
-        pre.className = pre.className.replace(/line-numbers/g, '');
-        if (className === "line-numbers") {
-          pre.classList.add("line-numbers");
-        }
-      });
-    }
-
-    const bundle = bundles[theme];
-    if (!bundle) return;
-
-    cleanupPrismAssets();
-
-    bundle.css.forEach(href => {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = href;
-      link.setAttribute("data-prism", "");
-      head.appendChild(link);
-    });
-
-    const [coreJs, ...pluginJs] = bundle.js;
-    const coreScript = appendScript(coreJs);
-
-    coreScript.onload = () => {
-      const globalPrism = (window as any).Prism;
-      if (typeof globalPrism === "undefined") return;
-      if (pluginJs.length === 0) {
-        applyPreClass(bundle.preClass);
-        globalPrism.highlightAll();
-        return;
-      }
-      function loadPlugins(idx: number) {
-        if (idx >= pluginJs.length) {
-          applyPreClass(bundle.preClass);
-          globalPrism.highlightAll();
-          return;
-        }
-        const plugin = appendScript(pluginJs[idx]);
-        plugin.onload = () => loadPlugins(idx + 1);
-        plugin.onerror = () => loadPlugins(idx + 1);
-      }
-      loadPlugins(0);
-    };
-
-    return () => {
-      cleanupPrismAssets();
-    };
-  }, [theme]);
-
-  return (
-    <div className="w-full min-w-0 max-w-full mt-0 animate-fade-in text-left prism-code-container">
-      <header className="mb-6 text-left">
-        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
-          ✨ <strong>Prism.js live theming</strong> — switch syntax themes on the fly. Perfect for embedded iframes, documentation, or code showcases.
-        </p>
-        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
-          Prism.js is a lightweight, extensible syntax highlighter. Use the dropdown to toggle between <strong>Default</strong>, <strong>Okaidia</strong>, <strong>Dark</strong>, and <strong>Line Numbers</strong> plugins.
-        </p>
-      </header>
-
-      <div className="flex flex-col sm:flex-row justify-start items-start sm:items-center gap-6 mb-10 p-6 bg-surface-container-low dark:bg-neutral-900 rounded-[20px] border border-primary/10 dark:border-on-primary/10 shadow-lg">
-        <label htmlFor="bundle" className="text-primary dark:text-on-primary font-medium text-base whitespace-nowrap">
-          🎨 Syntax theme
-        </label>
-        <div className="relative inline-block min-w-[220px] w-full sm:w-auto">
-          <select 
-            id="bundle" 
-            value={theme}
-            onChange={(e) => setTheme(e.target.value)}
-            className="appearance-none w-full py-3 pr-12 pl-5 text-[15px] rounded-xl bg-background dark:bg-neutral-900 text-primary dark:text-on-primary border border-primary/20 dark:border-on-primary/20 cursor-pointer transition-all duration-200 font-medium font-body hover:border-primary/40 dark:hover:border-on-primary/40 focus:outline-none focus:border-primary/60 dark:focus:border-on-primary/60 shadow-sm dark:[color-scheme:dark]"
-          >
-            <option value="default">🌿 Default</option>
-            <option value="okaidia">🍃 Okaidia</option>
-            <option value="dark">🌙 Dark</option>
-            <option value="line-numbers">🔢 Default + Line Numbers</option>
-          </select>
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-primary/60 dark:text-on-primary/60 text-xs">
-            ▼
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-7 pb-12 w-full min-w-0">
-        <pre className="!max-w-full !overflow-x-auto !m-0 !rounded-2xl !border !border-primary/10 dark:!border-on-primary/10 shadow-lg hover:-translate-y-0.5 transition-transform duration-200"><code className="language-js">{`function calculateTotal(items, taxRate = 0.08) {
-  const subtotal = items.reduce((sum, { price, quantity }) =>
-    sum + (price * quantity), 0);
-  const tax = subtotal * taxRate;
-  return { subtotal, tax, total: subtotal + tax };
-}
-
-const cart = [
-  { name: 'TypeScript Handbook', price: 29.99, quantity: 1 },
-  { name: 'Mechanical Keyboard', price: 89.00, quantity: 1 },
-  { name: 'USB-C Cable', price: 12.50, quantity: 2 }
-];
-
-const invoice = calculateTotal(cart);
-console.table(invoice);`}</code></pre>
-
-        <pre className="!max-w-full !overflow-x-auto !m-0 !rounded-2xl !border !border-primary/10 dark:!border-on-primary/10 shadow-lg hover:-translate-y-0.5 transition-transform duration-200"><code className="language-css">{`.dashboard {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.75rem;
-  padding: 1.5rem;
-  background: radial-gradient(circle at 20% 30%, rgba(30,30,40,0.6), #0a0a0a);
-}
-
-.glass-card {
-  background: rgba(20, 20, 30, 0.65);
-  backdrop-filter: blur(12px);
-  border-radius: 28px;
-  border: 1px solid rgba(255,255,255,0.12);
-  padding: 1.5rem;
-  transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-}
-
-.glass-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(255,255,255,0.25);
-  box-shadow: 0 20px 32px -12px rgba(0,0,0,0.5);
-}`}</code></pre>
-
-        <pre className="!max-w-full !overflow-x-auto !m-0 !rounded-2xl !border !border-primary/10 dark:!border-on-primary/10 shadow-lg hover:-translate-y-0.5 transition-transform duration-200"><code className="language-html">{`<!-- Accessible component with micro-interactions -->
-<div class="theme-preview">
-  <h3>🎯 Code snippet gallery</h3>
-  <div class="chip-container">
-    <span class="chip">prism.js</span>
-    <span class="chip">themes</span>
-    <span class="chip">iframe-friendly</span>
-  </div>
-  <button class="copy-btn" aria-label="Copy code">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <path d="M16 1H4C2.9 1 2 1.9 2 3v14h2V3h12V1z" fill="currentColor"/>
-      <path d="M20 5H8C6.9 5 6 5.9 6 7v14c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2z" fill="currentColor"/>
-    </svg>
-    Copy
-  </button>
-</div>`}</code></pre>
-      </div>
     </div>
   );
 };
@@ -2685,7 +2491,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
 
   const map: Record<string, string> = {
     'robohash': rawRobohashHtml,
-    'prismjs': rawPrismjsHtml,
+    'prismjs': rawPrismStudioSource,
     'colormind': rawColormindHtml,
     'horoscope': rawHoroscopeHtml,
     'binaryjazz': rawBinaryjazzHtml,
@@ -2706,7 +2512,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'web-speech-api': rawWebSpeechApiHtml,
     'geo-db': rawGeoDbHtml,
   };
-  const activeCode = item === 'crux-api' ? rawCruxApiSource : (code || map[item] || rawRobohashHtml);
+  const activeCode = item === 'crux-api' ? rawCruxApiSource : item === 'prismjs' ? rawPrismStudioSource : (code || map[item] || rawRobohashHtml);
 
   if (item === 'nimi-pona') {
     return <NimiPonaFrame />;
@@ -2788,7 +2594,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
       {viewMode === 'app' ? (
         <>
           {item === 'robohash' && <RobohashApp />}
-          {item === 'prismjs' && <PrismJSApp />}
+          {item === 'prismjs' && <PrismStudioApp />}
           {item === 'colormind' && <ColorMindApp />}
           {item === 'horoscope' && <HoroscopeApp />}
           {item === 'binaryjazz' && <BinaryJazzApp />}
