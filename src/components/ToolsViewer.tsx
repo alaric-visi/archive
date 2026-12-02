@@ -2540,7 +2540,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
 
   if (item === 'crux-api' || item === 'prismjs') {
     const isCrux = item === 'crux-api';
-    const appTitle = isCrux ? 'CrUX API' : 'Prism.js Studio';
+    const appTitle = isCrux ? 'CrUX API' : 'Prism.js Playground';
     const appSubtitle = isCrux
       ? 'Chrome UX Report & 40-week Core Web Vitals explorer.'
       : 'Interactive syntax highlighting workbench & CDN embed generator.';
@@ -2560,9 +2560,9 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
               </svg>
             </a>
             <div className="min-w-0">
-              <h2 className="text-base font-semibold tracking-tight text-primary dark:text-white leading-none mb-1 truncate">
+              <h1 className="text-base font-semibold tracking-tight text-primary dark:text-white leading-none mb-1 truncate">
                 {appTitle}
-              </h2>
+              </h1>
               <p className="text-[11px] text-primary/60 dark:text-white/50 leading-none truncate">
                 {appSubtitle}
               </p>
