@@ -16,7 +16,8 @@ import rawToolsTextMixerHtml from '../data/tools-text-mixer.html?raw';
 import rawTokiPonaHtml from '../data/tools-toki-pona.html?raw';
 
 import rawToolsCurrencyFreaksHtml from '../data/tools-currency-freaks.html?raw';
-import rawHostIoHtml from '../data/tools-host-io.html?raw';
+import { HostIoApp } from './HostIoApp';
+import rawHostIoSource from './HostIoApp.tsx?raw';
 import { CruxApiApp } from './CruxApiApp';
 import rawCruxApiSource from './CruxApiApp.tsx?raw';
 import rawLogoDevHtml from '../data/tools-logo-dev.html?raw';
@@ -29,7 +30,6 @@ import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 export interface ToolsViewerProps {
   item: string;
   code?: string;
-  hostToken?: string;
   logoDevToken?: string;
 }
 
@@ -1938,363 +1938,6 @@ const SemaphoreApp = () => {
     );
 };
 
-const HostIoApp = ({ hostToken }: { hostToken?: string }) => {
-    const [domain, setDomain] = useState('example.com');
-    const [loading, setLoading] = useState(false);
-    const [status, setStatus] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
-    const [data, setData] = useState<any>(null);
-
-    const API_BASE = 'https://host.io';
-
-    const formatDate = (dateString?: string) => {
-        if (!dateString) return 'N/A';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-GB') + ' ' + date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    };
-
-    const showStatus = (message: string, type: 'success' | 'error' = 'success') => {
-        setStatus({ message, type });
-        if (type === 'success') {
-            setTimeout(() => setStatus(null), 3000);
-        }
-    };
-
-    const fetchHostIOData = async (endpoint: string) => {
-        const url = `${API_BASE}${endpoint}`;
-        const headers = {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${hostToken || ''}`
-        };
-
-        try {
-            const response = await fetch(url, {
-                method: 'GET',
-                headers: headers
-            });
-
-            if (!response.ok) {
-                if (response.status === 404) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.error || 'Domain not found');
-                } else if (response.status === 401 || response.status === 403 || response.status === 400) {
-                    throw new Error('Authentication failed - Please check your HOST_TOKEN');
-                } else {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-            }
-
-            return await response.json();
-        } catch (error: any) {
-            throw new Error(`Failed to fetch data: ${error.message}`);
-        }
-    };
-
-    const handleFetch = async (domainToFetch: string = domain) => {
-        if (!domainToFetch || !domainToFetch.trim()) {
-            showStatus('Please enter a valid domain', 'error');
-            return;
-        }
-
-        if (!hostToken) {
-            showStatus('Host.io token is missing. Please set HOST_TOKEN in your Netlify environment.', 'error');
-            return;
-        }
-
-        let cleanDomain = domainToFetch.trim().toLowerCase();
-        if (cleanDomain.startsWith('http://')) cleanDomain = cleanDomain.replace('http://', '');
-        if (cleanDomain.startsWith('https://')) cleanDomain = cleanDomain.replace('https://', '');
-        if (cleanDomain.startsWith('www.')) cleanDomain = cleanDomain.replace('www.', '');
-        cleanDomain = cleanDomain.replace(/\/$/, '');
-        
-        setDomain(cleanDomain);
-        setLoading(true);
-        setStatus(null);
-        setData(null);
-
-        try {
-            const fullData = await fetchHostIOData(`/api/full/${cleanDomain}`);
-            setData(fullData);
-            showStatus(`Successfully analysed ${cleanDomain}`);
-        } catch (error: any) {
-            console.error('Error:', error);
-            showStatus(error.message, 'error');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const renderDataRow = (label: string, value: any) => {
-        let displayValue: React.ReactNode = value || 'N/A';
-
-        if (Array.isArray(value)) {
-            if (value.length === 0) {
-                displayValue = 'None';
-            } else {
-                displayValue = (
-                    <div className="flex flex-col gap-1">
-                        {value.map((item, i) => (
-                            <div key={i} className="text-xs break-all text-secondary dark:text-secondary-fixed">{item}</div>
-                        ))}
-                    </div>
-                );
-            }
-        } else if (typeof value === 'object' && value !== null) {
-            displayValue = (
-                <div className="flex flex-col gap-1">
-                    {Object.entries(value).map(([k, v], i) => (
-                        <div key={i} className="text-xs break-all">
-                            <span className="font-semibold text-primary dark:text-on-primary">{k}:</span> <span className="text-secondary dark:text-secondary-fixed">{String(v)}</span>
-                        </div>
-                    ))}
-                </div>
-            );
-        } else if (typeof value === 'string' && (value.startsWith('http') || label === 'URL')) {
-            displayValue = (
-                <a href={value.startsWith('http') ? value : `http://${value}`} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline break-all">
-                    {value}
-                </a>
-            );
-        }
-
-        return (
-            <div className="flex flex-col sm:flex-row justify-between py-3 border-b border-primary/10 dark:border-on-primary/10 last:border-0 gap-1 sm:gap-4">
-                <div className="text-xs font-medium text-secondary dark:text-secondary-fixed shrink-0">{label}</div>
-                <div className="text-sm font-normal text-primary dark:text-on-primary sm:text-right break-words min-w-0 flex-1">{displayValue}</div>
-            </div>
-        );
-    };
-
-    const renderWebData = () => {
-        if (!data?.web || data.web.error) return <div className="text-red-500 text-sm bg-red-500/10 p-3 rounded border-l-2 border-red-500">No web metadata available</div>;
-        const w = data.web;
-        return (
-            <div className="flex flex-col">
-                {renderDataRow('Domain', w.domain)}
-                {w.rank && renderDataRow('Global Rank', `#${w.rank}`)}
-                {renderDataRow('URL', w.url)}
-                {renderDataRow('IP Address', w.ip)}
-                {renderDataRow('Last Scraped', formatDate(w.date))}
-                {w.length && renderDataRow('Content Size', `${Math.round(w.length / 1024)} KB`)}
-                {renderDataRow('Encoding', w.encoding)}
-                {renderDataRow('Title', w.title)}
-                {renderDataRow('Description', w.description)}
-                {w.copyright && renderDataRow('Copyright', w.copyright)}
-                {w.server && renderDataRow('Server', w.server)}
-                {w.links && w.links.length > 0 && renderDataRow('External Links', w.links)}
-            </div>
-        );
-    };
-
-    const renderDNSData = () => {
-        if (!data?.dns || data.dns.error) return <div className="text-red-500 text-sm bg-red-500/10 p-3 rounded border-l-2 border-red-500">No DNS records available</div>;
-        const d = data.dns;
-        return (
-            <div className="flex flex-col">
-                {renderDataRow('Domain', d.domain)}
-                {d.a && d.a.length > 0 && renderDataRow('A Records (IPv4)', d.a)}
-                {d.aaaa && d.aaaa.length > 0 && renderDataRow('AAAA Records (IPv6)', d.aaaa)}
-                {d.mx && d.mx.length > 0 && renderDataRow('MX Records (Mail)', d.mx)}
-                {d.ns && d.ns.length > 0 && renderDataRow('NS Records (Nameservers)', d.ns)}
-            </div>
-        );
-    };
-
-    const renderIPData = () => {
-        if (!data?.ipinfo || Object.keys(data.ipinfo).length === 0) return <div className="text-red-500 text-sm bg-red-500/10 p-3 rounded border-l-2 border-red-500">No IP information available</div>;
-        
-        return (
-            <div className="flex flex-col gap-4">
-                {Object.entries(data.ipinfo).map(([ip, info]: [string, any]) => (
-                    <div key={ip} className="pb-3 border-b border-primary/10 dark:border-on-primary/10 last:border-0 last:pb-0">
-                        <h4 className="text-blue-500 font-medium mb-2 text-sm">{ip}</h4>
-                        <div className="flex flex-col">
-                            {info.city && renderDataRow('City', info.city)}
-                            {info.region && renderDataRow('Region', info.region)}
-                            {info.country && renderDataRow('Country', info.country)}
-                            {info.loc && renderDataRow('Location', info.loc)}
-                            {info.timezone && renderDataRow('Timezone', info.timezone)}
-                        </div>
-                        {info.asn && (
-                            <div className="mt-3 p-3 bg-primary/5 dark:bg-on-primary/5 rounded-md border border-primary/10">
-                                <h5 className="text-xs font-semibold text-secondary mb-2 uppercase tracking-wider">ASN Information</h5>
-                                {info.asn.asn && renderDataRow('ASN', info.asn.asn)}
-                                {info.asn.name && renderDataRow('Name', info.asn.name)}
-                                {info.asn.domain && renderDataRow('Domain', info.asn.domain)}
-                                {info.asn.route && renderDataRow('Route', info.asn.route)}
-                            </div>
-                        )}
-                    </div>
-                ))}
-            </div>
-        );
-    };
-
-    const renderRelatedData = () => {
-        if (!data?.related || Object.keys(data.related).length === 0) return <div className="text-red-500 text-sm bg-red-500/10 p-3 rounded border-l-2 border-red-500">No related domain data available</div>;
-        
-        return (
-            <div className="flex flex-col gap-5">
-                {Object.entries(data.related).map(([field, items]: [string, any]) => {
-                    if (!items || items.length === 0) return null;
-                    return (
-                        <div key={field}>
-                            <h4 className="text-blue-500 font-medium mb-3 text-sm capitalize">{field.replace('backlinks', 'Back Links')}</h4>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                                {items.map((item: any, i: number) => (
-                                    <div key={i} className="bg-primary/5 dark:bg-on-primary/5 border border-primary/10 dark:border-on-primary/20 rounded-md p-3">
-                                        <div className="font-medium text-sm mb-1 break-all text-primary dark:text-on-primary">{item.value}</div>
-                                        <div className="text-xs text-secondary flex items-center">
-                                            Related: <span className="ml-1.5 bg-blue-500/20 text-blue-500 dark:bg-blue-400/20 dark:text-blue-300 px-2 py-0.5 rounded-full font-semibold">{item.count.toLocaleString()}</span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-        );
-    };
-
-    const renderExtendedData = () => {
-        if (!data) return <div className="text-red-500 text-sm bg-red-500/10 p-3 rounded border-l-2 border-red-500">No extended data available</div>;
-        
-        const dataPoints = [
-            { name: 'Web Metadata', has: !!data.web },
-            { name: 'DNS Records', has: !!data.dns },
-            { name: 'IP Information', has: !!data.ipinfo && Object.keys(data.ipinfo).length > 0 },
-            { name: 'Related Domains', has: !!data.related && Object.keys(data.related).length > 0 }
-        ];
-
-        return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                {dataPoints.map((point, i) => (
-                    <div key={i} className="p-3 border border-primary/20 dark:border-on-primary/20 rounded-md flex justify-between items-center bg-surface-container-low dark:bg-neutral-900">
-                        <span className="text-xs text-secondary dark:text-secondary-fixed font-medium">{point.name}</span>
-                        <span className={point.has ? 'text-green-500' : 'text-red-500'}>
-                            {point.has ? '✓' : '✗'}
-                        </span>
-                    </div>
-                ))}
-            </div>
-        );
-    };
-
-    return (
-        <div className="w-full mt-0 animate-fade-in text-left font-sans">
-            <header className="mb-6">
-                <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl flex flex-wrap items-center gap-3">
-                    Obtain comprehensive domain intelligence including web metadata, DNS records, IP information, and related domains.
-                    {!hostToken && (
-                        <span className="text-[10px] uppercase tracking-wider bg-red-500/10 text-red-500 px-2 py-1 rounded border border-red-500/20">Missing Token</span>
-                    )}
-                </p>
-                
-                <div className="flex flex-col sm:flex-row gap-0 sm:gap-2 rounded-lg overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-surface-container-low dark:bg-neutral-900 p-1 focus-within:border-blue-500/50 focus-within:ring-1 focus-within:ring-blue-500/50 transition-all">
-                    <input 
-                        type="text" 
-                        value={domain}
-                        onChange={(e) => setDomain(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleFetch(domain)}
-                        placeholder="Enter domain (e.g., google.com)"
-                        className="flex-1 bg-transparent px-4 py-3 text-sm outline-none text-primary dark:text-on-primary min-w-0"
-                    />
-                    <button 
-                        onClick={() => handleFetch(domain)}
-                        disabled={loading || !domain.trim()}
-                        className="bg-primary dark:bg-on-primary text-on-primary dark:text-primary px-6 py-3 text-sm font-semibold sm:rounded-md transition-colors hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-                    >
-                        {loading ? 'Analysing...' : 'Analyse Domain'}
-                    </button>
-                </div>
-
-                {status && (
-                    <div className={`mt-4 p-3 rounded-md text-sm font-medium border-l-4 ${status.type === 'success' ? 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500' : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500'}`}>
-                        {status.message}
-                    </div>
-                )}
-            </header>
-
-            <div className="w-full">
-                {loading ? (
-                    <div className="py-20 flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed">
-                        <div className="w-8 h-8 border-2 border-primary/20 border-t-primary rounded-full animate-spin mb-4"></div>
-                        <div className="text-sm tracking-wide font-medium">Fetching domain intelligence...</div>
-                    </div>
-                ) : !data ? (
-                    <div className="py-12 border border-dashed border-primary/20 dark:border-on-primary/20 rounded-xl flex flex-col items-start px-8 bg-surface-container-low/50 dark:bg-neutral-900/30">
-                        <h3 className="text-lg font-medium text-primary dark:text-on-primary mb-2">Try an example domain</h3>
-                        <div className="flex flex-wrap gap-2 mt-4">
-                            {['google.com', 'facebook.com', 'github.com', 'bbc.co.uk'].map(d => (
-                                <button 
-                                    key={d}
-                                    onClick={() => handleFetch(d)}
-                                    className="px-4 py-2 text-xs font-mono font-medium rounded bg-primary/5 dark:bg-on-primary/5 hover:bg-primary/10 border border-primary/10 text-primary dark:text-on-primary transition-colors"
-                                >
-                                    {d}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/20 dark:border-on-primary/20 rounded-xl overflow-hidden flex flex-col shadow-sm">
-                            <div className="bg-primary/5 dark:bg-black/30 px-5 py-4 border-b border-primary/10 dark:border-on-primary/10 flex items-center gap-2">
-                                <span className="text-blue-500">🌐</span>
-                                <h3 className="font-semibold text-sm tracking-wide">Web Metadata</h3>
-                            </div>
-                            <div className="p-5 flex-1">
-                                {renderWebData()}
-                            </div>
-                        </div>
-
-                        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/20 dark:border-on-primary/20 rounded-xl overflow-hidden flex flex-col shadow-sm">
-                            <div className="bg-primary/5 dark:bg-black/30 px-5 py-4 border-b border-primary/10 dark:border-on-primary/10 flex items-center gap-2">
-                                <span className="text-purple-500">⚙️</span>
-                                <h3 className="font-semibold text-sm tracking-wide">DNS Records</h3>
-                            </div>
-                            <div className="p-5 flex-1">
-                                {renderDNSData()}
-                            </div>
-                        </div>
-
-                        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/20 dark:border-on-primary/20 rounded-xl overflow-hidden flex flex-col shadow-sm">
-                            <div className="bg-primary/5 dark:bg-black/30 px-5 py-4 border-b border-primary/10 dark:border-on-primary/10 flex items-center gap-2">
-                                <span className="text-emerald-500">📡</span>
-                                <h3 className="font-semibold text-sm tracking-wide">IP Information</h3>
-                            </div>
-                            <div className="p-5 flex-1">
-                                {renderIPData()}
-                            </div>
-                        </div>
-
-                        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/20 dark:border-on-primary/20 rounded-xl overflow-hidden flex flex-col shadow-sm">
-                            <div className="bg-primary/5 dark:bg-black/30 px-5 py-4 border-b border-primary/10 dark:border-on-primary/10 flex items-center gap-2">
-                                <span className="text-amber-500">🔗</span>
-                                <h3 className="font-semibold text-sm tracking-wide">Related Domains</h3>
-                            </div>
-                            <div className="p-5 flex-1 max-h-[400px] overflow-y-auto">
-                                {renderRelatedData()}
-                            </div>
-                        </div>
-
-                        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/20 dark:border-on-primary/20 rounded-xl overflow-hidden lg:col-span-2 shadow-sm">
-                            <div className="bg-primary/5 dark:bg-black/30 px-5 py-4 border-b border-primary/10 dark:border-on-primary/10 flex items-center gap-2">
-                                <span className="text-rose-500">📊</span>
-                                <h3 className="font-semibold text-sm tracking-wide">Extended Intelligence</h3>
-                            </div>
-                            <div className="p-5">
-                                {renderExtendedData()}
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-};
-
 const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
     const [query, setQuery] = useState('');
     const [loading, setLoading] = useState(false);
@@ -2486,7 +2129,7 @@ const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
     );
 };
 
-export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken, logoDevToken }) => {
+export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, logoDevToken }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
 
   const map: Record<string, string> = {
@@ -2505,14 +2148,14 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'cut-up-machine': rawToolsCutUpMachineHtml,
     'text-mixer': rawToolsTextMixerHtml,
     'currency-freaks': rawToolsCurrencyFreaksHtml,
-    'host-io': rawHostIoHtml,
+    'host-io': rawHostIoSource,
     'crux-api': rawCruxApiSource,
     'logo-dev': rawLogoDevHtml,
     'color-api': rawColorApiHtml,
     'web-speech-api': rawWebSpeechApiHtml,
     'geo-db': rawGeoDbHtml,
   };
-  const activeCode = item === 'crux-api' ? rawCruxApiSource : item === 'prismjs' ? rawPrismStudioSource : (code || map[item] || rawRobohashHtml);
+  const activeCode = item === 'crux-api' ? rawCruxApiSource : item === 'prismjs' ? rawPrismStudioSource : item === 'host-io' ? rawHostIoSource : (code || map[item] || rawRobohashHtml);
 
   if (item === 'nimi-pona') {
     return <NimiPonaFrame />;
@@ -2538,12 +2181,19 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     return <TextMixerFrame />;
   }
 
-  if (item === 'crux-api' || item === 'prismjs') {
-    const isCrux = item === 'crux-api';
-    const appTitle = isCrux ? 'CrUX API' : 'Prism.js Playground';
-    const appSubtitle = isCrux
-      ? 'Chrome UX Report & 40-week Core Web Vitals explorer.'
-      : 'Interactive syntax highlighting workbench & CDN embed generator.';
+  if (item === 'crux-api' || item === 'prismjs' || item === 'host-io') {
+    const appTitle =
+      item === 'crux-api'
+        ? 'CrUX API'
+        : item === 'prismjs'
+          ? 'Prism.js Playground'
+          : 'Host.io Domain Intelligence';
+    const appSubtitle =
+      item === 'crux-api'
+        ? 'Chrome UX Report & 40-week Core Web Vitals explorer.'
+        : item === 'prismjs'
+          ? 'Interactive syntax highlighting workbench & CDN embed generator.'
+          : 'Web metadata, DNS records, IP/ASN geolocation & reverse-lookup pivoting.';
 
     return (
       <div className="flex flex-col flex-none w-full min-h-[calc(100svh-81px)] pointer-events-auto bg-background dark:bg-primary text-primary dark:text-on-primary border-t border-black/5 dark:border-white/5">
@@ -2591,7 +2241,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
 
         <div className="flex-1 w-full px-5 md:px-8 py-6">
           {viewMode === 'app' ? (
-            isCrux ? <CruxApiApp /> : <PrismStudioApp />
+            item === 'crux-api' ? <CruxApiApp /> : item === 'prismjs' ? <PrismStudioApp /> : <HostIoApp />
           ) : (
             <div className="w-full overflow-x-hidden border border-primary/20 dark:border-on-primary/20 bg-[#1e1e1e]">
               <SyntaxHighlighter
@@ -2702,7 +2352,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
           {item === 'entity-escaper' && <HtmlEntityEscaperApp />}
           {item === 'phonetic-alphabet' && <PhoneticAlphabetApp />}
           {item === 'semaphore' && <SemaphoreApp />}
-          {item === 'host-io' && <HostIoApp hostToken={hostToken} />}
+          {item === 'host-io' && <HostIoApp />}
           {item === 'crux-api' && <CruxApiApp />}
           {item === 'logo-dev' && <LogoDevApp logoDevToken={logoDevToken} />}
           {item === 'color-api' && (
