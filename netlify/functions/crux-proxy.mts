@@ -19,6 +19,14 @@ const CORE_AND_DIAGNOSTIC_METRICS = [
   'round_trip_time',
 ];
 
+const LCP_SUBPART_METRICS = [
+  'largest_contentful_paint_resource_type',
+  'largest_contentful_paint_image_time_to_first_byte',
+  'largest_contentful_paint_image_resource_load_delay',
+  'largest_contentful_paint_image_resource_load_duration',
+  'largest_contentful_paint_image_element_render_delay',
+];
+
 const VALID_FORM_FACTORS = new Set(['', 'PHONE', 'DESKTOP', 'TABLET']);
 
 function jsonResponse(body: unknown, status = 200, cacheControl = 'no-store'): Response {
@@ -99,6 +107,7 @@ export default async (req: Request): Promise<Response> => {
   // Note: CrUX API rejects requesting `form_factors` when a specific `formFactor` filter is set.
   const recordMetrics = [
     ...CORE_AND_DIAGNOSTIC_METRICS,
+    ...LCP_SUBPART_METRICS,
     'navigation_types',
     ...(formFactor ? [] : ['form_factors']),
   ];
@@ -111,6 +120,7 @@ export default async (req: Request): Promise<Response> => {
 
   const historyBody: Record<string, unknown> = {
     ...keyField,
+    collectionPeriodCount: 40,
     metrics: CORE_AND_DIAGNOSTIC_METRICS,
     ...(formFactor ? { formFactor } : {}),
   };

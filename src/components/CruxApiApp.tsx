@@ -24,6 +24,11 @@ interface CruxMetricData {
 
 interface CruxHistoryMetric {
   percentilesTimeseries?: { p75s: Array<number | string | null> };
+  histogramTimeseries?: Array<{
+    start: number | string;
+    end?: number | string;
+    densities: Array<number | string | null>;
+  }>;
 }
 
 interface CruxApiResponse {
@@ -237,15 +242,20 @@ const fetchCrux = async (
 };
 
 /* ───────────────────────────────────────────────────────────────────────────
-   Subcomponent: 25-Week Interactive SVG Sparkline
+   Subcomponent: 40-Week Interactive SVG Trend (p75 Line + Distribution Bars)
    ─────────────────────────────────────────────────────────────────────────── */
 const TrendSparkline: React.FC<{
   metricKey: string;
-  p75s: Array<number | string | null>;
+  historyData: CruxHistoryMetric;
   periods?: Array<{ firstDate: CruxDate; lastDate: CruxDate }>;
-}> = ({ metricKey, p75s, periods }) => {
+}> = ({ metricKey, historyData, periods }) => {
+  const [chartMode, setChartMode] = useState<'p75' | 'dist'>('p75');
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const def = METRIC_BY_KEY[metricKey];
+  const p75s = historyData.percentilesTimeseries?.p75s || [];
+  const histBins = historyData.histogramTimeseries || [];
+  const hasDist = histBins.length >= 3 && (histBins[0]?.densities?.length || 0) >= 2;
+
   const points = p75s
     .map((raw, idx) => ({ idx, val: toNum(raw), period: periods?.[idx] }))
     .filter((p): p is { idx: number; val: number; period: { firstDate: CruxDate; lastDate: CruxDate } | undefined } => p.val !== null);
@@ -274,99 +284,171 @@ const TrendSparkline: React.FC<{
   const goodY = yOf(def.good);
   const activePoint = hoverIdx !== null ? points[hoverIdx] : null;
 
+  // Stacked distribution timeseries columns
+  const distCount = hasDist ? histBins[0].densities.length : 0;
+  const distCols = hasDist
+    ? Array.from({ length: distCount }, (_, i) => {
+        const g = toNum(histBins[0]?.densities?.[i]) ?? 0;
+        const ni = toNum(histBins[1]?.densities?.[i]) ?? 0;
+        const po = toNum(histBins[2]?.densities?.[i]) ?? 0;
+        const total = g + ni + po;
+        return { i, g, ni, po, total, period: periods?.[i] };
+      }).filter((c) => c.total > 0)
+    : [];
+  const activeDist = chartMode === 'dist' && hoverIdx !== null ? distCols[hoverIdx] : null;
+
   return (
     <div className="mt-4 pt-3 border-t border-primary/10 dark:border-on-primary/10">
-      <div className="flex items-center justify-between mb-1.5">
-        <span className="font-label-mono text-[10px] uppercase tracking-wider text-secondary">
-          {activePoint
-            ? `${formatShortDate(activePoint.period?.lastDate)} · ${formatMetricValue(activePoint.val, metricKey)}`
-            : `${points.length}-Week Trend`}
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <span className="font-label-mono text-[10px] uppercase tracking-wider text-secondary truncate">
+          {chartMode === 'dist' && activeDist
+            ? `${formatShortDate(activeDist.period?.lastDate)} · ${(activeDist.g * 100).toFixed(0)}% / ${(activeDist.ni * 100).toFixed(0)}% / ${(activeDist.po * 100).toFixed(0)}%`
+            : chartMode === 'p75' && activePoint
+              ? `${formatShortDate(activePoint.period?.lastDate)} · ${formatMetricValue(activePoint.val, metricKey)}`
+              : `${points.length}-Week ${chartMode === 'p75' ? 'Trend' : 'Distribution'}`}
         </span>
-        <span
-          className={`font-label-mono text-[10px] font-semibold tabular-nums ${
-            Math.abs(delta) < (metricKey === 'cumulative_layout_shift' ? 0.002 : 5)
-              ? 'text-secondary'
-              : improved
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-rose-700 dark:text-rose-400'
-          }`}
-        >
-          {formatDelta(delta, metricKey)} vs start
-        </span>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {chartMode === 'p75' && (
+            <span
+              className={`font-label-mono text-[10px] font-semibold tabular-nums ${
+                Math.abs(delta) < (metricKey === 'cumulative_layout_shift' ? 0.002 : 5)
+                  ? 'text-secondary'
+                  : improved
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-rose-700 dark:text-rose-400'
+              }`}
+            >
+              {formatDelta(delta, metricKey)}
+            </span>
+          )}
+          {hasDist && (
+            <div className="inline-flex border border-primary/20 dark:border-on-primary/20">
+              {(['p75', 'dist'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => {
+                    setChartMode(m);
+                    setHoverIdx(null);
+                  }}
+                  className={`px-1.5 py-0.5 font-label-mono text-[9px] uppercase tracking-wider cursor-pointer transition-colors ${
+                    chartMode === m
+                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
+                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                  }`}
+                >
+                  {m === 'p75' ? 'p75' : '%'}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="w-full h-14 overflow-visible select-none"
-        onMouseLeave={() => setHoverIdx(null)}
-      >
-        {/* Good threshold shaded band */}
-        {goodY < H && (
-          <>
-            <rect
-              x={0}
-              y={Math.max(0, goodY)}
-              width={W}
-              height={Math.max(0, H - Math.max(0, goodY))}
-              className="fill-emerald-500/10"
-            />
-            <line
-              x1={0}
-              x2={W}
-              y1={goodY}
-              y2={goodY}
-              strokeDasharray="3 3"
-              className="stroke-emerald-600/40 dark:stroke-emerald-400/40"
-              strokeWidth={1}
-            />
-          </>
-        )}
 
-        {/* Trend line */}
-        <path
-          d={pathD}
-          fill="none"
-          className="stroke-primary dark:stroke-on-primary"
-          strokeWidth={1.75}
-          strokeLinejoin="round"
-        />
+      {chartMode === 'p75' ? (
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="w-full h-14 overflow-visible select-none"
+          onMouseLeave={() => setHoverIdx(null)}
+        >
+          {/* Good threshold shaded band */}
+          {goodY < H && (
+            <>
+              <rect
+                x={0}
+                y={Math.max(0, goodY)}
+                width={W}
+                height={Math.max(0, H - Math.max(0, goodY))}
+                className="fill-emerald-500/10"
+              />
+              <line
+                x1={0}
+                x2={W}
+                y1={goodY}
+                y2={goodY}
+                strokeDasharray="3 3"
+                className="stroke-emerald-600/40 dark:stroke-emerald-400/40"
+                strokeWidth={1}
+              />
+            </>
+          )}
 
-        {/* Hover crosshair + dot */}
-        {activePoint && hoverIdx !== null && (
-          <>
-            <line
-              x1={xOf(hoverIdx)}
-              x2={xOf(hoverIdx)}
-              y1={0}
-              y2={H}
-              className="stroke-primary/30 dark:stroke-on-primary/30"
-              strokeWidth={1}
-            />
-            <circle
-              cx={xOf(hoverIdx)}
-              cy={yOf(activePoint.val)}
-              r={3.5}
-              className="fill-primary dark:fill-on-primary"
-            />
-          </>
-        )}
+          {/* Trend line */}
+          <path
+            d={pathD}
+            fill="none"
+            className="stroke-primary dark:stroke-on-primary"
+            strokeWidth={1.75}
+            strokeLinejoin="round"
+          />
 
-        {/* Invisible hit targets */}
-        {points.map((p, i) => {
-          const step = W / points.length;
-          return (
-            <rect
-              key={p.idx}
-              x={Math.max(0, xOf(i) - step / 2)}
-              y={0}
-              width={step}
-              height={H}
-              fill="transparent"
-              className="cursor-crosshair"
-              onMouseEnter={() => setHoverIdx(i)}
-            />
-          );
-        })}
-      </svg>
+          {/* Hover crosshair + dot */}
+          {activePoint && hoverIdx !== null && (
+            <>
+              <line
+                x1={xOf(hoverIdx)}
+                x2={xOf(hoverIdx)}
+                y1={0}
+                y2={H}
+                className="stroke-primary/30 dark:stroke-on-primary/30"
+                strokeWidth={1}
+              />
+              <circle
+                cx={xOf(hoverIdx)}
+                cy={yOf(activePoint.val)}
+                r={3.5}
+                className="fill-primary dark:fill-on-primary"
+              />
+            </>
+          )}
+
+          {/* Invisible hit targets */}
+          {points.map((p, i) => {
+            const step = W / points.length;
+            return (
+              <rect
+                key={p.idx}
+                x={Math.max(0, xOf(i) - step / 2)}
+                y={0}
+                width={step}
+                height={H}
+                fill="transparent"
+                className="cursor-crosshair"
+                onMouseEnter={() => setHoverIdx(i)}
+              />
+            );
+          })}
+        </svg>
+      ) : (
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="w-full h-14 overflow-visible select-none"
+          onMouseLeave={() => setHoverIdx(null)}
+        >
+          {distCols.map((c, idx) => {
+            const colW = W / Math.max(distCols.length, 1);
+            const x = idx * colW;
+            const barW = Math.max(1.5, colW - 1);
+            const hPoor = (c.po / c.total) * H;
+            const hNi = (c.ni / c.total) * H;
+            const hGood = (c.g / c.total) * H;
+            const dimmed = hoverIdx !== null && hoverIdx !== idx;
+            return (
+              <g
+                key={c.i}
+                opacity={dimmed ? 0.4 : 1}
+                className="cursor-crosshair"
+                onMouseEnter={() => setHoverIdx(idx)}
+              >
+                <rect x={x} y={0} width={barW} height={hPoor} fill="#f43f5e" />
+                <rect x={x} y={hPoor} width={barW} height={hNi} fill="#f59e0b" />
+                <rect x={x} y={hPoor + hNi} width={barW} height={hGood} fill="#10b981" />
+              </g>
+            );
+          })}
+        </svg>
+      )}
     </div>
   );
 };
@@ -457,9 +539,154 @@ const MetricCard: React.FC<{
       {historyData?.percentilesTimeseries?.p75s && (
         <TrendSparkline
           metricKey={def.key}
-          p75s={historyData.percentilesTimeseries.p75s}
+          historyData={historyData}
           periods={historyPeriods}
         />
+      )}
+    </div>
+  );
+};
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Subcomponent: LCP Sub-Parts Waterfall + Resource Type Split
+   ─────────────────────────────────────────────────────────────────────────── */
+const LcpBreakdownPanel: React.FC<{ metrics: Record<string, CruxMetricData> }> = ({ metrics }) => {
+  const resourceFractions = metrics.largest_contentful_paint_resource_type?.fractions;
+  const phases = [
+    {
+      key: 'largest_contentful_paint_image_time_to_first_byte',
+      label: 'Time to First Byte',
+      hint: 'Server response before HTML arrives',
+      color: 'bg-sky-500',
+      ms: toNum(metrics.largest_contentful_paint_image_time_to_first_byte?.percentiles?.p75),
+    },
+    {
+      key: 'largest_contentful_paint_image_resource_load_delay',
+      label: 'Resource Load Delay',
+      hint: 'Gap before LCP image fetch starts',
+      color: 'bg-amber-500',
+      ms: toNum(metrics.largest_contentful_paint_image_resource_load_delay?.percentiles?.p75),
+    },
+    {
+      key: 'largest_contentful_paint_image_resource_load_duration',
+      label: 'Resource Load Duration',
+      hint: 'Image download transfer time',
+      color: 'bg-indigo-500',
+      ms: toNum(metrics.largest_contentful_paint_image_resource_load_duration?.percentiles?.p75),
+    },
+    {
+      key: 'largest_contentful_paint_image_element_render_delay',
+      label: 'Element Render Delay',
+      hint: 'Delay between download and paint',
+      color: 'bg-rose-500',
+      ms: toNum(metrics.largest_contentful_paint_image_element_render_delay?.percentiles?.p75),
+    },
+  ];
+
+  const validPhases = phases.filter((p): p is typeof p & { ms: number } => p.ms !== null);
+  if (validPhases.length === 0 && !resourceFractions) return null;
+
+  const totalMs = validPhases.reduce((acc, p) => acc + p.ms, 0);
+  const bottleneck = validPhases.reduce<typeof validPhases[0] | null>(
+    (max, p) => (!max || p.ms > max.ms ? p : max),
+    null
+  );
+
+  let cumulative = 0;
+
+  return (
+    <div className="border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-neutral-950 p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">
+            LCP Diagnostic Breakdown
+          </div>
+          <div className="text-sm font-semibold text-primary dark:text-on-primary mt-0.5">
+            Image LCP Sub-Parts Waterfall (p75)
+          </div>
+        </div>
+        {bottleneck && (
+          <span className="px-2.5 py-1 border border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-400 font-label-mono text-[10px] uppercase tracking-wider self-start sm:self-auto">
+            Primary Bottleneck: {bottleneck.label}
+          </span>
+        )}
+      </div>
+
+      {/* Image vs Text LCP Resource Split */}
+      {resourceFractions && (
+        <div className="mb-5 pb-4 border-b border-primary/10 dark:border-on-primary/10">
+          <div className="flex items-center justify-between font-label-mono text-[10px] uppercase tracking-wider text-secondary mb-2">
+            <span>LCP Resource Type</span>
+            <span className="tabular-nums text-primary dark:text-on-primary">
+              Image {((resourceFractions.image || 0) * 100).toFixed(1)}% · Text{' '}
+              {((resourceFractions.text || 0) * 100).toFixed(1)}%
+            </span>
+          </div>
+          <div className="flex h-2 w-full overflow-hidden border border-primary/15 dark:border-on-primary/15">
+            <div
+              style={{ width: `${(resourceFractions.image || 0) * 100}%` }}
+              className="bg-primary dark:bg-on-primary"
+              title={`Image LCP: ${((resourceFractions.image || 0) * 100).toFixed(1)}%`}
+            />
+            <div
+              style={{ width: `${(resourceFractions.text || 0) * 100}%` }}
+              className="bg-primary/25 dark:bg-on-primary/25"
+              title={`Text LCP: ${((resourceFractions.text || 0) * 100).toFixed(1)}%`}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* 4-Phase Waterfall Rows */}
+      {validPhases.length > 0 && totalMs > 0 && (
+        <div className="flex flex-col gap-3">
+          {validPhases.map((phase) => {
+            const leftPct = (cumulative / totalMs) * 100;
+            const widthPct = (phase.ms / totalMs) * 100;
+            cumulative += phase.ms;
+            const isMax = bottleneck?.key === phase.key;
+
+            return (
+              <div key={phase.key} className="grid grid-cols-1 md:grid-cols-12 items-center gap-2 md:gap-4">
+                <div className="md:col-span-4 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className={`inline-block w-2 h-2 shrink-0 ${phase.color}`} />
+                    <span
+                      className={`text-xs font-medium truncate ${
+                        isMax ? 'text-primary dark:text-on-primary font-semibold' : 'text-primary/80 dark:text-on-primary/80'
+                      }`}
+                    >
+                      {phase.label}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-secondary pl-4 truncate">{phase.hint}</div>
+                </div>
+
+                <div className="md:col-span-6">
+                  <div className="relative h-4 w-full bg-primary/[0.04] dark:bg-on-primary/[0.05] border border-primary/10 dark:border-on-primary/10 overflow-hidden">
+                    <div
+                      style={{ left: `${leftPct}%`, width: `${Math.max(widthPct, 1.5)}%` }}
+                      className={`absolute top-0 bottom-0 ${phase.color}`}
+                    />
+                  </div>
+                </div>
+
+                <div className="md:col-span-2 flex md:justify-end items-baseline gap-2 font-label-mono text-xs tabular-nums">
+                  <span className="font-semibold text-primary dark:text-on-primary">
+                    {phase.ms >= 1000 ? `${(phase.ms / 1000).toFixed(2)} s` : `${Math.round(phase.ms)} ms`}
+                  </span>
+                  <span className="text-[10px] text-secondary">{widthPct.toFixed(0)}%</span>
+                </div>
+              </div>
+            );
+          })}
+          <div className="pt-2 mt-1 border-t border-primary/10 dark:border-on-primary/10 flex justify-between font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+            <span>Sum of p75 Sub-Parts (Diagnostic Reference)</span>
+            <span className="tabular-nums text-primary dark:text-on-primary font-semibold">
+              {totalMs >= 1000 ? `${(totalMs / 1000).toFixed(2)} s` : `${Math.round(totalMs)} ms`}
+            </span>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -866,8 +1093,8 @@ export const CruxApiApp: React.FC = () => {
       {/* Intro & Mode Switcher */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <p className="text-secondary dark:text-secondary-fixed text-sm leading-relaxed max-w-2xl">
-          Query Google&apos;s Chrome UX Report (CrUX) and 25-week History API for real-user Core Web Vitals,
-          supporting diagnostics, and traffic breakdowns via a server-side proxy.
+          Query Google&apos;s Chrome UX Report (CrUX) and 40-week History API for real-user Core Web Vitals,
+          LCP sub-part waterfalls, supporting diagnostics, and traffic breakdowns via a server-side proxy.
         </p>
 
         <div className="inline-flex border border-primary/25 dark:border-on-primary/25 self-start md:self-auto shrink-0">
@@ -1146,6 +1373,24 @@ export const CruxApiApp: React.FC = () => {
             </div>
           </div>
 
+          {/* URL Normalization Notice */}
+          {result.urlNormalizationDetails?.originalUrl &&
+            result.urlNormalizationDetails?.normalizedUrl &&
+            result.urlNormalizationDetails.originalUrl !== result.urlNormalizationDetails.normalizedUrl && (
+              <div className="border border-sky-600/30 bg-sky-500/[0.06] px-4 py-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                <span className="font-label-mono text-[10px] font-bold uppercase tracking-widest text-sky-700 dark:text-sky-400">
+                  URL Normalized
+                </span>
+                <span className="font-mono text-secondary break-all">
+                  {result.urlNormalizationDetails.originalUrl}
+                </span>
+                <span className="text-secondary">→</span>
+                <span className="font-mono text-primary dark:text-on-primary break-all">
+                  {result.urlNormalizationDetails.normalizedUrl}
+                </span>
+              </div>
+            )}
+
           {/* Primary Row: Core Web Vitals */}
           <div>
             <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mb-3">
@@ -1163,6 +1408,9 @@ export const CruxApiApp: React.FC = () => {
               ))}
             </div>
           </div>
+
+          {/* LCP Sub-Parts Waterfall */}
+          <LcpBreakdownPanel metrics={result.record.metrics} />
 
           {/* Secondary Row: Supporting Diagnostics */}
           <div>
