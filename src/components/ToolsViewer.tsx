@@ -2538,6 +2538,77 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     return <TextMixerFrame />;
   }
 
+  if (item === 'crux-api' || item === 'prismjs') {
+    const isCrux = item === 'crux-api';
+    const appTitle = isCrux ? 'CrUX API' : 'Prism.js Studio';
+    const appSubtitle = isCrux
+      ? 'Chrome UX Report & 40-week Core Web Vitals explorer.'
+      : 'Interactive syntax highlighting workbench & CDN embed generator.';
+
+    return (
+      <div className="flex flex-col flex-none w-full min-h-[calc(100svh-81px)] pointer-events-auto bg-background dark:bg-primary text-primary dark:text-on-primary border-t border-black/5 dark:border-white/5">
+        <header className="shrink-0 w-full flex items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 bg-surface-container-low dark:bg-[oklch(0.18_0.02_250)] px-5 py-3">
+          <div className="flex items-center gap-4 min-w-0">
+            <a
+              href="/developer-and-web-utilities"
+              data-astro-reload
+              className="group inline-flex items-center justify-center w-7 h-7 shrink-0 border border-black/20 dark:border-white/40 hover:border-black dark:hover:border-white text-primary dark:text-white hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-all duration-200"
+              title="Back to Developer & Web Utilities"
+            >
+              <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+            </a>
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold tracking-tight text-primary dark:text-white leading-none mb-1 truncate">
+                {appTitle}
+              </h2>
+              <p className="text-[11px] text-primary/60 dark:text-white/50 leading-none truncate">
+                {appSubtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            {viewMode === 'code' && (
+              <button
+                type="button"
+                onClick={() => navigator.clipboard.writeText(activeCode)}
+                className="px-4 py-2 font-label-mono text-[10px] uppercase bg-primary text-on-primary dark:bg-on-primary dark:text-primary hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+              >
+                Copy
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setViewMode((v) => (v === 'app' ? 'code' : 'app'))}
+              className="px-4 py-2 font-label-mono text-[10px] uppercase bg-primary text-on-primary dark:bg-on-primary dark:text-primary hover:bg-background hover:text-primary dark:hover:bg-black dark:hover:text-on-primary border border-primary dark:border-on-primary transition-colors cursor-pointer"
+            >
+              {viewMode === 'app' ? 'View Code' : 'View App'}
+            </button>
+          </div>
+        </header>
+
+        <div className="flex-1 w-full px-5 md:px-8 py-6">
+          {viewMode === 'app' ? (
+            isCrux ? <CruxApiApp /> : <PrismStudioApp />
+          ) : (
+            <div className="w-full overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-[#1e1e1e]">
+              <SyntaxHighlighter
+                language="tsx"
+                style={vscDarkPlus}
+                showLineNumbers={true}
+                customStyle={{ margin: 0, padding: '1.5rem', fontSize: '12px', lineHeight: '1.6', maxHeight: 'calc(100svh - 190px)' }}
+              >
+                {activeCode}
+              </SyntaxHighlighter>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   const isOverlayHeader = ['colormind', 'colour-palette', 'color-api'].includes(item);
   const isLanguageItem = ['morse-code', 'nimi-pona', 'semaphore', 'phonetic-alphabet', 'cut-up-machine', 'text-mixer', 'web-speech-api'].includes(item);
   const isDeveloperItem = ['prismjs', 'url-extractor', 'entity-escaper', 'host-io', 'crux-api', 'logo-dev'].includes(item);
