@@ -2593,12 +2593,39 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
           {viewMode === 'app' ? (
             isCrux ? <CruxApiApp /> : <PrismStudioApp />
           ) : (
-            <div className="w-full overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-[#1e1e1e]">
+            <div className="w-full overflow-x-hidden border border-primary/20 dark:border-on-primary/20 bg-[#1e1e1e]">
               <SyntaxHighlighter
                 language="tsx"
                 style={vscDarkPlus}
                 showLineNumbers={true}
-                customStyle={{ margin: 0, padding: '1.5rem', fontSize: '12px', lineHeight: '1.6', maxHeight: 'calc(100svh - 190px)' }}
+                wrapLines={true}
+                wrapLongLines={true}
+                codeTagProps={{
+                  style: {
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    overflowWrap: 'anywhere',
+                  },
+                }}
+                lineProps={{
+                  style: {
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    overflowWrap: 'anywhere',
+                    display: 'block',
+                  },
+                }}
+                customStyle={{
+                  margin: 0,
+                  padding: '1.5rem',
+                  fontSize: '12px',
+                  lineHeight: '1.6',
+                  maxHeight: 'calc(100svh - 190px)',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
+                  overflowX: 'hidden',
+                }}
               >
                 {activeCode}
               </SyntaxHighlighter>

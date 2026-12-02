@@ -402,7 +402,7 @@ export const PrismStudioApp: React.FC = () => {
   const [showLineNumbers, setShowLineNumbers] = useState<boolean>(true);
   const [startLine, setStartLine] = useState<number>(1);
   const [highlightSpec, setHighlightSpec] = useState<string>('7-10');
-  const [wrapLines, setWrapLines] = useState<boolean>(false);
+  const [wrapLines, setWrapLines] = useState<boolean>(true);
   const [fontSize, setFontSize] = useState<number>(13);
 
   const [showEmbedModal, setShowEmbedModal] = useState<boolean>(false);
@@ -751,7 +751,7 @@ ${embedSnippet}
               Copy Embed
             </button>
           </div>
-          <pre className="font-mono text-[11px] leading-relaxed overflow-x-auto max-h-60 text-neutral-300 m-0">
+          <pre className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words overflow-x-hidden max-h-60 overflow-y-auto text-neutral-300 m-0">
             {embedSnippet}
           </pre>
         </div>
@@ -842,7 +842,7 @@ ${embedSnippet}
           </div>
 
           <div
-            className="flex-1 min-h-[380px] overflow-auto"
+            className={`flex-1 min-h-[380px] overflow-y-auto ${wrapLines ? 'overflow-x-hidden' : 'overflow-x-auto'}`}
             style={{ backgroundColor: activeTheme.bg }}
           >
             <SyntaxHighlighter
@@ -852,11 +852,29 @@ ${embedSnippet}
               startingLineNumber={startLine}
               wrapLines={true}
               wrapLongLines={wrapLines}
+              codeTagProps={{
+                style: {
+                  fontSize: `${fontSize}px`,
+                  lineHeight: 1.65,
+                  ...(wrapLines
+                    ? {
+                        whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word',
+                        overflowWrap: 'anywhere',
+                      }
+                    : {
+                        whiteSpace: 'pre',
+                      }),
+                },
+              }}
               lineProps={(lineNumber) => {
                 const isHighlighted = highlightedLines.has(lineNumber);
                 return {
                   style: {
                     display: 'block',
+                    whiteSpace: wrapLines ? 'pre-wrap' : 'pre',
+                    wordBreak: wrapLines ? 'break-word' : 'normal',
+                    overflowWrap: wrapLines ? 'anywhere' : 'normal',
                     backgroundColor: isHighlighted
                       ? activeTheme.mode === 'dark'
                         ? 'rgba(255, 255, 255, 0.10)'
@@ -877,6 +895,10 @@ ${embedSnippet}
                 lineHeight: 1.65,
                 background: activeTheme.bg,
                 minHeight: '380px',
+                whiteSpace: wrapLines ? 'pre-wrap' : 'pre',
+                wordBreak: wrapLines ? 'break-word' : 'normal',
+                overflowWrap: wrapLines ? 'anywhere' : 'normal',
+                overflowX: wrapLines ? 'hidden' : 'auto',
               }}
               lineNumberStyle={{
                 minWidth: '2.5em',
