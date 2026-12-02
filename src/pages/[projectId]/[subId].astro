@@ -483,7 +483,6 @@ const { type = 'critter', item } = Astro.props as { type: 'critter' | 'vanta' | 
 
 // Retrieve HOST_TOKEN from process.env (or import.meta.env for Vite)
 const hostToken = import.meta.env.HOST_TOKEN || process.env.HOST_TOKEN || '';
-const cruxApiToken = import.meta.env.CRUX_API || process.env.CRUX_API || '';
 const logoDevToken = import.meta.env.LOGO_DEV_SECRET || process.env.LOGO_DEV_SECRET || '';
 const titleText = type === 'css-insects' ? `${item.toUpperCase().replace('-', ' ')} | CSS Insects` : type === 'vanta' ? `${item.toUpperCase()} | VantaJS Shaders 2026` : type === 'cathedral' ? `${item.toUpperCase()} | Cathedrals 2026` : type === 'binaural' ? 'BINAURAL PROTOCOL v2.0 | Archive' : type === 'chromatophores' ? 'CHROMATOPHORES 01 | Archive' : type === 'conformal-maps' ? 'CONFORMAL MAPS | Archive' : type === 'apps' || type === 'apps-standalone' ? `${item.toUpperCase().replace(/-/g, ' ')} | Apps` : type === 'music' ? 'JUNKIES FOR THE 808 | Archive' : type === 'colour-theory' ? 'COLOUR THEORY | Archive' : type === 'retroscopic' ? `${item.toUpperCase()} | Retroscopic 2026` : type === 'games' ? `${item.replace(/-/g, ' ').toUpperCase()} | Games` : type === 'voronoi' ? `${item.toUpperCase()} | Voronoi 2026` : type === 'terrain' ? `${item.toUpperCase().replace('-', ' ')} | Terrain 2026` : type === 'critter-01' ? `${item.toUpperCase().replace('-', ' ')} | Critter Models 01 2026` : `${item.toUpperCase()} | ThreeJS Critter Models 2026`;
 const descText = type === 'css-insects' ? `Pure CSS Insect Animation for ${item.replace('-', ' ')}.` : type === 'vanta' ? `Real-time interactive procedural GPU shader exploration of VantaJS ${item} engineered with algorithmic atmospheres and retroscope controls.` : type === 'cathedral' ? `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${item} engineered with algorithmic lattice folds and reactive dynamics.` : type === 'binaural' ? 'Interactive binaural beat frequency translation engine and psychoacoustic synthesiser with X/Y oscilloscope visualisations and 16-step rhythm drum machine.' : type === 'chromatophores' ? 'Real-time interactive WebGL canvas particle accumulation system and procedurally generated chromatophore expansion algorithms.' : type === 'conformal-maps' ? 'Real-time interactive WebGL conformal mapping and geometry projection.' : (type === 'apps' || type === 'apps-standalone') ? 'Interactive apps and utilities.' : type === 'music' ? 'Interactive Reactive Audio Visualizer.' : type === 'colour-theory' ? 'Interactive CSS Gradient Lab and Designer.' : type === 'retroscopic' ? `Real-time procedural CRT analog shader exploration of Retroscopic ${item} with scanlines, phosphor glow, and live shader compilation.` : type === 'games' ? `Interactive browser game ${item.replace(/-/g, ' ')} engineered with custom sound synthesis and real-time canvas or 3D WebGL rendering.` : type === 'voronoi' ? `Real-time procedural WebGL Voronoi gradient flow field exploration of ${item}.` : type === 'terrain' ? `Real-time procedural WebGL Terrain generation and exploration of ${item.replace('-', ' ')}.` : type === 'critter-01' ? `Real-time wireframe WebGL procedural 3D model exploration of ${item.replace('-', ' ')}.` : `Real-time interactive WebGL procedural 3D model exploration of ${item} engineered with algorithmic kinematics and dynamic orbit controls.`;
@@ -561,14 +560,14 @@ const isFullScreenPage = item === 'nimi-pona' || item === 'morse-code' || item =
           <ListenToWikipediaViewer client:only="react" />
         ) : null
       ) : type === 'apps' ? (
-        <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
+        <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} logoDevToken={logoDevToken} />
       ) : type === 'music' ? (
         <div class="w-full h-full pointer-events-auto">
           <AudioAura client:only="react" initialAlbum={item === 'app' ? undefined : item} />
         </div>
       ) : type === 'colour-theory' ? (
         ['colormind', 'colour-palette', 'color-api'].includes(item) ? (
-          <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} cruxApiToken={cruxApiToken} logoDevToken={logoDevToken} />
+          <ToolsViewer client:only="react" item={item} code={code} hostToken={hostToken} logoDevToken={logoDevToken} />
         ) : (
           <div class="w-full flex-none h-[calc(100svh-81px)] min-h-[600px] pointer-events-auto relative z-10 flex flex-col">
             <GradientDesigner client:only="react" />

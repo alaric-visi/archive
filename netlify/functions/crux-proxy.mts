@@ -1,0 +1,217 @@
+/**
+ * Netlify Function: server-side proxy for Google's Chrome UX Report (CrUX) API
+ * and CrUX History API. Keeps CRUX_API strictly server-side.
+ *
+ * POST /api/crux
+ * Body: { target: string, scope?: 'url' | 'origin', formFactor?: '' | 'PHONE' | 'DESKTOP' | 'TABLET', includeHistory?: boolean }
+ */
+import type { Config } from '@netlify/functions';
+
+const RECORD_ENDPOINT = 'https://chromeuxreport.googleapis.com/v1/records:queryRecord';
+const HISTORY_ENDPOINT = 'https://chromeuxreport.googleapis.com/v1/records:queryHistoryRecord';
+
+const CORE_AND_DIAGNOSTIC_METRICS = [
+  'largest_contentful_paint',
+  'interaction_to_next_paint',
+  'cumulative_layout_shift',
+  'first_contentful_paint',
+  'experimental_time_to_first_byte',
+  'round_trip_time',
+];
+
+const VALID_FORM_FACTORS = new Set(['', 'PHONE', 'DESKTOP', 'TABLET']);
+
+function jsonResponse(body: unknown, status = 200, cacheControl = 'no-store'): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': cacheControl,
+    },
+  });
+}
+
+function normalizeTarget(raw: string): URL | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(withProtocol);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export default async (req: Request): Promise<Response> => {
+  const apiKey = process.env.CRUX_API;
+  if (!apiKey) {
+    return jsonResponse(
+      {
+        error: {
+          code: 'MISSING_API_KEY',
+          message: 'Server configuration error: CRUX_API environment variable is not set.',
+        },
+      },
+      503
+    );
+  }
+
+  let payload: {
+    target?: string;
+    scope?: 'url' | 'origin';
+    formFactor?: string;
+    includeHistory?: boolean;
+  };
+
+  try {
+    payload = await req.json();
+  } catch {
+    return jsonResponse(
+      { error: { code: 'BAD_REQUEST', message: 'Request body must be valid JSON.' } },
+      400
+    );
+  }
+
+  const parsedUrl = normalizeTarget(payload.target || '');
+  if (!parsedUrl) {
+    return jsonResponse(
+      { error: { code: 'INVALID_URL', message: 'Please enter a valid http(s) URL or domain.' } },
+      400
+    );
+  }
+
+  const scope: 'url' | 'origin' = payload.scope === 'origin' ? 'origin' : 'url';
+  const formFactor = (payload.formFactor || '').toUpperCase();
+  if (!VALID_FORM_FACTORS.has(formFactor)) {
+    return jsonResponse(
+      { error: { code: 'INVALID_FORM_FACTOR', message: 'Invalid formFactor value.' } },
+      400
+    );
+  }
+
+  const includeHistory = payload.includeHistory !== false;
+
+  const keyField = scope === 'origin' ? { origin: parsedUrl.origin } : { url: parsedUrl.toString() };
+
+  // Note: CrUX API rejects requesting `form_factors` when a specific `formFactor` filter is set.
+  const recordMetrics = [
+    ...CORE_AND_DIAGNOSTIC_METRICS,
+    'navigation_types',
+    ...(formFactor ? [] : ['form_factors']),
+  ];
+
+  const recordBody: Record<string, unknown> = {
+    ...keyField,
+    metrics: recordMetrics,
+    ...(formFactor ? { formFactor } : {}),
+  };
+
+  const historyBody: Record<string, unknown> = {
+    ...keyField,
+    metrics: CORE_AND_DIAGNOSTIC_METRICS,
+    ...(formFactor ? { formFactor } : {}),
+  };
+
+  try {
+    const [recordRes, historyRes] = await Promise.all([
+      fetch(`${RECORD_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(recordBody),
+      }),
+      includeHistory
+        ? fetch(`${HISTORY_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(historyBody),
+          }).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+
+    if (!recordRes.ok) {
+      let upstreamMessage = `CrUX API returned HTTP ${recordRes.status}`;
+      try {
+        const errJson = await recordRes.json();
+        if (errJson?.error?.message) upstreamMessage = errJson.error.message;
+      } catch {
+        // ignore JSON parse errors
+      }
+
+      if (recordRes.status === 404) {
+        return jsonResponse(
+          {
+            error: {
+              code: 'NOT_FOUND',
+              message:
+                scope === 'url'
+                  ? `No Chrome UX Report field data found for this specific URL. Try querying origin-level data for ${parsedUrl.origin} instead.`
+                  : `No Chrome UX Report field data found for origin ${parsedUrl.origin}${formFactor ? ` on ${formFactor.toLowerCase()}` : ''}.`,
+              canFallbackToOrigin: scope === 'url',
+              suggestedOrigin: parsedUrl.origin,
+            },
+          },
+          404
+        );
+      }
+
+      if (recordRes.status === 401 || recordRes.status === 403) {
+        return jsonResponse(
+          {
+            error: {
+              code: 'AUTH_ERROR',
+              message: 'CrUX API authentication failed. Please check the server CRUX_API token.',
+            },
+          },
+          recordRes.status
+        );
+      }
+
+      return jsonResponse(
+        { error: { code: 'UPSTREAM_ERROR', message: upstreamMessage } },
+        recordRes.status
+      );
+    }
+
+    const recordData = await recordRes.json();
+    let historyRecord: unknown = null;
+    if (historyRes && historyRes.ok) {
+      try {
+        const historyData = await historyRes.json();
+        historyRecord = historyData?.record ?? null;
+      } catch {
+        historyRecord = null;
+      }
+    }
+
+    return jsonResponse(
+      {
+        record: recordData.record,
+        urlNormalizationDetails: recordData.urlNormalizationDetails ?? null,
+        history: historyRecord,
+        meta: {
+          scope,
+          requestedTarget: scope === 'origin' ? parsedUrl.origin : parsedUrl.toString(),
+          formFactor: formFactor || 'ALL',
+          queriedAt: new Date().toISOString(),
+        },
+      },
+      200,
+      'public, max-age=3600'
+    );
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unexpected network error';
+    return jsonResponse(
+      { error: { code: 'PROXY_ERROR', message: `Failed to reach CrUX API: ${message}` } },
+      502
+    );
+  }
+};
+
+export const config: Config = {
+  path: '/api/crux',
+  method: 'POST',
+  rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

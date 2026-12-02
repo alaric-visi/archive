@@ -16,7 +16,8 @@ import rawTokiPonaHtml from '../data/tools-toki-pona.html?raw';
 
 import rawToolsCurrencyFreaksHtml from '../data/tools-currency-freaks.html?raw';
 import rawHostIoHtml from '../data/tools-host-io.html?raw';
-import rawCruxApiHtml from '../data/tools-crux-api.html?raw';
+import { CruxApiApp } from './CruxApiApp';
+import rawCruxApiSource from './CruxApiApp.tsx?raw';
 import rawLogoDevHtml from '../data/tools-logo-dev.html?raw';
 import rawColorApiHtml from '../data/tools-color-api.html?raw';
 import rawWebSpeechApiHtml from '../data/tools-web-speech-api.html?raw';
@@ -28,7 +29,6 @@ export interface ToolsViewerProps {
   item: string;
   code?: string;
   hostToken?: string;
-  cruxApiToken?: string;
   logoDevToken?: string;
 }
 
@@ -2489,330 +2489,6 @@ const HostIoApp = ({ hostToken }: { hostToken?: string }) => {
     );
 };
 
-const CruxApiApp = ({ cruxApiToken }: { cruxApiToken?: string }) => {
-    const [url, setUrl] = useState('https://web.dev');
-    const [formFactor, setFormFactor] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [status, setStatus] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
-    const [data, setData] = useState<any>(null);
-    const [showDebug, setShowDebug] = useState(false);
-    const [debugLogs, setDebugLogs] = useState<string[]>([]);
-
-    const addDebugLog = (entry: string) => {
-        const timestamp = new Date().toISOString().split('T')[1].split('.')[0];
-        setDebugLogs(prev => [...prev, `[${timestamp}] ${entry}`]);
-    };
-
-    const clearDebugLog = () => setDebugLogs([]);
-
-    const THRESHOLDS = {
-        lcp: { good: 2500, poor: 4000 },
-        inp: { good: 200, poor: 500 },
-        cls: { good: 0.1, poor: 0.25 }
-    };
-
-    const METRICS: Record<string, any> = {
-        largest_contentful_paint: {
-            name: "Largest Contentful Paint (LCP)",
-            unit: "ms",
-            description: "Loading performance",
-            icon: "fa-tachometer-alt",
-            goodThreshold: THRESHOLDS.lcp.good,
-            poorThreshold: THRESHOLDS.lcp.poor
-        },
-        interaction_to_next_paint: {
-            name: "Interaction to Next Paint (INP)",
-            unit: "ms",
-            description: "Responsiveness",
-            icon: "fa-mouse-pointer",
-            goodThreshold: THRESHOLDS.inp.good,
-            poorThreshold: THRESHOLDS.inp.poor
-        },
-        cumulative_layout_shift: {
-            name: "Cumulative Layout Shift (CLS)",
-            unit: "",
-            description: "Visual stability",
-            icon: "fa-ruler-combined",
-            goodThreshold: THRESHOLDS.cls.good,
-            poorThreshold: THRESHOLDS.cls.poor
-        }
-    };
-
-    const formatDate = (dateObj: any) => {
-        if (!dateObj) return 'N/A';
-        const { year, month, day } = dateObj;
-        return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    };
-
-    const getStatusInfo = (metricKey: string, value: number) => {
-        const metric = METRICS[metricKey];
-        if (!metric) return { status: 'unknown', text: 'Unknown', colorClass: '' };
-
-        if (value <= metric.goodThreshold) return { status: 'good', text: 'Good', colorClass: 'bg-green-500/15 text-green-500' };
-        if (value <= metric.poorThreshold) return { status: 'needs-improvement', text: 'Needs Improvement', colorClass: 'bg-yellow-500/15 text-yellow-500' };
-        return { status: 'poor', text: 'Poor', colorClass: 'bg-red-500/15 text-red-500' };
-    };
-
-    const formatValue = (value: number, metricKey: string) => {
-        const metric = METRICS[metricKey];
-        if (!metric) return value;
-        if (metricKey === 'cumulative_layout_shift') return parseFloat(value.toString()).toFixed(3);
-        return `${value}${metric.unit}`;
-    };
-
-    const getBarColor = (metricKey: string, bin: any) => {
-        const metric = METRICS[metricKey];
-        if (!metric) return '#6b7280';
-
-        if (metricKey === 'cumulative_layout_shift') {
-            const value = bin.end || bin.start || 0;
-            if (value <= metric.goodThreshold) return '#34a853';
-            if (value <= metric.poorThreshold) return '#fbbc05';
-            return '#ea4335';
-        }
-
-        if (bin.end && bin.end <= metric.goodThreshold) return '#34a853';
-        if (bin.start && bin.start >= metric.poorThreshold) return '#ea4335';
-        return '#fbbc05';
-    };
-
-    const queryCruxAPI = async (targetUrl: string, targetFormFactor: string) => {
-        addDebugLog(`Starting API query for URL: ${targetUrl}`);
-        addDebugLog(`Form factor: ${targetFormFactor || 'All'}`);
-
-        const requestBody: any = {
-            url: targetUrl,
-            metrics: [
-                'largest_contentful_paint',
-                'interaction_to_next_paint',
-                'cumulative_layout_shift'
-            ]
-        };
-        if (targetFormFactor) requestBody.formFactor = targetFormFactor;
-
-        try {
-            if (!cruxApiToken) {
-                throw new Error("CrUX API token is missing. Please set CRUX_API in your Netlify environment.");
-            }
-
-            const response = await fetch(`https://chromeuxreport.googleapis.com/v1/records:queryRecord?key=${cruxApiToken}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify(requestBody)
-            });
-
-            if (!response.ok) {
-                const errorText = await response.text();
-                addDebugLog(`Error response: ${errorText}`);
-                if (response.status === 401 || response.status === 403) {
-                     throw new Error('Authentication failed - Please check your CRUX_API token');
-                }
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            const resData = await response.json();
-            addDebugLog('Successfully received API response');
-            return resData;
-        } catch (error: any) {
-            addDebugLog(`ERROR in API call: ${error.name} - ${error.message}`);
-            return { error: { message: error.message } };
-        }
-    };
-
-    const handleAnalyze = async () => {
-        const cleanUrl = url.trim();
-        if (!cleanUrl) {
-            setStatus({ message: 'Please enter a URL', type: 'error' });
-            return;
-        }
-
-        try {
-            new URL(cleanUrl);
-        } catch (e) {
-            setStatus({ message: 'Please enter a valid URL (include https://)', type: 'error' });
-            return;
-        }
-
-        clearDebugLog();
-        setLoading(true);
-        setStatus(null);
-        setData(null);
-
-        try {
-            const resData = await queryCruxAPI(cleanUrl, formFactor);
-            setData(resData);
-        } catch (error: any) {
-            setStatus({ message: `Analysis error: ${error.message}`, type: 'error' });
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const renderHistogram = (histogramData: any[], metricKey: string) => {
-        return (
-            <div className="mt-3">
-                <div className="flex h-6 rounded overflow-hidden mb-1.5">
-                    {histogramData.map((bin, index) => {
-                        const density = bin.density || 0;
-                        const widthPercent = density * 100;
-                        if (widthPercent === 0) return null;
-                        return (
-                            <div 
-                                key={index} 
-                                className="flex items-center justify-center text-[10px] font-bold text-black"
-                                style={{ width: `${widthPercent}%`, backgroundColor: getBarColor(metricKey, bin) }}
-                            >
-                                {widthPercent > 10 ? `${(density * 100).toFixed(1)}%` : ''}
-                            </div>
-                        );
-                    })}
-                </div>
-                <div className="flex justify-between text-[11px] text-secondary">
-                    {histogramData.map((bin, index) => {
-                        if (index === 0) return <span key={index}>{bin.end ? `< ${formatValue(bin.end, metricKey)}` : 'All'}</span>;
-                        if (index === histogramData.length - 1) return <span key={index}>{bin.start ? `> ${formatValue(bin.start, metricKey)}` : 'All'}</span>;
-                        return null;
-                    })}
-                </div>
-            </div>
-        );
-    };
-
-    return (
-        <div className="w-full mt-0 animate-fade-in text-left font-sans">
-            <header className="mb-6">
-                <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl flex flex-wrap items-center gap-3">
-                    Query Google's Chrome UX Report (CrUX) API to retrieve real-user performance data for any URL.
-                    {!cruxApiToken && (
-                        <span className="text-[10px] uppercase tracking-wider bg-red-500/10 text-red-500 px-2 py-1 rounded border border-red-500/20">Missing Token</span>
-                    )}
-                </p>
-                
-                <div className="flex flex-col sm:flex-row gap-0 sm:gap-2 rounded-lg overflow-hidden border border-primary/20 dark:border-on-primary/20 bg-surface-container-low dark:bg-neutral-900 p-1 focus-within:border-blue-500/50 focus-within:ring-1 focus-within:ring-blue-500/50 transition-all">
-                    <input 
-                        type="url" 
-                        value={url}
-                        onChange={(e) => setUrl(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleAnalyze()}
-                        placeholder="https://example.com"
-                        className="flex-1 bg-transparent px-4 py-3 text-sm outline-none text-primary dark:text-on-primary min-w-0"
-                    />
-                    <select 
-                        value={formFactor} 
-                        onChange={(e) => setFormFactor(e.target.value)}
-                        className="bg-primary/5 dark:bg-on-primary/5 px-4 py-3 text-sm outline-none text-primary dark:text-on-primary border-none cursor-pointer sm:border-l border-primary/10"
-                    >
-                        <option value="">All Devices</option>
-                        <option value="PHONE">Phone</option>
-                        <option value="DESKTOP">Desktop</option>
-                        <option value="TABLET">Tablet</option>
-                    </select>
-                    <button 
-                        onClick={handleAnalyze}
-                        disabled={loading || !url.trim()}
-                        className="bg-primary dark:bg-on-primary text-on-primary dark:text-primary px-6 py-3 text-sm font-semibold sm:rounded-md transition-colors hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-                    >
-                        {loading ? 'Analysing...' : 'Analyse'}
-                    </button>
-                </div>
-
-                {status && (
-                    <div className={`mt-4 p-3 rounded-md text-sm font-medium border-l-4 ${status.type === 'success' ? 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500' : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500'}`}>
-                        {status.message}
-                    </div>
-                )}
-            </header>
-
-            <div className="w-full">
-                {loading ? (
-                    <div className="py-20 flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed">
-                        <div className="w-8 h-8 border-2 border-primary/20 border-t-primary rounded-full animate-spin mb-4"></div>
-                        <div className="text-sm tracking-wide font-medium">Querying CrUX API...</div>
-                    </div>
-                ) : data?.error ? (
-                    <div className="p-4 bg-red-500/10 border border-red-500 rounded-md mb-6">
-                        <h3 className="text-red-500 font-semibold mb-1 flex items-center gap-2">⚠️ Error</h3>
-                        <p className="text-sm text-secondary">{data.error.message || 'No data available for this URL'}</p>
-                    </div>
-                ) : data?.record ? (
-                    <div className="flex flex-col gap-6">
-                        <div className="flex flex-wrap gap-4 p-4 bg-surface-container-low dark:bg-neutral-900 rounded-lg border border-primary/10 dark:border-on-primary/10 text-sm">
-                            <div className="flex flex-col">
-                                <span className="text-[10px] text-secondary uppercase tracking-wider mb-1">URL</span>
-                                <span className="font-medium break-all">{url}</span>
-                            </div>
-                            <div className="flex flex-col">
-                                <span className="text-[10px] text-secondary uppercase tracking-wider mb-1">Device</span>
-                                <span className="font-medium">{formFactor || 'All Devices'}</span>
-                            </div>
-                            {data.record.collectionPeriod && (
-                                <div className="flex flex-col">
-                                    <span className="text-[10px] text-secondary uppercase tracking-wider mb-1">Collection Period</span>
-                                    <span className="font-medium">
-                                        {formatDate(data.record.collectionPeriod.firstDate)} to {formatDate(data.record.collectionPeriod.lastDate)}
-                                    </span>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {Object.keys(METRICS).map(metricKey => {
-                                const metricData = data.record.metrics?.[metricKey];
-                                if (!metricData) return null;
-                                
-                                const metricInfo = METRICS[metricKey];
-                                const p75 = metricData.percentiles?.p75;
-                                const statusInfo = getStatusInfo(metricKey, p75);
-
-                                return (
-                                    <div key={metricKey} className="bg-surface-container-low dark:bg-neutral-900 p-5 rounded-xl border border-primary/20 dark:border-on-primary/20 hover:border-primary/40 transition-colors shadow-sm">
-                                        <div className="flex justify-between items-start mb-3">
-                                            <div className="font-semibold text-sm flex items-center gap-2">
-                                                {metricInfo.name}
-                                            </div>
-                                            <div className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${statusInfo.colorClass}`}>
-                                                {statusInfo.text}
-                                            </div>
-                                        </div>
-                                        
-                                        <div className="text-3xl font-bold mb-4 tracking-tight text-primary dark:text-on-primary">
-                                            {formatValue(p75, metricKey)}
-                                        </div>
-                                        
-                                        {metricData.histogram && renderHistogram(metricData.histogram, metricKey)}
-                                        
-                                        <div className="mt-4 pt-4 border-t border-primary/10 dark:border-on-primary/10 text-xs text-secondary leading-relaxed">
-                                            75% of users experience {metricInfo.name.split('(')[0].trim()} ≤ <strong className="text-primary dark:text-on-primary">{formatValue(p75, metricKey)}</strong>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                ) : null}
-
-                <div className="mt-8">
-                    <button 
-                        onClick={() => setShowDebug(!showDebug)}
-                        className="text-xs text-blue-500 hover:underline"
-                    >
-                        {showDebug ? 'Hide Debug Log' : 'Show Debug Log'}
-                    </button>
-                    
-                    {showDebug && (
-                        <div className="mt-2 p-4 bg-black border border-primary/20 rounded-md font-mono text-[10px] text-gray-400 max-h-64 overflow-y-auto whitespace-pre-wrap">
-                            {debugLogs.length === 0 ? 'No logs yet.' : debugLogs.join('\n')}
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-};
-
 const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
     const [query, setQuery] = useState('');
     const [loading, setLoading] = useState(false);
@@ -3004,7 +2680,7 @@ const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
     );
 };
 
-export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken, cruxApiToken, logoDevToken }) => {
+export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken, logoDevToken }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
 
   const map: Record<string, string> = {
@@ -3024,13 +2700,13 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
     'text-mixer': rawToolsTextMixerHtml,
     'currency-freaks': rawToolsCurrencyFreaksHtml,
     'host-io': rawHostIoHtml,
-    'crux-api': rawCruxApiHtml,
+    'crux-api': rawCruxApiSource,
     'logo-dev': rawLogoDevHtml,
     'color-api': rawColorApiHtml,
     'web-speech-api': rawWebSpeechApiHtml,
     'geo-db': rawGeoDbHtml,
   };
-  const activeCode = code || map[item] || rawRobohashHtml;
+  const activeCode = item === 'crux-api' ? rawCruxApiSource : (code || map[item] || rawRobohashHtml);
 
   if (item === 'nimi-pona') {
     return <NimiPonaFrame />;
@@ -3123,7 +2799,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, hostToken,
           {item === 'phonetic-alphabet' && <PhoneticAlphabetApp />}
           {item === 'semaphore' && <SemaphoreApp />}
           {item === 'host-io' && <HostIoApp hostToken={hostToken} />}
-          {item === 'crux-api' && <CruxApiApp cruxApiToken={cruxApiToken} />}
+          {item === 'crux-api' && <CruxApiApp />}
           {item === 'logo-dev' && <LogoDevApp logoDevToken={logoDevToken} />}
           {item === 'color-api' && (
             <div className="w-full mt-0 animate-fade-in h-[800px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20">
