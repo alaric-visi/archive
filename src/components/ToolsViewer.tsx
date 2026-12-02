@@ -20,7 +20,8 @@ import { HostIoApp } from './HostIoApp';
 import rawHostIoSource from './HostIoApp.tsx?raw';
 import { CruxApiApp } from './CruxApiApp';
 import rawCruxApiSource from './CruxApiApp.tsx?raw';
-import rawLogoDevHtml from '../data/tools-logo-dev.html?raw';
+import { LogoDevApp } from './LogoDevApp';
+import rawLogoDevSource from './LogoDevApp.tsx?raw';
 import rawColorApiHtml from '../data/tools-color-api.html?raw';
 import rawWebSpeechApiHtml from '../data/tools-web-speech-api.html?raw';
 import rawGeoDbHtml from '../data/tools-geo-db.html?raw';
@@ -30,7 +31,6 @@ import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 export interface ToolsViewerProps {
   item: string;
   code?: string;
-  logoDevToken?: string;
 }
 
 const RobohashApp = () => {
@@ -1938,198 +1938,7 @@ const SemaphoreApp = () => {
     );
 };
 
-const LogoDevApp = ({ logoDevToken }: { logoDevToken?: string }) => {
-    const [query, setQuery] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [results, setResults] = useState<any[]>([]);
-    const [status, setStatus] = useState<{ text: string, color: string }>({ text: 'Ready', color: '#44ff44' });
-    const [error, setError] = useState<string | null>(null);
-    const [notification, setNotification] = useState<{ message: string, type: 'success' | 'error' } | null>(null);
-
-    const showNotification = (message: string, type: 'success' | 'error' = 'success') => {
-        setNotification({ message, type });
-        setTimeout(() => setNotification(null), 2300);
-    };
-
-    const performSearch = async (searchQuery: string = query) => {
-        const cleanQuery = searchQuery.trim();
-        if (!cleanQuery) {
-            setError('Please enter a company name');
-            return;
-        }
-
-        setLoading(true);
-        setError(null);
-        setResults([]);
-        
-        try {
-            setStatus({ text: 'Searching...', color: '#44ff44' });
-
-            if (!logoDevToken) {
-                throw new Error('Logo Dev Secret is missing.');
-            }
-
-            const response = await fetch(`https://api.logo.dev/search?q=${encodeURIComponent(cleanQuery)}`, {
-                method: 'GET',
-                headers: { 'Authorization': `Bearer ${logoDevToken}` }
-            });
-
-            if (response.status === 401) {
-                throw new Error('Authentication failed (401)');
-            }
-
-            if (!response.ok) {
-                throw new Error(`API returned ${response.status}`);
-            }
-
-            const data = await response.json();
-            setResults(data);
-            setStatus({ text: `Found ${data.length} results`, color: '#44ff44' });
-        } catch (error: any) {
-            console.error('Search error:', error);
-            setError(`Failed to fetch logos: ${error.message}`);
-            setStatus({ text: 'Error', color: '#ff4444' });
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const copyToClipboard = async (text: string) => {
-        try {
-            await navigator.clipboard.writeText(text);
-            showNotification('Logo URL copied to clipboard!');
-        } catch (err) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.cssText = 'position:fixed;left:-9999px;opacity:0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showNotification('Logo URL copied to clipboard!');
-            } catch (e) {
-                showNotification('Failed to copy', 'error');
-            }
-            document.body.removeChild(textarea);
-        }
-    };
-
-    return (
-        <div className="w-full mt-0 animate-fade-in text-left font-sans">
-            {notification && (
-                <div className={`fixed top-5 right-5 px-5 py-3 rounded-lg z-[1000] shadow-lg animate-fade-in ${notification.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
-                    {notification.message}
-                </div>
-            )}
-            <header className="mb-6">
-                <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl flex flex-wrap items-center gap-3">
-                    Find and download professional logos instantly
-                    {!logoDevToken && (
-                        <span className="text-[10px] uppercase tracking-wider bg-red-500/10 text-red-500 px-2 py-1 rounded border border-red-500/20">Missing Token</span>
-                    )}
-                </p>
-            </header>
-
-            <div className="bg-surface-container-low dark:bg-neutral-900 rounded-xl p-8 mb-8 border border-primary/10 dark:border-on-primary/10">
-                <div className="flex flex-col sm:flex-row gap-2 mb-5">
-                    <input 
-                        type="text" 
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && performSearch()}
-                        placeholder="Search for a company (e.g., Google, Nike, Apple)..."
-                        className="flex-1 px-5 py-4 border-2 border-primary/20 dark:border-on-primary/20 rounded-lg bg-transparent text-primary dark:text-on-primary text-base transition-colors focus:outline-none focus:border-primary/50 dark:focus:border-on-primary/50"
-                    />
-                    <button 
-                        onClick={() => performSearch()}
-                        disabled={loading}
-                        className="px-8 py-4 bg-primary text-on-primary dark:bg-on-primary dark:text-primary rounded-lg text-base font-medium transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-                    >
-                        {loading ? 'Searching...' : 'Search'}
-                    </button>
-                </div>
-
-                <div className="flex flex-wrap gap-2 mt-2">
-                    {['Google', 'Apple', 'Microsoft', 'Amazon', 'Nike', 'Stripe', 'Spotify'].map(company => (
-                        <button 
-                            key={company}
-                            onClick={() => { setQuery(company); performSearch(company); }}
-                            className="px-4 py-2 bg-primary/5 dark:bg-neutral-800 rounded-full text-sm text-secondary dark:text-gray-300 transition-colors hover:bg-primary/10 dark:hover:bg-neutral-700"
-                        >
-                            {company}
-                        </button>
-                    ))}
-                </div>
-
-                <div className="mt-5 p-4 bg-primary/5 dark:bg-neutral-950 rounded-lg font-mono text-sm text-secondary dark:text-gray-400">
-                    <strong>Status:</strong> <span style={{ color: status.color }}>{status.text}</span>
-                </div>
-            </div>
-
-            <div>
-                {loading && (
-                    <div className="text-center py-10 text-secondary dark:text-gray-400">
-                        <div className="w-10 h-10 border-4 border-primary/20 dark:border-neutral-800 border-t-primary dark:border-t-indigo-500 rounded-full animate-spin mx-auto mb-5"></div>
-                        <p>Searching for logos...</p>
-                    </div>
-                )}
-
-                {error && (
-                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-5 rounded-lg my-5 text-center">
-                        <h3 className="font-bold text-lg mb-2">Error</h3>
-                        <p>{error}</p>
-                    </div>
-                )}
-
-                {!loading && !error && results.length > 0 && (
-                    <>
-                        <div className="bg-green-500/10 border border-green-500/30 text-green-500 dark:text-green-400 p-5 rounded-lg my-5 text-center">
-                            <h3 className="font-bold text-lg mb-1">✓ Found {results.length} logos</h3>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-5">
-                            {results.map((result, index) => {
-                                const { domain = '', name = 'Unknown', logo_url = '' } = result;
-                                return (
-                                    <div key={index} className="bg-surface-container-low dark:bg-neutral-900 rounded-xl p-5 text-center border border-primary/10 dark:border-neutral-800 transition-all hover:-translate-y-1 hover:border-primary/30 dark:hover:border-neutral-600 flex flex-col items-center h-full">
-                                        <div className="w-[140px] h-[140px] mx-auto mb-4 flex items-center justify-center bg-white dark:bg-black rounded-lg border border-primary/10 dark:border-neutral-800 overflow-hidden flex-shrink-0">
-                                            <img 
-                                                src={logo_url} 
-                                                alt={`${name} logo`} 
-                                                className="w-[130px] h-[130px] object-contain block"
-                                                onError={(e) => {
-                                                    (e.target as HTMLElement).parentElement!.innerHTML = '<div class="text-secondary dark:text-gray-500 text-xs">Logo not available</div>';
-                                                }}
-                                            />
-                                        </div>
-                                        <h3 className="text-lg mb-1 text-primary dark:text-white leading-tight w-full truncate">{name}</h3>
-                                        <p className="text-blue-500 dark:text-indigo-400 text-sm mb-4 w-full truncate">{domain}</p>
-                                        <div className="flex gap-1 w-full mt-auto">
-                                            <button 
-                                                onClick={() => copyToClipboard(logo_url)}
-                                                className="flex-1 px-4 py-2 bg-primary/5 dark:bg-neutral-800 text-primary dark:text-gray-300 rounded-md text-sm transition-colors hover:bg-primary/10 dark:hover:bg-neutral-700"
-                                            >
-                                                Copy URL
-                                            </button>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </>
-                )}
-
-                {!loading && !error && results.length === 0 && query && status.text !== 'Ready' && (
-                    <div className="text-center text-secondary dark:text-gray-400 py-10 col-span-full">
-                        <h3 className="text-xl mb-2 text-primary dark:text-white">No logos found</h3>
-                        <p>Try searching for a different company name</p>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-};
-
-export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, logoDevToken }) => {
+export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
 
   const map: Record<string, string> = {
@@ -2150,12 +1959,21 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, logoDevTok
     'currency-freaks': rawToolsCurrencyFreaksHtml,
     'host-io': rawHostIoSource,
     'crux-api': rawCruxApiSource,
-    'logo-dev': rawLogoDevHtml,
+    'logo-dev': rawLogoDevSource,
     'color-api': rawColorApiHtml,
     'web-speech-api': rawWebSpeechApiHtml,
     'geo-db': rawGeoDbHtml,
   };
-  const activeCode = item === 'crux-api' ? rawCruxApiSource : item === 'prismjs' ? rawPrismStudioSource : item === 'host-io' ? rawHostIoSource : (code || map[item] || rawRobohashHtml);
+  const activeCode =
+    item === 'crux-api'
+      ? rawCruxApiSource
+      : item === 'prismjs'
+        ? rawPrismStudioSource
+        : item === 'host-io'
+          ? rawHostIoSource
+          : item === 'logo-dev'
+            ? rawLogoDevSource
+            : (code || map[item] || rawRobohashHtml);
 
   if (item === 'nimi-pona') {
     return <NimiPonaFrame />;
@@ -2181,19 +1999,23 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, logoDevTok
     return <TextMixerFrame />;
   }
 
-  if (item === 'crux-api' || item === 'prismjs' || item === 'host-io') {
+  if (item === 'crux-api' || item === 'prismjs' || item === 'host-io' || item === 'logo-dev') {
     const appTitle =
       item === 'crux-api'
         ? 'CrUX API'
         : item === 'prismjs'
           ? 'Prism.js Playground'
-          : 'Host.io Domain Intelligence';
+          : item === 'host-io'
+            ? 'Host.io Domain Intelligence'
+            : 'Logo.dev Brand Explorer';
     const appSubtitle =
       item === 'crux-api'
         ? 'Chrome UX Report & 40-week Core Web Vitals explorer.'
         : item === 'prismjs'
           ? 'Interactive syntax highlighting workbench & CDN embed generator.'
-          : 'Web metadata, DNS records, IP/ASN geolocation & reverse-lookup pivoting.';
+          : item === 'host-io'
+            ? 'Web metadata, DNS records, IP/ASN geolocation & reverse-lookup pivoting.'
+            : 'Company logo search, live CDN customizer, brand variants & asset downloads.';
 
     return (
       <div className="flex flex-col flex-none w-full min-h-[calc(100svh-81px)] pointer-events-auto bg-background dark:bg-primary text-primary dark:text-on-primary border-t border-black/5 dark:border-white/5">
@@ -2241,7 +2063,15 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, logoDevTok
 
         <div className="flex-1 w-full px-5 md:px-8 py-6">
           {viewMode === 'app' ? (
-            item === 'crux-api' ? <CruxApiApp /> : item === 'prismjs' ? <PrismStudioApp /> : <HostIoApp />
+            item === 'crux-api' ? (
+              <CruxApiApp />
+            ) : item === 'prismjs' ? (
+              <PrismStudioApp />
+            ) : item === 'host-io' ? (
+              <HostIoApp />
+            ) : (
+              <LogoDevApp />
+            )
           ) : (
             <div className="w-full overflow-x-hidden border border-primary/20 dark:border-on-primary/20 bg-[#1e1e1e]">
               <SyntaxHighlighter
@@ -2354,7 +2184,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, logoDevTok
           {item === 'semaphore' && <SemaphoreApp />}
           {item === 'host-io' && <HostIoApp />}
           {item === 'crux-api' && <CruxApiApp />}
-          {item === 'logo-dev' && <LogoDevApp logoDevToken={logoDevToken} />}
+          {item === 'logo-dev' && <LogoDevApp />}
           {item === 'color-api' && (
             <div className="w-full mt-0 animate-fade-in h-[800px] rounded-xl overflow-hidden border border-primary/20 dark:border-on-primary/20">
               <iframe 
