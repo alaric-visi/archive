@@ -25,6 +25,39 @@
     <link rel="modulepreload" crossorigin href="./assets/getTextureBatchBindGroup-C_VHcuKu.js">
     <link rel="modulepreload" crossorigin href="./assets/Graphics-DYsHOKG_.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DHdSOEoY.css">
+    <style>
+      body {
+        padding: 0;
+        align-items: stretch;
+        min-height: 100vh;
+      }
+      .cabinet {
+        max-width: none;
+        width: 100%;
+        min-height: 100vh;
+        border: none;
+        box-shadow: none;
+        padding: 16px 24px 18px;
+      }
+      @media (min-width: 1024px) {
+        .cabinet {
+          padding: 16px 80px 20px;
+        }
+      }
+      .screen {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+      }
+      .screen > canvas#game {
+        width: 100%;
+        height: auto;
+        max-width: calc((100vh - 190px) * 840 / 480);
+        max-height: calc(100vh - 190px);
+        aspect-ratio: 840 / 480;
+        object-fit: contain;
+      }
+    </style>
   </head>
   <body>
     <main class="cabinet">
