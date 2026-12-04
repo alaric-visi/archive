@@ -19,7 +19,6 @@ import { ToolsViewer } from '../../components/ToolsViewer';
 import VividMaps from '../../components/VividMaps';
 import AudioAura from '../../components/AudioAura';
 import { MUSIC_ALBUMS } from '../../data/musicPlaylist';
-import GradientDesigner from '../../components/gradient-lab/GradientDesigner';
 import { OwnZonesViewer } from '../../components/OwnZonesViewer';
 import { ListenToWikipediaViewer } from '../../components/ListenToWikipediaViewer';
 import { CssInsectsViewer } from '../../components/CssInsectsViewer';
@@ -557,13 +556,7 @@ const isFullScreenPage = item === 'nimi-pona' || item === 'morse-code' || item =
           <AudioAura client:only="react" initialAlbum={item === 'app' ? undefined : item} />
         </div>
       ) : type === 'colour-theory' ? (
-        item === 'colour-palette' ? (
-          <ToolsViewer client:only="react" item={item} code={code} />
-        ) : (
-          <div class="w-full flex-none h-[calc(100svh-81px)] min-h-[600px] pointer-events-auto relative z-10 flex flex-col">
-            <GradientDesigner client:only="react" />
-          </div>
-        )
+        <ToolsViewer client:only="react" item={item} code={code} />
       ) : type === 'css-insects' ? (
         <CssInsectsViewer client:only="react" item={item} code={code} />
       ) : (

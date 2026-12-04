@@ -988,6 +988,42 @@ const ColourPaletteFrame: React.FC = () => {
   );
 };
 
+const CssGradientLabFrame: React.FC = () => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const syncIframeTheme = () => {
+    try {
+      const dark = document.documentElement.classList.contains('dark');
+      const doc = iframeRef.current?.contentDocument;
+      if (doc?.documentElement) {
+        doc.documentElement.classList.toggle('dark', dark);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    syncIframeTheme();
+    const observer = new MutationObserver(syncIframeTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[720px] bg-white dark:bg-black relative overflow-hidden pointer-events-auto">
+      <iframe
+        ref={iframeRef}
+        src="/embedded-apps/css-gradient-lab/index.html"
+        onLoad={syncIframeTheme}
+        allow="fullscreen; clipboard-write; clipboard-read"
+        className="w-full h-full border-none pointer-events-auto block bg-white dark:bg-black"
+        title="CSS Gradient Lab"
+      />
+    </div>
+  );
+};
+
 const MorseCodeApp = () => {
   return (
     <div className="w-full mt-0 animate-fade-in h-[900px]">
@@ -1874,6 +1910,10 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
 
   if (item === 'colour-palette') {
     return <ColourPaletteFrame />;
+  }
+
+  if (item === 'css-gradient-lab') {
+    return <CssGradientLabFrame />;
   }
 
   if (item === 'crux-api' || item === 'prismjs' || item === 'host-io' || item === 'logo-dev') {
