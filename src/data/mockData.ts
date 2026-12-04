@@ -294,10 +294,8 @@ export const submenuData = [
     title: 'Colour Theory',
     slug: 'colour-theory',
     items: [
-      { name: 'ColorMind', slug: 'colormind' },
       { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' },
-      { name: 'Colour Palette', slug: 'colour-palette' },
-      { name: 'Color API', slug: 'color-api' }
+      { name: 'Colour Palette', slug: 'colour-palette' }
     ]
   },
   {

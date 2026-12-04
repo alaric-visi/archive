@@ -354,12 +354,6 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
           {
             items: [
               {
-                name: 'ColorMind',
-                href: '/colour-theory/colormind',
-                tag: 'AI Palette',
-                summary: 'Deep-learning colour scheme generator with lockable swatches.',
-              },
-              {
                 name: 'CSS Gradient Lab',
                 href: '/colour-theory/css-gradient-lab',
                 tag: 'Designer',
@@ -370,12 +364,6 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 href: '/colour-theory/colour-palette',
                 tag: 'Harmony',
                 summary: 'Procedural harmonic palette builder and contrast checker.',
-              },
-              {
-                name: 'Color API',
-                href: '/colour-theory/color-api',
-                tag: 'Explorer',
-                summary: 'Colour space conversions, naming, and scheme exploration.',
               },
             ],
           },

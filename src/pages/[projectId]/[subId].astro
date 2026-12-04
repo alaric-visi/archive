@@ -112,7 +112,6 @@ import rawCritter01WireframeButterflyHtml from '../../data/critter01-wireframe-b
 import rawCritter01WireframeLocustHtml from '../../data/critter01-wireframe-locust.html?raw';
 import rawToolsRobohashHtml from '../../data/tools-robohash.html?raw';
 import rawToolsPrismjsHtml from '../../data/tools-prismjs.html?raw';
-import rawToolsColormindHtml from '../../data/tools-colormind.html?raw';
 import rawToolsHoroscopeHtml from '../../data/tools-horoscope.html?raw';
 import rawToolsBinaryjazzHtml from '../../data/tools-binaryjazz.html?raw';
 import rawToolsColourPaletteHtml from '../../data/tools-colour-palette.html?raw';
@@ -127,7 +126,6 @@ import rawToolsHostIoHtml from '../../data/tools-host-io.html?raw';
 import rawCurrencyFreaksHtml from '../../data/tools-currency-freaks.html?raw';
 import rawToolsCruxApiHtml from '../../data/tools-crux-api.html?raw';
 import rawToolsLogoDevHtml from '../../data/tools-logo-dev.html?raw';
-import rawToolsColorApiHtml from '../../data/tools-color-api.html?raw';
 import rawToolsWebSpeechApiHtml from '../../data/tools-web-speech-api.html?raw';
 import rawToolsGeoDbHtml from '../../data/tools-geo-db.html?raw';
 const critterCodeRegistry: Record<string, string> = {
@@ -189,7 +187,6 @@ const bundle02CodeRegistry: Record<string, string> = {
 const toolsCodeRegistry: Record<string, string> = {
   robohash: rawToolsRobohashHtml,
   prismjs: rawToolsPrismjsHtml,
-  colormind: rawToolsColormindHtml,
   horoscope: rawToolsHoroscopeHtml,
   'binaryjazz': rawToolsBinaryjazzHtml,
   'colour-palette': rawToolsColourPaletteHtml,
@@ -204,7 +201,6 @@ const toolsCodeRegistry: Record<string, string> = {
   'currency-freaks': rawCurrencyFreaksHtml,
   'crux-api': rawToolsCruxApiHtml,
   'logo-dev': rawToolsLogoDevHtml,
-  'color-api': rawToolsColorApiHtml,
   'web-speech-api': rawToolsWebSpeechApiHtml,
   'geo-db': rawToolsGeoDbHtml,
 };
@@ -454,10 +450,8 @@ export function getStaticPaths() {
 
 
   const colourTheoryPaths = [
-    { params: { projectId: 'colour-theory', subId: 'colormind' }, props: { type: 'colour-theory', item: 'colormind' } },
     { params: { projectId: 'colour-theory', subId: 'css-gradient-lab' }, props: { type: 'colour-theory', item: 'css-gradient-lab' } },
-    { params: { projectId: 'colour-theory', subId: 'colour-palette' }, props: { type: 'colour-theory', item: 'colour-palette' } },
-    { params: { projectId: 'colour-theory', subId: 'color-api' }, props: { type: 'colour-theory', item: 'color-api' } }
+    { params: { projectId: 'colour-theory', subId: 'colour-palette' }, props: { type: 'colour-theory', item: 'colour-palette' } }
   ];
 
   const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle', 'css-dragonfly'];
@@ -502,7 +496,7 @@ if (type === 'vanta') {
   code = critter01CodeRegistry[item];
 } else if (type === 'apps-standalone') {
   code = bundle02CodeRegistry[item];
-} else if (type === 'apps' || (type === 'colour-theory' && ['colormind', 'colour-palette', 'color-api'].includes(item))) {
+} else if (type === 'apps' || (type === 'colour-theory' && item === 'colour-palette')) {
   code = toolsCodeRegistry[item];
 } else if (type === 'music' || type === 'colour-theory') {
   code = '';
@@ -563,7 +557,7 @@ const isFullScreenPage = item === 'nimi-pona' || item === 'morse-code' || item =
           <AudioAura client:only="react" initialAlbum={item === 'app' ? undefined : item} />
         </div>
       ) : type === 'colour-theory' ? (
-        ['colormind', 'colour-palette', 'color-api'].includes(item) ? (
+        item === 'colour-palette' ? (
           <ToolsViewer client:only="react" item={item} code={code} />
         ) : (
           <div class="w-full flex-none h-[calc(100svh-81px)] min-h-[600px] pointer-events-auto relative z-10 flex flex-col">
