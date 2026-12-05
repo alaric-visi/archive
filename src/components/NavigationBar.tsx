@@ -276,10 +276,12 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({ className = '' }) 
     const currentlyDark = html.classList.contains('dark');
     if (currentlyDark) {
       html.classList.remove('dark');
+      html.style.colorScheme = 'light';
       localStorage.setItem('theme', 'light');
       setIsDark(false);
     } else {
       html.classList.add('dark');
+      html.style.colorScheme = 'dark';
       localStorage.setItem('theme', 'dark');
       setIsDark(true);
     }

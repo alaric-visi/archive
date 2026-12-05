@@ -10,16 +10,51 @@
     <link rel="preconnect" href="https://robohash.org" crossorigin />
     <script>
       (function () {
+        function syncFromParent() {
+          try {
+            var parentHtml =
+              window.parent && window.parent !== window
+                ? window.parent.document.documentElement
+                : null;
+            var isDark = parentHtml
+              ? parentHtml.classList.contains('dark')
+              : localStorage.getItem('theme') === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+          } catch (_) {}
+        }
+        syncFromParent();
         try {
-          if (window.parent && window.parent.document.documentElement.classList.contains('dark')) {
-            document.documentElement.classList.add('dark');
+          if (window.parent && window.parent !== window) {
+            var obs = new MutationObserver(syncFromParent);
+            obs.observe(window.parent.document.documentElement, {
+              attributes: true,
+              attributeFilter: ['class'],
+            });
+            window.parent.document.addEventListener('astro:after-swap', syncFromParent);
+            window.addEventListener('unload', function () {
+              obs.disconnect();
+              try {
+                window.parent.document.removeEventListener('astro:after-swap', syncFromParent);
+              } catch (_) {}
+            });
           }
         } catch (_) {}
+        window.addEventListener('message', function (e) {
+          if (e.data && e.data.type === 'archive-theme-sync') {
+            var isDark = Boolean(e.data.dark);
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+          }
+        });
       })();
     </script>
     <script type="module" crossorigin src="./assets/index-ta8Gsh5-.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-knvZQR7W.css">
     <style>
+      :root {
+        color-scheme: light;
+      }
       :root.dark {
         color-scheme: dark;
         --paper: #0d0d0d;

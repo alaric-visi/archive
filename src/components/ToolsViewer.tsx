@@ -1033,7 +1033,9 @@ const RobohashFrame: React.FC = () => {
       const doc = iframeRef.current?.contentDocument;
       if (doc?.documentElement) {
         doc.documentElement.classList.toggle('dark', dark);
+        doc.documentElement.style.colorScheme = dark ? 'dark' : 'light';
       }
+      iframeRef.current?.contentWindow?.postMessage({ type: 'archive-theme-sync', dark }, '*');
     } catch {
       // ignore
     }
@@ -1050,7 +1052,7 @@ const RobohashFrame: React.FC = () => {
     <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[720px] bg-[#efefef] dark:bg-[#0d0d0d] relative overflow-hidden pointer-events-auto">
       <iframe
         ref={iframeRef}
-        src="/embedded-apps/robohash/index.html"
+        src="/embedded-apps/robohash/index.html?v=2"
         onLoad={syncIframeTheme}
         allow="fullscreen; clipboard-write; clipboard-read"
         className="w-full h-full border-none pointer-events-auto block bg-[#efefef] dark:bg-[#0d0d0d]"
