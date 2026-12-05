@@ -1024,6 +1024,19 @@ const CssGradientLabFrame: React.FC = () => {
   );
 };
 
+const RobohashFrame: React.FC = () => {
+  return (
+    <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[720px] bg-[#efefef] relative overflow-hidden pointer-events-auto">
+      <iframe
+        src="/embedded-apps/robohash/index.html"
+        allow="fullscreen; clipboard-write; clipboard-read"
+        className="w-full h-full border-none pointer-events-auto block bg-[#efefef]"
+        title="Robohash Explorer"
+      />
+    </div>
+  );
+};
+
 const MorseCodeApp = () => {
   return (
     <div className="w-full mt-0 animate-fade-in h-[900px]">
@@ -1914,6 +1927,10 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
 
   if (item === 'css-gradient-lab') {
     return <CssGradientLabFrame />;
+  }
+
+  if (item === 'robohash') {
+    return <RobohashFrame />;
   }
 
   if (item === 'crux-api' || item === 'prismjs' || item === 'host-io' || item === 'logo-dev') {
