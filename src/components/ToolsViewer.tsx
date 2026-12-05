@@ -1025,12 +1025,35 @@ const CssGradientLabFrame: React.FC = () => {
 };
 
 const RobohashFrame: React.FC = () => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const syncIframeTheme = () => {
+    try {
+      const dark = document.documentElement.classList.contains('dark');
+      const doc = iframeRef.current?.contentDocument;
+      if (doc?.documentElement) {
+        doc.documentElement.classList.toggle('dark', dark);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    syncIframeTheme();
+    const observer = new MutationObserver(syncIframeTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[720px] bg-[#efefef] relative overflow-hidden pointer-events-auto">
+    <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[720px] bg-[#efefef] dark:bg-[#0d0d0d] relative overflow-hidden pointer-events-auto">
       <iframe
+        ref={iframeRef}
         src="/embedded-apps/robohash/index.html"
+        onLoad={syncIframeTheme}
         allow="fullscreen; clipboard-write; clipboard-read"
-        className="w-full h-full border-none pointer-events-auto block bg-[#efefef]"
+        className="w-full h-full border-none pointer-events-auto block bg-[#efefef] dark:bg-[#0d0d0d]"
         title="Robohash Explorer"
       />
     </div>
