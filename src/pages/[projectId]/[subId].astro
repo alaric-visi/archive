@@ -450,7 +450,8 @@ export function getStaticPaths() {
 
   const colourTheoryPaths = [
     { params: { projectId: 'colour-theory', subId: 'css-gradient-lab' }, props: { type: 'colour-theory', item: 'css-gradient-lab' } },
-    { params: { projectId: 'colour-theory', subId: 'colour-palette' }, props: { type: 'colour-theory', item: 'colour-palette' } }
+    { params: { projectId: 'colour-theory', subId: 'colour-palette' }, props: { type: 'colour-theory', item: 'colour-palette' } },
+    { params: { projectId: 'colour-theory', subId: 'chromatophores' }, props: { type: 'colour-theory', item: 'chromatophores-app' } }
   ];
 
   const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle', 'css-dragonfly'];
@@ -513,7 +514,7 @@ const isFullScreenPage = item === 'robohash' || item === 'nimi-pona' || item ===
   title={titleText} 
   description={descText}
 >
-  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'colour-palette', 'robohash', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'rockfall', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine', 'text-mixer', 'crux-api', 'prismjs', 'host-io', 'logo-dev'].includes(item) || type === 'music' ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col ${['gutindex', 'openlayers', 'css-gradient-lab', 'colour-palette', 'robohash', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'rockfall', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine', 'text-mixer', 'crux-api', 'prismjs', 'host-io', 'logo-dev'].includes(item) || type === 'music' ? 'pt-[81px]' : 'pt-[128px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
+  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'colour-palette', 'chromatophores-app', 'robohash', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'rockfall', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine', 'text-mixer', 'crux-api', 'prismjs', 'host-io', 'logo-dev'].includes(item) || type === 'music' ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col ${['gutindex', 'openlayers', 'css-gradient-lab', 'colour-palette', 'chromatophores-app', 'robohash', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'rockfall', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine', 'text-mixer', 'crux-api', 'prismjs', 'host-io', 'logo-dev'].includes(item) || type === 'music' ? 'pt-[81px]' : 'pt-[128px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- Content & 3D WebGL / Shader Island -->
     <section class={`transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 ${type === 'gutindex' ? 'static' : 'relative'} ${isFullScreenPage ? 'min-h-0' : 'px-12 md:px-24 pt-2 pb-12 md:pb-24 min-h-[700px]'}`}>
       {type === 'vanta' ? (

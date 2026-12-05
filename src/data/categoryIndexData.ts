@@ -365,6 +365,12 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 tag: 'Harmony',
                 summary: 'Procedural harmonic palette builder and contrast checker.',
               },
+              {
+                name: 'Chromatophores',
+                href: '/colour-theory/chromatophores',
+                tag: 'Generative',
+                summary: 'Interactive pixel-walk painting canvas with colour palettes, presets, timeline replay, and export.',
+              },
             ],
           },
         ],
