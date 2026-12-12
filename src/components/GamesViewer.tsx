@@ -131,6 +131,24 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
     );
   }
 
+  if (item === 'connect-4') {
+    return (
+      <div className="flex flex-1 w-full h-[calc(100svh-81px)] min-h-[720px] bg-[#4c4b49] relative overflow-hidden pointer-events-auto">
+        <iframe
+          ref={iframeRef}
+          src="/embedded-apps/connect-4/index.html"
+          allow="fullscreen; autoplay; clipboard-write; clipboard-read"
+          className="absolute inset-0 w-full h-full border-none pointer-events-auto block bg-[#4c4b49]"
+          title="Games CONNECT 4"
+        />
+      </div>
+    );
+  }
+
+  if (item === 'anagrams') {
+    return <AnagramsFrame />;
+  }
+
   if (item === 'molly-roger' || item === 'signal-lost' || item === 'apache-canyon' || item === 'asteroid-field') {
     const bgClass =
       item === 'signal-lost'
@@ -306,5 +324,40 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
         </div>
       )}
     </>
+  );
+};
+
+const AnagramsFrame: React.FC = () => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const syncTheme = () => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    try {
+      iframe.contentWindow?.postMessage({ type: 'theme', theme }, '*');
+    } catch {
+      // Ignore cross-origin errors
+    }
+  };
+
+  useEffect(() => {
+    syncTheme();
+    const observer = new MutationObserver(() => syncTheme());
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="flex flex-1 w-full h-[calc(100svh-81px)] min-h-[720px] bg-[#14122b] relative overflow-hidden pointer-events-auto">
+      <iframe
+        ref={iframeRef}
+        src="/embedded-apps/anagrams/index.html"
+        onLoad={syncTheme}
+        allow="fullscreen; autoplay; clipboard-write; clipboard-read"
+        className="absolute inset-0 w-full h-full border-none pointer-events-auto block bg-[#14122b]"
+        title="Games ANAGRAM VERSE"
+      />
+    </div>
   );
 };
