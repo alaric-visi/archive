@@ -2115,19 +2115,23 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
     );
   }
 
-  if (item === 'crux-api' || item === 'host-io' || item === 'logo-dev') {
+  if (item === 'crux-api') {
+    return (
+      <div className="flex flex-col flex-none w-full min-h-[calc(100svh-81px)] pointer-events-auto bg-background dark:bg-primary text-primary dark:text-on-primary px-6 md:px-20 py-7">
+        <CruxApiApp />
+      </div>
+    );
+  }
+
+  if (item === 'host-io' || item === 'logo-dev') {
     const appTitle =
-      item === 'crux-api'
-        ? 'CrUX API'
-        : item === 'host-io'
-          ? 'Host.io Domain Intelligence'
-          : 'Logo.dev Brand Explorer';
+      item === 'host-io'
+        ? 'Host.io Domain Intelligence'
+        : 'Logo.dev Brand Explorer';
     const appSubtitle =
-      item === 'crux-api'
-        ? 'Chrome UX Report & 40-week Core Web Vitals explorer.'
-        : item === 'host-io'
-          ? 'Web metadata, DNS records, IP/ASN geolocation & reverse-lookup pivoting.'
-          : 'Company logo search, live CDN customizer, brand variants & asset downloads.';
+      item === 'host-io'
+        ? 'Web metadata, DNS records, IP/ASN geolocation & reverse-lookup pivoting.'
+        : 'Company logo search, live CDN customizer, brand variants & asset downloads.';
 
     return (
       <div className="flex flex-col flex-none w-full min-h-[calc(100svh-81px)] pointer-events-auto bg-background dark:bg-primary text-primary dark:text-on-primary border-t border-black/5 dark:border-white/5">
@@ -2175,9 +2179,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
 
         <div className="flex-1 w-full px-5 md:px-8 py-6">
           {viewMode === 'app' ? (
-            item === 'crux-api' ? (
-              <CruxApiApp />
-            ) : item === 'host-io' ? (
+            item === 'host-io' ? (
               <HostIoApp />
             ) : (
               <LogoDevApp />
