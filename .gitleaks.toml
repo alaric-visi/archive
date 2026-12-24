@@ -1,0 +1,14 @@
+title = "Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore generated build output and third-party dependencies"
+paths = [
+    '''(^|/)dist/''',
+    '''(^|/)dist-ssr/''',
+    '''(^|/)\.astro/''',
+    '''(^|/)\.netlify/''',
+    '''(^|/)node_modules/''',
+]
