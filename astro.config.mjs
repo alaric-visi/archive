@@ -19,9 +19,7 @@ export default defineConfig({
     tailwind({
       applyBaseStyles: false,
     }),
-    sitemap({
-      filter: (page) => !page.includes('/test-glitch'),
-    }),
+    sitemap(),
     {
       name: 'flatten-sitemap',
       hooks: {
