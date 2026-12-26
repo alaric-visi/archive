@@ -124,7 +124,7 @@ export function getVisualPiece(collection: string, slug: string) {
   return {
     ...defaults,
     ...pieces?.[slug],
-    url: `/pieces/${collection}/${slug}.html`,
+    url: collection === 'critter-models-02' ? `/pieces/${collection}/${slug}/index.html` : `/pieces/${collection}/${slug}.html`,
     collectionTitle: title,
     heading: heading?.(slug) ?? items.find((item) => item.slug === slug)!.name,
     pageTitle: pageTitle(name.toUpperCase(), slug.toUpperCase()),

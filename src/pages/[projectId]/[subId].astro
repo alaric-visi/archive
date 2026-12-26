@@ -36,20 +36,6 @@ import rawAsteroidsHtml from '../../data/games/asteroids.html?raw';
 import rawMollyRogerHtml from '../../data/games/molly-roger.html?raw';
 import rawConnect4Html from '../../data/games/connect-4.html?raw';
 import rawAnagramsHtml from '../../data/games/anagrams.html?raw';
-import rawLocustHtml from '../../data/locust.html?raw';
-import rawButterflyHtml from '../../data/butterfly.html?raw';
-import rawCockroachHtml from '../../data/cockroach.html?raw';
-import rawSpiderHtml from '../../data/spider.html?raw';
-import rawScorpionHtml from '../../data/scorpion.html?raw';
-import rawDragonHtml from '../../data/dragon.html?raw';
-import rawTreehopperHtml from '../../data/treehopper.html?raw';
-import rawTardigradeHtml from '../../data/tardigrade.html?raw';
-import rawDiatomsHtml from '../../data/diatoms.html?raw';
-import rawBumblebeeHtml from '../../data/bumblebee.html?raw';
-import rawWaspHtml from '../../data/wasp.html?raw';
-import rawHammerheadHtml from '../../data/hammerhead.html?raw';
-import rawWeevilHtml from '../../data/weevil.html?raw';
-import rawTrilobiteBeetleHtml from '../../data/trilobite-beetle.html?raw';
 import rawCloudsHtml from '../../data/vantajs-clouds.html?raw';
 import rawWavesHtml from '../../data/vantajs-waves.html?raw';
 import rawCellsHtml from '../../data/vantajs-cells.html?raw';
@@ -127,22 +113,6 @@ import rawToolsCruxApiHtml from '../../data/tools-crux-api.html?raw';
 import rawToolsLogoDevHtml from '../../data/tools-logo-dev.html?raw';
 import rawToolsWebSpeechApiHtml from '../../data/tools-web-speech-api.html?raw';
 import rawToolsGeoDbHtml from '../../data/tools-geo-db.html?raw';
-const critterCodeRegistry: Record<string, string> = {
-  locust: rawLocustHtml,
-  butterfly: rawButterflyHtml,
-  cockroach: rawCockroachHtml,
-  spider: rawSpiderHtml,
-  scorpion: rawScorpionHtml,
-  dragon: rawDragonHtml,
-  ['brazilian-treehopper']: rawTreehopperHtml,
-  tardigrade: rawTardigradeHtml,
-  diatoms: rawDiatomsHtml,
-  bumblebee: rawBumblebeeHtml,
-  wasp: rawWaspHtml,
-  ['hammerhead-worm']: rawHammerheadHtml,
-  ['giraffe-weevil']: rawWeevilHtml,
-  ['trilobite-beetle']: rawTrilobiteBeetleHtml,
-};
 
 const vantaCodeRegistry: Record<string, string> = {
   clouds: rawCloudsHtml,
@@ -498,10 +468,8 @@ if (type === 'vanta') {
   code = bundle02CodeRegistry[item];
 } else if (type === 'apps' || (type === 'colour-theory' && item === 'colour-palette')) {
   code = toolsCodeRegistry[item];
-} else if (type === 'music' || type === 'colour-theory') {
+} else if (type === 'music' || type === 'colour-theory' || type === 'critter') {
   code = '';
-} else if (type === 'critter') {
-  code = critterCodeRegistry[item];
 } else if (type === 'css-insects') {
   code = cssInsectsCodeRegistry[item];
 }

@@ -30,20 +30,6 @@ import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
 import rawCssLadybirdHtml from '../../../data/css-ladybird.html?raw';
 import rawCssBluebottleHtml from '../../../data/css-bluebottle.html?raw';
 import rawCssDragonflyHtml from '../../../data/css-dragonfly.html?raw';
-import rawLocustHtml from '../../../data/locust.html?raw';
-import rawButterflyHtml from '../../../data/butterfly.html?raw';
-import rawCockroachHtml from '../../../data/cockroach.html?raw';
-import rawSpiderHtml from '../../../data/spider.html?raw';
-import rawScorpionHtml from '../../../data/scorpion.html?raw';
-import rawDragonHtml from '../../../data/dragon.html?raw';
-import rawTreehopperHtml from '../../../data/treehopper.html?raw';
-import rawTardigradeHtml from '../../../data/tardigrade.html?raw';
-import rawDiatomsHtml from '../../../data/diatoms.html?raw';
-import rawBumblebeeHtml from '../../../data/bumblebee.html?raw';
-import rawWaspHtml from '../../../data/wasp.html?raw';
-import rawHammerheadHtml from '../../../data/hammerhead.html?raw';
-import rawWeevilHtml from '../../../data/weevil.html?raw';
-import rawTrilobiteBeetleHtml from '../../../data/trilobite-beetle.html?raw';
 import rawCloudsHtml from '../../../data/vantajs-clouds.html?raw';
 import rawWavesHtml from '../../../data/vantajs-waves.html?raw';
 import rawCellsHtml from '../../../data/vantajs-cells.html?raw';
@@ -103,23 +89,6 @@ import rawCritter01WireframeMosquitoHtml from '../../../data/critter01-wireframe
 import rawCritter01WireframeBeeHtml from '../../../data/critter01-wireframe-bee.html?raw';
 import rawCritter01WireframeButterflyHtml from '../../../data/critter01-wireframe-butterfly.html?raw';
 import rawCritter01WireframeLocustHtml from '../../../data/critter01-wireframe-locust.html?raw';
-
-const critterCodeRegistry: Record<string, string> = {
-  locust: rawLocustHtml,
-  butterfly: rawButterflyHtml,
-  cockroach: rawCockroachHtml,
-  spider: rawSpiderHtml,
-  scorpion: rawScorpionHtml,
-  dragon: rawDragonHtml,
-  ['brazilian-treehopper']: rawTreehopperHtml,
-  tardigrade: rawTardigradeHtml,
-  diatoms: rawDiatomsHtml,
-  bumblebee: rawBumblebeeHtml,
-  wasp: rawWaspHtml,
-  ['hammerhead-worm']: rawHammerheadHtml,
-  ['giraffe-weevil']: rawWeevilHtml,
-  ['trilobite-beetle']: rawTrilobiteBeetleHtml,
-};
 
 const vantaCodeRegistry: Record<string, string> = {
   clouds: rawCloudsHtml,
@@ -281,7 +250,6 @@ else if (type === 'retroscopic') code = retroscopicCodeRegistry[item];
 else if (type === 'voronoi') code = voronoiCodeRegistry[item];
 else if (type === 'terrain') code = terrainCodeRegistry[item];
 else if (type === 'critter-01') code = critter01CodeRegistry[item];
-else if (type === 'critter') code = critterCodeRegistry[item];
 else if (type === 'css-insects') code = cssInsectsCodeRegistry[item];
 else if (type === '3d-scenes') code = scenes3dCodeRegistry[item];
 
