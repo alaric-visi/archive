@@ -86,6 +86,8 @@
 /conformal-maps                      /visuals/conformal-maps                         301
 /3d-scenes/*                         /visuals/3d-scenes/:splat                       301
 /3d-scenes                           /visuals/3d-scenes                              301
+/colour-theory/*                     /design-tools/:splat                            301
+/colour-theory                       /design-tools                                   301
 /sitemap-index.xml                   /sitemap.xml                                    301
 /sitemap-0.xml                       /sitemap.xml                                    301
 /*                                   /404.html                                       404

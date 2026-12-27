@@ -343,31 +343,31 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         ],
       };
 
-    case 'colour-theory':
+    case 'design-tools':
       return {
-        heading: 'COLOUR THEORY',
+        heading: 'DESIGN TOOLS',
         description:
-          'Algorithmic colour harmony generators, procedural CSS gradient designers, and semantic palette tools.',
+          'Algorithmic colour harmony generators, procedural CSS gradient designers, and generative design tools.',
         metaDescription:
-          'Algorithmic colour harmony generators, procedural gradient designers, and semantic CSS palette architectures.',
+          'Algorithmic colour harmony generators, procedural gradient designers, and generative design tools.',
         groups: [
           {
             items: [
               {
                 name: 'CSS Gradient Lab',
-                href: '/colour-theory/css-gradient-lab',
+                href: '/design-tools/css-gradient-lab',
                 tag: 'Designer',
                 summary: 'Interactive multi-stop CSS gradient studio with live code export.',
               },
               {
                 name: 'Colour Palette',
-                href: '/colour-theory/colour-palette',
+                href: '/design-tools/colour-palette',
                 tag: 'Harmony',
                 summary: 'Procedural harmonic palette builder and contrast checker.',
               },
               {
                 name: 'Chromatophores',
-                href: '/colour-theory/chromatophores',
+                href: '/design-tools/chromatophores',
                 tag: 'Generative',
                 summary: 'Interactive pixel-walk painting canvas with colour palettes, presets, timeline replay, and export.',
               },

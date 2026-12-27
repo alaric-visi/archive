@@ -22,7 +22,7 @@ export const navigationData = {
     { number: '03', title: 'Language, Signals & Text', slug: 'language-signals-and-text' },
     { number: '04', title: 'Developer & Web Utilities', slug: 'developer-and-web-utilities' },
     { number: '05', title: 'Generators & Data', slug: 'generators-and-data' },
-    { number: '06', title: 'Colour Theory', slug: 'colour-theory' },
+    { number: '06', title: 'Design Tools', slug: 'design-tools' },
     { number: '07', title: 'Music 26', slug: 'music-26' },
     { number: '08', title: '3D, Shaders & Visuals', slug: 'visuals' }
   ],
@@ -291,8 +291,8 @@ export const submenuData = [
     ]
   },
   {
-    title: 'Colour Theory',
-    slug: 'colour-theory',
+    title: 'Design Tools',
+    slug: 'design-tools',
     items: [
       { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' },
       { name: 'Colour Palette', slug: 'colour-palette' },

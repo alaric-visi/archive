@@ -2232,14 +2232,14 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
   const isLanguageItem = ['morse-code', 'nimi-pona', 'semaphore', 'phonetic-alphabet', 'cut-up-machine', 'text-mixer', 'web-speech-api'].includes(item);
   const isDeveloperItem = ['prismjs', 'url-extractor', 'entity-escaper', 'host-io', 'crux-api', 'logo-dev'].includes(item);
   const parentUrl = isOverlayHeader
-    ? "/colour-theory"
+    ? "/design-tools"
     : isLanguageItem
       ? "/language-signals-and-text"
       : isDeveloperItem
         ? "/developer-and-web-utilities"
         : "/generators-and-data";
   const parentTitle = isOverlayHeader
-    ? "Back to Colour Theory"
+    ? "Back to Design Tools"
     : isLanguageItem
       ? "Back to Language, Signals & Text"
       : isDeveloperItem

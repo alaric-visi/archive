@@ -1,0 +1,208 @@
+.critter-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), visibility 420ms ease;
+  pointer-events: auto;
+}
+
+.critter-loader--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.critter-loader__orb {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.critter-loader__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.critter-loader__ring circle {
+  fill: none;
+}
+
+.critter-loader__track {
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1.5;
+}
+
+.critter-loader__arc {
+  stroke: var(--critter-accent, #ffc21a);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 70 360;
+  transform-origin: 50% 50%;
+  animation: critter-sweep 1.6s cubic-bezier(0.6, 0.1, 0.3, 0.9) infinite;
+}
+
+.critter-loader__reticle {
+  position: absolute;
+  inset: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
+  animation: critter-spin-reverse 9s linear infinite;
+  opacity: 0.45;
+}
+
+.critter-loader__window {
+  position: relative;
+  width: 122px;
+  height: 122px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at 50% 42%,
+    color-mix(in srgb, var(--critter-accent, #ffc21a) 18%, #161616) 0%,
+    rgba(8, 8, 10, 0.94) 72%
+  );
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.critter-loader__window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.24) 2px 3px
+  );
+  pointer-events: none;
+}
+
+.critter-loader__glyph {
+  position: relative;
+  z-index: 1;
+  width: 58px;
+  height: 58px;
+  color: var(--critter-accent, #ffc21a);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--critter-accent, #ffc21a) 45%, transparent));
+  animation: critter-breathe 2.2s ease-in-out infinite;
+}
+
+.critter-loader__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: center;
+  max-width: 280px;
+}
+
+.critter-loader__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.critter-loader__title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.critter-loader__subtitle {
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.critter-loader__bar {
+  position: relative;
+  width: 168px;
+  height: 2px;
+  margin-top: 0.35rem;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.critter-loader__bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: var(--critter-accent, #ffc21a);
+  animation: critter-slide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes critter-sweep {
+  0% {
+    stroke-dasharray: 24 360;
+    transform: rotate(0deg);
+  }
+  50% {
+    stroke-dasharray: 145 360;
+  }
+  100% {
+    stroke-dasharray: 24 360;
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes critter-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes critter-breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes critter-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .critter-loader__arc {
+    animation-duration: 4s;
+  }
+  .critter-loader__reticle,
+  .critter-loader__glyph {
+    animation: none;
+  }
+  .critter-loader__bar-fill {
+    animation-duration: 3s;
+  }
+}

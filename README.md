@@ -12,7 +12,7 @@ Personal interactive archive by Mike Higgins — a curated collection of browser
 3. **Language, Signals & Text** — Morse code, semaphore, phonetic alphabet, Toki Pona, cut-up machine, and text transformation tools.
 4. **Developer & Web Utilities** — CrUX API explorer, Host.io lookup, HTML Entity Escaper, Prism.js Studio, URL Extractor, Logo.dev, and Web Speech utilities.
 5. **Generators & Data** — Currency converter, GeoDB explorer, Horoscope, Robohash, Binary Jazz, and data-driven tools.
-6. **Colour Theory** — Generative colour and palette experiments including Chromatophores and Palette Perfector.
+6. **Design Tools** — CSS Gradient Lab, Colour Palette generator, and Chromatophores.
 7. **Music 26** — Curated albums and interactive audio visualizers.
 8. **3D, Shaders & Visuals** — Three.js / WebGL scenes, GLSL shaders, Retroscopic, Voronoi studies, Cathedrals, Vanta.js, procedural terrain, and animated fauna.
 

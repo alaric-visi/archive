@@ -25,7 +25,7 @@ const GROUPS: { title: string; slugs: string[] }[] = [
       'language-signals-and-text',
       'developer-and-web-utilities',
       'generators-and-data',
-      'colour-theory',
+      'design-tools',
     ],
   },
   { title: 'Music & Audio', slugs: ['music-26'] },

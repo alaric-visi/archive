@@ -182,9 +182,9 @@ const GradientDesigner = () => {
                 <header className="flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-surface-container-lowest dark:bg-primary px-5 py-3">
                     <div className="flex items-center gap-4">
                         <a
-                            href="/colour-theory"
+                            href="/design-tools"
                             className="group inline-flex items-center justify-center w-7 h-7 border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary hover:bg-primary dark:hover:bg-on-primary hover:text-white dark:hover:text-primary transition-all duration-200"
-                            title="Back to Colour Theory"
+                            title="Back to Design Tools"
                         >
                             <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
