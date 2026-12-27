@@ -35,6 +35,13 @@ const games: Record<string, EmbeddedApp> = {
     allow: PLAYER,
     minHeight: 'min-h-[560px]',
   },
+  carrom: {
+    title: 'Carrom 3D',
+    src: '/embedded-apps/carrom/index.html',
+    background: 'bg-surface-container-lowest dark:bg-primary',
+    allow: 'fullscreen; autoplay',
+    minHeight: 'min-h-[600px]',
+  },
   'connect-4': {
     title: 'Connect 4',
     src: '/embedded-apps/connect-4/index.html',
@@ -51,8 +58,8 @@ const games: Record<string, EmbeddedApp> = {
     syncTheme: themeMessage,
   },
   'molly-roger': {
-    title: 'Molly Roger',
-    src: '/pieces/games/molly-roger.html',
+    title: 'The Ghost of Molly Roger',
+    src: '/embedded-apps/molly-roger/index.html',
     background: 'bg-[#09090b]',
     allow: GAME,
     fills: true,

@@ -33,7 +33,6 @@ import rawSpeakAndMathHtml from '../../data/games/speak-and-math.html?raw';
 import rawSignalLostHtml from '../../data/games/signal-lost.html?raw';
 import rawApacheHtml from '../../data/games/apache.html?raw';
 import rawAsteroidsHtml from '../../data/games/asteroids.html?raw';
-import rawMollyRogerHtml from '../../data/games/molly-roger.html?raw';
 import rawConnect4Html from '../../data/games/connect-4.html?raw';
 import rawAnagramsHtml from '../../data/games/anagrams.html?raw';
 import rawCloudsHtml from '../../data/vantajs-clouds.html?raw';
@@ -204,7 +203,7 @@ const gamesCodeRegistry: Record<string, string> = {
   'signal-lost': rawSignalLostHtml,
   'apache-canyon': rawApacheHtml,
   'asteroid-field': rawAsteroidsHtml,
-  'molly-roger': rawMollyRogerHtml,
+  'molly-roger': '',
   'connect-4': rawConnect4Html,
   'anagrams': rawAnagramsHtml,
 };
@@ -482,7 +481,7 @@ const isFullScreenPage = item === 'robohash' || item === 'binaryjazz' || item ==
   title={titleText} 
   description={descText}
 >
-  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'colour-palette', 'chromatophores-app', 'wiggle-studio', 'robohash', 'binaryjazz', 'phonetic-alphabet', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'rockfall', 'connect-4', 'anagrams', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine', 'text-mixer', 'crux-api', 'prismjs', 'host-io', 'logo-dev'].includes(item) || type === 'music' ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col ${['gutindex', 'openlayers', 'css-gradient-lab', 'colour-palette', 'chromatophores-app', 'wiggle-studio', 'robohash', 'binaryjazz', 'phonetic-alphabet', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'rockfall', 'connect-4', 'anagrams', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine', 'text-mixer', 'crux-api', 'prismjs', 'host-io', 'logo-dev'].includes(item) || type === 'music' ? 'pt-[81px]' : 'pt-[128px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
+  <main class={`flex-1 w-full ${['gutindex', 'openlayers', 'css-gradient-lab', 'colour-palette', 'chromatophores-app', 'wiggle-studio', 'robohash', 'binaryjazz', 'phonetic-alphabet', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'rockfall', 'connect-4', 'anagrams', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'carrom', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine', 'text-mixer', 'crux-api', 'prismjs', 'host-io', 'logo-dev'].includes(item) || type === 'music' ? 'max-w-full' : 'max-w-container-max'} mx-auto flex flex-col ${['gutindex', 'openlayers', 'css-gradient-lab', 'colour-palette', 'chromatophores-app', 'wiggle-studio', 'robohash', 'binaryjazz', 'phonetic-alphabet', 'sh-101', 'ownzones', 'listen-to-wikipedia', 'junkies-for-the-808', 'rockfall', 'connect-4', 'anagrams', 'molly-roger', 'signal-lost', 'apache-canyon', 'asteroid-field', 'chess', 'carrom', 'nimi-pona', 'morse-code', 'entity-escaper', 'url-extractor', 'cut-up-machine', 'text-mixer', 'crux-api', 'prismjs', 'host-io', 'logo-dev'].includes(item) || type === 'music' ? 'pt-[81px]' : 'pt-[128px]'} overflow-clip text-primary dark:text-on-primary relative z-10 ${isFullScreenPage ? 'pointer-events-none' : ''} ${isDarkShaderPage ? 'dark text-on-primary' : ''}`}>
     <!-- Content & 3D WebGL / Shader Island -->
     <section class={`transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 ${type === 'gutindex' ? 'static' : 'relative'} ${isFullScreenPage ? 'min-h-0' : 'px-12 md:px-24 pt-2 pb-12 md:pb-24 min-h-[700px]'}`}>
       {type === 'vanta' ? (

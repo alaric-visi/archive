@@ -31,9 +31,9 @@ const collections: Record<string, VisualCollection> = {
     pageTitle: (name) => `${name} | 3D Scenes`,
     description: (name) => `Interactive 3D WebGL scene exploration of ${name}.`,
     pieces: {
-      'diamond-vessel': { ...DARK_SHIP, backdrop: '#020403' },
+      'borg-diamond': { ...DARK_SHIP, backdrop: '#020403' },
       't-6-jedi-shuttle': DARK_SHIP,
-      'n1-starfighter': DARK_SHIP,
+      'n-1-starfighter': DARK_SHIP,
     },
   },
   'css-insects': {
@@ -124,7 +124,10 @@ export function getVisualPiece(collection: string, slug: string) {
   return {
     ...defaults,
     ...pieces?.[slug],
-    url: collection === 'critter-models-02' ? `/pieces/${collection}/${slug}/index.html` : `/pieces/${collection}/${slug}.html`,
+    url:
+      collection === 'critter-models-02' || collection === '3d-scenes'
+        ? `/pieces/${collection}/${slug}/index.html`
+        : `/pieces/${collection}/${slug}.html`,
     collectionTitle: title,
     heading: heading?.(slug) ?? items.find((item) => item.slug === slug)!.name,
     pageTitle: pageTitle(name.toUpperCase(), slug.toUpperCase()),

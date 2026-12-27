@@ -4,7 +4,6 @@ import rawSpeakAndMathHtml from '../data/games/speak-and-math.html?raw';
 import rawSignalLostHtml from '../data/games/signal-lost.html?raw';
 import rawApacheHtml from '../data/games/apache.html?raw';
 import rawAsteroidsHtml from '../data/games/asteroids.html?raw';
-import rawMollyRogerHtml from '../data/games/molly-roger.html?raw';
 import rawConnect4Html from '../data/games/connect-4.html?raw';
 import rawAnagramsHtml from '../data/games/anagrams.html?raw';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -56,7 +55,6 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
     'signal-lost': rawSignalLostHtml,
     'apache-canyon': rawApacheHtml,
     'asteroid-field': rawAsteroidsHtml,
-    'molly-roger': rawMollyRogerHtml,
     'connect-4': rawConnect4Html,
     'anagrams': rawAnagramsHtml,
   };
@@ -149,7 +147,21 @@ export const GamesViewer: React.FC<GamesViewerProps> = ({ item, code }) => {
     return <AnagramsFrame />;
   }
 
-  if (item === 'molly-roger' || item === 'signal-lost' || item === 'apache-canyon' || item === 'asteroid-field') {
+  if (item === 'molly-roger') {
+    return (
+      <div className="flex flex-1 w-full h-[calc(100svh-81px)] min-h-[720px] bg-[#09090b] relative overflow-hidden pointer-events-auto">
+        <iframe
+          ref={iframeRef}
+          src="/embedded-apps/molly-roger/index.html"
+          allow="fullscreen; autoplay; gamepad"
+          className="absolute inset-0 w-full h-full border-none pointer-events-auto block bg-[#09090b]"
+          title="The Ghost of Molly Roger"
+        />
+      </div>
+    );
+  }
+
+  if (item === 'signal-lost' || item === 'apache-canyon' || item === 'asteroid-field') {
     const bgClass =
       item === 'signal-lost'
         ? 'bg-[#04010a]'

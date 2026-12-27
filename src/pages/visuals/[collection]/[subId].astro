@@ -19,13 +19,6 @@ import { N1StarfighterViewer } from '../../../components/N1StarfighterViewer';
 import { ClawdiaViewer } from '../../../components/ClawdiaViewer';
 import { visualSubcollections } from '../../../data/mockData';
 
-import rawPipHtml from '../../../data/pip.html?raw';
-import rawGreatWhiteHtml from '../../../data/great-white.html?raw';
-import rawCanyonRunHtml from '../../../data/canyon-run.html?raw';
-import rawDiamondVesselHtml from '../../../data/diamond-vessel.html?raw';
-import rawT6JediShuttleHtml from '../../../data/t-6-jedi-shuttle.html?raw';
-import rawN1StarfighterHtml from '../../../data/n1-starfighter.html?raw';
-import rawClawdiaHtml from '../../../data/clawdia.html?raw';
 import rawCssBeetleHtml from '../../../data/css-beetle.html?raw';
 import rawCssLadybirdHtml from '../../../data/css-ladybird.html?raw';
 import rawCssBluebottleHtml from '../../../data/css-bluebottle.html?raw';
@@ -175,13 +168,13 @@ const cssInsectsCodeRegistry: Record<string, string> = {
 };
 
 const scenes3dCodeRegistry: Record<string, string> = {
-  pip: rawPipHtml,
-  'great-white': rawGreatWhiteHtml,
-  'canyon-run': rawCanyonRunHtml,
-  'diamond-vessel': rawDiamondVesselHtml,
-  't-6-jedi-shuttle': rawT6JediShuttleHtml,
-  'n1-starfighter': rawN1StarfighterHtml,
-  clawdia: rawClawdiaHtml,
+  pip: '',
+  'great-white': '',
+  'canyon-run': '',
+  'borg-diamond': '',
+  't-6-jedi-shuttle': '',
+  'n-1-starfighter': '',
+  clawdia: '',
 };
 
 export function getStaticPaths() {
@@ -195,7 +188,7 @@ export function getStaticPaths() {
   const terrainItems = ['simple-polygon', 'simple-flyover', 'infinite-flyover-01', 'infinite-flyover-02', 'hexagonal-plane', 'mountain-ridges'];
   const critter01Items = ['wireframe-spider', 'wireframe-fly', 'wireframe-scorpion', 'wireframe-mosquito', 'wireframe-bee', 'wireframe-butterfly', 'wireframe-locust'];
   const cssInsectsItems = ['css-beetle', 'css-ladybird', 'css-bluebottle', 'css-dragonfly'];
-  const scenes3dItems = ['pip', 'great-white', 'canyon-run', 'diamond-vessel', 't-6-jedi-shuttle', 'n1-starfighter', 'clawdia'];
+  const scenes3dItems = ['pip', 'great-white', 'canyon-run', 'borg-diamond', 't-6-jedi-shuttle', 'n-1-starfighter', 'clawdia'];
 
   return [
     ...scenes3dItems.map((item) => ({ params: { collection: '3d-scenes', subId: item }, props: { type: '3d-scenes', item } })),
@@ -253,7 +246,7 @@ else if (type === 'critter-01') code = critter01CodeRegistry[item];
 else if (type === 'css-insects') code = cssInsectsCodeRegistry[item];
 else if (type === '3d-scenes') code = scenes3dCodeRegistry[item];
 
-const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'css-insects' || item === 'diamond-vessel' || item === 't-6-jedi-shuttle' || item === 'n1-starfighter' || (type === 'critter' && (item === 'locust' || item === 'butterfly' || item === 'cockroach' || item === 'brazilian-treehopper' || item === 'bumblebee' || item === 'wasp' || item === 'giraffe-weevil' || item === 'trilobite-beetle' || item === 'spider' || item === 'scorpion' || item === 'tardigrade' || item === 'diatoms' || item === 'hammerhead-worm' || item === 'dragon'));
+const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'css-insects' || item === 'borg-diamond' || item === 't-6-jedi-shuttle' || item === 'n-1-starfighter' || (type === 'critter' && (item === 'locust' || item === 'butterfly' || item === 'cockroach' || item === 'brazilian-treehopper' || item === 'bumblebee' || item === 'wasp' || item === 'giraffe-weevil' || item === 'trilobite-beetle' || item === 'spider' || item === 'scorpion' || item === 'tardigrade' || item === 'diatoms' || item === 'hammerhead-worm' || item === 'dragon'));
 ---
 
 <Layout title={titleText} description={descText}>
@@ -261,19 +254,19 @@ const isDarkShaderPage = type === 'vanta' || type === 'cathedral' || type === 'c
     <section class="transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 relative min-h-[calc(100svh-81px)]">
       {type === '3d-scenes' ? (
         item === 'pip' ? (
-          <PipViewer client:only="react" code={code} />
+          <PipViewer client:only="react" />
         ) : item === 'canyon-run' ? (
-          <CanyonRunViewer client:only="react" code={code} />
-        ) : item === 'diamond-vessel' ? (
-          <DiamondVesselViewer client:only="react" code={code} />
+          <CanyonRunViewer client:only="react" />
+        ) : item === 'borg-diamond' ? (
+          <DiamondVesselViewer client:only="react" />
         ) : item === 't-6-jedi-shuttle' ? (
-          <T6JediShuttleViewer client:only="react" code={code} />
-        ) : item === 'n1-starfighter' ? (
-          <N1StarfighterViewer client:only="react" code={code} />
+          <T6JediShuttleViewer client:only="react" />
+        ) : item === 'n-1-starfighter' ? (
+          <N1StarfighterViewer client:only="react" />
         ) : item === 'clawdia' ? (
-          <ClawdiaViewer client:only="react" code={code} />
+          <ClawdiaViewer client:only="react" />
         ) : (
-          <GreatWhiteViewer client:only="react" code={code} />
+          <GreatWhiteViewer client:only="react" />
         )
       ) : type === 'vanta' ? (
         <VantaViewer client:only="react" shader={item} code={code} />

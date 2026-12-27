@@ -1,249 +1,63 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Palette, RefreshCcw } from 'lucide-react';
-import { GameScene } from './carrom/GameScene';
-import { initialCoins } from './carrom/gameUtils';
-import { GameState } from './carrom/types';
-import { BoardThemeName, boardThemes } from './carrom/boardThemes';
-
-const createInitialGameState = (): GameState => ({
-    currentPlayer: 1,
-    player1Score: 0,
-    player2Score: 0,
-    player1Color: null,
-    coins: initialCoins(),
-    striker: {
-        position: [0, 0.12, 1.8],
-        canShoot: true
-    },
-    gamePhase: 'placement',
-    winner: null,
-    queenCovered: false,
-    queenPocketedBy: null,
-    pendingQueenCover: false,
-    lastMessage: null
-});
-
-const themeOrder: BoardThemeName[] = ['classic', 'royal', 'midnight'];
+import React from 'react';
 
 export const CarromViewer: React.FC = () => {
-  const [gameState, setGameState] = useState<GameState>(createInitialGameState);
-  const [power, setPower] = useState(0);
-  const [isAiming, setIsAiming] = useState(false);
-  const [boardTheme, setBoardTheme] = useState<BoardThemeName>('classic');
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!(document.fullscreenElement || (document as any).webkitFullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
-    return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
-    };
-  }, []);
-
-  const [isMenuHidden, setIsMenuHidden] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('archive_menu_hidden');
-      return stored !== null ? stored === 'true' : true;
-    }
-    return true;
-  });
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleSync = () => {
-      if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem('archive_menu_hidden');
-        setIsMenuHidden(stored !== null ? stored === 'true' : true);
-      }
-    };
-
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('archive_menu_hidden', 'true');
-      sessionStorage.removeItem('binaural_app_menu_interacted');
-      window.dispatchEvent(new Event('archive-menu-toggle'));
-    }
-
-    handleSync();
-    window.addEventListener('archive-menu-toggle', handleSync);
-    window.addEventListener('astro:page-load', handleSync);
-    return () => {
-      window.removeEventListener('archive-menu-toggle', handleSync);
-      window.removeEventListener('astro:page-load', handleSync);
-    };
-  }, []);
-
-
-
-  const handleNewGame = useCallback(() => {
-      setGameState(createInitialGameState());
-  }, []);
-
-  const handlePowerChange = useCallback((newPower: number, aiming: boolean) => {
-      setPower(newPower);
-      setIsAiming(aiming);
-  }, []);
-
-  const cycleTheme = useCallback(() => {
-      setBoardTheme(prev => {
-          const currentIndex = themeOrder.indexOf(prev);
-          const nextIndex = (currentIndex + 1) % themeOrder.length;
-          return themeOrder[nextIndex];
-      });
-  }, []);
-
-  const buttonClass = "px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] border bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary";
-
   return (
-    <div 
-      ref={containerRef}
-      className={`fixed top-0 bottom-0 right-0 ${
-        isMenuHidden ? 'left-0 w-full' : 'left-0 md:left-[30%] w-full md:w-[70%]'
-      } z-0 bg-surface-container-lowest dark:bg-primary pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] flex flex-col`}
-    >
-      {/* Top Header */}
-      <div 
-        className="flex-none flex items-center justify-between px-8 md:px-12 py-4 border-b border-primary/20 text-primary dark:text-on-primary transition-all duration-300"
-        style={{ paddingTop: isFullscreen ? 16 : 140 }}
+    <div className="flex flex-col flex-none w-full h-[calc(100svh-81px)] min-h-[600px] bg-surface-container-lowest dark:bg-primary text-primary dark:text-on-primary relative overflow-hidden pointer-events-auto">
+      <nav
+        aria-label="Archive navigation"
+        className="shrink-0 w-full flex items-center justify-between gap-3 px-6 lg:px-20 py-3 border-b border-primary/15 dark:border-white/15 bg-surface-container-lowest dark:bg-primary"
       >
-        <div className="flex items-center gap-3">
-            <a
-              href="/games"
-              onClick={() => {
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem('archive_menu_hidden', 'false');
-                  window.dispatchEvent(new Event('archive-menu-toggle'));
-                }
-              }}
-              className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-transparent text-primary border-primary hover:bg-primary hover:text-on-primary dark:text-on-primary dark:border-on-primary dark:hover:bg-on-primary dark:hover:text-primary"
-              title="Back to Games"
-            >
-              <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
-              </svg>
-            </a>
-            <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-transparent text-primary border-primary dark:text-on-primary dark:border-on-primary">
-              CARROM
-            </h2>
+        <a
+          href="/games"
+          data-astro-reload
+          onClick={() => {
+            if (typeof window !== 'undefined') {
+              localStorage.setItem('archive_menu_hidden', 'false');
+              window.dispatchEvent(new Event('archive-menu-toggle'));
+            }
+          }}
+          aria-label="Back to Games"
+          title="Back to Games"
+          className="inline-flex items-center gap-1.5 min-h-[28px] px-2.5 py-1 border border-primary/20 dark:border-white/20 hover:border-primary dark:hover:border-white rounded-[2px] text-primary dark:text-white font-label-mono text-[11px] transition-colors"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          Back
+        </a>
+        <div className="flex items-center gap-2">
+          <a
+            href="https://github.com/alaric-visi/carrom"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View source on GitHub"
+            title="View source on GitHub"
+            className="inline-flex items-center gap-1.5 min-h-[28px] px-2.5 py-1 border border-primary/20 dark:border-white/20 hover:border-primary dark:hover:border-white rounded-[2px] text-primary dark:text-white font-label-mono text-[11px] transition-colors"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.02-.01-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+            </svg>
+            GitHub
+          </a>
         </div>
-        
-        <div className="flex gap-4">
-           <button onClick={handleNewGame} className={buttonClass}>
-             New Game
-           </button>
-           <button onClick={cycleTheme} className={buttonClass}>
-             Theme: {boardThemes[boardTheme].name}
-           </button>
-           <button 
-             onClick={() => {
-                if (containerRef.current) {
-                  if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
-                    containerRef.current.requestFullscreen?.() || (containerRef.current as any).webkitRequestFullscreen?.();
-                  } else {
-                    document.exitFullscreen?.() || (document as any).webkitExitFullscreen?.();
-                  }
-                }
-             }} 
-             className={buttonClass}
-           >
-             Fullscreen
-           </button>
-        </div>
-      </div>
-
-      {/* Middle: GameUI Top (Scores) */}
-      <div className="flex-none px-8 py-3 flex justify-center items-center border-b border-primary/20 bg-white/50 dark:bg-black/50 backdrop-blur-sm">
-        <div className="flex items-center gap-12 font-label-mono uppercase tracking-wider text-[10px] text-primary dark:text-on-primary">
-            {/* Player 1 */}
-            <div className={`flex items-center gap-4 transition-all ${gameState.currentPlayer === 1 ? 'opacity-100 font-bold scale-110' : 'opacity-50'}`}>
-                <div className={`w-3 h-3 rounded-full ${gameState.player1Color === 'white' ? 'bg-[#f5f0e6]' : gameState.player1Color === 'black' ? 'bg-[#1a1a1a] border border-white/20' : 'bg-gray-500'}`} />
-                <span>Player 1: {gameState.player1Score}</span>
-            </div>
-            
-            <div className="w-px h-6 bg-primary/20" />
-
-            {/* Player 2 */}
-            <div className={`flex items-center gap-4 transition-all ${gameState.currentPlayer === 2 ? 'opacity-100 font-bold scale-110' : 'opacity-50'}`}>
-                <span>Player 2: {gameState.player2Score}</span>
-                <div className={`w-3 h-3 rounded-full ${gameState.player1Color === 'white' ? 'bg-[#1a1a1a] border border-white/20' : gameState.player1Color === 'black' ? 'bg-[#f5f0e6]' : 'bg-gray-500'}`} />
-            </div>
-        </div>
-      </div>
-
-      {/* The Game Canvas */}
-      <div className="flex-1 relative w-full h-full min-h-0 bg-transparent overflow-hidden">
-          <div className="absolute inset-0">
-              <GameScene
-                  gameState={gameState}
-                  setGameState={setGameState}
-                  onPowerChange={handlePowerChange}
-                  boardTheme={boardTheme}
-              />
-          </div>
-          
-          {/* Winner Screen */}
-          {gameState.winner && (
-            <div className="absolute inset-0 bg-white/80 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
-               <div className="text-center font-label-mono text-primary dark:text-on-primary border border-primary p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.1)] bg-white dark:bg-black">
-                  <h2 className="text-2xl font-bold uppercase tracking-widest mb-4">Player {gameState.winner} Wins!</h2>
-                  <p className="mb-6 uppercase text-[10px]">Final Score: {gameState.player1Score} - {gameState.player2Score}</p>
-                  <button onClick={handleNewGame} className={buttonClass}>
-                      Play Again
-                  </button>
-               </div>
-            </div>
-          )}
-      </div>
-
-      {/* Bottom Bar: Instructions, Power, Messages */}
-      <div className="flex-none relative px-8 py-4 border-t border-primary/20 bg-white/90 dark:bg-black/90 text-primary dark:text-on-primary font-label-mono uppercase tracking-wider text-[10px] min-h-[64px] flex items-center justify-center">
-         
-         {/* Center: Messages & Instructions */}
-         <div className="flex flex-wrap justify-center items-center text-center gap-4">
-            {gameState.gamePhase === 'placement' && (
-                <p className="opacity-90 font-bold">
-                    {isAiming ? 'Release to shoot!' : `Player ${gameState.currentPlayer}'s turn - Drag sideways to place, back to aim`}
-                </p>
-            )}
-            {(gameState.gamePhase === 'shooting' || gameState.gamePhase === 'waiting') && (
-                <p className="animate-pulse opacity-70">Waiting for pieces to stop...</p>
-            )}
-            
-            {gameState.lastMessage && gameState.gamePhase === 'placement' && (
-                <p className={`px-4 py-1 border ${gameState.lastMessage.includes('Foul') || gameState.lastMessage.includes('Failed') ? 'border-red-500 text-red-500 bg-red-500/10' : 'border-green-500 text-green-500 bg-green-500/10'}`}>
-                    {gameState.lastMessage}
-                </p>
-            )}
-            {gameState.pendingQueenCover && !gameState.queenCovered && gameState.gamePhase === 'placement' && (
-                <p className="px-4 py-1 border border-yellow-500 text-yellow-500 bg-yellow-500/10 animate-pulse">
-                    Queen needs covering!
-                </p>
-            )}
-         </div>
-
-         {/* Right: Power Meter */}
-         <div className="absolute right-8 top-0 bottom-0 flex justify-end items-center gap-4">
-             {isAiming && gameState.gamePhase === 'aiming' ? (
-                <>
-                    <span className="opacity-80">Power: {Math.round(power * 100)}%</span>
-                    <div className="w-32 h-2 border border-primary/50 relative overflow-hidden">
-                       <div 
-                         className="absolute top-0 bottom-0 left-0 transition-all duration-75" 
-                         style={{ 
-                            width: `${power * 100}%`,
-                            backgroundColor: power < 0.3 ? '#22c55e' : power < 0.6 ? '#eab308' : power < 0.85 ? '#f97316' : '#ef4444'
-                         }} 
-                       />
-                    </div>
-                </>
-             ) : (
-                <span className="opacity-30">Waiting...</span>
-             )}
-         </div>
-      </div>
+      </nav>
+      <iframe
+        src="/embedded-apps/carrom/index.html"
+        allow="fullscreen; autoplay"
+        className="flex-1 w-full border-none pointer-events-auto block bg-surface-container-lowest dark:bg-primary"
+        title="Carrom 3D"
+      />
     </div>
   );
 };

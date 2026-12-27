@@ -86,6 +86,8 @@
 /conformal-maps                      /visuals/conformal-maps                         301
 /3d-scenes/*                         /visuals/3d-scenes/:splat                       301
 /3d-scenes                           /visuals/3d-scenes                              301
+/visuals/3d-scenes/diamond-vessel    /visuals/3d-scenes/borg-diamond                 301
+/visuals/3d-scenes/n1-starfighter    /visuals/3d-scenes/n-1-starfighter              301
 /colour-theory/*                     /design-tools/:splat                            301
 /colour-theory                       /design-tools                                   301
 /sitemap-index.xml                   /sitemap.xml                                    301

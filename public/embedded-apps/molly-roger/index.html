@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ghost of Molly Roger</title>
+    <meta name="description" content="A branching psychic adventure in Victorian England, based on the SCP Foundation tale by psul.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="theme-color" content="#09090b">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="The Ghost of Molly Roger">
+    <meta property="og:description" content="A branching psychic adventure in Victorian England, based on the SCP Foundation tale by psul.">
+    <!-- Link previews. Social sites want an absolute URL: once the site has its address,
+         change "og-image.png" below to e.g. https://your-site.netlify.app/og-image.png -->
+    <meta property="og:image" content="og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Ghost of Molly Roger: a ship under a crescent moon on a violet sea">
+    <meta name="twitter:card" content="summary_large_image">
+  <script type="module" crossorigin src="./assets/index-BL9TCx1q.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BEaiLQRl.css">
+</head>
+<body data-theme="neutral">
+    <a href="#main" class="skip-link">Skip to the story</a>
+    <div class="app">
+        <!-- The picture is the page; everything else sits over it. -->
+        <div class="stage" id="stage">
+            <div class="stage-world" id="stage-world">
+                <div class="stage-scenery" id="stage-scenery"></div>
+                <canvas class="stage-atmosphere" id="stage-atmosphere" aria-hidden="true"></canvas>
+                <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
+            </div>
+            <div class="stage-cast" id="stage-cast"></div>
+            <div class="stage-vignette" aria-hidden="true"></div>
+            <div class="stage-card" id="stage-card"></div>
+            <div class="stage-transition" id="stage-transition" aria-hidden="true"></div>
+            <div class="stage-title" id="stage-title" aria-hidden="true"></div>
+        </div>
+
+        <header class="topbar" id="topbar">
+            <a href="/games" target="_top" class="bar-btn" style="text-decoration:none" title="Back to Games" aria-label="Back to Games">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Games</span>
+            </a>
+            <h1 class="topbar-home">
+                <button type="button" class="bar-btn icon-only" id="home-link" title="Back to the start screen">
+                    <img src="./favicon.svg" alt="" width="24" height="24"><span class="sr-only">The Ghost of Molly Roger: back to the start screen</span>
+                </button>
+            </h1>
+            <div class="place">
+                <span class="place-name" id="stage-location"></span>
+                <span class="place-act" id="act-pill"></span>
+            </div>
+            <nav class="topbar-actions" aria-label="Game menu">
+                <div class="alerts" id="alerts" role="status"></div>
+                <button type="button" class="bar-btn icon-only" id="words-hide" title="Hide the words and look around (H)" aria-label="Hide the words and look around">
+                    <i class="fas fa-expand" aria-hidden="true"></i>
+                </button>
+                <a href="https://github.com/alaric-visi/molly-roger" target="_blank" rel="noopener noreferrer" class="bar-btn icon-only" style="text-decoration:none" title="View source on GitHub" aria-label="View source on GitHub">
+                    <i class="fab fa-github" aria-hidden="true"></i>
+                </a>
+                <button type="button" class="bar-btn" id="menu-open" title="Menu (M)" aria-haspopup="dialog">
+                    <i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span>
+                </button>
+            </nav>
+        </header>
+
+        <div class="changes-strip" id="changes" role="status"></div>
+
+        <main class="play" id="main">
+            <section class="story-card" aria-labelledby="scene-heading">
+                <div class="ending-eyebrow" id="ending-eyebrow" hidden>The story ends</div>
+                <div class="ending-title" id="ending-title" hidden></div>
+                <h2 class="sr-only" id="scene-heading"></h2>
+                <div class="scene-text" id="scene-text"></div>
+                <div class="page-bar">
+                    <button type="button" class="page-back" id="page-back" aria-label="Previous page" title="Previous page" hidden><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                    <span class="page-count" id="page-count"></span>
+                    <button type="button" class="page-next" id="page-next" title="Space" hidden><span>Continue</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                </div>
+                <div class="sr-only" id="sr-live" aria-live="polite"></div>
+            </section>
+            <div class="choices-container" id="choices-container" tabindex="-1"></div>
+        </main>
+
+        <button type="button" class="words-show" id="words-show" hidden>
+            <i class="fas fa-comment-dots" aria-hidden="true"></i>Back to the story
+        </button>
+    </div>
+
+    <!-- Menu drawer: how the run is going, and everywhere else you can go -->
+    <div class="overlay drawer" id="menu-overlay" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="overlay-content drawer-panel">
+            <header class="drawer-head">
+                <div>
+                    <div class="drawer-name" id="player-name">Student Psychic</div>
+                    <div class="drawer-sub"><span id="psychic-level">Psychic 1</span> · <span id="path">Undecided</span></div>
+                </div>
+                <button type="button" class="close-btn" data-close><i class="fas fa-times" aria-hidden="true"></i>Close</button>
+            </header>
+
+            <section class="drawer-section summary-panel">
+                <div class="panel-label">This run</div>
+                <div class="ending-summary" id="ending-summary" hidden></div>
+            </section>
+            <section class="drawer-section progress-panel" aria-label="Story progress">
+                <div class="objective" id="objective"></div>
+                <ol class="act-track" id="act-track"></ol>
+                <div class="progress-act" id="progress-act"></div>
+            </section>
+
+            <nav class="drawer-tiles" aria-label="Your things">
+                <button type="button" class="tile" id="satchel-link">
+                    <i class="fas fa-briefcase" aria-hidden="true"></i><span>Satchel</span><span class="tile-count" id="satchel-count"></span>
+                </button>
+                <button type="button" class="tile" id="codex-link">
+                    <i class="fas fa-book-open" aria-hidden="true"></i><span>Codex</span><span class="tile-count" id="codex-count"></span>
+                </button>
+                <button type="button" class="tile" id="journey-link">
+                    <i class="fas fa-route" aria-hidden="true"></i><span>Journey</span>
+                </button>
+                <button type="button" class="tile" id="gallery-link">
+                    <i class="fas fa-clone" aria-hidden="true"></i><span>Endings</span><span class="tile-count" id="gallery-count"></span>
+                </button>
+            </nav>
+
+            <section class="drawer-section crew-panel" aria-label="Your crew">
+                <div class="panel-label panel-label-row">
+                    <span>Crew</span>
+                    <span class="crew-count" id="crew-count"></span>
+                </div>
+                <ul class="crew-list" id="crew-list"></ul>
+            </section>
+            <section class="drawer-section">
+                <div class="relationship-container" id="relationship-container"></div>
+            </section>
+
+            <nav class="drawer-links" aria-label="Game">
+                <button type="button" id="save-btn"><i class="fas fa-floppy-disk" aria-hidden="true"></i>Save now</button>
+                <button type="button" id="settings-link"><i class="fas fa-sliders" aria-hidden="true"></i>Settings</button>
+                <button type="button" id="story-link"><i class="fas fa-book" aria-hidden="true"></i>The original story</button>
+                <button type="button" id="about-link"><i class="fas fa-circle-info" aria-hidden="true"></i>About this game</button>
+                <button type="button" id="restart-btn"><i class="fas fa-rotate-left" aria-hidden="true"></i>Start a new game</button>
+            </nav>
+            <footer class="drawer-foot">
+                <p class="drawer-keys"><kbd>Space</kbd> continue &nbsp; <kbd>1</kbd>&ndash;<kbd>9</kbd> choose &nbsp; <kbd>H</kbd> hide the words &nbsp; <kbd>M</kbd> menu</p>
+                <div id="persistence-note" class="persistence-note"></div>
+                <p class="attribution-footer">
+                    Based on the SCP Foundation tale
+                    <a href="https://scp-wiki.wikidot.com/the-ghost-of-molly-roger" target="_blank" rel="noopener">"The Ghost of Molly Roger"</a>
+                    by psul, licensed under
+                    <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.
+                    The SCP Foundation and all related content are the property of their respective authors and creators.
+                </p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Start screen -->
+    <section class="home" id="home" aria-labelledby="home-title" hidden>
+        <div class="home-art" id="home-art" aria-hidden="true">
+            <div class="home-scenery" id="home-scenery"></div>
+            <canvas class="home-atmosphere" id="home-atmosphere" aria-hidden="true"></canvas>
+            <div class="home-figure" id="home-figure"></div>
+            <div class="home-art-fade"></div>
+        </div>
+        <div class="home-panel">
+            <div class="home-brand">
+                <img src="./favicon.svg" alt="" width="28" height="28">
+                <span class="home-eyebrow">A psychic adventure · London, 1845</span>
+            </div>
+            <h1 class="home-title" id="home-title">The Ghost of <br>Molly Roger</h1>
+            <p class="home-lede">
+                A pirate is talking to you inside your head. The Board that licenses every psychic in England
+                would very much like her gone &ndash; and anyone who listens to her, too.
+            </p>
+
+            <div class="home-actions">
+                <button type="button" class="home-btn primary" id="home-continue" hidden>
+                    <span class="home-btn-main"><i class="fas fa-play" aria-hidden="true"></i>Continue</span>
+                    <span class="home-btn-meta" id="home-continue-meta"></span>
+                </button>
+                <button type="button" class="home-btn" id="home-new">
+                    <span class="home-btn-main"><i class="fas fa-feather-pointed" aria-hidden="true"></i>New game</span>
+                    <span class="home-btn-meta" id="home-new-meta">About an hour per run, with 17 endings</span>
+                </button>
+            </div>
+
+            <div class="home-links">
+                <a href="/games" target="_top" class="home-link" style="text-decoration:none" title="Back to Games">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>Games
+                </a>
+                <button type="button" class="home-link" id="home-gallery">
+                    <i class="fas fa-images" aria-hidden="true"></i>Endings <span class="home-link-count" id="home-gallery-count"></span>
+                </button>
+                <button type="button" class="home-link" id="home-codex">
+                    <i class="fas fa-book-open" aria-hidden="true"></i>Codex <span class="home-link-count" id="home-codex-count"></span>
+                </button>
+                <button type="button" class="home-link" id="home-about">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>About
+                </button>
+                <button type="button" class="home-link" id="home-settings">
+                    <i class="fas fa-sliders" aria-hidden="true"></i>Settings
+                </button>
+                <a href="https://github.com/alaric-visi/molly-roger" target="_blank" rel="noopener noreferrer" class="home-link" style="text-decoration:none" title="View source on GitHub">
+                    <i class="fab fa-github" aria-hidden="true"></i>GitHub
+                </a>
+            </div>
+
+            <div class="home-endings" id="home-endings"></div>
+
+            <footer class="home-foot">
+                <span>Based on the SCP Foundation tale by psul &middot; CC BY-SA 3.0</span>
+            </footer>
+        </div>
+    </section>
+
+    <div class="save-indicator" id="save-indicator">
+        <i class="fas fa-check"></i>
+        <span>Progress Saved</span>
+    </div>
+
+    <div class="act-transition" id="act-transition" aria-live="polite">
+        <div class="curtain curtain-left" aria-hidden="true"></div>
+        <div class="curtain curtain-right" aria-hidden="true"></div>
+        <div class="act-card">
+            <div class="act-ornament" aria-hidden="true">&#10086;</div>
+            <div class="act-title" id="act-title"></div>
+            <div class="act-subtitle" id="act-subtitle"></div>
+            <div class="act-ornament flip" aria-hidden="true">&#10086;</div>
+        </div>
+    </div>
+
+    <!-- Endings gallery -->
+    <div class="overlay" id="gallery-overlay" role="dialog" aria-modal="true" aria-label="Endings gallery">
+        <div class="overlay-content wide">
+            <div class="overlay-header">
+                <button type="button" class="close-btn" data-close>
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <h1>The Endings</h1>
+                <div class="subtitle" id="gallery-subtitle"></div>
+            </div>
+            <div class="overlay-body">
+                <div class="gallery-grid" id="gallery-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Overlay -->
+    <div class="overlay" id="about-overlay" role="dialog" aria-modal="true" aria-label="About this game">
+        <div class="overlay-content">
+            <div class="overlay-header">
+                <button type="button" class="close-btn" data-close>
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <div class="subtitle">A Psychic Adventure in Victorian England</div>
+            </div>
+
+            <div class="overlay-body">
+                <div class="parchment">
+                    <h2 class="story-title">The Story</h2>
+
+                    <div class="story-content">
+                        <p class="intro">
+                            <span class="highlight">VICTORIAN ENGLAND, 1845</span> is a text-based adventure game
+                            set in a world where psychic abilities are real but heavily regulated by authorities.
+                        </p>
+
+                        <div class="section section-world">
+                            <h2>The World</h2>
+                            <p>
+                                The year is 1845. London is a city of contrasts -
+                                gaslit streets and shadowy alleys,
+                                rigid social norms and hidden psychic talents. The Ridgewell Edutainment Centre teaches
+                                young psychics to control their abilities, but some powers cannot be contained.
+                            </p>
+                            <p>
+                                In this world, psychic projections are real manifestations of thought and emotion.
+                                The most famous of these is Molly Roger, a pirate phantom born from the mind of
+                                bank clerk Roger Molly. She represents everything the authorities fear -
+                                uncontrolled
+                                creativity, dangerous individuality, and the power to reshape reality itself.
+                            </p>
+                        </div>
+
+                        <div class="section section-role">
+                            <h2>Your Role</h2>
+                            <p>
+                                You are a student at Ridgewell Edutainment Centre, just discovering your psychic abilities.
+                                When Molly Roger contacts you, you're thrust into a world of conceptual piracy and psychic
+                                rebellion. Every choice you make will determine not just your fate, but the future of
+                                psychic expression in England.
+                            </p>
+                            <p>
+                                Will you help Molly become fully real? Will you expose the school's secrets? Or will
+                                you follow the approved path of regulated psychic development?
+                            </p>
+                        </div>
+
+                        <div class="section section-gameplay">
+                            <h2>The Gameplay</h2>
+                            <p>
+                                Navigate through branching storylines where your decisions matter. Build relationships
+                                with key characters, develop your psychic abilities, and explore the Dreamscape where
+                                thoughts become reality. Each path leads to different outcomes in this interactive
+                                narrative experience.
+                            </p>
+                            <p>
+                                Your choices affect your relationships with Molly Roger, Professor Worthington, Grace and
+                                Inspector Vane, opening up new story possibilities and changing how the narrative unfolds.
+                                Guard your <span class="highlight">Self</span> - a merger can swallow a mind that isn't anchored -
+                                and keep an eye on <span class="highlight">Vane's ledger</span>: every rule you break earns a mark.
+                                What you find and learn goes in your Satchel, and some doors only open for those who carry the right key.
+                                Every step you take is recorded in your Journey log, so you can always look back - or
+                                leap back - to a fork you didn't take.
+                            </p>
+                        </div>
+
+                        <div class="quote">
+                            <p>"Some stories are better when shared between two souls."</p>
+                        </div>
+
+                        <div class="attribution">
+                            <p>
+                                <strong>Based on the SCP Foundation tale:</strong><br>
+                                <a href="https://scp-wiki.wikidot.com/the-ghost-of-molly-roger" target="_blank" rel="noopener">
+                                    "The Ghost of Molly Roger" by psul
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Story Overlay -->
+    <div class="overlay" id="story-overlay" role="dialog" aria-modal="true" aria-label="The original story">
+        <div class="overlay-content">
+            <div class="overlay-header">
+                <button type="button" class="close-btn" data-close>
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <h1>The Ghost of Molly Roger</h1>
+                <div class="subtitle">The Original Story</div>
+            </div>
+
+            <div class="overlay-body">
+                <div class="parchment">
+                    <div class="story-content">
+                        <p><strong>Listen.</strong></p>
+
+                        <p>The Ridgewell Edutainment Centre was a place for the careful folding of young minds. The year was 1845. The air smelled of genetic samples and regret.</p>
+
+                        <p>This is how the system works: they teach you to build cages, then they teach you to live inside them. The psychic ones, the ones who could project, were taught to make simple shapes. A sphere. A cube. Useful. Compliant. Dull.</p>
+
+                        <p>So it goes.</p>
+
+                        <p>I was one of those. A student psychic. My name is irrelevant, which is a professional way of saying it was a placeholder. A blank page in a ledger.</p>
+
+                        <p>Then the page was written on by a ghost.</p>
+
+                        <p>A pirate ghost.</p>
+
+                        <p>Her name was Molly Roger. She was a psychic projection who had achieved what all the best ideas achieve: she had outgrown her creator.</p>
+
+                        <p>The creator was a man named Roger Molly. A bank clerk. Can you imagine? He dreamed of ocean spray and freedom, and his brain, being a literal-minded organ, conjured a pirate. A woman. The inverse of himself. His own happy, horrid haunt.</p>
+
+                        <p>He merged with her eventually. <em>Gone plunderin'</em>, he wrote to his sister. A perfect sentence, that. A full stop that is also a door swinging open into a new story.</p>
+
+                        <p>But that was his story. This is mine.</p>
+
+                        <p>Molly Roger slipped into my head during a lecture on controlled projection. Her voice was not a sound but a sensation, like the memory of sunlight on your skin in the depths of a London winter.</p>
+
+                        <p><em>I be Molly Roger, lass!</em> it said. <em>Ye have the Sight!</em></p>
+
+                        <p>It was an invitation to unlearn everything.</p>
+
+                        <p>Which is the beginning of all real education. The kind they don't put on a curriculum.</p>
+
+                        <p>So I met her in the Dreamspace. Which is just a fancy word for the shared attic of our minds, where we keep the things we're told to forget. Molly wanted to steal the letter 'W'.</p>
+
+                        <p>A conceptual heist.</p>
+
+                        <p>The grammar police were not amused.</p>
+
+                        <p>But for three days, the British Empire stuttered and stammered, all its whats, whens, and whys temporarily on holiday. It was beautiful. It was a poem written in negative space.</p>
+
+                        <p>It was also, the Board of Psychic Regulation informed us, a crime against the very nature of reality. Which is just their word for the way things are, as opposed to the way things could be.</p>
+
+                        <p>The Board. Let me tell you about the Board. The Board is a they. They are a them. They are the people who believe a story should have only one ending, pre-approved and stamped in triplicate. They believe a mind should make cubes. Not pirates. Never pirates. Pirates are messy. Pirates change the ending halfway through.</p>
+
+                        <p>Molly wanted to become real. Not just a thought, but a person. She needed my skin, she said. But she didn't mean it like a monster in a story. She meant it like a character in a poem, stepping off the page and into the life of the reader, asking for a cup of tea and a new point of view.</p>
+
+                        <p>She showed me what happened to Roger Molly. It wasn't a death. It was a collaboration. A merger. Two solitudes protecting each other, two different songs learning to harmonise. He got her adventure. She got his reality. They both got to be someone new.</p>
+
+                        <p>Professor Worthington, a man who smelled of mothballs and misplaced authority, offered me the approved path. A life of making psychic cubes in a world of straight lines. A safe, predictable story.<br>
+                        A cage with very clean bars.</p>
+
+                        <p>I looked at Molly. I looked at the cage.</p>
+
+                        <p>The thing about cages is you can't see the outside from the inside. You can only see the bars.</p>
+
+                        <p>We performed the ritual in the old bank where Roger Molly once worked. The air tasted of ozone and old ledgers. The Board arrived, of course. They always arrive. They are professional party-poopers, the sworn enemies of a good story.</p>
+
+                        <p>Worthington shouted. "That projection will consume you!"</p>
+
+                        <p>He had it backwards. A cage consumes you. A key sets you free.</p>
+
+                        <p>The merger felt not like being eaten, but like a conversation that had been waiting to happen my whole life. My caution, her courage. Her laughter, my silence. We were not two jigsaw pieces forcing a fit.</p>
+
+                        <p>We were two different pictures, and when you held them together, they made a third, more interesting picture. A picture that could move.</p>
+
+                        <p>So it goes.</p>
+
+                        <p>Now, we are a they. We are a them. We sail the Dreamspace, a pirate and a student, a ghost and a girl, a they and a them. The Board calls us rogue. We call us free.</p>
+
+                        <p>Sometimes we are more pirate, stealing the concept of Monday and giving everyone a three-day weekend.</p>
+
+                        <p>Sometimes we are more student, helping others draw outside the lines of their own minds. It depends on the weather. It depends on the story we want to tell that day.</p>
+
+                        <p>The moral of the story?</p>
+
+                        <p>There isn't one. That's the first thing they get wrong. Stories aren't here to moralize. They're here to be. To exist. To resonate.</p>
+
+                        <p>Or maybe the resonance is the moral. The idea that some ghosts are more alive than the living. And that the best stories, the ones that truly matter, are the ones you have to steal for yourself from the vault of the world-as-it-is.</p>
+
+                        <p><strong>And so it begins.</strong></p>
+
+                        <div class="attribution">
+                            <p>
+                                <strong>Original SCP Foundation tale by psul:</strong><br>
+                                <a href="https://scp-wiki.wikidot.com/the-ghost-of-molly-roger" target="_blank" rel="noopener">
+                                    Read the original story on the SCP Wiki
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New game / character setup -->
+    <div class="overlay" id="setup-overlay" role="dialog" aria-modal="true" aria-labelledby="setup-title" data-locked>
+        <div class="overlay-content narrow">
+            <div class="overlay-header">
+                <button type="button" class="close-btn" data-close id="setup-cancel">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <h1 id="setup-title">A New Student</h1>
+                <div class="subtitle">Ridgewell Edutainment Centre &middot; Register of Pupils</div>
+            </div>
+            <form class="overlay-body setup-form" id="setup-form">
+                <p class="form-intro">The register clerk dips her pen. A blank page in a ledger, waiting to be written on.</p>
+
+                <label class="field">
+                    <span class="field-label">Your name</span>
+                    <input type="text" id="setup-name" name="name" autocomplete="off" required>
+                </label>
+
+                <fieldset class="field">
+                    <legend class="field-label">How should Molly address you?</legend>
+                    <div class="pill-group" id="setup-address"></div>
+                </fieldset>
+
+                <fieldset class="field">
+                    <legend class="field-label">Your pronouns</legend>
+                    <div class="pill-group" id="setup-pronouns"></div>
+                </fieldset>
+
+                <p class="form-preview" id="setup-preview"></p>
+
+                <button type="submit" class="choice-btn play-again" id="setup-submit">Sign the register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="overlay" id="settings-overlay" role="dialog" aria-modal="true" aria-label="Settings">
+        <div class="overlay-content narrow">
+            <div class="overlay-header">
+                <button type="button" class="close-btn" data-close>
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <h1>Settings</h1>
+                <div class="subtitle">Saved in this browser</div>
+            </div>
+            <div class="overlay-body setup-form">
+                <fieldset class="field">
+                    <legend class="field-label">Text speed</legend>
+                    <div class="pill-group" id="settings-speed"></div>
+                </fieldset>
+                <fieldset class="field">
+                    <legend class="field-label">Appearance</legend>
+                    <div class="pill-group" id="settings-theme"></div>
+                </fieldset>
+                <fieldset class="field">
+                    <legend class="field-label">Feedback</legend>
+                    <label class="check"><input type="checkbox" id="settings-changes"> Show what each choice changed</label>
+                </fieldset>
+                <fieldset class="field">
+                    <legend class="field-label">Set pieces</legend>
+                    <label class="check"><input type="checkbox" id="settings-setpieces"> Play interactive set pieces (untick to choose from a list instead)</label>
+                    <label class="check"><input type="checkbox" id="settings-gentle"> Gentle: more time, slower searchlights</label>
+                </fieldset>
+                <fieldset class="field">
+                    <legend class="field-label">Sound</legend>
+                    <label class="check"><input type="checkbox" id="settings-sound"> Play ambience and sound effects</label>
+                    <label class="range">Volume <input type="range" id="settings-volume" min="0" max="1" step="0.05"></label>
+                </fieldset>
+                <fieldset class="field">
+                    <legend class="field-label">Your student</legend>
+                    <button type="button" class="control-btn" id="settings-edit-player">
+                        <i class="fas fa-pen"></i><span>Change name, address or pronouns</span>
+                    </button>
+                </fieldset>
+            </div>
+        </div>
+    </div>
+
+    <!-- Codex -->
+    <div class="overlay" id="codex-overlay" role="dialog" aria-modal="true" aria-label="Codex">
+        <div class="overlay-content wide">
+            <div class="overlay-header">
+                <button type="button" class="close-btn" data-close>
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <h1>The Codex</h1>
+                <div class="subtitle" id="codex-subtitle"></div>
+                <div class="codex-tabs" role="tablist" id="codex-tabs"></div>
+            </div>
+            <div class="overlay-body" id="codex-body"></div>
+        </div>
+    </div>
+
+    <!-- Satchel -->
+    <div class="overlay" id="satchel-overlay" role="dialog" aria-modal="true" aria-label="Satchel">
+        <div class="overlay-content">
+            <div class="overlay-header">
+                <button type="button" class="close-btn" data-close>
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <h1>Your Satchel</h1>
+                <div class="subtitle">What you carry, and what you know</div>
+            </div>
+            <div class="overlay-body" id="satchel-body"></div>
+        </div>
+    </div>
+
+    <!-- Confirm dialog -->
+    <div class="overlay" id="confirm-overlay" role="alertdialog" aria-modal="true" aria-labelledby="confirm-message">
+        <div class="overlay-content narrow confirm-box">
+            <div class="overlay-body">
+                <p id="confirm-message"></p>
+                <div class="confirm-actions">
+                    <button type="button" class="control-btn" id="confirm-cancel" data-close>Cancel</button>
+                    <button type="button" class="control-btn danger" id="confirm-ok">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Journey Overlay -->
+    <div class="overlay" id="journey-overlay" role="dialog" aria-modal="true" aria-label="Your journey">
+        <div class="overlay-content">
+            <div class="overlay-header">
+                <button type="button" class="close-btn" data-close>
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <h1>Your Journey</h1>
+                <div class="subtitle">Every fork you've taken so far</div>
+            </div>
+
+            <div class="overlay-body">
+                <div class="journey-hint">
+                    <i class="fas fa-info-circle"></i>
+                    Click any earlier step to leap back to that moment. Your relationships and psychic level will rewind with you.
+                </div>
+                <div id="journey-list"></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

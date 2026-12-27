@@ -69,7 +69,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 name: 'Molly Roger',
                 href: '/games/molly-roger',
                 tag: 'Adventure',
-                summary: 'High-seas naval action and cannon combat.',
+                summary: 'Branching Victorian psychic adventure and interactive paper theatre set in London, 1845.',
               },
             ],
           },
@@ -86,7 +86,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 name: 'Carrom',
                 href: '/games/carrom',
                 tag: '3D Physics',
-                summary: 'Two-player tabletop strike-and-pocket game with real-time 3D physics.',
+                summary: 'Tabletop strike-and-pocket game against an AI computer opponent with real-time 3D physics.',
               },
               {
                 name: 'Connect 4',
@@ -454,7 +454,7 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         description:
           'Interactive and procedural ThreeJS environments — physics-driven marine fauna, low-altitude canyon flight, deep-space structures, and mechanical cutaways.',
         metaDescription:
-          'Interactive and procedural 3D WebGL scenes in ThreeJS including Pip the Pufferfish, Great White, Canyon Run, Diamond Vessel, T-6 Jedi Shuttle, N1 Starfighter, and Clawdia the Lobster.',
+          'Interactive and procedural 3D WebGL scenes in ThreeJS including Pip the Pufferfish, Great White, Canyon Run, Borg Diamond, T-6 Jedi Shuttle, N-1 Starfighter, and Clawdia the Lobster.',
         groups: [
           {
             items: [
@@ -477,10 +477,10 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 summary: 'Swing-wing courier flying a procedural desert canyon circuit with a generative minimal-techno soundtrack.',
               },
               {
-                name: 'Diamond Vessel',
-                href: '/visuals/3d-scenes/diamond-vessel',
+                name: 'Borg Diamond',
+                href: '/visuals/3d-scenes/borg-diamond',
                 tag: 'ThreeJS / Audio',
-                summary: 'Audio-reactive 3D diamond vessel unfolding and firing to a 172 BPM drum and bass score.',
+                summary: 'Audio-reactive 3D Borg Diamond unfolding and firing to a 172 BPM drum and bass score.',
               },
               {
                 name: 'T-6 Jedi Shuttle',
@@ -489,8 +489,8 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 summary: 'Rotating-wing shuttle landing sequence with internal ring-gear cutaway, cabin interior, and x-ray pass.',
               },
               {
-                name: 'N1 Starfighter',
-                href: '/visuals/3d-scenes/n1-starfighter',
+                name: 'N-1 Starfighter',
+                href: '/visuals/3d-scenes/n-1-starfighter',
                 tag: 'ThreeJS / Mechanical',
                 summary: 'Naboo N-1 starfighter flight showcase with spinning twin turbines and dynamic studio camera passes.',
               },
