@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>OwnZones</title>
+<meta name="theme-color" content="#cbccd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OwnZones">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23cbccd0'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Crect x='4' y='4' width='6' height='6'/%3E%3Crect x='13' y='4' width='6' height='6'/%3E%3Crect x='22' y='4' width='6' height='6'/%3E%3Crect x='4' y='13' width='6' height='6'/%3E%3Crect x='22' y='13' width='6' height='6'/%3E%3Crect x='4' y='22' width='6' height='6'/%3E%3Crect x='13' y='22' width='6' height='6'/%3E%3Crect x='22' y='22' width='6' height='6'/%3E%3C/g%3E%3Cpath d='M13 13h6l3 6h-6z' fill='none' stroke='%23141414' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Syne:wght@700&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-B4J5C5we.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D-NcIOoT.css">
+</head>
+<body>
+
+<p class="wordmark">OwnZones</p>
+<nav class="songs" id="songs" aria-label="Songs"></nav>
+
+<canvas id="solid" aria-hidden="true"></canvas>
+
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" aria-label="Tile instrument">
+    <g id="ghosts"></g>
+    <g id="marks"></g>
+    <g id="echoes"></g>
+    <g id="trails"></g>
+    <g id="tiles"></g>
+    <g id="rings"></g>
+    <g id="cracks"></g>
+    <g id="play"></g>
+    <g id="leads"></g>
+    <g id="hits"></g>
+</svg>
+
+<div class="transport" id="transport">
+    <button class="step" id="prevTrack" type="button" aria-label="Previous track"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12"/></svg></button>
+    <button class="now" id="trackNow" type="button" aria-haspopup="dialog" aria-label="Show all tracks"><span class="main" id="statusMain"></span><span class="sub" id="statusSub"></span></button>
+    <button class="step" id="nextTrack" type="button" aria-label="Next track"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2 L10 7 L5 12"/></svg></button>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <p class="sheet-title" id="sheetTitle">OwnZones</p>
+        <ol class="sheet-list" id="sheetList"></ol>
+        <p class="sheet-help">
+            <span class="keys">hover.tiles.to.play</span><span class="keys">space.plays.and.stops</span><span class="keys nav-hint">arrow.keys.change.track</span>
+            <span class="touch">slide.across.tiles.to.play</span><span class="touch">tap.play.in.the.centre</span><span class="touch nav-hint">swipe.to.change.track</span>
+        </p>
+        <button class="sheet-close" id="sheetClose" type="button">close</button>
+    </div>
+</div>
+<div id="callouts" aria-hidden="true"></div>
+
+<button class="sound" id="soundBtn" type="button" aria-pressed="false"><i aria-hidden="true"></i><span id="soundLabel">click.to.wake.audio</span></button>
+<button class="sound detail" id="detailBtn" type="button"><i aria-hidden="true"></i><span id="detailLabel">detail.auto</span></button>
+<p class="hint"><span id="hintTiles">hover.any.tile</span><span class="keys" id="hintSpace">press.space.to.play</span><span class="keys nav-hint">arrow.keys.change.track</span><span class="touch nav-hint">swipe.to.change.track</span></p>
+
+</body>
+</html>

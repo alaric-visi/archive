@@ -145,12 +145,11 @@ const cathedralCodeRegistry: Record<string, string> = {
 
 import rawGutindexHtml from '../../data/gutindex.html?raw';
 import rawSh101Html from '../../data/sh-101.html?raw';
-import rawOwnZonesHtml from '../../data/ownzones.html?raw';
 const bundle02CodeRegistry: Record<string, string> = {
   gutindex: rawGutindexHtml,
   'sh-101': rawSh101Html,
   openlayers: '',
-  ownzones: rawOwnZonesHtml
+  ownzones: ''
 };
 
 const toolsCodeRegistry: Record<string, string> = {
@@ -514,7 +513,7 @@ const isFullScreenPage = item === 'robohash' || item === 'binaryjazz' || item ==
           <SH101Viewer client:only="react" code={code} />
         ) :
         item === 'ownzones' ? (
-          <OwnZonesViewer client:only="react" code={code} />
+          <OwnZonesViewer client:only="react" />
         ) :
         item === 'listen-to-wikipedia' ? (
           <ListenToWikipediaViewer client:only="react" />
