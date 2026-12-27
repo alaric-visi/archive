@@ -371,6 +371,12 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
                 tag: 'Generative',
                 summary: 'Interactive pixel-walk painting canvas with colour palettes, presets, timeline replay, and export.',
               },
+              {
+                name: 'Wiggle Studio',
+                href: '/design-tools/wiggle-studio',
+                tag: 'Animation',
+                summary: 'Flipbook and pixel-art animation studio made with and for my 7-year-old daughter — draw, stamp stickers, wiggle pages, and export GIFs or videos.',
+              },
             ],
           },
         ],

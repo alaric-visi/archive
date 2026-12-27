@@ -296,7 +296,8 @@ export const submenuData = [
     items: [
       { name: 'CSS Gradient Lab', slug: 'css-gradient-lab' },
       { name: 'Colour Palette', slug: 'colour-palette' },
-      { name: 'Chromatophores', slug: 'chromatophores' }
+      { name: 'Chromatophores', slug: 'chromatophores' },
+      { name: 'Wiggle Studio', slug: 'wiggle-studio' }
     ]
   },
   {

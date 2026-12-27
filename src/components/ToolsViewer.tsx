@@ -1060,6 +1060,19 @@ const ChromatophoresAppFrame: React.FC = () => {
   );
 };
 
+const WiggleStudioFrame: React.FC = () => {
+  return (
+    <div className="flex flex-none w-full h-[calc(100svh-81px)] min-h-[720px] bg-[#FFF8EB] relative overflow-hidden pointer-events-auto">
+      <iframe
+        src="/embedded-apps/wiggle-studio/index.html"
+        allow="fullscreen; clipboard-write; clipboard-read"
+        className="w-full h-full border-none pointer-events-auto block bg-[#FFF8EB]"
+        title="Wiggle Studio"
+      />
+    </div>
+  );
+};
+
 const RobohashFrame: React.FC = () => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -2043,6 +2056,10 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
 
   if (item === 'chromatophores-app') {
     return <ChromatophoresAppFrame />;
+  }
+
+  if (item === 'wiggle-studio') {
+    return <WiggleStudioFrame />;
   }
 
   if (item === 'robohash') {
