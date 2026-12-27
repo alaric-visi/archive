@@ -824,9 +824,9 @@ const MorseCodeFrame: React.FC = () => {
     const measure = () => {
       try {
         const doc = iframe.contentDocument;
-        const app = doc?.getElementById('app');
-        if (!app) return;
-        const next = Math.max(680, Math.ceil(app.scrollHeight) + 16);
+        const shell = doc?.querySelector('.mc-shell') as HTMLElement | null;
+        if (!shell) return;
+        const next = Math.max(680, Math.ceil(shell.getBoundingClientRect().height) + 16);
         setHeight((prev) => (Math.abs(prev - next) > 2 ? next : prev));
       } catch {
         // ignore
@@ -838,12 +838,20 @@ const MorseCodeFrame: React.FC = () => {
         const doc = iframe.contentDocument;
         const app = doc?.getElementById('app');
         if (!doc || !app) return;
+        const shell = doc.querySelector('.mc-shell') as HTMLElement | null;
         measure();
         ro?.disconnect();
         mo?.disconnect();
         ro = new ResizeObserver(measure);
-        ro.observe(app);
-        mo = new MutationObserver(measure);
+        if (shell) ro.observe(shell);
+        mo = new MutationObserver(() => {
+          const currentShell = doc.querySelector('.mc-shell') as HTMLElement | null;
+          if (currentShell && ro) {
+            ro.disconnect();
+            ro.observe(currentShell);
+          }
+          measure();
+        });
         mo.observe(app, { childList: true, subtree: true, attributes: true });
       } catch {
         // ignore
