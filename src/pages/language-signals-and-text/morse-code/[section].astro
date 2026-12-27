@@ -1,0 +1,39 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { ToolsViewer } from '../../../components/ToolsViewer';
+
+export function getStaticPaths() {
+  const sections = [
+    { slug: 'translate', title: 'Translate', description: 'Translate between text and International Morse Code with audio playback, lamp signalling, and timing controls.' },
+    { slug: 'learn', title: 'Learn', description: 'Guided Koch-method Morse Code lessons with spaced repetition and interactive drills.' },
+    { slug: 'listen', title: 'Listen', description: 'Practise copying Morse Code by ear with adjustable speed, Farnsworth spacing, and realistic band conditions.' },
+    { slug: 'send', title: 'Send', description: 'Practise sending Morse Code with a straight key or iambic paddle and live timing analysis.' },
+    { slug: 'qso', title: 'QSO', description: 'Simulated amateur radio Morse Code QSOs and net exchanges.' },
+    { slug: 'shack', title: 'Shack', description: 'Configure your virtual radio shack, keyer, tone, and station preferences.' },
+    { slug: 'radio', title: 'Radio', description: 'Explore amateur radio CW bands, callsigns, prosigns, and operating procedure.' },
+    { slug: 'alphabet', title: 'Alphabet', description: 'Interactive International Morse Code alphabet, numbers, punctuation, and binary tree reference.' },
+    { slug: 'progress', title: 'Progress', description: 'Track your Morse Code accuracy, character mastery, and session logbook.' },
+  ];
+
+  return sections.map((section) => ({
+    params: { section: section.slug },
+    props: section,
+  }));
+}
+
+const { slug, title, description } = Astro.props as {
+  slug: string;
+  title: string;
+  description: string;
+};
+
+const titleText = `${title.toUpperCase()} | MORSE CODE | Language, Signals & Text`;
+---
+
+<Layout title={titleText} description={description}>
+  <main class="flex-1 w-full max-w-full mx-auto flex flex-col pt-[81px] overflow-clip text-primary dark:text-on-primary relative z-10 pointer-events-none">
+    <section class="transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 relative min-h-0">
+      <ToolsViewer client:only="react" item="morse-code" initialSection={slug} />
+    </section>
+  </main>
+</Layout>

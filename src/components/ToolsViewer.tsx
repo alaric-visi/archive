@@ -29,6 +29,7 @@ import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 export interface ToolsViewerProps {
   item: string;
   code?: string;
+  initialSection?: string;
 }
 
 const RobohashApp = () => {
@@ -810,9 +811,39 @@ const NimiPonaFrame: React.FC = () => {
   );
 };
 
-const MorseCodeFrame: React.FC = () => {
+const MORSE_SECTION_TITLES: Record<string, string> = {
+  translate: 'TRANSLATE',
+  learn: 'LEARN',
+  listen: 'LISTEN',
+  send: 'SEND',
+  qso: 'QSO',
+  shack: 'SHACK',
+  radio: 'RADIO',
+  alphabet: 'ALPHABET',
+  progress: 'PROGRESS',
+};
+
+const getMorseSectionFromPath = (pathname: string, fallback = 'translate'): string => {
+  const match = pathname.replace(/\/+$/, '').match(/\/morse-code\/([^/]+)$/);
+  const candidate = match?.[1];
+  return candidate && candidate in MORSE_SECTION_TITLES ? candidate : fallback;
+};
+
+const MorseCodeFrame: React.FC<{ initialSection?: string }> = ({ initialSection }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState<number>(820);
+  const initialSrcRef = useRef<string | null>(null);
+
+  if (initialSrcRef.current === null) {
+    const startSection =
+      initialSection && initialSection in MORSE_SECTION_TITLES
+        ? initialSection
+        : typeof window !== 'undefined'
+          ? getMorseSectionFromPath(window.location.pathname)
+          : 'translate';
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    initialSrcRef.current = `/embedded-apps/morse-code/index.html#/${startSection}${search}`;
+  }
 
   useEffect(() => {
     const iframe = iframeRef.current;
@@ -820,6 +851,7 @@ const MorseCodeFrame: React.FC = () => {
 
     let ro: ResizeObserver | null = null;
     let mo: MutationObserver | null = null;
+    let boundWin: Window | null = null;
 
     const measure = () => {
       try {
@@ -833,11 +865,46 @@ const MorseCodeFrame: React.FC = () => {
       }
     };
 
+    const syncParentUrlFromIframe = () => {
+      try {
+        const win = iframe.contentWindow;
+        if (!win) return;
+        const rawHash = win.location.hash.replace(/^#\/?/, '');
+        const [rawSection, query] = rawHash.split('?');
+        const section = rawSection in MORSE_SECTION_TITLES ? rawSection : 'translate';
+        const targetPath = `/language-signals-and-text/morse-code/${section}`;
+        const targetUrl = query ? `${targetPath}?${query}` : targetPath;
+        const currentUrl = `${window.location.pathname.replace(/\/+$/, '')}${window.location.search}`;
+        if (currentUrl !== targetUrl) {
+          window.history.pushState(null, '', targetUrl);
+        }
+        document.title = `${MORSE_SECTION_TITLES[section]} | MORSE CODE | Language, Signals & Text`;
+      } catch {
+        // ignore
+      }
+    };
+
+    const onParentPopState = () => {
+      try {
+        const win = iframe.contentWindow;
+        if (!win) return;
+        const section = getMorseSectionFromPath(window.location.pathname);
+        const targetHash = `#/${section}${window.location.search}`;
+        if (win.location.hash !== targetHash) {
+          win.location.hash = targetHash;
+        }
+        document.title = `${MORSE_SECTION_TITLES[section]} | MORSE CODE | Language, Signals & Text`;
+      } catch {
+        // ignore
+      }
+    };
+
     const attach = () => {
       try {
         const doc = iframe.contentDocument;
+        const win = iframe.contentWindow;
         const app = doc?.getElementById('app');
-        if (!doc || !app) return;
+        if (!doc || !win || !app) return;
         const shell = doc.querySelector('.mc-shell') as HTMLElement | null;
         measure();
         ro?.disconnect();
@@ -853,6 +920,12 @@ const MorseCodeFrame: React.FC = () => {
           measure();
         });
         mo.observe(app, { childList: true, subtree: true, attributes: true });
+
+        if (boundWin !== win) {
+          boundWin?.removeEventListener('hashchange', syncParentUrlFromIframe);
+          win.addEventListener('hashchange', syncParentUrlFromIframe);
+          boundWin = win;
+        }
       } catch {
         // ignore
       }
@@ -861,10 +934,13 @@ const MorseCodeFrame: React.FC = () => {
     iframe.addEventListener('load', attach);
     if (iframe.contentDocument?.readyState === 'complete') attach();
     window.addEventListener('resize', measure);
+    window.addEventListener('popstate', onParentPopState);
 
     return () => {
       iframe.removeEventListener('load', attach);
       window.removeEventListener('resize', measure);
+      window.removeEventListener('popstate', onParentPopState);
+      boundWin?.removeEventListener('hashchange', syncParentUrlFromIframe);
       ro?.disconnect();
       mo?.disconnect();
     };
@@ -874,7 +950,7 @@ const MorseCodeFrame: React.FC = () => {
     <div className="w-full bg-[#f3ecde] dark:bg-[#110e0a] relative pointer-events-auto">
       <iframe
         ref={iframeRef}
-        src="/embedded-apps/morse-code/index.html"
+        src={initialSrcRef.current}
         scrolling="no"
         style={{ height: `${height}px` }}
         allow="fullscreen; autoplay; clipboard-write; clipboard-read; microphone"
@@ -1995,7 +2071,7 @@ const SemaphoreApp = () => {
     );
 };
 
-export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
+export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code, initialSection }) => {
   const [viewMode, setViewMode] = useState<'app' | 'code'>('app');
 
   const map: Record<string, string> = {
@@ -2035,7 +2111,7 @@ export const ToolsViewer: React.FC<ToolsViewerProps> = ({ item, code }) => {
   }
 
   if (item === 'morse-code') {
-    return <MorseCodeFrame />;
+    return <MorseCodeFrame initialSection={initialSection} />;
   }
 
   if (item === 'entity-escaper') {
