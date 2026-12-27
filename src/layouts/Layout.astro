@@ -69,7 +69,27 @@ const {
         } else {
           event.newDocument.documentElement.style.colorScheme = 'light';
         }
+        // Preserve 3D scene fullscreen across sibling /visuals/3d-scenes/<slug> navigations
+        const inFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        const toScene3d = /^\/visuals\/3d-scenes\/[^/]+\/?$/.test(event.to.pathname);
+        if (inFullscreen && toScene3d) {
+          event.newDocument.documentElement.classList.add('scene3d-fullscreen');
+        } else {
+          event.newDocument.documentElement.classList.remove('scene3d-fullscreen');
+          if (inFullscreen && document.documentElement.classList.contains('scene3d-fullscreen')) {
+            (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+          }
+        }
       });
+
+      const syncScene3dFullscreenClass = () => {
+        const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!active) {
+          document.documentElement.classList.remove('scene3d-fullscreen');
+        }
+      };
+      document.addEventListener('fullscreenchange', syncScene3dFullscreenClass);
+      document.addEventListener('webkitfullscreenchange', syncScene3dFullscreenClass);
 
       // Scroll performance optimization: disable pointer events on iframes during scroll to prevent heavy WebGL/Canvas hover calculations
       let scrollTimeout;
@@ -121,6 +141,14 @@ const {
       
       body.is-scrolling iframe {
         pointer-events: none !important;
+      }
+
+      html.scene3d-fullscreen body > astro-island > nav,
+      html.scene3d-fullscreen body > footer {
+        display: none !important;
+      }
+      html.scene3d-fullscreen main {
+        padding-top: 0 !important;
       }
       
       /* Glitch Text Effect */

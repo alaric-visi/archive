@@ -107,13 +107,16 @@ export interface Scene3DViewerProps {
   slug: Scene3DSlug;
 }
 
+const isDocumentFullscreen = () =>
+  typeof document !== 'undefined' &&
+  !!(document.fullscreenElement || (document as any).webkitFullscreenElement);
+
 export const Scene3DViewer: React.FC<Scene3DViewerProps> = ({ slug }) => {
   const data = sceneRegistry[slug];
   const pieceUrl = `/pieces/3d-scenes/${slug}/index.html`;
 
-  const containerRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(isDocumentFullscreen);
   const [isReady, setIsReady] = useState(false);
   const [isDark, setIsDark] = useState(() =>
     data.darkOnly || (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')),
@@ -140,8 +143,11 @@ export const Scene3DViewer: React.FC<Scene3DViewerProps> = ({ slug }) => {
 
   useEffect(() => {
     const onFullscreenChange = () => {
-      setIsFullscreen(!!(document.fullscreenElement || (document as any).webkitFullscreenElement));
+      const active = isDocumentFullscreen();
+      setIsFullscreen(active);
+      document.documentElement.classList.toggle('scene3d-fullscreen', active);
     };
+    onFullscreenChange();
     document.addEventListener('fullscreenchange', onFullscreenChange);
     document.addEventListener('webkitfullscreenchange', onFullscreenChange);
     return () => {
@@ -191,10 +197,13 @@ export const Scene3DViewer: React.FC<Scene3DViewerProps> = ({ slug }) => {
   };
 
   const toggleFullscreen = () => {
-    const target = containerRef.current;
-    if (!target) return;
-    if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
-      target.requestFullscreen?.() || (target as any).webkitRequestFullscreen?.();
+    const root = document.documentElement;
+    if (!isDocumentFullscreen()) {
+      root.classList.add('scene3d-fullscreen');
+      const req = root.requestFullscreen?.() || (root as any).webkitRequestFullscreen?.();
+      if (req && typeof req.catch === 'function') {
+        req.catch(() => root.classList.remove('scene3d-fullscreen'));
+      }
     } else {
       document.exitFullscreen?.() || (document as any).webkitExitFullscreen?.();
     }
@@ -216,8 +225,7 @@ export const Scene3DViewer: React.FC<Scene3DViewerProps> = ({ slug }) => {
 
   return (
     <div
-      ref={containerRef}
-      className="fixed inset-0 w-full h-full"
+      className={`fixed inset-0 w-full h-full ${isFullscreen ? 'z-[60]' : ''}`}
       style={{ backgroundColor: backdrop }}
     >
       <Scene3DLoader
