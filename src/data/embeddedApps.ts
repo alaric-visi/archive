@@ -88,6 +88,13 @@ const games: Record<string, EmbeddedApp> = {
 };
 
 const apps: Record<string, EmbeddedApp> = {
+  autonomedia: {
+    title: 'Autonomedia',
+    src: '/embedded-apps/autonomedia/index.html',
+    background: 'bg-[#070a14]',
+    allow: PLAYER,
+    minHeight: 'min-h-[600px]',
+  },
   'listen-to-wikipedia': {
     title: 'Listen to Wikipedia',
     src: '/embedded-apps/listen-to-wikipedia/index.html',

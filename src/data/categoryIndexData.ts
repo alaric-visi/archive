@@ -139,11 +139,17 @@ export function getCategoryIndexConfig(slug: string): CategoryIndexConfig | null
         description:
           'Standalone creative instruments, literary archives, and geospatial map explorers.',
         metaDescription:
-          'Standalone web instruments and explorers including OwnZones, SH-101 synthesizer, Gutindex, Listen to Wikipedia, and OpenLayers.',
+          'Standalone web instruments and explorers including Autonomedia, OwnZones, SH-101 synthesizer, Gutindex, Listen to Wikipedia, and OpenLayers.',
         groups: [
           {
             title: 'Audio & Literature',
             items: [
+              {
+                name: 'Autonomedia',
+                href: '/creative-instruments-and-explorers/autonomedia',
+                tag: 'Generative Audio',
+                summary: 'Endless generative music synthesized and visualized live in the browser across Ambient, Jazz, Future Funk, Mallwave, and Splinter styles, with WAV & MP4 export.',
+              },
               {
                 name: 'OwnZones',
                 href: '/creative-instruments-and-explorers/ownzones',

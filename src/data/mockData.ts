@@ -247,6 +247,7 @@ export const submenuData = [
     slug: 'creative-instruments-and-explorers',
     coverImage: '/assets/ui/apps-2026.png',
     items: [
+      { name: 'Autonomedia', slug: 'autonomedia' },
       { name: 'OwnZones', slug: 'ownzones' },
       { name: 'SH-101', slug: 'sh-101' },
       { name: 'Gutindex', slug: 'gutindex' },
