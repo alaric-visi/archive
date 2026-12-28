@@ -66,7 +66,7 @@ const games: Record<string, EmbeddedApp> = {
   },
   'signal-lost': {
     title: 'Signal Lost',
-    src: '/pieces/games/signal-lost.html',
+    src: '/embedded-apps/signal-lost/index.html',
     background: 'bg-[#04010a]',
     allow: GAME,
     fills: true,
