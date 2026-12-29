@@ -1,27 +1,4 @@
-import React, { useState, useRef } from 'react';
-import rawRetroscopicGalaxyHtml from '../data/retroscopic-galaxy.html?raw';
-import rawRetroscopicOceanHtml from '../data/retroscopic-ocean.html?raw';
-import rawRetroscopicSlimeHtml from '../data/retroscopic-slime.html?raw';
-import rawRetroscopic24CellHtml from '../data/retroscopic-24-cell.html?raw';
-import rawRetroscopicUnicornHtml from '../data/retroscopic-unicorn.html?raw';
-import rawPolypHtml from '../data/retroscopic-polyp.html?raw';
-import rawOneiric1Html from '../data/retroscopic-oneiric-1.html?raw';
-import rawOneiric2Html from '../data/retroscopic-oneiric-2.html?raw';
-import rawNodeHtml from '../data/retroscopic-node.html?raw';
-import rawTorusKnotHtml from '../data/retroscopic-torus-knot.html?raw';
-import rawGlslGridHtml from '../data/retroscopic-glsl-grid.html?raw';
-import rawLiquidCrystalHtml from '../data/retroscopic-liquid-crystal.html?raw';
-import rawSilkyHtml from '../data/retroscopic-silky.html?raw';
-import rawButterflyHtml from '../data/retroscopic-butterfly.html?raw';
-import rawOcean2Html from '../data/retroscopic-ocean-2.html?raw';
-import rawIcosahedronHtml from '../data/retroscopic-icosahedron.html?raw';
-import rawLumaHtml from '../data/retroscopic-luma.html?raw';
-import rawSwarmHtml from '../data/retroscopic-swarm.html?raw';
-import rawBrokenSolidHtml from '../data/retroscopic-broken-solid.html?raw';
-import rawHypersphereHtml from '../data/retroscopic-hypersphere.html?raw';
-import rawConstraintsHtml from '../data/retroscopic-constraints.html?raw';
-import rawPsychoKillerHtml from '../data/retroscopic-psycho-killer.html?raw';
-import { VisualCodeOverlay } from './VisualCodeOverlay';
+import React, { useEffect, useState } from 'react';
 import { VisualSiblingNav } from './VisualSiblingNav';
 
 export interface RetroscopicViewerProps {
@@ -29,88 +6,95 @@ export interface RetroscopicViewerProps {
   code?: string;
 }
 
-export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item, code }) => {
-  const [viewMode, setViewMode] = useState<'animation' | 'code'>('animation');
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+const isDocumentFullscreen = () =>
+  typeof document !== 'undefined' &&
+  !!(document.fullscreenElement || (document as any).webkitFullscreenElement);
 
-  const retroscopicMap: Record<string, string> = {
-    galaxy: rawRetroscopicGalaxyHtml,
-    ocean: rawRetroscopicOceanHtml,
-    slime: rawRetroscopicSlimeHtml,
-    '24-cell': rawRetroscopic24CellHtml,
-    'unicorn': rawRetroscopicUnicornHtml,
-    'polyp': rawPolypHtml,
-    'oneiric-1': rawOneiric1Html,
-    'oneiric-2': rawOneiric2Html,
-    'node': rawNodeHtml,
-    'torus-knot': rawTorusKnotHtml,
-    'glsl-grid': rawGlslGridHtml,
-    'liquid-crystal': rawLiquidCrystalHtml,
-    'silky': rawSilkyHtml,
-    'butterfly': rawButterflyHtml,
-    'ocean-2': rawOcean2Html,
-    'icosahedron': rawIcosahedronHtml,
-    'luma': rawLumaHtml,
-    'swarm': rawSwarmHtml,
-    'broken-solid': rawBrokenSolidHtml,
-    'hypersphere': rawHypersphereHtml,
-    'constraints': rawConstraintsHtml,
-    'psycho-killer': rawPsychoKillerHtml,
+export const RetroscopicViewer: React.FC<RetroscopicViewerProps> = ({ item }) => {
+  const pieceUrl = `/pieces/retroscopic/${item}/index.html`;
+  const githubUrl = `https://github.com/alaric-visi/retroscopic/tree/main/${item}`;
+  const [isFullscreen, setIsFullscreen] = useState(isDocumentFullscreen);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const active = isDocumentFullscreen();
+      setIsFullscreen(active);
+      document.documentElement.classList.toggle('scene3d-fullscreen', active);
+    };
+    onFullscreenChange();
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
+    };
+  }, []);
+
+  const toggleFullscreen = () => {
+    const root = document.documentElement;
+    if (!isDocumentFullscreen()) {
+      root.classList.add('scene3d-fullscreen');
+      const req = root.requestFullscreen?.() || (root as any).webkitRequestFullscreen?.();
+      if (req && typeof req.catch === 'function') {
+        req.catch(() => root.classList.remove('scene3d-fullscreen'));
+      }
+    } else {
+      document.exitFullscreen?.() || (document as any).webkitExitFullscreen?.();
+    }
   };
-  const activeCode = code || retroscopicMap[item] || rawRetroscopicGalaxyHtml;
 
   return (
-    <>
-      {/* Full Screen Isolated Retroscopic WebGL CRT Shader Background */}
+    <div className={`fixed inset-0 w-full h-full bg-black ${isFullscreen ? 'z-[60]' : ''}`}>
+      {/* Full Screen Isolated Retroscopic WebGL2 CRT Shader */}
       <iframe
-        ref={iframeRef}
-        srcDoc={activeCode}
-        className={`fixed inset-0 w-full h-full border-none z-0 pointer-events-auto bg-black transition-opacity duration-500 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0 ${viewMode === 'code' ? 'opacity-20' : 'opacity-100'}`}
-        title={`Retroscopic ${item.toUpperCase()} WebGL Shader`}
+        key={pieceUrl}
+        src={pieceUrl}
+        className="absolute inset-0 w-full h-full border-none z-0 pointer-events-auto bg-black"
+        allow="autoplay; fullscreen"
+        title={`Retroscopic ${item.toUpperCase()} WebGL2 Shader`}
       />
 
-      {/* Navigation Bar Overlay inside Right Section */}
-      <div className="absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop pt-4 pb-5 text-primary dark:text-on-primary">
-        <div className="flex justify-between items-center">
+      {/* Navigation Bar Overlay */}
+      <div
+        className={`absolute inset-0 z-[100] pointer-events-none flex flex-col justify-between px-edge-margin-mobile md:px-edge-margin-desktop ${isFullscreen ? 'pt-4' : 'pt-[97px]'} pb-5 dark text-on-primary`}
+      >
+        <div className="flex justify-between items-center gap-2">
           <div className="flex items-center gap-3 pointer-events-auto">
             <a
               href="/visuals/retroscopic"
-              className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.3)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-primary text-on-primary border-primary hover:bg-on-primary hover:text-primary dark:bg-on-primary dark:text-primary dark:border-on-primary dark:hover:bg-primary dark:hover:text-on-primary"
+              className="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-white text-black border-white hover:bg-black hover:text-white hover:border-black"
               title="Back to Retroscopic"
             >
               <svg className="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </a>
-            <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary">
+            <h2 className="font-label-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border bg-white text-black border-white">
               {item.toUpperCase()}
             </h2>
           </div>
 
-          <div className="flex gap-4 pointer-events-auto">
-            {viewMode === 'code' && (
-              <button 
-                onClick={() => navigator.clipboard.writeText(activeCode)}
-                className="bg-primary text-on-primary border-primary hover:bg-on-primary hover:text-primary dark:bg-on-primary dark:text-primary dark:border-on-primary dark:hover:bg-primary dark:hover:text-on-primary border px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
-              >
-                Copy
-              </button>
-            )}
-            <button 
-              onClick={() => setViewMode(v => v === 'animation' ? 'code' : 'animation')}
-              className="bg-primary text-on-primary border-primary hover:bg-on-primary hover:text-primary dark:bg-on-primary dark:text-primary dark:border-on-primary dark:hover:bg-primary dark:hover:text-on-primary border px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
+          <div className="flex gap-2 sm:gap-3 pointer-events-auto">
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-3 sm:px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
             >
-              {viewMode === 'animation' ? 'View Code' : 'Hide Code'}
+              {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
             </button>
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white text-black border border-white hover:bg-black hover:text-white hover:border-black px-3 sm:px-4 py-2 font-label-mono text-[10px] uppercase transition-colors cursor-pointer"
+            >
+              GitHub
+            </a>
           </div>
         </div>
 
-        <VisualSiblingNav collection="retroscopic" current={item} />
+        <VisualSiblingNav collection="retroscopic" current={item} variant="dark" />
       </div>
-      {/* Code View Overlay */}
-      {viewMode === 'code' && (
-        <VisualCodeOverlay code={activeCode} theme="dark" />
-      )}
-    </>
+    </div>
   );
 };

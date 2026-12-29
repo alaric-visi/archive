@@ -54,28 +54,6 @@ import rawGlassHtml from '../../data/cathedral-glass.html?raw';
 import rawDiscoHtml from '../../data/cathedral-disco.html?raw';
 import rawHyperionHtml from '../../data/cathedral-hyperion.html?raw';
 import rawLatentHtml from '../../data/cathedral-latent.html?raw';
-import rawRetroscopicGalaxyHtml from '../../data/retroscopic-galaxy.html?raw';
-import rawRetroscopicOceanHtml from '../../data/retroscopic-ocean.html?raw';
-import rawRetroscopicSlimeHtml from '../../data/retroscopic-slime.html?raw';
-import rawRetroscopic24CellHtml from '../../data/retroscopic-24-cell.html?raw';
-import rawRetroscopicUnicornHtml from '../../data/retroscopic-unicorn.html?raw';
-import rawRetroscopicPolypHtml from '../../data/retroscopic-polyp.html?raw';
-import rawOneiric1Html from '../../data/retroscopic-oneiric-1.html?raw';
-import rawOneiric2Html from '../../data/retroscopic-oneiric-2.html?raw';
-import rawNodeHtml from '../../data/retroscopic-node.html?raw';
-import rawTorusKnotHtml from '../../data/retroscopic-torus-knot.html?raw';
-import rawGlslGridHtml from '../../data/retroscopic-glsl-grid.html?raw';
-import rawLiquidCrystalHtml from '../../data/retroscopic-liquid-crystal.html?raw';
-import rawSilkyHtml from '../../data/retroscopic-silky.html?raw';
-import rawRetroscopicButterflyHtml from '../../data/retroscopic-butterfly.html?raw';
-import rawOcean2Html from '../../data/retroscopic-ocean-2.html?raw';
-import rawIcosahedronHtml from '../../data/retroscopic-icosahedron.html?raw';
-import rawLumaHtml from '../../data/retroscopic-luma.html?raw';
-import rawSwarmHtml from '../../data/retroscopic-swarm.html?raw';
-import rawBrokenSolidHtml from '../../data/retroscopic-broken-solid.html?raw';
-import rawHypersphereHtml from '../../data/retroscopic-hypersphere.html?raw';
-import rawConstraintsHtml from '../../data/retroscopic-constraints.html?raw';
-import rawPsychoKillerHtml from '../../data/retroscopic-psycho-killer.html?raw';
 import rawVoronoi001Html from '../../data/voronoi-001.html?raw';
 import rawVoronoi002Html from '../../data/voronoi-002.html?raw';
 import rawVoronoi003Html from '../../data/voronoi-003.html?raw';
@@ -173,30 +151,7 @@ const toolsCodeRegistry: Record<string, string> = {
   'geo-db': rawToolsGeoDbHtml,
 };
 
-const retroscopicCodeRegistry: Record<string, string> = {
-  'galaxy': rawRetroscopicGalaxyHtml,
-  'ocean': rawRetroscopicOceanHtml,
-  'slime': rawRetroscopicSlimeHtml,
-  '24-cell': rawRetroscopic24CellHtml,
-  'unicorn': rawRetroscopicUnicornHtml,
-  'polyp': rawRetroscopicPolypHtml,
-  'oneiric-1': rawOneiric1Html,
-  'oneiric-2': rawOneiric2Html,
-  'node': rawNodeHtml,
-  'torus-knot': rawTorusKnotHtml,
-  'glsl-grid': rawGlslGridHtml,
-  'liquid-crystal': rawLiquidCrystalHtml,
-  'silky': rawSilkyHtml,
-  'butterfly': rawRetroscopicButterflyHtml,
-  'ocean-2': rawOcean2Html,
-  'icosahedron': rawIcosahedronHtml,
-  'luma': rawLumaHtml,
-  'swarm': rawSwarmHtml,
-  'broken-solid': rawBrokenSolidHtml,
-  'hypersphere': rawHypersphereHtml,
-  'constraints': rawConstraintsHtml,
-  'psycho-killer': rawPsychoKillerHtml,
-};
+const retroscopicCodeRegistry: Record<string, string> = {};
 
 const gamesCodeRegistry: Record<string, string> = {
   'rockfall': rawRockfallHtml,
@@ -491,7 +446,7 @@ const isFullScreenPage = item === 'robohash' || item === 'binaryjazz' || item ==
         <CathedralViewer client:only="react" item={item} code={code} />
 
       ) : type === 'retroscopic' ? (
-        <RetroscopicViewer client:only="react" item={item} code={code} />
+        <RetroscopicViewer client:only="react" item={item} />
       ) : type === 'games' ? (
         item === 'carrom' ? <CarromViewer client:only="react" /> : item === 'chess' ? <ChessViewer client:only="react" /> : <GamesViewer client:only="react" item={item} code={code} />
       ) : type === 'voronoi' ? (

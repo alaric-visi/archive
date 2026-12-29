@@ -74,7 +74,8 @@ const collections: Record<string, VisualCollection> = {
     description: (name) => `Real-time interactive procedural WebGL geometry shader exploration of Cathedrals ${name}.`,
   },
   retroscopic: {
-    tone: 'filled',
+    tone: 'white',
+    darkPage: true,
     backdrop: '#000',
     heading: (slug) => slug,
     pageTitle: (_, slug) => `${slug} | Retroscopic`,
@@ -125,7 +126,7 @@ export function getVisualPiece(collection: string, slug: string) {
     ...defaults,
     ...pieces?.[slug],
     url:
-      collection === 'critter-models-02' || collection === '3d-scenes'
+      collection === 'critter-models-02' || collection === '3d-scenes' || collection === 'retroscopic'
         ? `/pieces/${collection}/${slug}/index.html`
         : `/pieces/${collection}/${slug}.html`,
     collectionTitle: title,

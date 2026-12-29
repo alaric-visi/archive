@@ -72,7 +72,7 @@ export const VisualViewer: React.FC<VisualViewerProps> = ({ collection, slug }) 
   const url = isConformalMap ? `${piece.url}?theme=${isDark ? 'dark' : 'light'}` : piece.url;
   const retroscopicClass =
     collection === 'retroscopic'
-      ? `transition-opacity duration-500 invert hue-rotate-180 dark:invert-0 dark:hue-rotate-0 ${showCode ? 'opacity-20' : 'opacity-100'}`
+      ? `transition-opacity duration-500 ${showCode ? 'opacity-20' : 'opacity-100'}`
       : '';
 
   return (

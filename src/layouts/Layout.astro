@@ -69,10 +69,10 @@ const {
         } else {
           event.newDocument.documentElement.style.colorScheme = 'light';
         }
-        // Preserve 3D scene fullscreen across sibling /visuals/3d-scenes/<slug> navigations
+        // Preserve fullscreen across sibling /visuals/3d-scenes/<slug> and /visuals/retroscopic/<slug> navigations
         const inFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        const toScene3d = /^\/visuals\/3d-scenes\/[^/]+\/?$/.test(event.to.pathname);
-        if (inFullscreen && toScene3d) {
+        const toSceneFullscreen = /^\/visuals\/(3d-scenes|retroscopic)\/[^/]+\/?$/.test(event.to.pathname);
+        if (inFullscreen && toSceneFullscreen) {
           event.newDocument.documentElement.classList.add('scene3d-fullscreen');
         } else {
           event.newDocument.documentElement.classList.remove('scene3d-fullscreen');
