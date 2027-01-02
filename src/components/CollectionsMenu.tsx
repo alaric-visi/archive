@@ -53,7 +53,7 @@ export const CollectionsMenu: React.FC<CollectionsMenuProps> = ({ id, currentPat
             onClick={onClose}
             className="flex items-center justify-between gap-4 py-4 font-display text-heading text-ink transition-colors duration-300 hover:bg-ink/5"
           >
-            <span>MikeHiggins.me.uk</span>
+            <span>mikehiggins.me.uk</span>
             <ArrowUpRight aria-hidden="true" className="h-5 w-5 text-muted" />
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
