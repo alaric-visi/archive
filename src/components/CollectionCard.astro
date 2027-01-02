@@ -1,0 +1,42 @@
+---
+import PiecePicture from './PiecePicture.astro';
+import { Pill } from './ui/pill';
+import type { Piece } from '../data/catalogue';
+import { findPicture } from '../data/previews';
+
+export interface Props {
+  piece: Piece;
+  href: string;
+  name: string;
+  /** The level that follows on from the heading above it. */
+  heading: 'h2' | 'h3';
+  eager?: boolean;
+}
+
+const { piece, href, name, heading: Heading, eager } = Astro.props;
+const { contents, summary, tag } = piece;
+// A piece that is itself a list borrows the picture of the first thing in it.
+const picture = [href, ...(contents?.links.map((link) => link.href) ?? [])].map(findPicture).find(Boolean);
+---
+
+<li class="reveal group relative">
+  {picture && (
+    <div class="mb-4 aspect-[4/3] overflow-hidden rounded-card bg-ink/10">
+      <PiecePicture picture={picture} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" eager={eager} />
+    </div>
+  )}
+  <div class="flex items-baseline justify-between gap-4">
+    <Heading class="font-display text-heading">
+      {/* The link covers the whole card */}
+      <a href={href} class="underline-offset-4 after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ink group-hover:underline">{name}</a>
+    </Heading>
+    {(contents || tag) && <p class="shrink-0 text-label text-muted">{contents?.count ?? tag}</p>}
+  </div>
+  {summary && <p class="mt-2 max-w-prose text-muted">{summary}</p>}
+  {contents && (
+    <ul class="mt-3 flex flex-wrap gap-1.5">
+      {contents.links.map((link) => <li class="relative z-10"><Pill href={link.href}>{link.name}</Pill></li>)}
+      {contents.more > 0 && <li class="px-2 py-1 text-label text-muted">+{contents.more} more</li>}
+    </ul>
+  )}
+</li>

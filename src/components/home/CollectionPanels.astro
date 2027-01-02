@@ -1,0 +1,74 @@
+---
+import PieceCard from '../PieceCard.astro';
+import { buttonVariants } from '../ui/button';
+import { Pill } from '../ui/pill';
+import { collections, piecesIn, unitOf } from '../../data/catalogue';
+import { panelPieces } from '../../data/homePage';
+
+const PILL_COUNT = 6;
+---
+
+{/* Each panel sticks under the header while the next one slides over it. Its ring hides the rim of the one below.
+    flow-root counts the last panel's margin, so they all stop at the same height. */}
+<div class="flow-root px-2 md:px-4" data-stack>
+  {collections.map((collection, index) => {
+    const pieces = piecesIn(collection);
+    const href = `/${collection.slug}`;
+    const [mainPiece, ...otherPieces] = panelPieces[collection.slug];
+    return (
+      <>
+        {/* Marks the panel's place on the page, which the panel itself leaves when it sticks */}
+        <div id={collection.slug} />
+        <section
+          aria-labelledby={`${collection.slug}-title`}
+          class="mb-4 rounded-shell ring-2 ring-paper tall:sticky tall:top-header tall:h-[calc(theme(height.stage)-1rem)]"
+        >
+          <div
+            class:list={[
+              'flex h-full flex-col-reverse justify-end gap-6 overflow-hidden rounded-shell border border-line bg-panel p-4 text-ink md:grid md:grid-cols-2 md:gap-10 md:p-6',
+              index % 2 === 1 && 'dark',
+            ]}
+          >
+            <div class="flex flex-col px-2 pb-2 md:justify-between md:py-4 md:pl-6">
+              <p class="text-label tabular-nums text-muted">{pieces.length} {unitOf(collection)}</p>
+              <div class="mt-3">
+                <h2 id={`${collection.slug}-title`} class="text-balance font-display text-title">{collection.title}</h2>
+                <p class="mt-4 max-w-md text-muted md:text-lead">{collection.description}</p>
+                <ul class="mt-6 hidden flex-wrap gap-1.5 md:flex">
+                  {pieces.slice(0, PILL_COUNT).map((piece) => <li><Pill href={`${href}/${piece.slug}`}>{piece.name}</Pill></li>)}
+                </ul>
+                <a href={href} class={buttonVariants({ className: 'mt-6' })}>
+                  Open<span class="sr-only"> {collection.title}</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="grid min-h-0 flex-1 gap-3 md:grid-rows-3 lg:grid-cols-2 lg:grid-rows-[3fr_2fr]">
+              <PieceCard
+                href={mainPiece}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                class="h-full min-h-0 max-tall:aspect-[4/3] lg:col-span-2"
+              />
+              {otherPieces.map((piece) => (
+                <PieceCard href={piece} sizes="(min-width: 1024px) 25vw, 50vw" class="hidden h-full min-h-0 max-tall:aspect-[4/3] md:block" />
+              ))}
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  })}
+</div>
+
+<script>
+  // Tabbing backwards can land on a link in a panel that later ones have covered. The browser thinks it is
+  // in view, so bring its panel back.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelector('[data-stack]')?.addEventListener('focusin', ({ target }) => {
+      if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return;
+      const { left, top, width, height } = target.getBoundingClientRect();
+      const onTop = document.elementFromPoint(left + width / 2, top + height / 2);
+      if (onTop && !target.contains(onTop)) target.closest('section')?.previousElementSibling?.scrollIntoView();
+    });
+  });
+</script>

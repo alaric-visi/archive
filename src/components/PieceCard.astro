@@ -1,0 +1,24 @@
+---
+import PiecePicture from './PiecePicture.astro';
+import { getPreview } from '../data/previews';
+import { cn } from '../lib/utils';
+
+export interface Props {
+  /** The piece's address. Its name and picture are looked up from this. */
+  href: string;
+  /** How wide the picture is drawn, so the browser can pick the smallest file that suits. */
+  sizes: string;
+  /** For pictures visible as soon as the page opens. */
+  eager?: boolean;
+  class?: string;
+}
+
+const { href, sizes, eager = false, class: className } = Astro.props;
+const { name, picture } = getPreview(href);
+---
+
+{/* The name is the link's text, so the picture needs no description of its own */}
+<a href={href} class={cn('group relative block overflow-hidden rounded-card bg-ink/10', className)}>
+  <PiecePicture picture={picture} sizes={sizes} eager={eager} />
+  <span class="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-line bg-panel px-3 py-1 text-label text-ink">{name}</span>
+</a>

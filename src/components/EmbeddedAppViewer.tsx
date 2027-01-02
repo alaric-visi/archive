@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Info } from 'lucide-react';
 import { embeddedApps } from '../data/embeddedApps';
 import { useIsDark } from '../hooks/useIsDark';
+import { GitHubAction, PieceAction, PieceBar, barFor } from './PieceBar';
 
 /** Height of the frame's #app element, kept up to date as its content changes. */
 function useContentHeight(frameRef: React.RefObject<HTMLIFrameElement | null>, initial?: number) {
@@ -58,10 +60,17 @@ export const EmbeddedAppViewer: React.FC<{ item: string }> = ({ item }) => {
 
   const sizing = app.growsFrom
     ? ''
-    : `flex ${app.fills ? 'flex-1' : 'flex-none'} h-[calc(100svh-81px)] ${app.minHeight ?? 'min-h-[720px]'} overflow-hidden`;
+    : `flex flex-col ${app.fills ? 'flex-1' : 'flex-none'} h-stage ${app.minHeight ?? 'min-h-[720px]'} overflow-hidden`;
 
   return (
-    <div className={`w-full relative pointer-events-auto ${sizing} ${app.background}`}>
+    <div className={`w-full relative ${sizing} ${app.background} ${app.bar?.alwaysDark ? 'dark' : ''}`}>
+      {!app.bar && <h1 className="sr-only">{app.title}</h1>}
+      {app.bar && (
+        <PieceBar {...barFor(`/games/${item}`)}>
+          {app.bar.about && <PieceAction icon={Info} label="About" href={app.bar.about} />}
+          <GitHubAction href={app.bar.github} />
+        </PieceBar>
+      )}
       <iframe
         ref={frameRef}
         src={app.src}
@@ -69,7 +78,7 @@ export const EmbeddedAppViewer: React.FC<{ item: string }> = ({ item }) => {
         allow={app.allow}
         scrolling={app.growsFrom ? 'no' : undefined}
         style={height ? { height } : undefined}
-        className={`${app.growsFrom ? 'w-full overflow-hidden' : 'absolute inset-0 w-full h-full'} border-none pointer-events-auto block ${app.background}`}
+        className={`${app.growsFrom ? 'w-full overflow-hidden' : 'flex-1 w-full'} border-none block ${app.background}`}
         title={app.title}
       />
     </div>

@@ -7,27 +7,33 @@ export async function fetchSource(url: string): Promise<string> {
   return response.text();
 }
 
-/**
- * Source code for a "View Code" panel, loaded the first time the panel opens.
- * `source` is null until it arrives; `display` always has something to show.
- */
-export function useSource(load: () => Promise<string>, open: boolean) {
-  const [source, setSource] = useState<string | null>(null);
+export interface Source {
+  isOpen: boolean;
+  toggle: () => void;
+  /** Null until it has loaded. */
+  text: string | null;
+  failed: boolean;
+}
+
+/** Source code for a "View Code" panel, loaded the first time the panel opens. */
+export function useSource(load: () => Promise<string>): Source {
+  const [isOpen, setIsOpen] = useState(false);
+  const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!open || source !== null) return;
+    if (!isOpen || text !== null) return;
     let cancelled = false;
     setFailed(false);
     load().then(
-      (text) => { if (!cancelled) setSource(text); },
+      (loaded) => { if (!cancelled) setText(loaded); },
       (error) => {
         console.error('Could not load the source code:', error);
         if (!cancelled) setFailed(true);
       },
     );
     return () => { cancelled = true; };
-  }, [open]);
+  }, [isOpen]);
 
-  return { source, display: source ?? (failed ? 'Could not load the source code.' : 'Loading…') };
+  return { isOpen, toggle: () => setIsOpen((open) => !open), text, failed };
 }

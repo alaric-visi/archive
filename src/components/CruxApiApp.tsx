@@ -177,8 +177,8 @@ const getRating = (key: string, val: number | string | null | undefined) => {
     return {
       status: 'unknown' as const,
       label: 'No Data',
-      badge: 'border-primary/20 dark:border-on-primary/20 text-secondary',
-      text: 'text-secondary',
+      badge: 'border-line text-muted',
+      text: 'text-muted',
     };
   }
   if (n <= def.good) {
@@ -298,9 +298,9 @@ const TrendSparkline: React.FC<{
   const activeDist = chartMode === 'dist' && hoverIdx !== null ? distCols[hoverIdx] : null;
 
   return (
-    <div className="mt-4 pt-3 border-t border-primary/10 dark:border-on-primary/10">
+    <div className="mt-4 pt-3 border-t border-line">
       <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="font-label-mono text-[10px] uppercase tracking-wider text-secondary truncate">
+        <span className="text-label text-muted truncate">
           {chartMode === 'dist' && activeDist
             ? `${formatShortDate(activeDist.period?.lastDate)} · ${(activeDist.g * 100).toFixed(0)}% / ${(activeDist.ni * 100).toFixed(0)}% / ${(activeDist.po * 100).toFixed(0)}%`
             : chartMode === 'p75' && activePoint
@@ -311,9 +311,9 @@ const TrendSparkline: React.FC<{
         <div className="flex items-center gap-2 shrink-0">
           {chartMode === 'p75' && (
             <span
-              className={`font-label-mono text-[10px] font-semibold tabular-nums ${
+              className={`text-xs font-semibold tabular-nums ${
                 Math.abs(delta) < (metricKey === 'cumulative_layout_shift' ? 0.002 : 5)
-                  ? 'text-secondary'
+                  ? 'text-muted'
                   : improved
                     ? 'text-emerald-700 dark:text-emerald-400'
                     : 'text-rose-700 dark:text-rose-400'
@@ -323,7 +323,7 @@ const TrendSparkline: React.FC<{
             </span>
           )}
           {hasDist && (
-            <div className="inline-flex border border-primary/20 dark:border-on-primary/20">
+            <div className="inline-flex border border-line overflow-hidden rounded-full">
               {(['p75', 'dist'] as const).map((m) => (
                 <button
                   key={m}
@@ -332,10 +332,10 @@ const TrendSparkline: React.FC<{
                     setChartMode(m);
                     setHoverIdx(null);
                   }}
-                  className={`px-1.5 py-0.5 font-label-mono text-[9px] uppercase tracking-wider cursor-pointer transition-colors ${
+                  className={`px-1.5 py-0.5 text-label cursor-pointer transition-colors ${
                     chartMode === m
-                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                      ? 'bg-ink text-paper'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {m === 'p75' ? 'p75' : '%'}
@@ -378,7 +378,7 @@ const TrendSparkline: React.FC<{
           <path
             d={pathD}
             fill="none"
-            className="stroke-primary dark:stroke-on-primary"
+            className="stroke-ink"
             strokeWidth={1.75}
             strokeLinejoin="round"
           />
@@ -391,14 +391,14 @@ const TrendSparkline: React.FC<{
                 x2={xOf(hoverIdx)}
                 y1={0}
                 y2={H}
-                className="stroke-primary/30 dark:stroke-on-primary/30"
+                className="stroke-ink/30"
                 strokeWidth={1}
               />
               <circle
                 cx={xOf(hoverIdx)}
                 cy={yOf(activePoint.val)}
                 r={3.5}
-                className="fill-primary dark:fill-on-primary"
+                className="fill-ink"
               />
             </>
           )}
@@ -471,35 +471,35 @@ const MetricCard: React.FC<{
   const binLabels = ['Good', 'Needs Work', 'Poor'];
 
   return (
-    <div className="border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-neutral-950 p-5 flex flex-col justify-between transition-all hover:border-primary/50 dark:hover:border-on-primary/50">
+    <div className="border border-line bg-panel p-5 flex flex-col justify-between transition-all hover:border-ink/50 rounded-2xl">
       <div>
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-label-mono text-[11px] font-bold tracking-widest uppercase text-primary dark:text-on-primary">
+              <span className="text-label font-bold text-ink">
                 {def.shortName}
               </span>
-              <span className="font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+              <span className="text-label text-muted">
                 {def.tier === 'core' ? 'Core Vital' : 'Diagnostic'}
               </span>
             </div>
-            <div className="text-xs text-secondary mt-0.5">{def.name}</div>
+            <div className="text-xs text-muted mt-0.5">{def.name}</div>
           </div>
-          <span className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase tracking-wider shrink-0 ${rating.badge}`}>
+          <span className={`px-2 py-0.5 border text-label shrink-0 rounded-lg ${rating.badge}`}>
             {rating.label}
           </span>
         </div>
 
         <div className="flex items-baseline gap-2 mb-4">
-          <span className="text-3xl font-bold tracking-tight tabular-nums text-primary dark:text-on-primary">
+          <span className="text-3xl font-bold tracking-tight tabular-nums text-ink">
             {formatMetricValue(p75, def.key)}
           </span>
-          <span className="font-label-mono text-[10px] uppercase tracking-wider text-secondary">p75</span>
+          <span className="text-label text-muted">p75</span>
         </div>
 
         {bins.length > 0 && (
           <div>
-            <div className="flex h-5 w-full overflow-hidden border border-primary/15 dark:border-on-primary/15">
+            <div className="flex h-5 w-full overflow-hidden border border-line rounded-lg">
               {bins.map((bin, idx) => {
                 const pct = (bin.density || 0) * 100;
                 if (pct <= 0) return null;
@@ -507,7 +507,7 @@ const MetricCard: React.FC<{
                   <div
                     key={idx}
                     style={{ width: `${pct}%`, backgroundColor: binColors[idx] || '#6b7280' }}
-                    className={`flex items-center justify-center font-label-mono text-[10px] font-bold text-black transition-opacity ${
+                    className={`flex items-center justify-center text-xs font-bold text-black transition-opacity ${
                       hoveredBin !== null && hoveredBin !== idx ? 'opacity-45' : 'opacity-100'
                     }`}
                     onMouseEnter={() => setHoveredBin(idx)}
@@ -520,9 +520,9 @@ const MetricCard: React.FC<{
               })}
             </div>
 
-            <div className="flex justify-between items-center mt-1.5 font-label-mono text-[10px] text-secondary tabular-nums">
+            <div className="flex justify-between items-center mt-1.5 text-xs text-muted tabular-nums">
               {hoveredBin !== null && bins[hoveredBin] ? (
-                <span className="text-primary dark:text-on-primary">
+                <span className="text-ink">
                   {binLabels[hoveredBin]}: {((bins[hoveredBin].density || 0) * 100).toFixed(1)}%
                 </span>
               ) : (
@@ -595,18 +595,18 @@ const LcpBreakdownPanel: React.FC<{ metrics: Record<string, CruxMetricData> }> =
   let cumulative = 0;
 
   return (
-    <div className="border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-neutral-950 p-5">
+    <div className="border border-line bg-panel p-5 rounded-2xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
-          <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">
+          <div className="text-label text-muted">
             LCP Diagnostic Breakdown
           </div>
-          <div className="text-sm font-semibold text-primary dark:text-on-primary mt-0.5">
+          <div className="text-sm font-semibold text-ink mt-0.5">
             Image LCP Sub-Parts Waterfall (p75)
           </div>
         </div>
         {bottleneck && (
-          <span className="px-2.5 py-1 border border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-400 font-label-mono text-[10px] uppercase tracking-wider self-start sm:self-auto">
+          <span className="px-2.5 py-1 border border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-400 text-label self-start sm:self-auto rounded-lg">
             Primary Bottleneck: {bottleneck.label}
           </span>
         )}
@@ -614,23 +614,23 @@ const LcpBreakdownPanel: React.FC<{ metrics: Record<string, CruxMetricData> }> =
 
       {/* Image vs Text LCP Resource Split */}
       {resourceFractions && (
-        <div className="mb-5 pb-4 border-b border-primary/10 dark:border-on-primary/10">
-          <div className="flex items-center justify-between font-label-mono text-[10px] uppercase tracking-wider text-secondary mb-2">
+        <div className="mb-5 pb-4 border-b border-line">
+          <div className="flex items-center justify-between text-label text-muted mb-2">
             <span>LCP Resource Type</span>
-            <span className="tabular-nums text-primary dark:text-on-primary">
+            <span className="tabular-nums text-ink">
               Image {((resourceFractions.image || 0) * 100).toFixed(1)}% · Text{' '}
               {((resourceFractions.text || 0) * 100).toFixed(1)}%
             </span>
           </div>
-          <div className="flex h-2 w-full overflow-hidden border border-primary/15 dark:border-on-primary/15">
+          <div className="flex h-2 w-full overflow-hidden border border-line rounded-lg">
             <div
               style={{ width: `${(resourceFractions.image || 0) * 100}%` }}
-              className="bg-primary dark:bg-on-primary"
+              className="bg-ink"
               title={`Image LCP: ${((resourceFractions.image || 0) * 100).toFixed(1)}%`}
             />
             <div
               style={{ width: `${(resourceFractions.text || 0) * 100}%` }}
-              className="bg-primary/25 dark:bg-on-primary/25"
+              className="bg-ink/25"
               title={`Text LCP: ${((resourceFractions.text || 0) * 100).toFixed(1)}%`}
             />
           </div>
@@ -653,17 +653,17 @@ const LcpBreakdownPanel: React.FC<{ metrics: Record<string, CruxMetricData> }> =
                     <span className={`inline-block w-2 h-2 shrink-0 ${phase.color}`} />
                     <span
                       className={`text-xs font-medium truncate ${
-                        isMax ? 'text-primary dark:text-on-primary font-semibold' : 'text-primary/80 dark:text-on-primary/80'
+                        isMax ? 'text-ink font-semibold' : 'text-ink/80'
                       }`}
                     >
                       {phase.label}
                     </span>
                   </div>
-                  <div className="text-[11px] text-secondary pl-4 truncate">{phase.hint}</div>
+                  <div className="text-xs text-muted pl-4 truncate">{phase.hint}</div>
                 </div>
 
                 <div className="md:col-span-6">
-                  <div className="relative h-4 w-full bg-primary/[0.04] dark:bg-on-primary/[0.05] border border-primary/10 dark:border-on-primary/10 overflow-hidden">
+                  <div className="relative h-4 w-full bg-ink/[0.04] border border-line overflow-hidden rounded-lg">
                     <div
                       style={{ left: `${leftPct}%`, width: `${Math.max(widthPct, 1.5)}%` }}
                       className={`absolute top-0 bottom-0 ${phase.color}`}
@@ -671,18 +671,18 @@ const LcpBreakdownPanel: React.FC<{ metrics: Record<string, CruxMetricData> }> =
                   </div>
                 </div>
 
-                <div className="md:col-span-2 flex md:justify-end items-baseline gap-2 font-label-mono text-xs tabular-nums">
-                  <span className="font-semibold text-primary dark:text-on-primary">
+                <div className="md:col-span-2 flex md:justify-end items-baseline gap-2 text-xs tabular-nums">
+                  <span className="font-semibold text-ink">
                     {phase.ms >= 1000 ? `${(phase.ms / 1000).toFixed(2)} s` : `${Math.round(phase.ms)} ms`}
                   </span>
-                  <span className="text-[10px] text-secondary">{widthPct.toFixed(0)}%</span>
+                  <span className="text-xs text-muted">{widthPct.toFixed(0)}%</span>
                 </div>
               </div>
             );
           })}
-          <div className="pt-2 mt-1 border-t border-primary/10 dark:border-on-primary/10 flex justify-between font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+          <div className="pt-2 mt-1 border-t border-line flex justify-between text-label text-muted">
             <span>Sum of p75 Sub-Parts (Diagnostic Reference)</span>
-            <span className="tabular-nums text-primary dark:text-on-primary font-semibold">
+            <span className="tabular-nums text-ink font-semibold">
               {totalMs >= 1000 ? `${(totalMs / 1000).toFixed(2)} s` : `${Math.round(totalMs)} ms`}
             </span>
           </div>
@@ -703,11 +703,11 @@ const FractionBar: React.FC<{ title: string; fractions?: Record<string, number> 
   if (entries.length === 0) return null;
 
   const shades = [
-    'bg-primary dark:bg-on-primary',
-    'bg-primary/65 dark:bg-on-primary/65',
-    'bg-primary/40 dark:bg-on-primary/40',
-    'bg-primary/25 dark:bg-on-primary/25',
-    'bg-primary/15 dark:bg-on-primary/15',
+    'bg-ink',
+    'bg-ink/65',
+    'bg-ink/40',
+    'bg-ink/25',
+    'bg-ink/15',
   ];
 
   const formatLabel = (k: string) =>
@@ -717,11 +717,11 @@ const FractionBar: React.FC<{ title: string; fractions?: Record<string, number> 
       .replace(/^./, (c) => c.toUpperCase());
 
   return (
-    <div className="border border-primary/15 dark:border-on-primary/15 p-4 bg-background dark:bg-neutral-950">
-      <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mb-2.5">
+    <div className="border border-line p-4 bg-panel rounded-2xl">
+      <div className="text-label text-muted mb-2.5">
         {title}
       </div>
-      <div className="flex h-2.5 w-full overflow-hidden border border-primary/15 dark:border-on-primary/15 mb-3">
+      <div className="flex h-2.5 w-full overflow-hidden border border-line mb-3 rounded-lg">
         {entries.map(([k, v], i) => (
           <div
             key={k}
@@ -735,8 +735,8 @@ const FractionBar: React.FC<{ title: string; fractions?: Record<string, number> 
         {entries.map(([k, v], i) => (
           <div key={k} className="flex items-center gap-1.5 text-xs">
             <span className={`inline-block w-2 h-2 ${shades[i % shades.length]}`} />
-            <span className="text-secondary">{formatLabel(k)}</span>
-            <span className="font-label-mono text-[11px] font-semibold tabular-nums text-primary dark:text-on-primary">
+            <span className="text-muted">{formatLabel(k)}</span>
+            <span className="text-xs font-semibold tabular-nums text-ink">
               {(v * 100).toFixed(1)}%
             </span>
           </div>
@@ -767,26 +767,26 @@ const ComparisonView: React.FC<{
         ].map((side, i) => (
           <div
             key={i}
-            className="border border-primary/20 dark:border-on-primary/20 p-4 bg-background dark:bg-neutral-950 flex items-center justify-between gap-3"
+            className="border border-line p-4 bg-panel flex items-center justify-between gap-3 rounded-2xl"
           >
             <div className="min-w-0">
-              <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mb-1">
+              <div className="text-label text-muted mb-1">
                 {i === 0 ? 'Baseline A' : 'Comparison B'}
               </div>
-              <div className="font-medium text-sm truncate text-primary dark:text-on-primary">{side.label}</div>
+              <div className="font-medium text-sm truncate text-ink">{side.label}</div>
             </div>
             {side.res.error ? (
-              <span className="px-2 py-0.5 border border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 font-label-mono text-[10px] uppercase shrink-0">
+              <span className="px-2 py-0.5 border border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-label shrink-0 rounded-lg">
                 No Data
               </span>
             ) : (
               <span
-                className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase shrink-0 ${
+                className={`px-2 py-0.5 border text-label shrink-0 rounded-lg ${
                   side.verdict.status === 'passed'
                     ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                     : side.verdict.status === 'failed'
                       ? 'border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400'
-                      : 'border-primary/20 text-secondary'
+                      : 'border-line text-muted'
                 }`}
               >
                 {side.verdict.status === 'passed' ? 'CWV Passed' : side.verdict.status === 'failed' ? 'CWV Failed' : 'Partial'}
@@ -796,17 +796,17 @@ const ComparisonView: React.FC<{
         ))}
       </div>
 
-      <div className="border border-primary/20 dark:border-on-primary/20 overflow-x-auto bg-background dark:bg-neutral-950">
+      <div className="border border-line overflow-x-auto bg-panel rounded-lg">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-primary/20 dark:border-on-primary/20 font-label-mono text-[10px] uppercase tracking-widest text-secondary">
+            <tr className="border-b border-line text-label text-muted">
               <th className="py-3 px-4">Metric</th>
               <th className="py-3 px-4">{labelA}</th>
               <th className="py-3 px-4">{labelB}</th>
               <th className="py-3 px-4 text-right">Delta (B vs A)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-primary/10 dark:divide-on-primary/10 text-sm">
+          <tbody className="divide-y divide-line text-sm">
             {METRICS.map((def) => {
               const valA = toNum(resA.record?.metrics?.[def.key]?.percentiles?.p75);
               const valB = toNum(resB.record?.metrics?.[def.key]?.percentiles?.p75);
@@ -815,33 +815,33 @@ const ComparisonView: React.FC<{
               const delta = valA !== null && valB !== null ? valB - valA : null;
 
               return (
-                <tr key={def.key} className="hover:bg-primary/[0.02] dark:hover:bg-on-primary/[0.02]">
+                <tr key={def.key} className="hover:bg-ink/[0.02]">
                   <td className="py-3.5 px-4">
-                    <div className="font-label-mono text-xs font-bold text-primary dark:text-on-primary">
+                    <div className="text-xs font-bold text-ink">
                       {def.shortName}
                     </div>
-                    <div className="text-[11px] text-secondary">{def.name}</div>
+                    <div className="text-xs text-muted">{def.name}</div>
                   </td>
                   <td className="py-3.5 px-4 tabular-nums">
-                    <div className="font-semibold text-primary dark:text-on-primary">
+                    <div className="font-semibold text-ink">
                       {formatMetricValue(valA, def.key)}
                     </div>
-                    <span className={`font-label-mono text-[10px] uppercase ${ratA.text}`}>{ratA.label}</span>
+                    <span className={`text-label ${ratA.text}`}>{ratA.label}</span>
                   </td>
                   <td className="py-3.5 px-4 tabular-nums">
-                    <div className="font-semibold text-primary dark:text-on-primary">
+                    <div className="font-semibold text-ink">
                       {formatMetricValue(valB, def.key)}
                     </div>
-                    <span className={`font-label-mono text-[10px] uppercase ${ratB.text}`}>{ratB.label}</span>
+                    <span className={`text-label ${ratB.text}`}>{ratB.label}</span>
                   </td>
-                  <td className="py-3.5 px-4 text-right font-label-mono text-xs tabular-nums">
+                  <td className="py-3.5 px-4 text-right text-xs tabular-nums">
                     {delta === null ? (
-                      <span className="text-secondary">—</span>
+                      <span className="text-muted">—</span>
                     ) : (
                       <span
                         className={
                           Math.abs(delta) < (def.key === 'cumulative_layout_shift' ? 0.002 : 5)
-                            ? 'text-secondary'
+                            ? 'text-muted'
                             : delta < 0
                               ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
                               : 'text-rose-700 dark:text-rose-400 font-semibold'
@@ -1090,51 +1090,14 @@ export const CruxApiApp: React.FC = () => {
 
   return (
     <div className="w-full mt-0 animate-fade-in text-left font-sans">
-      {/* Page Title & Actions (Entity Escaper style) */}
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
-        <div className="min-w-0">
-          <h1 className="text-[1.75rem] font-bold tracking-tight text-primary dark:text-on-primary leading-tight mb-1.5">
-            CrUX API
-          </h1>
-          <p className="text-secondary dark:text-secondary-fixed text-sm leading-relaxed max-w-2xl">
-            Query Google&apos;s Chrome UX Report (CrUX) and 40-week History API for real-user Core Web Vitals,
-            LCP sub-part waterfalls, supporting diagnostics, and traffic breakdowns.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <a
-            href="/developer-and-web-utilities"
-            data-astro-reload
-            aria-label="Back to Developer & Web Utilities"
-            title="Back to Developer & Web Utilities"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/35 dark:border-on-primary/30 text-[13px] font-semibold text-primary/80 dark:text-on-primary/80 hover:bg-primary/10 dark:hover:bg-on-primary/10 hover:text-primary dark:hover:text-on-primary transition-colors whitespace-nowrap"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M19 12H5" />
-              <path d="m12 19-7-7 7-7" />
-            </svg>
-            Back
-          </a>
-          <a
-            href="https://github.com/alaric-visi/crux-api"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="View source on GitHub"
-            title="View source on GitHub"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/35 dark:border-on-primary/30 text-[13px] font-semibold text-primary/80 dark:text-on-primary/80 hover:bg-primary/10 dark:hover:bg-on-primary/10 hover:text-primary dark:hover:text-on-primary transition-colors whitespace-nowrap"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.02-.01-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-            </svg>
-            GitHub
-          </a>
-        </div>
-      </div>
+      <p className="mb-6 max-w-2xl text-sm leading-relaxed text-muted">
+        Query Google&apos;s Chrome UX Report (CrUX) and 40-week History API for real-user Core Web Vitals,
+        LCP sub-part waterfalls, supporting diagnostics, and traffic breakdowns.
+      </p>
 
       {/* Mode Switcher Toolbar */}
       <div className="flex flex-wrap items-center gap-3 mb-5">
-        <div className="inline-flex border border-primary/25 dark:border-on-primary/25 shrink-0">
+        <div className="inline-flex border border-line shrink-0 overflow-hidden rounded-full">
           {(
             [
               { id: 'single', label: 'Single' },
@@ -1151,10 +1114,10 @@ export const CruxApiApp: React.FC = () => {
                   runAnalysis({ nextMode: tab.id });
                 }
               }}
-              className={`px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 text-label transition-colors cursor-pointer ${
                 viewMode === tab.id
-                  ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                  : 'bg-transparent text-primary dark:text-on-primary hover:bg-primary/5 dark:hover:bg-on-primary/5'
+                  ? 'bg-ink text-paper'
+                  : 'bg-transparent text-ink hover:bg-ink/5'
               }`}
             >
               {tab.label}
@@ -1164,7 +1127,7 @@ export const CruxApiApp: React.FC = () => {
       </div>
 
       {/* Command Bar */}
-      <div className="border border-primary/25 dark:border-on-primary/25 bg-background dark:bg-neutral-950 p-4 mb-6">
+      <div className="border border-line bg-panel p-4 mb-6 rounded-2xl">
         <div className="flex flex-col lg:flex-row gap-3">
           <div className="flex-1 flex flex-col sm:flex-row gap-2 min-w-0">
             <input
@@ -1174,7 +1137,7 @@ export const CruxApiApp: React.FC = () => {
               onKeyDown={(e) => e.key === 'Enter' && runAnalysis()}
               placeholder={viewMode === 'url-compare' ? 'Target A (e.g. web.dev)' : 'Enter URL or domain (e.g. web.dev)'}
               aria-label="Target URL or domain"
-              className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-sm outline-none text-primary dark:text-on-primary min-w-0 font-mono"
+              className="flex-1 bg-transparent border border-line focus:border-ink px-3.5 py-2.5 text-sm outline-none text-ink min-w-0 font-mono rounded-lg"
             />
             {viewMode === 'url-compare' && (
               <input
@@ -1184,7 +1147,7 @@ export const CruxApiApp: React.FC = () => {
                 onKeyDown={(e) => e.key === 'Enter' && runAnalysis()}
                 placeholder="Target B (e.g. github.com)"
                 aria-label="Comparison URL or domain"
-                className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-sm outline-none text-primary dark:text-on-primary min-w-0 font-mono"
+                className="flex-1 bg-transparent border border-line focus:border-ink px-3.5 py-2.5 text-sm outline-none text-ink min-w-0 font-mono rounded-lg"
               />
             )}
           </div>
@@ -1193,18 +1156,18 @@ export const CruxApiApp: React.FC = () => {
             type="button"
             onClick={() => runAnalysis()}
             disabled={loading || !url.trim()}
-            className="px-6 py-2.5 bg-primary text-on-primary dark:bg-on-primary dark:text-primary border border-primary dark:border-on-primary font-label-mono text-[11px] font-bold uppercase tracking-widest transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.6)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+            className="px-6 py-2.5 bg-ink text-paper border border-ink text-label font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap rounded-lg"
           >
             {loading ? 'Querying…' : 'Analyse'}
           </button>
         </div>
 
         {/* Scope + Device Filter Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3 border-t border-primary/10 dark:border-on-primary/10">
+        <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3 border-t border-line">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
-              <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">Scope</span>
-              <div className="inline-flex border border-primary/20 dark:border-on-primary/20">
+              <span className="text-label text-muted">Scope</span>
+              <div className="inline-flex border border-line overflow-hidden rounded-full">
                 {(['origin', 'url'] as const).map((s) => (
                   <button
                     key={s}
@@ -1213,10 +1176,10 @@ export const CruxApiApp: React.FC = () => {
                       setScope(s);
                       if (result || compareResults) runAnalysis({ nextScope: s });
                     }}
-                    className={`px-2.5 py-1 font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 text-label transition-colors cursor-pointer ${
                       scope === s
-                        ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                        : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                        ? 'bg-ink text-paper'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
                     {s}
@@ -1227,8 +1190,8 @@ export const CruxApiApp: React.FC = () => {
 
             {viewMode !== 'device-compare' && (
               <div className="flex items-center gap-2">
-                <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">Device</span>
-                <div className="inline-flex border border-primary/20 dark:border-on-primary/20">
+                <span className="text-label text-muted">Device</span>
+                <div className="inline-flex border border-line overflow-hidden rounded-full">
                   {(
                     [
                       { v: '', label: 'All' },
@@ -1244,10 +1207,10 @@ export const CruxApiApp: React.FC = () => {
                         setFormFactor(d.v);
                         if (result || compareResults) runAnalysis({ nextDevice: d.v });
                       }}
-                      className={`px-2.5 py-1 font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1 text-label transition-colors cursor-pointer ${
                         formFactor === d.v
-                          ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                          : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                          ? 'bg-ink text-paper'
+                          : 'text-muted hover:text-ink'
                       }`}
                     >
                       {d.label}
@@ -1260,7 +1223,7 @@ export const CruxApiApp: React.FC = () => {
 
           {/* Quick Presets */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mr-1">Try:</span>
+            <span className="text-label text-muted mr-1">Try:</span>
             {PRESETS.map((p) => (
               <button
                 key={p.label}
@@ -1269,7 +1232,7 @@ export const CruxApiApp: React.FC = () => {
                   setUrl(p.url);
                   runAnalysis({ targetA: p.url });
                 }}
-                className="px-2 py-0.5 border border-primary/15 dark:border-on-primary/15 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] text-secondary hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer"
+                className="px-2 py-0.5 border border-line hover:border-ink text-xs text-muted hover:text-ink transition-colors cursor-pointer rounded-lg"
               >
                 {p.label}
               </button>
@@ -1280,7 +1243,7 @@ export const CruxApiApp: React.FC = () => {
         {/* Recent Queries */}
         {recent.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-            <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mr-1">Recent:</span>
+            <span className="text-label text-muted mr-1">Recent:</span>
             {recent.map((item) => (
               <button
                 key={item}
@@ -1289,7 +1252,7 @@ export const CruxApiApp: React.FC = () => {
                   setUrl(item);
                   runAnalysis({ targetA: item });
                 }}
-                className="px-2 py-0.5 bg-primary/[0.04] dark:bg-on-primary/[0.05] hover:bg-primary/10 dark:hover:bg-on-primary/10 font-mono text-[10px] text-secondary hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer max-w-[200px] truncate"
+                className="px-2 py-0.5 bg-ink/[0.04] hover:bg-ink/10 font-mono text-xs text-muted hover:text-ink transition-colors cursor-pointer max-w-[200px] truncate"
               >
                 {item.replace(/^https?:\/\//, '')}
               </button>
@@ -1300,7 +1263,7 @@ export const CruxApiApp: React.FC = () => {
 
       {/* Validation / Network Error */}
       {errorMsg && (
-        <div className="mb-6 p-4 border border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-sm">
+        <div className="mb-6 p-4 border border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-sm rounded-2xl">
           {errorMsg}
         </div>
       )}
@@ -1308,12 +1271,12 @@ export const CruxApiApp: React.FC = () => {
       {/* Loading Skeleton */}
       {loading && (
         <div className="flex flex-col gap-4 animate-pulse">
-          <div className="h-16 border border-primary/15 dark:border-on-primary/15 bg-primary/[0.03] dark:bg-on-primary/[0.03]" />
+          <div className="h-16 border border-line bg-ink/[0.03] rounded-lg" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="h-56 border border-primary/15 dark:border-on-primary/15 bg-primary/[0.03] dark:bg-on-primary/[0.03]"
+                className="h-56 border border-line bg-ink/[0.03] rounded-lg"
               />
             ))}
           </div>
@@ -1322,11 +1285,11 @@ export const CruxApiApp: React.FC = () => {
 
       {/* Single Mode: Error / 404 with One-Click Origin Fallback */}
       {!loading && viewMode === 'single' && result?.error && (
-        <div className="border border-rose-600/40 bg-rose-500/[0.06] p-6 mb-6">
-          <div className="font-label-mono text-[11px] uppercase tracking-widest text-rose-700 dark:text-rose-400 font-bold mb-2">
+        <div className="border border-rose-600/40 bg-rose-500/[0.06] p-6 mb-6 rounded-2xl">
+          <div className="text-label text-rose-700 dark:text-rose-400 font-bold mb-2">
             {result.error.code === 'NOT_FOUND' ? 'No Field Data Found' : 'API Error'}
           </div>
-          <p className="text-sm text-primary dark:text-on-primary mb-4 max-w-2xl">{result.error.message}</p>
+          <p className="text-sm text-ink mb-4 max-w-2xl">{result.error.message}</p>
           {result.error.canFallbackToOrigin && result.error.suggestedOrigin && (
             <button
               type="button"
@@ -1335,7 +1298,7 @@ export const CruxApiApp: React.FC = () => {
                 setUrl(result.error!.suggestedOrigin!);
                 runAnalysis({ targetA: result.error!.suggestedOrigin!, nextScope: 'origin' });
               }}
-              className="px-4 py-2 bg-primary text-on-primary dark:bg-on-primary dark:text-primary font-label-mono text-[10px] uppercase tracking-widest cursor-pointer hover:opacity-90 transition-opacity"
+              className="rounded-lg px-4 py-2 bg-ink text-paper text-label cursor-pointer hover:opacity-90 transition-opacity"
             >
               Query Origin ({result.error.suggestedOrigin}) Instead
             </button>
@@ -1347,32 +1310,32 @@ export const CruxApiApp: React.FC = () => {
       {!loading && viewMode === 'single' && result?.record && (
         <div className="flex flex-col gap-6">
           {/* CWV Assessment Banner & Metadata Strip */}
-          <div className="border border-primary/25 dark:border-on-primary/25 bg-background dark:bg-neutral-950 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="border border-line bg-panel p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-2xl">
             <div className="flex flex-col gap-2 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`px-2.5 py-1 border font-label-mono text-[10px] font-bold uppercase tracking-widest ${
+                  className={`px-2.5 py-1 border text-label font-bold rounded-lg ${
                     verdict.status === 'passed'
                       ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                       : verdict.status === 'failed'
                         ? 'border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400'
-                        : 'border-primary/20 text-secondary'
+                        : 'border-line text-muted'
                   }`}
                 >
                   {verdict.label}
                 </span>
-                <span className="px-2 py-1 border border-primary/20 dark:border-on-primary/20 font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+                <span className="px-2 py-1 border border-line text-label text-muted rounded-lg">
                   {queriedScopeLabel}
                 </span>
-                <span className="px-2 py-1 border border-primary/20 dark:border-on-primary/20 font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+                <span className="px-2 py-1 border border-line text-label text-muted rounded-lg">
                   {queriedDeviceLabel}
                 </span>
               </div>
-              <div className="font-mono text-sm font-medium text-primary dark:text-on-primary break-all">
+              <div className="font-mono text-sm font-medium text-ink break-all">
                 {queriedTarget}
               </div>
               {result.record.collectionPeriod && (
-                <div className="font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+                <div className="text-label text-muted">
                   28-Day Window: {formatDate(result.record.collectionPeriod.firstDate)} →{' '}
                   {formatDate(result.record.collectionPeriod.lastDate)}
                 </div>
@@ -1382,28 +1345,28 @@ export const CruxApiApp: React.FC = () => {
             {/* Utility Actions */}
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               {copiedNotice && (
-                <span className="font-label-mono text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mr-1">
+                <span className="text-label text-emerald-700 dark:text-emerald-400 mr-1">
                   {copiedNotice}
                 </span>
               )}
               <button
                 type="button"
                 onClick={copyMarkdownReport}
-                className="px-3 py-1.5 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary cursor-pointer transition-colors"
+                className="px-3 py-1.5 border border-line hover:border-ink text-label text-ink cursor-pointer transition-colors rounded-lg"
               >
                 Copy Markdown
               </button>
               <button
                 type="button"
                 onClick={downloadJson}
-                className="px-3 py-1.5 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary cursor-pointer transition-colors"
+                className="px-3 py-1.5 border border-line hover:border-ink text-label text-ink cursor-pointer transition-colors rounded-lg"
               >
                 Export JSON
               </button>
               <button
                 type="button"
                 onClick={copyShareLink}
-                className="px-3 py-1.5 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary cursor-pointer transition-colors"
+                className="px-3 py-1.5 border border-line hover:border-ink text-label text-ink cursor-pointer transition-colors rounded-lg"
               >
                 Share Link
               </button>
@@ -1414,15 +1377,15 @@ export const CruxApiApp: React.FC = () => {
           {result.urlNormalizationDetails?.originalUrl &&
             result.urlNormalizationDetails?.normalizedUrl &&
             result.urlNormalizationDetails.originalUrl !== result.urlNormalizationDetails.normalizedUrl && (
-              <div className="border border-sky-600/30 bg-sky-500/[0.06] px-4 py-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                <span className="font-label-mono text-[10px] font-bold uppercase tracking-widest text-sky-700 dark:text-sky-400">
+              <div className="border border-sky-600/30 bg-sky-500/[0.06] px-4 py-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs rounded-lg">
+                <span className="text-label font-bold text-sky-700 dark:text-sky-400">
                   URL Normalized
                 </span>
-                <span className="font-mono text-secondary break-all">
+                <span className="font-mono text-muted break-all">
                   {result.urlNormalizationDetails.originalUrl}
                 </span>
-                <span className="text-secondary">→</span>
-                <span className="font-mono text-primary dark:text-on-primary break-all">
+                <span className="text-muted">→</span>
+                <span className="font-mono text-ink break-all">
                   {result.urlNormalizationDetails.normalizedUrl}
                 </span>
               </div>
@@ -1430,7 +1393,7 @@ export const CruxApiApp: React.FC = () => {
 
           {/* Primary Row: Core Web Vitals */}
           <div>
-            <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mb-3">
+            <div className="text-label text-muted mb-3">
               Core Web Vitals (75th Percentile)
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1451,7 +1414,7 @@ export const CruxApiApp: React.FC = () => {
 
           {/* Secondary Row: Supporting Diagnostics */}
           <div>
-            <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mb-3">
+            <div className="text-label text-muted mb-3">
               Supporting Diagnostics
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1496,11 +1459,11 @@ export const CruxApiApp: React.FC = () => {
 
       {/* Empty Initial State */}
       {!loading && !result && !compareResults && !errorMsg && (
-        <div className="border border-dashed border-primary/20 dark:border-on-primary/20 p-10 text-center">
-          <div className="font-label-mono text-[11px] uppercase tracking-widest text-primary dark:text-on-primary mb-2">
+        <div className="border border-dashed border-line p-10 text-center rounded-2xl">
+          <div className="text-label text-ink mb-2">
             Ready to Query Chrome UX Report
           </div>
-          <p className="text-sm text-secondary max-w-md mx-auto">
+          <p className="text-sm text-muted max-w-md mx-auto">
             Enter any domain or URL above—or select a preset—to inspect 28-day field metrics, 25-week historical
             trends, and Core Web Vitals pass/fail status.
           </p>
@@ -1509,16 +1472,16 @@ export const CruxApiApp: React.FC = () => {
 
       {/* Collapsible Raw JSON Inspector */}
       {(result || compareResults) && (
-        <div className="mt-8 pt-4 border-t border-primary/10 dark:border-on-primary/10">
+        <div className="mt-8 pt-4 border-t border-line">
           <button
             type="button"
             onClick={() => setShowRawJson((v) => !v)}
-            className="font-label-mono text-[10px] uppercase tracking-widest text-secondary hover:text-primary dark:hover:text-on-primary cursor-pointer"
+            className="text-label text-muted hover:text-ink cursor-pointer"
           >
             {showRawJson ? '− Hide Raw API Payload' : '+ Inspect Raw API Payload'}
           </button>
           {showRawJson && (
-            <pre className="mt-3 p-4 border border-primary/20 dark:border-on-primary/20 bg-neutral-950 text-neutral-300 font-mono text-[11px] max-h-80 overflow-auto">
+            <pre className="mt-3 p-4 border border-line bg-neutral-950 text-neutral-300 font-mono text-xs max-h-80 overflow-auto rounded-2xl">
               {JSON.stringify(viewMode === 'single' ? result : compareResults, null, 2)}
             </pre>
           )}

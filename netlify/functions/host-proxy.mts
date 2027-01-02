@@ -9,6 +9,7 @@
  *   { action: 'domains', field: string, value: string, limit?: number, page?: number }
  */
 import type { Config } from '@netlify/functions';
+import { errorJson, fetchUpstream, json, readBody, rejectCrossSite, textOf } from '../lib/upstream';
 
 const API_BASE = 'https://host.io';
 
@@ -31,16 +32,6 @@ const ALLOWED_PIVOT_FIELDS = new Set([
   'links',
 ]);
 
-function jsonResponse(body: unknown, status = 200, cacheControl = 'no-store'): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': cacheControl,
-    },
-  });
-}
-
 function normalizeDomain(raw: string): string | null {
   const trimmed = raw.trim().toLowerCase();
   if (!trimmed) return null;
@@ -56,59 +47,34 @@ function normalizeDomain(raw: string): string | null {
 }
 
 export default async (req: Request): Promise<Response> => {
+  const blocked = rejectCrossSite(req);
+  if (blocked) return blocked;
+
   const token = process.env.HOST_TOKEN;
   if (!token) {
-    return jsonResponse(
-      {
-        error: {
-          code: 'MISSING_API_KEY',
-          message: 'Server configuration error: HOST_TOKEN environment variable is not set.',
-        },
-      },
-      503
-    );
+    return errorJson('MISSING_API_KEY', 'Server configuration error: HOST_TOKEN environment variable is not set.', 503);
   }
 
-  let payload: {
-    action?: 'full' | 'domains';
-    domain?: string;
-    field?: string;
-    value?: string;
-    limit?: number;
-    page?: number;
-  };
-
-  try {
-    payload = await req.json();
-  } catch {
-    return jsonResponse(
-      { error: { code: 'BAD_REQUEST', message: 'Request body must be valid JSON.' } },
-      400
-    );
-  }
+  const payload = await readBody(req);
+  if (!payload) return errorJson('BAD_REQUEST', 'Request body must be a JSON object.', 400);
 
   const action = payload.action === 'domains' ? 'domains' : 'full';
   let upstreamUrl = '';
   let requestedLabel = '';
 
   if (action === 'full') {
-    const clean = normalizeDomain(payload.domain || '');
+    const clean = normalizeDomain(textOf(payload.domain));
     if (!clean) {
-      return jsonResponse(
-        { error: { code: 'INVALID_DOMAIN', message: 'Please enter a valid domain name (e.g. github.com).' } },
-        400
-      );
+      return errorJson('INVALID_DOMAIN', 'Please enter a valid domain name (e.g. github.com).', 400);
     }
     upstreamUrl = `${API_BASE}/api/full/${encodeURIComponent(clean)}`;
     requestedLabel = clean;
   } else {
-    const field = (payload.field || '').trim().toLowerCase();
-    const value = (payload.value || '').trim();
-    if (!ALLOWED_PIVOT_FIELDS.has(field) || !value) {
-      return jsonResponse(
-        { error: { code: 'INVALID_PIVOT', message: 'Invalid reverse-lookup field or value.' } },
-        400
-      );
+    const field = textOf(payload.field).toLowerCase();
+    const value = textOf(payload.value);
+    // A value of dots alone would climb to another Host.io address
+    if (!ALLOWED_PIVOT_FIELDS.has(field) || !value || value.length > 300 || /^\.+$/.test(value)) {
+      return errorJson('INVALID_PIVOT', 'Invalid reverse-lookup field or value.', 400);
     }
     const limit = Math.min(Math.max(1, Number(payload.limit) || 20), 50);
     const page = Math.max(0, Number(payload.page) || 0);
@@ -117,13 +83,7 @@ export default async (req: Request): Promise<Response> => {
   }
 
   try {
-    const res = await fetch(upstreamUrl, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const res = await fetchUpstream(new URL(upstreamUrl), { Accept: 'application/json', Authorization: `Bearer ${token}` });
 
     if (!res.ok) {
       let errMsg = `Host.io API returned HTTP ${res.status}`;
@@ -137,29 +97,20 @@ export default async (req: Request): Promise<Response> => {
       }
 
       if (res.status === 404) {
-        return jsonResponse(
-          { error: { code: 'NOT_FOUND', message: `No Host.io intelligence found for ${requestedLabel}.` } },
-          404
-        );
+        return errorJson('NOT_FOUND', `No Host.io intelligence found for ${requestedLabel}.`, 404);
       }
       if (res.status === 401 || res.status === 403) {
-        return jsonResponse(
-          { error: { code: 'AUTH_ERROR', message: 'Host.io authentication failed. Please check HOST_TOKEN.' } },
-          res.status
-        );
+        return errorJson('AUTH_ERROR', 'Host.io authentication failed. Please check HOST_TOKEN.', res.status);
       }
       if (res.status === 429) {
-        return jsonResponse(
-          { error: { code: 'RATE_LIMIT', message: 'Host.io API rate limit reached. Please try again shortly.' } },
-          429
-        );
+        return errorJson('RATE_LIMIT', 'Host.io API rate limit reached. Please try again shortly.', 429);
       }
 
-      return jsonResponse({ error: { code: 'UPSTREAM_ERROR', message: errMsg } }, res.status);
+      return errorJson('UPSTREAM_ERROR', errMsg, res.status);
     }
 
     const data = await res.json();
-    return jsonResponse(
+    return json(
       {
         ...data,
         _meta: {
@@ -171,12 +122,9 @@ export default async (req: Request): Promise<Response> => {
       200,
       'public, max-age=3600'
     );
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unexpected network error';
-    return jsonResponse(
-      { error: { code: 'PROXY_ERROR', message: `Failed to reach Host.io API: ${message}` } },
-      502
-    );
+  } catch {
+    // The error can include the request URL, and with it a key, so it is never relayed.
+    return errorJson('PROXY_ERROR', 'Host.io could not be reached.', 502);
   }
 };
 

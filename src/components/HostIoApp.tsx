@@ -201,11 +201,11 @@ const MetaRow: React.FC<{
   label: string;
   children: React.ReactNode;
 }> = ({ label, children }) => (
-  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4 py-2.5 border-b border-primary/10 dark:border-on-primary/10 last:border-0">
-    <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary shrink-0 sm:pt-0.5">
+  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4 py-2.5 border-b border-line last:border-0">
+    <span className="text-label text-muted shrink-0 sm:pt-0.5">
       {label}
     </span>
-    <div className="text-xs text-primary dark:text-on-primary sm:text-right break-words min-w-0 flex-1">
+    <div className="text-xs text-ink sm:text-right break-words min-w-0 flex-1">
       {children}
     </div>
   </div>
@@ -290,15 +290,15 @@ const DomainComparisonView: React.FC<{
   return (
     <div className="flex flex-col gap-5">
       {hasOverlap && (
-        <div className="border border-emerald-600/40 bg-emerald-500/[0.06] px-4 py-3 flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-label-mono text-[10px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+        <div className="border border-emerald-600/40 bg-emerald-500/[0.06] px-4 py-3 flex flex-wrap items-center gap-2 text-xs rounded-lg">
+          <span className="text-label font-bold text-emerald-700 dark:text-emerald-400">
             Shared Infrastructure Detected
           </span>
           {sharedAsn && (
             <button
               type="button"
               onClick={() => onPivot('asn', sharedAsn)}
-              className="px-2 py-0.5 border border-emerald-600/40 font-mono text-[11px] hover:bg-emerald-500/15 cursor-pointer"
+              className="px-2 py-0.5 border border-emerald-600/40 font-mono text-xs hover:bg-emerald-500/15 cursor-pointer rounded-lg"
             >
               ASN: {sharedAsn}
             </button>
@@ -308,7 +308,7 @@ const DomainComparisonView: React.FC<{
               key={ip}
               type="button"
               onClick={() => onPivot('ip', ip)}
-              className="px-2 py-0.5 border border-emerald-600/40 font-mono text-[11px] hover:bg-emerald-500/15 cursor-pointer"
+              className="px-2 py-0.5 border border-emerald-600/40 font-mono text-xs hover:bg-emerald-500/15 cursor-pointer rounded-lg"
             >
               IP: {ip}
             </button>
@@ -318,7 +318,7 @@ const DomainComparisonView: React.FC<{
               key={ns}
               type="button"
               onClick={() => onPivot('ns', ns)}
-              className="px-2 py-0.5 border border-emerald-600/40 font-mono text-[11px] hover:bg-emerald-500/15 cursor-pointer"
+              className="px-2 py-0.5 border border-emerald-600/40 font-mono text-xs hover:bg-emerald-500/15 cursor-pointer rounded-lg"
             >
               NS: {ns}
             </button>
@@ -326,30 +326,30 @@ const DomainComparisonView: React.FC<{
         </div>
       )}
 
-      <div className="border border-primary/20 dark:border-on-primary/20 overflow-x-auto bg-background dark:bg-neutral-950">
+      <div className="border border-line overflow-x-auto bg-panel rounded-lg">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-primary/20 dark:border-on-primary/20 font-label-mono text-[10px] uppercase tracking-widest text-secondary">
+            <tr className="border-b border-line text-label text-muted">
               <th className="py-3 px-4 w-44">Attribute</th>
               <th className="py-3 px-4">{domainA}</th>
               <th className="py-3 px-4">{domainB}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-primary/10 dark:divide-on-primary/10 text-xs">
+          <tbody className="divide-y divide-line text-xs">
             {rows.map((r) => (
-              <tr key={r.label} className="hover:bg-primary/[0.02] dark:hover:bg-on-primary/[0.02]">
-                <td className="py-3 px-4 font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+              <tr key={r.label} className="hover:bg-ink/[0.02]">
+                <td className="py-3 px-4 text-label text-muted">
                   <div className="flex items-center gap-2">
                     <span>{r.label}</span>
                     {r.shared && (
-                      <span className="px-1.5 py-0.5 border border-emerald-600/40 text-emerald-700 dark:text-emerald-400 text-[9px]">
+                      <span className="px-1.5 py-0.5 border border-emerald-600/40 text-emerald-700 dark:text-emerald-400 text-xs rounded-lg">
                         Match
                       </span>
                     )}
                   </div>
                 </td>
-                <td className="py-3 px-4 font-mono text-primary dark:text-on-primary break-words">{r.a}</td>
-                <td className="py-3 px-4 font-mono text-primary dark:text-on-primary break-words">{r.b}</td>
+                <td className="py-3 px-4 font-mono text-ink break-words">{r.a}</td>
+                <td className="py-3 px-4 font-mono text-ink break-words">{r.b}</td>
               </tr>
             ))}
           </tbody>
@@ -555,19 +555,19 @@ export const HostIoApp: React.FC = () => {
           { field: 'linkedin', label: 'LinkedIn', value: result.web.linkedin },
           { field: 'youtube', label: 'YouTube', value: result.web.youtube },
         ] as const
-      ).filter((item): item is { field: string; label: string; value: string } => Boolean(item.value))
+      ).filter((item): item is typeof item & { value: string } => Boolean(item.value))
     : [];
 
   return (
     <div className="w-full mt-0 animate-fade-in text-left font-sans">
       {/* Intro & Mode Switcher */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <p className="text-secondary dark:text-secondary-fixed text-sm leading-relaxed max-w-2xl">
+        <p className="text-muted text-sm leading-relaxed max-w-2xl">
           Inspect comprehensive domain intelligence from Host.io—web metadata, DNS records, IP/ASN geolocation,
           trackers, and interactive reverse-lookup pivoting across co-hosted infrastructure.
         </p>
 
-        <div className="inline-flex border border-primary/25 dark:border-on-primary/25 self-start md:self-auto shrink-0">
+        <div className="inline-flex border border-line self-start md:self-auto shrink-0 overflow-hidden rounded-full">
           {(
             [
               { id: 'single', label: 'Single Domain' },
@@ -585,10 +585,10 @@ export const HostIoApp: React.FC = () => {
                   runAnalysis({ nextMode: tab.id });
                 }
               }}
-              className={`px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 text-label transition-colors cursor-pointer ${
                 viewMode === tab.id
-                  ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                  : 'text-primary dark:text-on-primary hover:bg-primary/5 dark:hover:bg-on-primary/5'
+                  ? 'bg-ink text-paper'
+                  : 'text-ink hover:bg-ink/5'
               }`}
             >
               {tab.label}
@@ -598,7 +598,7 @@ export const HostIoApp: React.FC = () => {
       </div>
 
       {/* Command Bar */}
-      <div className="border border-primary/25 dark:border-on-primary/25 bg-background dark:bg-neutral-950 p-4 mb-6">
+      <div className="border border-line bg-panel p-4 mb-6 rounded-2xl">
         {viewMode === 'reverse' ? (
           <>
             <div className="flex flex-col lg:flex-row gap-3">
@@ -606,7 +606,7 @@ export const HostIoApp: React.FC = () => {
                 value={reverseField}
                 onChange={(e) => setReverseField(e.target.value)}
                 aria-label="Reverse lookup field"
-                className="bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3 py-2.5 font-label-mono text-xs text-primary dark:text-on-primary outline-none cursor-pointer dark:[color-scheme:dark] lg:w-56"
+                className="bg-transparent border border-line focus:border-ink px-3 py-2.5 text-xs text-ink outline-none cursor-pointer dark:[color-scheme:dark] lg:w-56 rounded-lg"
               >
                 {REVERSE_FIELDS.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -621,19 +621,19 @@ export const HostIoApp: React.FC = () => {
                 onKeyDown={(e) => e.key === 'Enter' && reverseValue.trim() && runPivot(reverseField, reverseValue.trim(), 0)}
                 placeholder={REVERSE_FIELDS.find((f) => f.id === reverseField)?.placeholder || 'Enter value'}
                 aria-label="Reverse lookup value"
-                className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-sm outline-none text-primary dark:text-on-primary min-w-0 font-mono"
+                className="flex-1 bg-transparent border border-line focus:border-ink px-3.5 py-2.5 text-sm outline-none text-ink min-w-0 font-mono rounded-lg"
               />
               <button
                 type="button"
                 onClick={() => reverseValue.trim() && runPivot(reverseField, reverseValue.trim(), 0)}
                 disabled={pivotLoading || !reverseValue.trim()}
-                className="px-6 py-2.5 bg-primary text-on-primary dark:bg-on-primary dark:text-primary border border-primary dark:border-on-primary font-label-mono text-[11px] font-bold uppercase tracking-widest transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.6)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                className="px-6 py-2.5 bg-ink text-paper border border-ink text-label font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap rounded-lg"
               >
                 {pivotLoading ? 'Searching…' : 'Find Domains'}
               </button>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 mt-4 pt-3 border-t border-primary/10 dark:border-on-primary/10">
-              <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mr-1">Try:</span>
+            <div className="flex flex-wrap items-center gap-1.5 mt-4 pt-3 border-t border-line">
+              <span className="text-label text-muted mr-1">Try:</span>
               {REVERSE_PRESETS.map((p) => (
                 <button
                   key={p.label}
@@ -643,7 +643,7 @@ export const HostIoApp: React.FC = () => {
                     setReverseValue(p.value);
                     runPivot(p.field, p.value, 0);
                   }}
-                  className="px-2 py-0.5 border border-primary/15 dark:border-on-primary/15 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] text-secondary hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer"
+                  className="px-2 py-0.5 border border-line hover:border-ink text-xs text-muted hover:text-ink transition-colors cursor-pointer rounded-lg"
                 >
                   {p.label}
                 </button>
@@ -661,7 +661,7 @@ export const HostIoApp: React.FC = () => {
                   onKeyDown={(e) => e.key === 'Enter' && runAnalysis()}
                   placeholder={viewMode === 'compare' ? 'Domain A (e.g. github.com)' : 'Enter domain or URL (e.g. github.com)'}
                   aria-label="Target domain"
-                  className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-sm outline-none text-primary dark:text-on-primary min-w-0 font-mono"
+                  className="flex-1 bg-transparent border border-line focus:border-ink px-3.5 py-2.5 text-sm outline-none text-ink min-w-0 font-mono rounded-lg"
                 />
                 {viewMode === 'compare' && (
                   <input
@@ -671,7 +671,7 @@ export const HostIoApp: React.FC = () => {
                     onKeyDown={(e) => e.key === 'Enter' && runAnalysis()}
                     placeholder="Domain B (e.g. cloudflare.com)"
                     aria-label="Comparison domain"
-                    className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-sm outline-none text-primary dark:text-on-primary min-w-0 font-mono"
+                    className="flex-1 bg-transparent border border-line focus:border-ink px-3.5 py-2.5 text-sm outline-none text-ink min-w-0 font-mono rounded-lg"
                   />
                 )}
               </div>
@@ -680,15 +680,15 @@ export const HostIoApp: React.FC = () => {
                 type="button"
                 onClick={() => runAnalysis()}
                 disabled={loading || !domain.trim()}
-                className="px-6 py-2.5 bg-primary text-on-primary dark:bg-on-primary dark:text-primary border border-primary dark:border-on-primary font-label-mono text-[11px] font-bold uppercase tracking-widest transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.6)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                className="px-6 py-2.5 bg-ink text-paper border border-ink text-label font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap rounded-lg"
               >
                 {loading ? 'Querying…' : 'Analyse'}
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-primary/10 dark:border-on-primary/10">
+            <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-line">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mr-1">Try:</span>
+                <span className="text-label text-muted mr-1">Try:</span>
                 {PRESETS.map((d) => (
                   <button
                     key={d}
@@ -697,7 +697,7 @@ export const HostIoApp: React.FC = () => {
                       setDomain(d);
                       runAnalysis({ targetA: d });
                     }}
-                    className="px-2 py-0.5 border border-primary/15 dark:border-on-primary/15 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] text-secondary hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer"
+                    className="px-2 py-0.5 border border-line hover:border-ink text-xs text-muted hover:text-ink transition-colors cursor-pointer rounded-lg"
                   >
                     {d}
                   </button>
@@ -706,7 +706,7 @@ export const HostIoApp: React.FC = () => {
 
               {recent.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mr-1">Recent:</span>
+                  <span className="text-label text-muted mr-1">Recent:</span>
                   {recent.map((item) => (
                     <button
                       key={item}
@@ -715,7 +715,7 @@ export const HostIoApp: React.FC = () => {
                         setDomain(item);
                         runAnalysis({ targetA: item });
                       }}
-                      className="px-2 py-0.5 bg-primary/[0.04] dark:bg-on-primary/[0.05] hover:bg-primary/10 dark:hover:bg-on-primary/10 font-mono text-[10px] text-secondary hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer"
+                      className="px-2 py-0.5 bg-ink/[0.04] hover:bg-ink/10 font-mono text-xs text-muted hover:text-ink transition-colors cursor-pointer"
                     >
                       {item}
                     </button>
@@ -729,23 +729,23 @@ export const HostIoApp: React.FC = () => {
 
       {/* Validation / Network Error */}
       {errorMsg && (
-        <div className="mb-6 p-4 border border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-sm">
+        <div className="mb-6 p-4 border border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-sm rounded-2xl">
           {errorMsg}
         </div>
       )}
 
       {/* Interactive Reverse-Lookup Pivot Drawer */}
       {pivotQuery && (
-        <div className="border border-primary/35 dark:border-on-primary/35 bg-surface-container-low dark:bg-neutral-950 p-5 mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-primary/15 dark:border-on-primary/15">
+        <div className="border border-ink/35 bg-panel p-5 mb-6 rounded-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-line">
             <div>
-              <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">
+              <div className="text-label text-muted">
                 Reverse Lookup · {FIELD_LABELS[pivotQuery.field] || pivotQuery.field}
               </div>
-              <div className="font-mono text-sm font-semibold text-primary dark:text-on-primary mt-0.5 break-all">
+              <div className="font-mono text-sm font-semibold text-ink mt-0.5 break-all">
                 {pivotQuery.value}
                 {pivotData?.total !== undefined && (
-                  <span className="ml-2 font-label-mono text-[10px] font-normal text-secondary">
+                  <span className="ml-2 text-xs font-normal text-muted">
                     ({pivotData.total.toLocaleString()} domains total)
                   </span>
                 )}
@@ -756,7 +756,7 @@ export const HostIoApp: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => runPivot(pivotQuery.field, pivotQuery.value, pivotQuery.page - 1)}
-                  className="px-2.5 py-1 border border-primary/25 dark:border-on-primary/25 font-label-mono text-[10px] uppercase cursor-pointer"
+                  className="px-2.5 py-1 border border-line text-label cursor-pointer rounded-lg"
                 >
                   Prev
                 </button>
@@ -769,7 +769,7 @@ export const HostIoApp: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => runPivot(pivotQuery.field, pivotQuery.value, pivotQuery.page + 1)}
-                  className="px-2.5 py-1 border border-primary/25 dark:border-on-primary/25 font-label-mono text-[10px] uppercase cursor-pointer"
+                  className="px-2.5 py-1 border border-line text-label cursor-pointer rounded-lg"
                 >
                   Next
                 </button>
@@ -780,7 +780,7 @@ export const HostIoApp: React.FC = () => {
                   setPivotQuery(null);
                   setPivotData(null);
                 }}
-                className="px-2.5 py-1 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase cursor-pointer"
+                className="px-2.5 py-1 border border-line hover:border-ink text-label cursor-pointer rounded-lg"
               >
                 Close
               </button>
@@ -788,7 +788,7 @@ export const HostIoApp: React.FC = () => {
           </div>
 
           {pivotLoading ? (
-            <div className="font-label-mono text-[11px] uppercase tracking-wider text-secondary py-4">
+            <div className="text-label text-muted py-4">
               Querying co-hosted domains…
             </div>
           ) : pivotData?.error ? (
@@ -804,7 +804,7 @@ export const HostIoApp: React.FC = () => {
                     setDomain(d);
                     runAnalysis({ targetA: d, nextMode: 'single' });
                   }}
-                  className="text-left px-3 py-2 border border-primary/15 dark:border-on-primary/15 hover:border-primary dark:hover:border-on-primary bg-background dark:bg-black/40 font-mono text-xs text-primary dark:text-on-primary truncate transition-colors cursor-pointer"
+                  className="text-left px-3 py-2 border border-line hover:border-ink bg-panel font-mono text-xs text-ink truncate transition-colors cursor-pointer rounded-lg"
                   title={`Analyse ${d}`}
                 >
                   {d}
@@ -812,7 +812,7 @@ export const HostIoApp: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="text-xs text-secondary">No domains returned for this pivot query.</div>
+            <div className="text-xs text-muted">No domains returned for this pivot query.</div>
           )}
         </div>
       )}
@@ -820,12 +820,12 @@ export const HostIoApp: React.FC = () => {
       {/* Loading Skeleton */}
       {loading && (
         <div className="flex flex-col gap-4 animate-pulse">
-          <div className="h-20 border border-primary/15 dark:border-on-primary/15 bg-primary/[0.03] dark:bg-on-primary/[0.03]" />
+          <div className="h-20 border border-line bg-ink/[0.03] rounded-lg" />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-56 border border-primary/15 dark:border-on-primary/15 bg-primary/[0.03] dark:bg-on-primary/[0.03]"
+                className="h-56 border border-line bg-ink/[0.03] rounded-lg"
               />
             ))}
           </div>
@@ -834,11 +834,11 @@ export const HostIoApp: React.FC = () => {
 
       {/* Single Mode: API Error */}
       {!loading && viewMode === 'single' && result?.error && (
-        <div className="border border-rose-600/40 bg-rose-500/[0.06] p-6 mb-6">
-          <div className="font-label-mono text-[11px] uppercase tracking-widest text-rose-700 dark:text-rose-400 font-bold mb-1">
+        <div className="border border-rose-600/40 bg-rose-500/[0.06] p-6 mb-6 rounded-2xl">
+          <div className="text-label text-rose-700 dark:text-rose-400 font-bold mb-1">
             {result.error.code === 'NOT_FOUND' ? 'Domain Not Found' : 'API Error'}
           </div>
-          <p className="text-sm text-primary dark:text-on-primary">{result.error.message}</p>
+          <p className="text-sm text-ink">{result.error.message}</p>
         </div>
       )}
 
@@ -846,25 +846,25 @@ export const HostIoApp: React.FC = () => {
       {!loading && viewMode === 'single' && result && !result.error && (
         <div className="flex flex-col gap-6">
           {/* Hero Summary Strip */}
-          <div className="border border-primary/25 dark:border-on-primary/25 bg-background dark:bg-neutral-950 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="border border-line bg-panel p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-2xl">
             <div className="flex flex-col gap-2 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-lg font-bold text-primary dark:text-on-primary break-all">
+                <span className="font-mono text-lg font-bold text-ink break-all">
                   {queriedDomain}
                 </span>
                 {result.web?.rank && (
-                  <span className="px-2 py-0.5 border border-primary/25 dark:border-on-primary/25 font-label-mono text-[10px] font-bold uppercase tracking-wider tabular-nums">
+                  <span className="px-2 py-0.5 border border-line text-label font-bold tabular-nums rounded-lg">
                     Rank #{result.web.rank.toLocaleString()}
                   </span>
                 )}
                 {result.web?.server && (
-                  <span className="px-2 py-0.5 border border-primary/20 dark:border-on-primary/20 font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+                  <span className="px-2 py-0.5 border border-line text-label text-muted rounded-lg">
                     {result.web.server}
                   </span>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-label text-muted">
                 {primaryIp.ip && <span>IP: {primaryIp.ip}</span>}
                 {primaryIp.info?.asn?.asn && (
                   <span>
@@ -882,28 +882,28 @@ export const HostIoApp: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               {notice && (
-                <span className="font-label-mono text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mr-1">
+                <span className="text-label text-emerald-700 dark:text-emerald-400 mr-1">
                   {notice}
                 </span>
               )}
               <button
                 type="button"
                 onClick={copyMarkdownReport}
-                className="px-3 py-1.5 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary cursor-pointer transition-colors"
+                className="px-3 py-1.5 border border-line hover:border-ink text-label text-ink cursor-pointer transition-colors rounded-lg"
               >
                 Copy Markdown
               </button>
               <button
                 type="button"
                 onClick={downloadJson}
-                className="px-3 py-1.5 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary cursor-pointer transition-colors"
+                className="px-3 py-1.5 border border-line hover:border-ink text-label text-ink cursor-pointer transition-colors rounded-lg"
               >
                 Export JSON
               </button>
               <button
                 type="button"
                 onClick={() => copyText(window.location.href, 'Share link copied')}
-                className="px-3 py-1.5 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary cursor-pointer transition-colors"
+                className="px-3 py-1.5 border border-line hover:border-ink text-label text-ink cursor-pointer transition-colors rounded-lg"
               >
                 Share Link
               </button>
@@ -913,9 +913,9 @@ export const HostIoApp: React.FC = () => {
           {/* Main 2x2 Intelligence Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Panel 1: Web Metadata & Trackers */}
-            <div className="border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-neutral-950 flex flex-col">
-              <div className="px-5 py-3 border-b border-primary/15 dark:border-on-primary/15 flex items-center justify-between">
-                <span className="font-label-mono text-[11px] font-bold uppercase tracking-widest text-primary dark:text-on-primary">
+            <div className="border border-line bg-panel flex flex-col rounded-lg">
+              <div className="px-5 py-3 border-b border-line flex items-center justify-between">
+                <span className="text-label font-bold text-ink">
                   Web Metadata
                 </span>
                 {result.web?.url && (
@@ -923,7 +923,7 @@ export const HostIoApp: React.FC = () => {
                     href={result.web.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-label-mono text-[10px] uppercase tracking-wider text-secondary hover:text-primary dark:hover:text-on-primary underline"
+                    className="text-label text-muted hover:text-ink underline"
                   >
                     Open Site ↗
                   </a>
@@ -931,7 +931,7 @@ export const HostIoApp: React.FC = () => {
               </div>
               <div className="p-5 flex-1">
                 {!result.web || result.web.error ? (
-                  <p className="text-xs text-secondary">No web metadata available for this domain.</p>
+                  <p className="text-xs text-muted">No web metadata available for this domain.</p>
                 ) : (
                   <div className="flex flex-col">
                     {result.web.title && <MetaRow label="Title">{result.web.title}</MetaRow>}
@@ -966,8 +966,8 @@ export const HostIoApp: React.FC = () => {
                     {result.web.copyright && <MetaRow label="Copyright">{result.web.copyright}</MetaRow>}
 
                     {extractedTrackersAndSocials.length > 0 && (
-                      <div className="mt-4 pt-3 border-t border-primary/10 dark:border-on-primary/10">
-                        <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mb-2">
+                      <div className="mt-4 pt-3 border-t border-line">
+                        <div className="text-label text-muted mb-2">
                           Extracted Trackers &amp; Profiles (Click to Pivot)
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -976,9 +976,9 @@ export const HostIoApp: React.FC = () => {
                               key={`${item.field}-${item.value}`}
                               type="button"
                               onClick={() => runPivot(item.field, item.value)}
-                              className="px-2 py-1 border border-primary/20 dark:border-on-primary/20 hover:border-primary dark:hover:border-on-primary font-mono text-[11px] text-primary dark:text-on-primary cursor-pointer transition-colors"
+                              className="px-2 py-1 border border-line hover:border-ink font-mono text-xs text-ink cursor-pointer transition-colors rounded-lg"
                             >
-                              <span className="text-secondary mr-1">{item.label}:</span>
+                              <span className="text-muted mr-1">{item.label}:</span>
                               {item.value}
                             </button>
                           ))}
@@ -987,16 +987,16 @@ export const HostIoApp: React.FC = () => {
                     )}
 
                     {result.web.links && result.web.links.length > 0 && (
-                      <div className="mt-4 pt-3 border-t border-primary/10 dark:border-on-primary/10">
+                      <div className="mt-4 pt-3 border-t border-line">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">
+                          <span className="text-label text-muted">
                             Outbound Domains ({result.web.links.length})
                           </span>
                           {result.web.links.length > 8 && (
                             <button
                               type="button"
                               onClick={() => setShowAllLinks((v) => !v)}
-                              className="font-label-mono text-[10px] uppercase tracking-wider text-secondary hover:text-primary dark:hover:text-on-primary cursor-pointer"
+                              className="text-label text-muted hover:text-ink cursor-pointer"
                             >
                               {showAllLinks ? 'Show Less' : `Show All (${result.web.links.length})`}
                             </button>
@@ -1011,7 +1011,7 @@ export const HostIoApp: React.FC = () => {
                                 setDomain(lnk);
                                 runAnalysis({ targetA: lnk });
                               }}
-                              className="px-2 py-0.5 bg-primary/[0.04] dark:bg-on-primary/[0.05] hover:bg-primary/10 dark:hover:bg-on-primary/10 font-mono text-[11px] text-primary dark:text-on-primary cursor-pointer"
+                              className="px-2 py-0.5 bg-ink/[0.04] hover:bg-ink/10 font-mono text-xs text-ink cursor-pointer"
                             >
                               {lnk}
                             </button>
@@ -1025,18 +1025,18 @@ export const HostIoApp: React.FC = () => {
             </div>
 
             {/* Panel 2: DNS Records */}
-            <div className="border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-neutral-950 flex flex-col">
-              <div className="px-5 py-3 border-b border-primary/15 dark:border-on-primary/15 flex items-center justify-between">
-                <span className="font-label-mono text-[11px] font-bold uppercase tracking-widest text-primary dark:text-on-primary">
+            <div className="border border-line bg-panel flex flex-col rounded-lg">
+              <div className="px-5 py-3 border-b border-line flex items-center justify-between">
+                <span className="text-label font-bold text-ink">
                   DNS Records
                 </span>
-                <span className="font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+                <span className="text-label text-muted">
                   Click record to pivot
                 </span>
               </div>
               <div className="p-5 flex-1">
                 {!result.dns || result.dns.error ? (
-                  <p className="text-xs text-secondary">No DNS records available.</p>
+                  <p className="text-xs text-muted">No DNS records available.</p>
                 ) : (
                   <div className="flex flex-col gap-4">
                     {(
@@ -1051,7 +1051,7 @@ export const HostIoApp: React.FC = () => {
                         group.values &&
                         group.values.length > 0 && (
                           <div key={group.label}>
-                            <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mb-2">
+                            <div className="text-label text-muted mb-2">
                               {group.label}
                             </div>
                             <div className="flex flex-col gap-1.5">
@@ -1064,12 +1064,12 @@ export const HostIoApp: React.FC = () => {
                                 return (
                                   <div
                                     key={rec}
-                                    className="flex items-center justify-between gap-2 px-3 py-1.5 border border-primary/15 dark:border-on-primary/15 bg-primary/[0.02] dark:bg-on-primary/[0.02]"
+                                    className="flex items-center justify-between gap-2 px-3 py-1.5 border border-line bg-ink/[0.02] rounded-lg"
                                   >
                                     <button
                                       type="button"
                                       onClick={() => runPivot(group.field, pivotVal)}
-                                      className="font-mono text-xs text-primary dark:text-on-primary hover:underline text-left break-all cursor-pointer"
+                                      className="font-mono text-xs text-ink hover:underline text-left break-all cursor-pointer"
                                       title={`Find domains sharing ${pivotVal}`}
                                     >
                                       {rec}
@@ -1077,7 +1077,7 @@ export const HostIoApp: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => copyText(rec, 'Record copied')}
-                                      className="font-label-mono text-[9px] uppercase tracking-wider text-secondary hover:text-primary dark:hover:text-on-primary shrink-0 cursor-pointer"
+                                      className="text-label text-muted hover:text-ink shrink-0 cursor-pointer"
                                     >
                                       Copy
                                     </button>
@@ -1094,27 +1094,27 @@ export const HostIoApp: React.FC = () => {
             </div>
 
             {/* Panel 3: IP & ASN Network Cards */}
-            <div className="border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-neutral-950 flex flex-col">
-              <div className="px-5 py-3 border-b border-primary/15 dark:border-on-primary/15">
-                <span className="font-label-mono text-[11px] font-bold uppercase tracking-widest text-primary dark:text-on-primary">
+            <div className="border border-line bg-panel flex flex-col rounded-lg">
+              <div className="px-5 py-3 border-b border-line">
+                <span className="text-label font-bold text-ink">
                   IP &amp; ASN Network Info
                 </span>
               </div>
               <div className="p-5 flex-1">
                 {!result.ipinfo || Object.keys(result.ipinfo).length === 0 ? (
-                  <p className="text-xs text-secondary">No IP/ASN geolocation data available.</p>
+                  <p className="text-xs text-muted">No IP/ASN geolocation data available.</p>
                 ) : (
                   <div className="flex flex-col gap-4">
                     {Object.entries(result.ipinfo).map(([ip, info]) => (
                       <div
                         key={ip}
-                        className="border border-primary/15 dark:border-on-primary/15 p-4 bg-primary/[0.02] dark:bg-on-primary/[0.02]"
+                        className="border border-line p-4 bg-ink/[0.02] rounded-2xl"
                       >
                         <div className="flex items-center justify-between gap-2 mb-3">
                           <button
                             type="button"
                             onClick={() => runPivot('ip', ip)}
-                            className="font-mono text-sm font-bold text-primary dark:text-on-primary hover:underline cursor-pointer"
+                            className="font-mono text-sm font-bold text-ink hover:underline cursor-pointer"
                             title={`Find domains on IP ${ip}`}
                           >
                             {ip}
@@ -1122,7 +1122,7 @@ export const HostIoApp: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => copyText(ip, 'IP copied')}
-                            className="font-label-mono text-[9px] uppercase tracking-wider text-secondary hover:text-primary dark:hover:text-on-primary cursor-pointer"
+                            className="text-label text-muted hover:text-ink cursor-pointer"
                           >
                             Copy
                           </button>
@@ -1180,18 +1180,18 @@ export const HostIoApp: React.FC = () => {
             </div>
 
             {/* Panel 4: Related Infrastructure (Interactive Pivot Grid) */}
-            <div className="border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-neutral-950 flex flex-col">
-              <div className="px-5 py-3 border-b border-primary/15 dark:border-on-primary/15 flex items-center justify-between">
-                <span className="font-label-mono text-[11px] font-bold uppercase tracking-widest text-primary dark:text-on-primary">
+            <div className="border border-line bg-panel flex flex-col rounded-lg">
+              <div className="px-5 py-3 border-b border-line flex items-center justify-between">
+                <span className="text-label font-bold text-ink">
                   Related Infrastructure
                 </span>
-                <span className="font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+                <span className="text-label text-muted">
                   Click any item to list domains
                 </span>
               </div>
               <div className="p-5 flex-1 max-h-[480px] overflow-y-auto">
                 {!result.related || Object.keys(result.related).length === 0 ? (
-                  <p className="text-xs text-secondary">No related infrastructure counts available.</p>
+                  <p className="text-xs text-muted">No related infrastructure counts available.</p>
                 ) : (
                   <div className="flex flex-col gap-5">
                     {Object.entries(result.related).map(([field, items]) => {
@@ -1199,7 +1199,7 @@ export const HostIoApp: React.FC = () => {
                       const canPivot = PIVOTABLE_FIELDS.has(field.toLowerCase());
                       return (
                         <div key={field}>
-                          <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mb-2">
+                          <div className="text-label text-muted mb-2">
                             {FIELD_LABELS[field.toLowerCase()] || field}
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1209,16 +1209,16 @@ export const HostIoApp: React.FC = () => {
                                 type="button"
                                 disabled={!canPivot}
                                 onClick={() => canPivot && runPivot(field, item.value)}
-                                className={`text-left border border-primary/15 dark:border-on-primary/15 p-3 bg-primary/[0.02] dark:bg-on-primary/[0.02] flex items-center justify-between gap-2 transition-colors ${
+                                className={`text-left border border-line p-3 bg-ink/[0.02] flex items-center justify-between gap-2 transition-colors rounded-lg ${
                                   canPivot
-                                    ? 'hover:border-primary dark:hover:border-on-primary cursor-pointer'
+                                    ? 'hover:border-ink cursor-pointer'
                                     : 'cursor-default'
                                 }`}
                               >
-                                <span className="font-mono text-xs text-primary dark:text-on-primary truncate">
+                                <span className="font-mono text-xs text-ink truncate">
                                   {item.value}
                                 </span>
-                                <span className="px-2 py-0.5 border border-primary/20 dark:border-on-primary/20 font-label-mono text-[10px] font-bold tabular-nums text-primary dark:text-on-primary shrink-0">
+                                <span className="px-2 py-0.5 border border-line text-xs font-bold tabular-nums text-ink shrink-0 rounded-lg">
                                   {item.count.toLocaleString()}
                                 </span>
                               </button>
@@ -1248,11 +1248,11 @@ export const HostIoApp: React.FC = () => {
 
       {/* Empty Initial State */}
       {!loading && !result && !compareResults && !pivotQuery && !errorMsg && (
-        <div className="border border-dashed border-primary/20 dark:border-on-primary/20 p-10 text-center">
-          <div className="font-label-mono text-[11px] uppercase tracking-widest text-primary dark:text-on-primary mb-2">
+        <div className="border border-dashed border-line p-10 text-center rounded-2xl">
+          <div className="text-label text-ink mb-2">
             Ready for Domain Intelligence Lookup
           </div>
-          <p className="text-sm text-secondary max-w-md mx-auto">
+          <p className="text-sm text-muted max-w-md mx-auto">
             Enter any domain or URL above—or pick a preset—to inspect web metadata, DNS records, IP/ASN
             geolocation, and pivot across shared infrastructure.
           </p>
@@ -1261,16 +1261,16 @@ export const HostIoApp: React.FC = () => {
 
       {/* Collapsible Raw JSON Inspector */}
       {(result || compareResults) && (
-        <div className="mt-8 pt-4 border-t border-primary/10 dark:border-on-primary/10">
+        <div className="mt-8 pt-4 border-t border-line">
           <button
             type="button"
             onClick={() => setShowRawJson((v) => !v)}
-            className="font-label-mono text-[10px] uppercase tracking-widest text-secondary hover:text-primary dark:hover:text-on-primary cursor-pointer"
+            className="text-label text-muted hover:text-ink cursor-pointer"
           >
             {showRawJson ? '− Hide Raw API Payload' : '+ Inspect Raw API Payload'}
           </button>
           {showRawJson && (
-            <pre className="mt-3 p-4 border border-primary/20 dark:border-on-primary/20 bg-neutral-950 text-neutral-300 font-mono text-[11px] max-h-80 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words">
+            <pre className="mt-3 p-4 border border-line bg-neutral-950 text-neutral-300 font-mono text-xs max-h-80 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words rounded-2xl">
               {JSON.stringify(viewMode === 'single' ? result : compareResults, null, 2)}
             </pre>
           )}

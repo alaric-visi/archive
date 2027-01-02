@@ -24,3 +24,8 @@ dist-ssr
 *.sln
 *.sw?
 .netlify/
+
+# Keys. See README.md
+.env
+.env.*
+!.env.example

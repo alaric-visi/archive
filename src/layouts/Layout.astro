@@ -1,8 +1,10 @@
 ---
+import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import hostGroteskFont from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
 import '../index.css';
 import { ClientRouter } from 'astro:transitions';
 import { NavigationBar } from '../components/NavigationBar';
-import { navigationData } from '../data/mockData';
+import SiteFooter from '../components/SiteFooter.astro';
 
 export interface Props {
   title?: string;
@@ -26,9 +28,7 @@ const {
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {[interFont, hostGroteskFont].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
     <ClientRouter />
     <script is:inline>
       function setDarkMode() {
@@ -44,24 +44,8 @@ const {
       }
       setDarkMode();
       document.addEventListener('astro:after-swap', setDarkMode);
-      
-      document.addEventListener('astro:before-preparation', (event) => {
-        const fromPath = event.from.pathname;
-        const toPath = event.to.pathname;
-        
-        // Disable custom swipe if navigating between notes in the notes section
-        if (fromPath.startsWith("/") && toPath.startsWith("/")) {
-          document.documentElement.classList.add('disable-swipe');
-        } else {
-          document.documentElement.classList.remove('disable-swipe');
-        }
-      });
 
       document.addEventListener('astro:before-swap', (event) => {
-        // Carry over the disable-swipe class to the new document so the incoming animation is also disabled
-        if (document.documentElement.classList.contains('disable-swipe')) {
-          event.newDocument.documentElement.classList.add('disable-swipe');
-        }
         // Carry over the dark class so iframes and styles never see a momentary light-mode flash
         if (document.documentElement.classList.contains('dark')) {
           event.newDocument.documentElement.classList.add('dark');
@@ -69,27 +53,26 @@ const {
         } else {
           event.newDocument.documentElement.style.colorScheme = 'light';
         }
-        // Preserve fullscreen across sibling /visuals/3d-scenes/<slug> and /visuals/retroscopic/<slug> navigations
-        const inFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        const toSceneFullscreen = /^\/visuals\/(3d-scenes|retroscopic)\/[^/]+\/?$/.test(event.to.pathname);
-        if (inFullscreen && toSceneFullscreen) {
-          event.newDocument.documentElement.classList.add('scene3d-fullscreen');
-        } else {
-          event.newDocument.documentElement.classList.remove('scene3d-fullscreen');
-          if (inFullscreen && document.documentElement.classList.contains('scene3d-fullscreen')) {
+        // A piece that has the whole screen (see hooks/useFullscreen.ts) keeps it when the next page
+        // asks to. Anywhere else, give the screen back.
+        const root = document.documentElement;
+        if (root.classList.contains('piece-fullscreen')) {
+          if (event.newDocument.querySelector('[data-keeps-fullscreen]')) {
+            event.newDocument.documentElement.classList.add('piece-fullscreen');
+          } else if (document.fullscreenElement || document.webkitFullscreenElement) {
             (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
           }
         }
       });
 
-      const syncScene3dFullscreenClass = () => {
-        const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        if (!active) {
-          document.documentElement.classList.remove('scene3d-fullscreen');
+      // Also covers leaving with Escape
+      const onFullscreenChange = () => {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          document.documentElement.classList.remove('piece-fullscreen');
         }
       };
-      document.addEventListener('fullscreenchange', syncScene3dFullscreenClass);
-      document.addEventListener('webkitfullscreenchange', syncScene3dFullscreenClass);
+      document.addEventListener('fullscreenchange', onFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
       // Scroll performance optimization: disable pointer events on iframes during scroll to prevent heavy WebGL/Canvas hover calculations
       let scrollTimeout;
@@ -103,99 +86,6 @@ const {
         }, 150);
       }, { passive: true, capture: true });
     </script>
-    <style is:global>
-      #swipe {
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-        pointer-events: none;
-        display: none;
-      }
-      #swipe.on {
-        display: block;
-      }
-      #swipe .band {
-        position: absolute;
-        left: 0;
-        width: 100%;
-        transform: translateX(-102%);
-        will-change: transform;
-        background: #0c0d10; /* Dark band */
-      }
-      html.dark #swipe .band {
-        background: #f4f5f7; /* Light band */
-      }
-      #swipe .band.alt {
-        background: #00c2d1; /* Accent color */
-      }
-      html.dark #swipe .band.alt {
-        background: #ff3b6b; /* Alternative accent in dark mode */
-      }
-      
-      main.chroma {
-        filter: url(#warp) drop-shadow(-2px 0 0 rgba(255,59,107,.5)) drop-shadow(2px 0 0 rgba(0,194,209,.5));
-      }
-      @media (prefers-reduced-motion: reduce) {
-        main.chroma { filter: none; }
-      }
-      
-      body.is-scrolling iframe {
-        pointer-events: none !important;
-      }
-
-      html.scene3d-fullscreen body > astro-island > nav,
-      html.scene3d-fullscreen body > footer {
-        display: none !important;
-      }
-      html.scene3d-fullscreen main {
-        padding-top: 0 !important;
-      }
-      
-      /* Glitch Text Effect */
-      .glitch-text .word {
-        display: inline-block !important;
-        white-space: nowrap !important;
-      }
-
-      .glitch-text .char {
-        position: relative;
-        display: inline-block;
-      }
-
-      .glitch-text .char::before,
-      .glitch-text .char::after {
-        content: var(--glyph, "");
-        position: absolute;
-        left: 0; top: 0;
-        width: 100%;
-        text-align: center;
-        pointer-events: none;
-        opacity: 0;
-      }
-
-      .glitch-text .char.is-glitching {
-        color: transparent;
-      }
-
-      .glitch-text .char.is-glitching::after {
-        opacity: 1;
-        color: inherit;
-      }
-
-      .glitch-text .char.is-glitching::before {
-        opacity: 0.85;
-        color: #00e5ff;
-        text-shadow: 0.06em 0 #ff003c;
-        transform: translate(-0.05em, -0.04em);
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .glitch-text .char { color: inherit !important; }
-        .glitch-text .char::before,
-        .glitch-text .char::after { opacity: 0 !important; }
-      }
-    </style>
-    <script is:inline src="https://unpkg.com/scroll-out/dist/scroll-out.min.js"></script>
     <script is:inline>
       function initGlitch() {
         if (typeof window.Splitting !== 'function') {
@@ -232,9 +122,6 @@ const {
             });
           };
         }
-        if (typeof window.ScrollOut !== 'function') {
-          window.ScrollOut = function () {};
-        }
 
         const { Splitting } = window;
         const results = Splitting();
@@ -259,14 +146,6 @@ const {
           }
         }
         
-        const scrollOutOpts = {
-          targets: '.glitch-text',
-        };
-        if (document.querySelector('#error-container')) {
-          scrollOutOpts.scrollingElement = '#error-container';
-        }
-        window.ScrollOut(scrollOutOpts);
-
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           results.forEach(function (result) {
             result.chars.forEach(function (char) {
@@ -292,71 +171,18 @@ const {
       document.addEventListener('astro:page-load', initGlitch);
     </script>
   </head>
-  <body class="flex flex-col bg-surface-container-lowest text-primary dark:bg-primary dark:text-on-primary min-h-[100dvh] transition-colors duration-300 antialiased font-sans">
+  <body>
     <svg class="defs" aria-hidden="true" style="position:absolute;width:0;height:0" transition:persist="glitch-svg">
       <filter id="warp" x="-5%" y="-5%" width="110%" height="110%">
         <feTurbulence id="turb" type="fractalNoise" baseFrequency="0.001 0.05" numOctaves="1" seed="3" result="n"/>
         <feDisplacementMap id="disp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="A"/>
       </filter>
     </svg>
-    <!-- Static Hidden Index for SEO Bots and Web Crawlers -->
-    <nav aria-label="Full Archive Index" style="display: none !important; position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; pointer-events: none !important;">
-      <ul style="display: none !important;">
-        {navigationData.archiveProjects.map((proj) => {
-          const slug = 'slug' in proj ? proj.slug : `${proj.number}-${proj.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-          return <li><a href={`/${slug}`}>{proj.number} - {proj.title}</a></li>;
-        })}
-      </ul>
-    </nav>
+    <a href="#content" class="sr-only z-[60] rounded-full bg-ink text-label text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:px-5 focus:py-3">Skip to content</a>
     <NavigationBar client:load transition:persist="navigation-bar" />
+    {/* Where "Skip to content" goes */}
+    <div id="content" tabindex="-1" class="absolute top-0 outline-none"></div>
     <slot />
-    
-    <footer class="relative z-10 bg-surface-container-lowest dark:bg-black border-t border-primary/10 dark:border-white/10 py-6 mt-auto w-full">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="flex flex-col md:flex-row justify-between items-center gap-6">
-          <div class="flex flex-wrap justify-center gap-6">
-            <a href="https://mikehiggins.me.uk/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-primary/60 dark:text-white/60 hover:text-primary dark:hover:text-white transition-colors group" aria-label="Visit Mike Higgins Digital Consulting">
-              <span class="p-2 bg-primary/5 dark:bg-white/5 rounded-lg group-hover:bg-primary/10 dark:group-hover:bg-white/10 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe w-5 h-5"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
-              </span>
-              <span class="text-sm font-medium">MikeHiggins.me.uk</span>
-            </a>
-            <a href="https://www.linkedin.com/in/mikejrhiggins/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-primary/60 dark:text-white/60 hover:text-primary dark:hover:text-white transition-colors group" aria-label="Visit my LinkedIn">
-              <span class="p-2 bg-primary/5 dark:bg-white/5 rounded-lg group-hover:bg-primary/10 dark:group-hover:bg-white/10 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-linkedin w-5 h-5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-              </span>
-              <span class="text-sm font-medium">LinkedIn</span>
-            </a>
-            <a href="https://github.com/alaric-visi" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-primary/60 dark:text-white/60 hover:text-primary dark:hover:text-white transition-colors group" aria-label="Visit my GitHub">
-              <span class="p-2 bg-primary/5 dark:bg-white/5 rounded-lg group-hover:bg-primary/10 dark:group-hover:bg-white/10 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github w-5 h-5"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
-              </span>
-              <span class="text-sm font-medium">GitHub</span>
-            </a>
-            <a href="https://bsky.app/profile/mikehiggins.me.uk" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-primary/60 dark:text-white/60 hover:text-primary dark:hover:text-white transition-colors group" aria-label="Visit my Bluesky">
-              <span class="p-2 bg-primary/5 dark:bg-white/5 rounded-lg group-hover:bg-primary/10 dark:group-hover:bg-white/10 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link w-5 h-5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
-              </span>
-              <span class="text-sm font-medium">Bluesky</span>
-            </a>
-            <a href="https://contra.com/mike_jr_higgins/work" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-primary/60 dark:text-white/60 hover:text-primary dark:hover:text-white transition-colors group" aria-label="Visit my Contra">
-              <span class="p-2 bg-primary/5 dark:bg-white/5 rounded-lg group-hover:bg-primary/10 dark:group-hover:bg-white/10 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link w-5 h-5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
-              </span>
-              <span class="text-sm font-medium">Contra</span>
-            </a>
-            <a href="https://www.upwork.com/freelancers/~01cb13ff77712a6393" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-primary/60 dark:text-white/60 hover:text-primary dark:hover:text-white transition-colors group" aria-label="Visit my Upwork">
-              <span class="p-2 bg-primary/5 dark:bg-white/5 rounded-lg group-hover:bg-primary/10 dark:group-hover:bg-white/10 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link w-5 h-5"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>
-              </span>
-              <span class="text-sm font-medium">Upwork</span>
-            </a>
-          </div>
-          <div class="text-primary/60 dark:text-white/60 text-sm font-light">
-            © 2026 Mike Higgins. All rights reserved.
-          </div>
-        </div>
-      </div>
-    </footer>
+    <SiteFooter />
   </body>
 </html>

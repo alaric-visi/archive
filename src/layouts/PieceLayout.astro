@@ -1,0 +1,24 @@
+---
+import Layout, { type Props as LayoutProps } from './Layout.astro';
+
+export interface Props extends LayoutProps {
+  /** Keep the page around the piece dark in both themes. */
+  dark?: boolean;
+  /** The piece is drawn across the whole window. Going from one of these to the next stays in full screen. */
+  fillsWindow?: boolean;
+}
+
+const { dark, fillsWindow, ...layout } = Astro.props;
+---
+
+{/* A page that is one piece, below the site header */}
+<Layout {...layout}>
+  <main
+    data-keeps-fullscreen={fillsWindow}
+    class:list={['relative z-10 flex w-full flex-1 flex-col overflow-clip pt-header text-ink', { dark }]}
+  >
+    <section class:list={['relative flex flex-1 flex-col', { 'min-h-stage': fillsWindow }]}>
+      <slot />
+    </section>
+  </main>
+</Layout>

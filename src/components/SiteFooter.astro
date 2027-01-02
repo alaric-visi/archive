@@ -1,0 +1,43 @@
+---
+import { collections } from '../data/catalogue';
+
+const elsewhere = [
+  { name: 'MikeHiggins.me.uk', href: 'https://mikehiggins.me.uk/' },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/mikejrhiggins/' },
+  { name: 'GitHub', href: 'https://github.com/alaric-visi' },
+  { name: 'Bluesky', href: 'https://bsky.app/profile/mikehiggins.me.uk' },
+  { name: 'Contra', href: 'https://contra.com/mike_jr_higgins/work' },
+  { name: 'Upwork', href: 'https://www.upwork.com/freelancers/~01cb13ff77712a6393' },
+];
+
+const HEADING = 'text-label text-muted';
+const LINK = 'inline-block py-1.5 font-display text-lg text-ink underline-offset-4 hover:underline';
+---
+
+<div class="relative z-10 mt-auto w-full p-2 md:p-4" data-site-footer>
+  <footer class="dark relative overflow-hidden rounded-shell bg-panel text-ink">
+    <div class="relative z-10 grid gap-12 px-6 pb-64 pt-12 sm:grid-cols-2 md:px-16 md:pt-16 lg:grid-cols-[auto_auto_1fr] lg:gap-24 lg:pb-16">
+      <nav aria-labelledby="footer-collections">
+        <h2 id="footer-collections" class={HEADING}>Collections</h2>
+        <ul class="mt-4">
+          {collections.map(({ slug, title }) => <li><a href={`/${slug}`} class={LINK}>{title}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-elsewhere">
+        <h2 id="footer-elsewhere" class={HEADING}>Mike Higgins elsewhere</h2>
+        <ul class="mt-4">
+          {elsewhere.map(({ name, href }) => (
+            <li><a href={href} target="_blank" rel="noopener noreferrer" class={LINK}>{name}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <p class="self-end text-label text-muted sm:col-span-2 lg:col-span-3">
+        © {new Date().getFullYear()} Mike Higgins. All rights reserved.
+      </p>
+    </div>
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute -bottom-[0.14em] right-0 select-none font-display text-[20rem] font-extrabold leading-[0.8] tracking-tighter text-ink [text-shadow:-0.025em_0_rgb(var(--accent)),0.025em_0_rgb(var(--accent-alt))] lg:right-16 lg:text-[36rem]"
+    >A</span>
+  </footer>
+</div>

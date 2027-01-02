@@ -1,33 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { buttonVariants } from '../components/ui/button';
 ---
 
 <Layout title="404 - Archive Not Found | Archive" description="The requested archive entry or experiment sequence could not be located in our developmental database.">
-  <main class="flex-1 w-full flex flex-col justify-between container mx-auto text-primary dark:text-on-primary relative z-10 overflow-hidden" id="error-container">
+  <main class="flex-1 w-full flex flex-col justify-between container mx-auto text-ink relative z-10 overflow-hidden" id="error-container">
     <section class="flex-1 flex flex-col justify-between w-full max-w-container-max mx-auto px-8 pt-[120px] md:pt-[140px] pb-12">
       
-      <div class="flex justify-between text-secondary dark:text-secondary-fixed font-label-mono text-[14px] md:text-label-mono uppercase tracking-widest w-full">
+      <div class="flex justify-between text-muted text-label w-full">
         <span>Error 404</span>
         <span>Page not found</span>
       </div>
 
       <div class="flex-grow flex flex-col justify-center items-center w-full my-8">
-        <h1 class="font-display text-[clamp(4rem,18vw,14rem)] leading-[0.9] tracking-tighter uppercase text-primary dark:text-on-primary font-extrabold m-0 glitch-text" data-splitting>404</h1>
+        <h1 class="font-display text-[clamp(4rem,18vw,14rem)] leading-[0.9] tracking-tighter uppercase text-ink font-extrabold m-0 glitch-text" data-splitting>404</h1>
       </div>
 
       <div class="w-full flex flex-col items-center justify-center text-center gap-8">
-        <p class="font-body text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-primary dark:text-on-primary max-w-[40ch] m-0 glitch-text" data-splitting>
+        <p class="text-[clamp(0.875rem,1.3vw,1rem)] leading-[1.4] text-ink max-w-[40ch] m-0 glitch-text" data-splitting>
           The page you asked for isn't here. It may have moved, or the link was mistyped.
         </p>
         
         <div>
-          <a 
-            href="/"
-            class="group relative inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-label-mono font-medium tracking-widest uppercase bg-transparent text-primary dark:text-on-primary border border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-          >
-            <span class="w-1 h-1 rounded-full bg-primary/60 dark:bg-on-primary/60 group-hover:bg-on-primary dark:group-hover:bg-primary transition-colors"></span>
-            Return Home
-          </a>
+          <a href="/" class={buttonVariants()}>Return home</a>
         </div>
       </div>
 

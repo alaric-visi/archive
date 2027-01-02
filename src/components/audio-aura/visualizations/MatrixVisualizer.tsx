@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback } from 'react';
-import { FrequencyData } from '../../hooks/useAudioVisualizer';
+import type { FrequencyData } from '../../../hooks/useAudioVisualizer';
 
 interface MatrixVisualizerProps {
   frequencyData: FrequencyData;
@@ -20,7 +20,7 @@ interface Drop {
 export function MatrixVisualizer({ frequencyData, intensity }: MatrixVisualizerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number | undefined>(undefined);
   const dropsRef = useRef<Drop[]>([]);
   const lastBassRef = useRef(0);
   const burstCooldownRef = useRef(0);

@@ -1,3 +1,11 @@
   .glass-panel {
     @apply bg-black/60 backdrop-blur-md border border-white/10 shadow-xl shadow-black/20;
   }
+
+/* The map's own zoom buttons, in the same glass and large enough for a finger */
+.ol-zoom.ol-control {
+  @apply glass-panel left-4 top-4 flex flex-col overflow-hidden rounded-2xl;
+}
+.ol-zoom.ol-control button {
+  @apply m-0 h-11 w-11 bg-transparent text-xl font-normal text-ink hover:bg-white/10 hover:outline-none focus:outline-none focus-visible:bg-white/20;
+}

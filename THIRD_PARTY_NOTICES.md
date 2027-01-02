@@ -38,8 +38,9 @@ These are under the [SIL Open Font License 1.1](https://openfontlicense.org), ex
 | Chakra Petch | 2018 The Chakra Petch Project Authors | Asteroid Field |
 | DM Mono | 2020 The DM Mono Project Authors | Cut Up Machine, Text Mixer |
 | Fraunces | 2020 The Fraunces Project Authors | Anagrams, Morse Code, Nimi Pona |
+| Host Grotesk | 2023 The Host Grotesk Project Authors | The site itself |
 | Instrument Sans | 2022 The Instrument Sans Project Authors | Colour Palette |
-| Inter | 2016 The Inter Project Authors | Connect 4, Rockfall |
+| Inter | 2016 The Inter Project Authors | The site itself, Connect 4, Rockfall |
 | JetBrains Mono | 2020 The JetBrains Mono Project Authors | CSS Gradient Lab, Morse Code, Rockfall |
 | Jost | 2020 The Jost Project Authors | Text Mixer |
 | Silkscreen | 2001 The Silkscreen Project Authors | Phonetic Alphabet |

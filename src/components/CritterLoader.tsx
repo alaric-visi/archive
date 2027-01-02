@@ -200,7 +200,7 @@ export const CritterLoader: React.FC<CritterLoaderProps> = ({
         </div>
       </div>
 
-      <div className="critter-loader__meta font-label-mono">
+      <div className="critter-loader__meta">
         <span className="critter-loader__eyebrow">Specimen // {index}</span>
         <span className="critter-loader__title">Loading {title}</span>
         <span className="critter-loader__subtitle">{subtitle}</span>

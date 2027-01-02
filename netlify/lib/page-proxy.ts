@@ -274,6 +274,8 @@ function requestOnce(url: URL, options: Required<FetchPageOptions>, signal: Abor
             const status = res.statusCode ?? 0;
             const statusText = res.statusMessage ?? (http.STATUS_CODES[status] || '');
             let transferBytes = 0;
+            // A dropped connection doesn't reach the decompressor below, so it has to be reported from here
+            res.on('error', reject);
             res.on('data', (chunk: Buffer) => {
                 transferBytes += chunk.length;
             });

@@ -157,7 +157,7 @@ export const GreatWhiteLoader: React.FC = () => {
         out.push({ pts: disc(c, st.T, v, 0.027), color: EYE, w: 1.0, fill: 0.25, glow: 0.2 });
         out.push({ pts: disc(add(c, mul(n, 0.004)), st.T, v, 0.011, 8), color: WHITE, w: 0.8, fill: 0.9 });
       }
-      const n2 = 16, upper: number[][] = [], lower: number[][] = [], width = [];
+      const n2 = 16, upper: number[][] = [], lower: number[][] = [], width: number[] = [];
       for (let i = 0; i <= n2; i++) {
         const w = -1 + 2 * i / n2, open = 1 - w * w;
         const js = station(0.105 + 0.085 * w * w, s);

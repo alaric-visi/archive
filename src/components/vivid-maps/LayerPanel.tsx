@@ -223,30 +223,32 @@ const LayerPanel = ({ isOpen, onClose, activeOverlays, onToggleOverlay, onOpacit
     if (!isOpen) return null;
 
     return (
-        <div className="absolute top-4 right-4 z-40 w-80 glass-panel rounded-2xl overflow-hidden animate-slide-in-left">
-            <div className="p-4 border-b border-border/50">
+        <div className="absolute top-4 right-4 z-40 w-80 glass-panel rounded-2xl overflow-hidden animate-menu-in">
+            <div className="p-4 border-b border-line">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold gradient-text">Map Layers</h2>
+                    <h2 className="font-display text-lg font-medium">Map Layers</h2>
                     <button
+                        autoFocus
                         onClick={onClose}
+                        aria-label="Close map layers"
                         className="p-1.5 rounded-lg hover:bg-muted/50 transition-colors"
                     >
-                        <X className="w-5 h-5 text-muted-foreground" />
+                        <X className="w-5 h-5 text-muted" />
                     </button>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-muted mt-1">
                     Toggle data overlays on the map
                 </p>
             </div>
 
             <div className="p-3 space-y-4 max-h-[65vh] overflow-y-auto custom-scrollbar">
-                {overlayCategories.map((category, catIndex) => (
+                {overlayCategories.map((category) => (
                     <div key={category.title}>
-                        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">
+                        <h3 className="text-label font-semibold text-muted mb-2 px-1">
                             {category.title}
                         </h3>
                         <div className="space-y-2">
-                            {category.overlays.map((overlay, index) => {
+                            {category.overlays.map((overlay) => {
                                 const isActive = activeOverlays.includes(overlay.id);
                                 const Icon = overlay.icon;
 
@@ -254,30 +256,28 @@ const LayerPanel = ({ isOpen, onClose, activeOverlays, onToggleOverlay, onOpacit
                                 return (
                                     <div key={overlay.id} className="relative">
                                         <button
+                                            aria-pressed={isActive}
                                             onClick={() => onToggleOverlay(overlay.id)}
                                             className={`
                         w-full p-3 rounded-xl flex items-center gap-3
                         transition-all duration-300 ease-out
                         ${isActive
-                                                    ? 'bg-gradient-to-r ' + overlay.color + ' shadow-lg'
+                                                    ? 'bg-ink'
                                                     : 'bg-muted/30 hover:bg-muted/50'
                                                 }
                       `}
-                                            style={{
-                                                animationDelay: `${(catIndex * 4 + index) * 50}ms`,
-                                            }}
                                         >
                                             <div className={`
                         p-2 rounded-lg
-                        ${isActive ? 'bg-white/20' : 'bg-muted/50'}
+                        ${isActive ? `bg-gradient-to-r ${overlay.color}` : 'bg-muted/50'}
                       `}>
-                                                <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-primary'}`} />
+                                                <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-ink'}`} />
                                             </div>
                                             <div className="text-left flex-1">
-                                                <p className={`text-sm font-medium ${isActive ? 'text-white' : 'text-foreground'}`}>
+                                                <p className={`text-sm font-medium ${isActive ? 'text-paper' : 'text-ink'}`}>
                                                     {overlay.name}
                                                 </p>
-                                                <p className={`text-xs ${isActive ? 'text-white/70' : 'text-muted-foreground'}`}>
+                                                <p className={`text-xs ${isActive ? 'text-paper/75' : 'text-muted'}`}>
                                                     {overlay.description}
                                                 </p>
                                             </div>
@@ -285,8 +285,8 @@ const LayerPanel = ({ isOpen, onClose, activeOverlays, onToggleOverlay, onOpacit
                         w-3 h-3 rounded-full
                         transition-all duration-300
                         ${isActive
-                                                    ? 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.5)]'
-                                                    : 'bg-muted-foreground/30'
+                                                    ? 'bg-paper'
+                                                    : 'bg-muted'
                                                 }
                       `} />
                                         </button>
@@ -294,13 +294,14 @@ const LayerPanel = ({ isOpen, onClose, activeOverlays, onToggleOverlay, onOpacit
                                             <div className="px-3 pb-2 pt-1 animate-fade-in">
                                                 <input
                                                     type="range"
+                                                    aria-label={`Strength of ${overlay.name}`}
                                                     min="0"
                                                     max="1"
                                                     step="0.05"
                                                     defaultValue="0.7"
                                                     onClick={(e) => e.stopPropagation()}
                                                     onChange={(e) => onOpacityChange?.(overlay.id, parseFloat(e.target.value))}
-                                                    className="w-full h-1.5 bg-muted/50 rounded-full appearance-none cursor-pointer accent-primary"
+                                                    className="w-full h-1.5 bg-muted/50 rounded-full appearance-none cursor-pointer accent-ink"
                                                 />
                                             </div>
                                         )}
@@ -313,8 +314,8 @@ const LayerPanel = ({ isOpen, onClose, activeOverlays, onToggleOverlay, onOpacit
                 ))}
             </div>
 
-            <div className="p-3 border-t border-border/50 space-y-1">
-                <p className="text-xs text-muted-foreground text-center">
+            <div className="p-3 border-t border-line space-y-1">
+                <p className="text-xs text-muted text-center">
                     NASA GIBS • OpenWeatherMap • Esri
                 </p>
             </div>

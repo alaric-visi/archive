@@ -1,73 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { navigationData, submenuData } from '../data/mockData';
-
-const subBySlug = new Map(submenuData.map((s) => [s.slug, s]));
+import CollectionPanels from '../components/home/CollectionPanels.astro';
+import CollectionStrip from '../components/home/CollectionStrip.astro';
+import FeaturedRow from '../components/home/FeaturedRow.astro';
+import Hero from '../components/home/Hero.astro';
+import Highlights from '../components/home/Highlights.astro';
 ---
 
-<Layout 
-  title="Archive | Mike Higgins" 
+<Layout
+  title="Archive | Mike Higgins"
   description="Explore the archive. Procedural fauna, spatial systems, generative art, games, music, and interactive tools."
 >
-  <main class="flex-1 w-full max-w-container-max mx-auto px-edge-margin-mobile md:px-edge-margin-desktop pt-[128px] pb-20 text-primary dark:text-on-primary">
-    <div class="mb-10 border-b border-primary/20 dark:border-outline-variant pb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block">
-        Archive Directory // {navigationData.archiveProjects.length} Collections
-      </span>
-      <p class="font-label-mono text-[11px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
-        Press <kbd class="px-1.5 py-0.5 border border-primary/30 dark:border-outline-variant">⌘K</kbd> anywhere to search
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      {navigationData.archiveProjects.map((proj) => {
-        const sub = subBySlug.get(proj.slug);
-        const previewItems = sub ? sub.items.slice(0, 6) : [];
-        const extraCount = sub ? Math.max(0, sub.items.length - previewItems.length) : 0;
-        return (
-          <div class="border border-primary/20 dark:border-outline-variant p-5 flex flex-col justify-between gap-4 hover:border-primary dark:hover:border-on-primary transition-colors">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
-                  Ref // {proj.number}
-                </span>
-                {sub && (
-                  <span class="font-label-mono text-[10px] uppercase tracking-widest text-secondary dark:text-secondary-fixed">
-                    {sub.items.length} items
-                  </span>
-                )}
-              </div>
-              <a
-                href={`/${proj.slug}`}
-                class="font-display text-xl uppercase tracking-tight font-bold hover:underline block"
-              >
-                {proj.title}
-              </a>
-            </div>
-
-            {previewItems.length > 0 && (
-              <div class="flex flex-wrap gap-1.5 pt-3 border-t border-primary/10 dark:border-outline-variant/50">
-                {previewItems.map((item) => (
-                  <a
-                    href={`/${proj.slug}/${item.slug}`}
-                    class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-primary/20 dark:border-outline-variant text-secondary dark:text-secondary-fixed hover:bg-primary hover:text-on-primary hover:border-primary dark:hover:bg-on-primary dark:hover:text-primary dark:hover:border-on-primary transition-colors"
-                  >
-                    {item.name}
-                  </a>
-                ))}
-                {extraCount > 0 && (
-                  <a
-                    href={`/${proj.slug}`}
-                    class="font-label-mono text-[10px] uppercase tracking-wider px-2 py-0.5 text-secondary dark:text-secondary-fixed hover:text-primary dark:hover:text-on-primary"
-                  >
-                    +{extraCount} more →
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+  <main class="w-full flex-1">
+    <Hero />
+    <CollectionStrip />
+    <CollectionPanels />
+    <Highlights />
+    <FeaturedRow />
   </main>
 </Layout>

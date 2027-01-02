@@ -1,0 +1,54 @@
+---
+import PieceCard from '../PieceCard.astro';
+import { buttonVariants } from '../ui/button';
+import { heroPieces } from '../../data/homePage';
+
+// Where each card sits, and how far it drifts with the pointer: nearer cards move more.
+const places = [
+  { at: 'left-[4%] top-0 w-[50%]', drift: 10 },
+  { at: 'left-[60%] top-[7%] w-[40%]', drift: 18 },
+  { at: 'left-0 top-[42%] w-[38%]', drift: 22 },
+  { at: 'left-[12%] top-[74%] w-[36%]', drift: 28 },
+  { at: 'left-[42%] top-[41%] w-[54%]', drift: 12 },
+];
+---
+
+<section
+  data-hero
+  class="mx-auto grid w-full max-w-container-max items-center gap-12 px-gutter pb-16 pt-[calc(theme(spacing.header)+2.5rem)] lg:min-h-svh lg:grid-cols-[4fr_5fr] lg:gap-16 lg:pt-header"
+>
+  <div>
+    <h1 class="text-balance font-display text-display">Explore the archive</h1>
+    <p class="mt-6 max-w-md text-lead text-muted">
+      Procedural fauna, spatial systems, generative art, games, music, and interactive tools.
+    </p>
+    <a href="#collections" class={buttonVariants({ className: 'mt-8' })}>Browse the collections</a>
+  </div>
+
+  <ul class="relative aspect-square w-full max-lg:mx-auto max-lg:max-w-xl lg:max-w-[calc(theme(height.stage)-3rem)] lg:justify-self-end">
+    {heroPieces.map((href, index) => (
+      <li
+        class={`absolute transition-transform duration-700 ease-soft [transform:translate(calc(var(--pointer-x,0)*var(--drift)),calc(var(--pointer-y,0)*var(--drift)))] ${places[index].at}`}
+        style={`--drift: ${places[index].drift}px`}
+      >
+        <div class="motion-safe:animate-rise" style={`animation-delay: ${index * 90}ms`}>
+          <PieceCard href={href} eager sizes="(min-width: 1024px) 25vw, 50vw" class="aspect-[4/3] shadow-float" />
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  const canDrift = window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+
+  document.addEventListener('astro:page-load', () => {
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    hero?.addEventListener('pointermove', ({ clientX, clientY }) => {
+      if (!canDrift.matches) return;
+      // From -1 to 1 across the window
+      hero.style.setProperty('--pointer-x', String((clientX / window.innerWidth) * 2 - 1));
+      hero.style.setProperty('--pointer-y', String((clientY / window.innerHeight) * 2 - 1));
+    });
+  });
+</script>

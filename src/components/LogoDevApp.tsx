@@ -424,12 +424,12 @@ export const LogoDevApp: React.FC = () => {
     <div className="w-full mt-0 animate-fade-in text-left font-sans">
       {/* Intro & Mode Switcher */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <p className="text-secondary dark:text-secondary-fixed text-sm leading-relaxed max-w-2xl">
+        <p className="text-muted text-sm leading-relaxed max-w-2xl">
           Search brand logos, preview Logo.dev CDN transformations in real time (format, size, light/dark theme,
           greyscale, retina), and export clean embed snippets or direct image downloads.
         </p>
 
-        <div className="inline-flex border border-primary/25 dark:border-on-primary/25 self-start md:self-auto shrink-0">
+        <div className="inline-flex border border-line self-start md:self-auto shrink-0 overflow-hidden rounded-full">
           {(
             [
               { id: 'search', label: 'Company Search' },
@@ -444,9 +444,9 @@ export const LogoDevApp: React.FC = () => {
                 setLookupMode(tab.id);
                 setError(null);
               }}
-              className={`px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${lookupMode === tab.id
-                ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                : 'text-primary dark:text-on-primary hover:bg-primary/5 dark:hover:bg-on-primary/5'
+              className={`px-3 py-1.5 text-label transition-colors cursor-pointer ${lookupMode === tab.id
+                ? 'bg-ink text-paper'
+                : 'text-ink hover:bg-ink/5'
                 }`}
             >
               {tab.label}
@@ -456,7 +456,7 @@ export const LogoDevApp: React.FC = () => {
       </div>
 
       {/* Command Bar + Live CDN Customizer */}
-      <div className="border border-primary/25 dark:border-on-primary/25 bg-background dark:bg-neutral-950 p-4 mb-6 flex flex-col gap-4">
+      <div className="border border-line bg-panel p-4 mb-6 flex flex-col gap-4 rounded-2xl">
         {lookupMode === 'search' ? (
           <>
             <div className="flex flex-col sm:flex-row gap-3">
@@ -467,13 +467,13 @@ export const LogoDevApp: React.FC = () => {
                 onKeyDown={(e) => e.key === 'Enter' && performSearch()}
                 placeholder="Search company or brand (e.g. Stripe, GitHub, Figma)…"
                 aria-label="Company search query"
-                className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-sm outline-none text-primary dark:text-on-primary min-w-0 font-mono"
+                className="flex-1 bg-transparent border border-line focus:border-ink px-3.5 py-2.5 text-sm outline-none text-ink min-w-0 font-mono rounded-lg"
               />
               <button
                 type="button"
                 onClick={() => performSearch()}
                 disabled={loading || !query.trim()}
-                className="px-6 py-2.5 bg-primary text-on-primary dark:bg-on-primary dark:text-primary border border-primary dark:border-on-primary font-label-mono text-[11px] font-bold uppercase tracking-widest transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.6)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                className="px-6 py-2.5 bg-ink text-paper border border-ink text-label font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap rounded-lg"
               >
                 {loading ? 'Searching…' : 'Search'}
               </button>
@@ -481,13 +481,13 @@ export const LogoDevApp: React.FC = () => {
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mr-1">Try:</span>
+                <span className="text-label text-muted mr-1">Try:</span>
                 {PRESETS.map((brand) => (
                   <button
                     key={brand}
                     type="button"
                     onClick={() => performSearch(brand)}
-                    className="px-2 py-0.5 border border-primary/15 dark:border-on-primary/15 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] text-secondary hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer"
+                    className="px-2 py-0.5 border border-line hover:border-ink text-xs text-muted hover:text-ink transition-colors cursor-pointer rounded-lg"
                   >
                     {brand}
                   </button>
@@ -495,7 +495,7 @@ export const LogoDevApp: React.FC = () => {
               </div>
               {recent.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mr-1">
+                  <span className="text-label text-muted mr-1">
                     Recent:
                   </span>
                   {recent.map((r) => (
@@ -503,7 +503,7 @@ export const LogoDevApp: React.FC = () => {
                       key={r}
                       type="button"
                       onClick={() => performSearch(r)}
-                      className="px-2 py-0.5 bg-primary/[0.04] dark:bg-on-primary/[0.05] hover:bg-primary/10 dark:hover:bg-on-primary/10 font-mono text-[10px] text-secondary hover:text-primary dark:hover:text-on-primary cursor-pointer"
+                      className="px-2 py-0.5 bg-ink/[0.04] hover:bg-ink/10 font-mono text-xs text-muted hover:text-ink cursor-pointer"
                     >
                       {r}
                     </button>
@@ -515,7 +515,7 @@ export const LogoDevApp: React.FC = () => {
         ) : lookupMode === 'direct' ? (
           <>
             <div className="flex flex-col lg:flex-row gap-3">
-              <div className="inline-flex flex-wrap border border-primary/20 dark:border-on-primary/20 shrink-0">
+              <div className="inline-flex flex-wrap border border-line shrink-0 overflow-hidden rounded-full">
                 {(
                   [
                     { id: 'domain', label: 'Domain' },
@@ -529,9 +529,9 @@ export const LogoDevApp: React.FC = () => {
                     key={k.id}
                     type="button"
                     onClick={() => setDirectKind(k.id)}
-                    className={`px-2.5 py-2 font-label-mono text-[10px] uppercase tracking-wider cursor-pointer transition-colors ${directKind === k.id
-                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                    className={`px-2.5 py-2 text-label cursor-pointer transition-colors ${directKind === k.id
+                      ? 'bg-ink text-paper'
+                      : 'text-muted hover:text-ink'
                       }`}
                   >
                     {k.label}
@@ -555,19 +555,19 @@ export const LogoDevApp: React.FC = () => {
                           : 'Domain (e.g. stripe.com)'
                 }
                 aria-label="Direct logo identifier"
-                className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-sm outline-none text-primary dark:text-on-primary min-w-0 font-mono"
+                className="flex-1 bg-transparent border border-line focus:border-ink px-3.5 py-2.5 text-sm outline-none text-ink min-w-0 font-mono rounded-lg"
               />
               <button
                 type="button"
                 onClick={() => performDirectLookup()}
                 disabled={loading || !directValue.trim()}
-                className="px-6 py-2.5 bg-primary text-on-primary dark:bg-on-primary dark:text-primary border border-primary dark:border-on-primary font-label-mono text-[11px] font-bold uppercase tracking-widest transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.6)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                className="px-6 py-2.5 bg-ink text-paper border border-ink text-label font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap rounded-lg"
               >
                 {loading ? 'Loading…' : 'Fetch Logo'}
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mr-1">Try:</span>
+              <span className="text-label text-muted mr-1">Try:</span>
               {DIRECT_PRESETS.map((p) => (
                 <button
                   key={p.label}
@@ -577,7 +577,7 @@ export const LogoDevApp: React.FC = () => {
                     setDirectValue(p.value);
                     performDirectLookup(p.kind, p.value);
                   }}
-                  className="px-2 py-0.5 border border-primary/15 dark:border-on-primary/15 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] text-secondary hover:text-primary dark:hover:text-on-primary transition-colors cursor-pointer"
+                  className="px-2 py-0.5 border border-line hover:border-ink text-xs text-muted hover:text-ink transition-colors cursor-pointer rounded-lg"
                 >
                   {p.label}
                 </button>
@@ -593,18 +593,18 @@ export const LogoDevApp: React.FC = () => {
                 rows={3}
                 placeholder="Paste domains separated by newlines or commas (e.g. stripe.com, github.com, figma.com)…"
                 aria-label="Bulk domains list"
-                className="flex-1 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-3.5 py-2.5 text-xs outline-none text-primary dark:text-on-primary font-mono resize-y"
+                className="flex-1 bg-transparent border border-line focus:border-ink px-3.5 py-2.5 text-xs outline-none text-ink font-mono resize-y rounded-lg"
               />
               <button
                 type="button"
                 onClick={performBulkWall}
                 disabled={loading || !bulkInput.trim()}
-                className="px-6 py-2.5 bg-primary text-on-primary dark:bg-on-primary dark:text-primary border border-primary dark:border-on-primary font-label-mono text-[11px] font-bold uppercase tracking-widest transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.6)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.25)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                className="px-6 py-2.5 bg-ink text-paper border border-ink text-label font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap rounded-lg"
               >
                 {loading ? 'Building…' : 'Build Wall'}
               </button>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 font-label-mono text-[10px] text-secondary">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
               <span>Up to 48 domains · applies all CDN format, size, theme &amp; greyscale settings below</span>
               {results.length > 0 && (
                 <div className="flex items-center gap-2">
@@ -617,7 +617,7 @@ export const LogoDevApp: React.FC = () => {
                         .join('\n');
                       copyText(urls, `Copied ${results.length} URLs`);
                     }}
-                    className="px-2.5 py-1 border border-primary/20 dark:border-on-primary/20 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary uppercase cursor-pointer"
+                    className="px-2.5 py-1 border border-line hover:border-ink text-ink cursor-pointer rounded-lg"
                   >
                     Copy All URLs
                   </button>
@@ -633,7 +633,7 @@ export const LogoDevApp: React.FC = () => {
                         .join('\n');
                       copyText(tags, `Copied ${results.length} HTML tags`);
                     }}
-                    className="px-2.5 py-1 border border-primary/20 dark:border-on-primary/20 hover:border-primary dark:hover:border-on-primary text-primary dark:text-on-primary uppercase cursor-pointer"
+                    className="px-2.5 py-1 border border-line hover:border-ink text-ink cursor-pointer rounded-lg"
                   >
                     Copy All HTML
                   </button>
@@ -644,20 +644,20 @@ export const LogoDevApp: React.FC = () => {
         )}
 
         {/* Live CDN Options Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-primary/10 dark:border-on-primary/10">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-line">
           <div className="flex flex-wrap items-center gap-4">
             {/* Format */}
             <div className="flex items-center gap-1.5">
-              <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">Format</span>
-              <div className="inline-flex border border-primary/20 dark:border-on-primary/20">
+              <span className="text-label text-muted">Format</span>
+              <div className="inline-flex border border-line overflow-hidden rounded-full">
                 {(['png', 'webp', 'jpg'] as const).map((f) => (
                   <button
                     key={f}
                     type="button"
                     onClick={() => setFormat(f)}
-                    className={`px-2 py-0.5 font-label-mono text-[10px] uppercase cursor-pointer ${format === f
-                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                    className={`px-2 py-0.5 text-label cursor-pointer ${format === f
+                      ? 'bg-ink text-paper'
+                      : 'text-muted hover:text-ink'
                       }`}
                   >
                     {f}
@@ -668,16 +668,16 @@ export const LogoDevApp: React.FC = () => {
 
             {/* Size */}
             <div className="flex items-center gap-1.5">
-              <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">Size</span>
-              <div className="inline-flex border border-primary/20 dark:border-on-primary/20">
+              <span className="text-label text-muted">Size</span>
+              <div className="inline-flex border border-line overflow-hidden rounded-full">
                 {[64, 128, 256, 512].map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setSize(s)}
-                    className={`px-2 py-0.5 font-label-mono text-[10px] tabular-nums cursor-pointer ${size === s
-                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                    className={`px-2 py-0.5 text-xs tabular-nums cursor-pointer ${size === s
+                      ? 'bg-ink text-paper'
+                      : 'text-muted hover:text-ink'
                       }`}
                   >
                     {s}
@@ -688,16 +688,16 @@ export const LogoDevApp: React.FC = () => {
 
             {/* Theme */}
             <div className="flex items-center gap-1.5">
-              <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">Theme</span>
-              <div className="inline-flex border border-primary/20 dark:border-on-primary/20">
+              <span className="text-label text-muted">Theme</span>
+              <div className="inline-flex border border-line overflow-hidden rounded-full">
                 {(['auto', 'light', 'dark'] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setTheme(t)}
-                    className={`px-2 py-0.5 font-label-mono text-[10px] uppercase cursor-pointer ${theme === t
-                      ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                      : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                    className={`px-2 py-0.5 text-label cursor-pointer ${theme === t
+                      ? 'bg-ink text-paper'
+                      : 'text-muted hover:text-ink'
                       }`}
                   >
                     {t}
@@ -711,9 +711,9 @@ export const LogoDevApp: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setGreyscale((v) => !v)}
-                className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase cursor-pointer ${greyscale
-                  ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                  : 'border-primary/20 dark:border-on-primary/20 text-secondary'
+                className={`px-2 py-0.5 border text-label cursor-pointer rounded-lg ${greyscale
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-line text-muted'
                   }`}
               >
                 Greyscale
@@ -721,9 +721,9 @@ export const LogoDevApp: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setRetina((v) => !v)}
-                className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase cursor-pointer ${retina
-                  ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                  : 'border-primary/20 dark:border-on-primary/20 text-secondary'
+                className={`px-2 py-0.5 border text-label cursor-pointer rounded-lg ${retina
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-line text-muted'
                   }`}
               >
                 Retina 2x
@@ -731,7 +731,7 @@ export const LogoDevApp: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFallback((v) => (v === 'monogram' ? '404' : 'monogram'))}
-                className="px-2 py-0.5 border border-primary/20 dark:border-on-primary/20 font-label-mono text-[10px] uppercase text-secondary hover:text-primary dark:hover:text-on-primary cursor-pointer"
+                className="px-2 py-0.5 border border-line text-label text-muted hover:text-ink cursor-pointer rounded-lg"
                 title="Fallback behavior when logo is missing"
               >
                 Fallback: {fallback}
@@ -739,9 +739,9 @@ export const LogoDevApp: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setRedirectMode((v) => (v === 'follow' ? '404' : 'follow'))}
-                className={`px-2 py-0.5 border font-label-mono text-[10px] uppercase cursor-pointer ${redirectMode === '404'
-                  ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                  : 'border-primary/20 dark:border-on-primary/20 text-secondary hover:text-primary dark:hover:text-on-primary'
+                className={`px-2 py-0.5 border text-label cursor-pointer rounded-lg ${redirectMode === '404'
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-line text-muted hover:text-ink'
                   }`}
                 title="Set redirect=404 to reject redirected domains"
               >
@@ -753,12 +753,12 @@ export const LogoDevApp: React.FC = () => {
           {/* Preview Backdrop Switcher */}
           <div className="flex items-center gap-2">
             {notice && (
-              <span className="font-label-mono text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <span className="text-label text-emerald-700 dark:text-emerald-400">
                 {notice}
               </span>
             )}
-            <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">Surface</span>
-            <div className="inline-flex border border-primary/20 dark:border-on-primary/20">
+            <span className="text-label text-muted">Surface</span>
+            <div className="inline-flex border border-line overflow-hidden rounded-full">
               {(
                 [
                   { id: 'checker', label: 'Grid' },
@@ -771,9 +771,9 @@ export const LogoDevApp: React.FC = () => {
                   key={b.id}
                   type="button"
                   onClick={() => setBackdrop(b.id)}
-                  className={`px-2 py-0.5 font-label-mono text-[10px] uppercase cursor-pointer ${backdrop === b.id
-                    ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                    : 'text-secondary hover:text-primary dark:hover:text-on-primary'
+                  className={`px-2 py-0.5 text-label cursor-pointer ${backdrop === b.id
+                    ? 'bg-ink text-paper'
+                    : 'text-muted hover:text-ink'
                     }`}
                 >
                   {b.label}
@@ -786,23 +786,23 @@ export const LogoDevApp: React.FC = () => {
 
       {/* Error */}
       {error && (
-        <div className="mb-6 p-4 border border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-sm">
+        <div className="mb-6 p-4 border border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400 text-sm rounded-2xl">
           {error}
         </div>
       )}
 
       {/* Brand Inspector Drawer */}
       {selected && selected.logo_url && (
-        <div className="border border-primary/35 dark:border-on-primary/35 bg-background dark:bg-neutral-950 p-5 mb-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 pb-4 mb-5 border-b border-primary/15 dark:border-on-primary/15">
+        <div className="border border-ink/35 bg-panel p-5 mb-6 rounded-2xl">
+          <div className="flex flex-wrap items-start justify-between gap-4 pb-4 mb-5 border-b border-line">
             <div>
-              <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">
+              <div className="text-label text-muted">
                 Brand Inspector
               </div>
               <div className="flex flex-wrap items-baseline gap-3 mt-1">
-                <h3 className="text-lg font-bold text-primary dark:text-on-primary">{selected.name || 'Brand'}</h3>
+                <h3 className="text-lg font-bold text-ink">{selected.name || 'Brand'}</h3>
                 {selected.domain && (
-                  <span className="font-mono text-xs text-secondary">{selected.domain}</span>
+                  <span className="font-mono text-xs text-muted">{selected.domain}</span>
                 )}
               </div>
             </div>
@@ -812,7 +812,7 @@ export const LogoDevApp: React.FC = () => {
                 setSelected(null);
                 setBrandDetail(null);
               }}
-              className="px-3 py-1 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase cursor-pointer"
+              className="px-3 py-1 border border-line hover:border-ink text-label cursor-pointer rounded-lg"
             >
               Close
             </button>
@@ -822,7 +822,7 @@ export const LogoDevApp: React.FC = () => {
             {/* Large Live Preview + Variant Strip */}
             <div className="lg:col-span-5 flex flex-col gap-3">
               <div
-                className="h-52 border border-primary/20 dark:border-on-primary/20 flex items-center justify-center p-6"
+                className="h-52 border border-line flex items-center justify-center p-6 rounded-2xl"
                 style={backdropStyle(backdrop)}
               >
                 <img
@@ -851,14 +851,14 @@ export const LogoDevApp: React.FC = () => {
                     url: buildCustomizedLogoUrl(selected.logo_url, { ...cdnOpts, greyscale: true, size: 128 }),
                   },
                 ].map((v) => (
-                  <div key={v.label} className="border border-primary/15 dark:border-on-primary/15 overflow-hidden">
+                  <div key={v.label} className="border border-line overflow-hidden rounded-lg">
                     <div
                       className="h-16 flex items-center justify-center p-2"
                       style={{ backgroundColor: v.bg }}
                     >
                       <img src={v.url} alt={`${selected.name} ${v.label}`} className="max-h-10 max-w-full object-contain" />
                     </div>
-                    <div className="px-2 py-1 text-center font-label-mono text-[9px] uppercase tracking-wider text-secondary border-t border-primary/10 dark:border-on-primary/10">
+                    <div className="px-2 py-1 text-center text-label text-muted border-t border-line">
                       {v.label}
                     </div>
                   </div>
@@ -873,7 +873,7 @@ export const LogoDevApp: React.FC = () => {
                   type="button"
                   disabled={downloadingUrl === selectedCustomUrl}
                   onClick={() => downloadAsset(selected)}
-                  className="px-4 py-2 bg-primary text-on-primary dark:bg-on-primary dark:text-primary border border-primary dark:border-on-primary font-label-mono text-[10px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 bg-ink text-paper border border-ink text-label font-bold cursor-pointer disabled:opacity-50 rounded-lg"
                 >
                   {downloadingUrl === selectedCustomUrl
                     ? 'Downloading…'
@@ -882,7 +882,7 @@ export const LogoDevApp: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => copyText(selectedCustomUrl, 'CDN URL copied')}
-                  className="px-3 py-2 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider cursor-pointer"
+                  className="px-3 py-2 border border-line hover:border-ink text-label cursor-pointer rounded-lg"
                 >
                   Copy CDN URL
                 </button>
@@ -894,7 +894,7 @@ export const LogoDevApp: React.FC = () => {
                       'HTML <img> copied'
                     )
                   }
-                  className="px-3 py-2 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider cursor-pointer"
+                  className="px-3 py-2 border border-line hover:border-ink text-label cursor-pointer rounded-lg"
                 >
                   Copy HTML
                 </button>
@@ -906,35 +906,35 @@ export const LogoDevApp: React.FC = () => {
                       'React JSX copied'
                     )
                   }
-                  className="px-3 py-2 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider cursor-pointer"
+                  className="px-3 py-2 border border-line hover:border-ink text-label cursor-pointer rounded-lg"
                 >
                   Copy JSX
                 </button>
               </div>
 
-              <div className="border border-primary/15 dark:border-on-primary/15 p-3 bg-primary/[0.02] dark:bg-on-primary/[0.02]">
-                <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1">
+              <div className="border border-line p-3 bg-ink/[0.02] rounded-lg">
+                <div className="text-label text-muted mb-1">
                   Active CDN URL
                 </div>
-                <div className="font-mono text-[11px] text-primary dark:text-on-primary break-all">
+                <div className="font-mono text-xs text-ink break-all">
                   {selectedCustomUrl}
                 </div>
               </div>
 
               {/* Optional Brand Describe Metadata */}
               {brandLoading && (
-                <div className="font-label-mono text-[10px] uppercase tracking-wider text-secondary">
+                <div className="text-label text-muted">
                   Checking brand profile metadata…
                 </div>
               )}
               {brandDetail && (
-                <div className="border border-primary/15 dark:border-on-primary/15 p-4 flex flex-col gap-3">
+                <div className="border border-line p-4 flex flex-col gap-3 rounded-2xl">
                   {typeof brandDetail.description === 'string' && brandDetail.description.trim().length > 0 && (
                     <div>
-                      <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1">
+                      <div className="text-label text-muted mb-1">
                         Description
                       </div>
-                      <p className="text-xs text-primary dark:text-on-primary leading-relaxed">
+                      <p className="text-xs text-ink leading-relaxed">
                         {brandDetail.description}
                       </p>
                     </div>
@@ -950,11 +950,11 @@ export const LogoDevApp: React.FC = () => {
                     if (!bmUrl) return null;
                     return (
                       <div>
-                        <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1.5">
+                        <div className="text-label text-muted mb-1.5">
                           Wide Brandmark Lockup
                         </div>
                         <div
-                          className="h-20 border border-primary/15 dark:border-on-primary/15 flex items-center justify-center p-3"
+                          className="h-20 border border-line flex items-center justify-center p-3 rounded-lg"
                           style={backdropStyle(backdrop)}
                         >
                           <img src={bmUrl} alt={`${selected.name} brandmark`} className="max-h-full max-w-full object-contain" />
@@ -965,7 +965,7 @@ export const LogoDevApp: React.FC = () => {
 
                   {Array.isArray(brandDetail.colors) && brandDetail.colors.length > 0 && (
                     <div>
-                      <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1.5">
+                      <div className="text-label text-muted mb-1.5">
                         Brand Palette (Click to Copy)
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -978,15 +978,15 @@ export const LogoDevApp: React.FC = () => {
                               key={`${hex}-${idx}`}
                               type="button"
                               onClick={() => copyText(hex, `Copied ${hex}`)}
-                              className="inline-flex items-center gap-1.5 px-2 py-1 border border-primary/20 dark:border-on-primary/20 font-mono text-[11px] cursor-pointer hover:border-primary dark:hover:border-on-primary"
+                              className="inline-flex items-center gap-1.5 px-2 py-1 border border-line font-mono text-xs cursor-pointer hover:border-ink rounded-lg"
                               title={oklch ? `${hex} · ${oklch}` : hex}
                             >
                               <span
-                                className="inline-block w-3 h-3 border border-black/20"
+                                className="inline-block w-3 h-3 border border-black/20 rounded-lg"
                                 style={{ backgroundColor: hex }}
                               />
                               <span>{hex}</span>
-                              {oklch && <span className="text-[10px] text-secondary hidden sm:inline">{oklch}</span>}
+                              {oklch && <span className="text-xs text-muted hidden sm:inline">{oklch}</span>}
                             </button>
                           );
                         })}
@@ -999,7 +999,7 @@ export const LogoDevApp: React.FC = () => {
                     !Array.isArray(brandDetail.socials) &&
                     Object.keys(brandDetail.socials).length > 0 && (
                     <div>
-                      <div className="font-label-mono text-[9px] uppercase tracking-widest text-secondary mb-1.5">
+                      <div className="text-label text-muted mb-1.5">
                         Social Profiles
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -1011,7 +1011,7 @@ export const LogoDevApp: React.FC = () => {
                               href={href.startsWith('http') ? href : `https://${href}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-2 py-0.5 border border-primary/20 dark:border-on-primary/20 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary transition-colors"
+                              className="px-2 py-0.5 border border-line hover:border-ink text-label text-ink transition-colors rounded-lg"
                             >
                               {platform} ↗
                             </a>
@@ -1032,7 +1032,7 @@ export const LogoDevApp: React.FC = () => {
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
             <div
               key={i}
-              className="h-64 border border-primary/15 dark:border-on-primary/15 bg-primary/[0.03] dark:bg-on-primary/[0.03]"
+              className="h-64 border border-line bg-ink/[0.03] rounded-lg"
             />
           ))}
         </div>
@@ -1041,7 +1041,7 @@ export const LogoDevApp: React.FC = () => {
       {/* Results Grid */}
       {!loading && results.length > 0 && (
         <div>
-          <div className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mb-3">
+          <div className="text-label text-muted mb-3">
             {results.length} {results.length === 1 ? 'Result' : 'Results'} · {format.toUpperCase()} {size}px
             {retina ? ' @2x' : ''}
             {greyscale ? ' · Greyscale' : ''}
@@ -1057,15 +1057,15 @@ export const LogoDevApp: React.FC = () => {
               return (
                 <div
                   key={`${domain}-${idx}`}
-                  className={`border bg-background dark:bg-neutral-950 flex flex-col transition-colors ${isSelected
-                    ? 'border-primary dark:border-on-primary'
-                    : 'border-primary/20 dark:border-on-primary/20 hover:border-primary/60 dark:hover:border-on-primary/60'
+                  className={`border bg-panel flex flex-col transition-colors rounded-lg ${isSelected
+                    ? 'border-ink'
+                    : 'border-line hover:border-ink/60'
                     }`}
                 >
                   <button
                     type="button"
                     onClick={() => inspectBrand(item)}
-                    className="h-40 w-full flex items-center justify-center p-5 border-b border-primary/15 dark:border-on-primary/15 cursor-pointer"
+                    className="h-40 w-full flex items-center justify-center p-5 border-b border-line cursor-pointer"
                     style={backdropStyle(backdrop)}
                     title={`Inspect ${name}`}
                   >
@@ -1077,35 +1077,35 @@ export const LogoDevApp: React.FC = () => {
                         onError={() => setFailedImages((prev) => ({ ...prev, [imgKey]: true }))}
                       />
                     ) : (
-                      <span className="font-label-mono text-[10px] uppercase tracking-wider text-neutral-500">
+                      <span className="text-label text-neutral-500">
                         404 · No Logo
                       </span>
                     )}
                   </button>
 
                   <div className="p-4 flex flex-col flex-1">
-                    <div className="font-semibold text-sm text-primary dark:text-on-primary truncate">{name}</div>
-                    <div className="font-mono text-xs text-secondary truncate mb-4">{domain || '—'}</div>
+                    <div className="font-semibold text-sm text-ink truncate">{name}</div>
+                    <div className="font-mono text-xs text-muted truncate mb-4">{domain || '—'}</div>
 
                     <div className="mt-auto grid grid-cols-3 gap-1.5">
                       <button
                         type="button"
                         onClick={() => inspectBrand(item)}
-                        className="px-2 py-1.5 border border-primary/20 dark:border-on-primary/20 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase cursor-pointer transition-colors"
+                        className="px-2 py-1.5 border border-line hover:border-ink text-label cursor-pointer transition-colors rounded-lg"
                       >
                         Inspect
                       </button>
                       <button
                         type="button"
                         onClick={() => customUrl && copyText(customUrl, 'CDN URL copied')}
-                        className="px-2 py-1.5 border border-primary/20 dark:border-on-primary/20 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase cursor-pointer transition-colors"
+                        className="px-2 py-1.5 border border-line hover:border-ink text-label cursor-pointer transition-colors rounded-lg"
                       >
                         Copy
                       </button>
                       <button
                         type="button"
                         onClick={() => downloadAsset(item)}
-                        className="px-2 py-1.5 bg-primary text-on-primary dark:bg-on-primary dark:text-primary font-label-mono text-[10px] uppercase cursor-pointer hover:opacity-90 transition-opacity"
+                        className="rounded-lg px-2 py-1.5 bg-ink text-paper text-label cursor-pointer hover:opacity-90 transition-opacity"
                       >
                         Save
                       </button>
@@ -1120,11 +1120,11 @@ export const LogoDevApp: React.FC = () => {
 
       {/* Empty State */}
       {!loading && !error && results.length === 0 && (
-        <div className="border border-dashed border-primary/20 dark:border-on-primary/20 p-10 text-center">
-          <div className="font-label-mono text-[11px] uppercase tracking-widest text-primary dark:text-on-primary mb-2">
+        <div className="border border-dashed border-line p-10 text-center rounded-2xl">
+          <div className="text-label text-ink mb-2">
             Ready to Explore Brand Logos
           </div>
-          <p className="text-sm text-secondary max-w-md mx-auto">
+          <p className="text-sm text-muted max-w-md mx-auto">
             Search any company name above—or switch to Direct Lookup for domains, stock tickers, and crypto symbols.
           </p>
         </div>

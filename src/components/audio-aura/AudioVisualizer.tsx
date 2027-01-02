@@ -14,18 +14,17 @@ import { KaleidoscopeVisualizer } from './visualizations/KaleidoscopeVisualizer'
 import { MatrixVisualizer } from './visualizations/MatrixVisualizer';
 import { AuroraVisualizer } from './visualizations/AuroraVisualizer';
 import { MorphTunnelVisualizer } from './visualizations/MorphTunnelVisualizer';
-import { Settings, Eye, EyeOff } from 'lucide-react';
+import { Settings } from 'lucide-react';
 
 type VisualizationMode = 'waveform' | 'circular' | 'tunnel' | 'morph-tunnel' | 'particles' | 'liquid' | 'oscilloscope' | 'galaxy' | 'kaleidoscope' | 'matrix' | 'aurora';
 
 interface AudioVisualizerProps {
   showUI?: boolean;
-  onToggleUI?: () => void;
   initialAlbum?: string;
   initialTrack?: string;
 }
 
-export function AudioVisualizer({ showUI = true, onToggleUI, initialAlbum, initialTrack }: AudioVisualizerProps) {
+export function AudioVisualizer({ showUI = true, initialAlbum, initialTrack }: AudioVisualizerProps) {
   const {
     state,
     settings,
@@ -53,7 +52,7 @@ export function AudioVisualizer({ showUI = true, onToggleUI, initialAlbum, initi
   const [fps, setFps] = useState(0);
   const [showControls, setShowControls] = useState(true);
 
-  const animationFrameRef = useRef<number>();
+  const animationFrameRef = useRef<number | undefined>(undefined);
   const lastTimeRef = useRef(performance.now());
   const frameCountRef = useRef(0);
 
@@ -151,13 +150,13 @@ export function AudioVisualizer({ showUI = true, onToggleUI, initialAlbum, initi
   return (
     <div className="visualizer-container">
       {/* Global Live Meters - HUD Style */}
-      <div className={`absolute top-4 left-4 md:top-8 md:left-6 z-30 flex md:flex-col items-center md:items-start gap-4 md:gap-2 font-sans text-[10px] text-foreground font-bold pointer-events-none transition-all duration-500 ${showUI ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+      <div className={`absolute top-4 left-4 md:top-8 md:left-6 z-30 flex md:flex-col items-center md:items-start gap-4 md:gap-2 text-label text-ink pointer-events-none transition-all duration-500 ${showUI ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
         }`}>
-        <div className="hidden md:block text-foreground shadow-sm uppercase tracking-wider opacity-50">System Monitoring</div>
+        <div className="hidden md:block text-muted">Levels</div>
 
         <div className="flex items-center gap-2">
-          <span className="text-foreground w-8 hidden md:inline">BASS</span>
-          <div className="w-16 md:w-24 h-1.5 md:h-2 bg-foreground/10 overflow-hidden rounded-full">
+          <span className="hidden w-12 md:inline">Bass</span>
+          <div className="w-16 md:w-24 h-1.5 md:h-2 bg-ink/10 overflow-hidden rounded-full">
             <div
               className="h-full bg-white transition-all duration-75"
               style={{ width: `${Math.min(1, frequencyData.bassLevel) * 100}%`, boxShadow: frequencyData.bassLevel > 0.5 ? '0 0 10px white' : 'none' }}
@@ -166,8 +165,8 @@ export function AudioVisualizer({ showUI = true, onToggleUI, initialAlbum, initi
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-foreground w-8 hidden md:inline">MID</span>
-          <div className="w-16 md:w-24 h-1.5 md:h-2 bg-foreground/10 overflow-hidden rounded-full">
+          <span className="hidden w-12 md:inline">Mid</span>
+          <div className="w-16 md:w-24 h-1.5 md:h-2 bg-ink/10 overflow-hidden rounded-full">
             <div
               className="h-full bg-white/80 transition-all duration-75"
               style={{ width: `${Math.min(1, frequencyData.midLevel) * 100}%` }}
@@ -176,8 +175,8 @@ export function AudioVisualizer({ showUI = true, onToggleUI, initialAlbum, initi
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-foreground w-8 hidden md:inline">TRB</span>
-          <div className="w-16 md:w-24 h-1.5 md:h-2 bg-foreground/10 overflow-hidden rounded-full">
+          <span className="hidden w-12 md:inline">Treble</span>
+          <div className="w-16 md:w-24 h-1.5 md:h-2 bg-ink/10 overflow-hidden rounded-full">
             <div
               className="h-full bg-white/60 transition-all duration-75"
               style={{ width: `${Math.min(1, frequencyData.trebleLevel) * 100}%` }}
@@ -191,26 +190,19 @@ export function AudioVisualizer({ showUI = true, onToggleUI, initialAlbum, initi
         {renderVisualizer()}
       </div>
 
-      {/* Toggle UI button (mobile) */}
-      <button
-        className="absolute bottom-4 right-4 z-50 p-3 rounded-full bg-background/20 backdrop-blur-md border border-foreground/10 md:hidden"
-        onClick={onToggleUI}
-      >
-        {showUI ? <EyeOff className="h-5 w-5 text-foreground/70" /> : <Eye className="h-5 w-5 text-foreground/70" />}
-      </button>
-
       {/* Toggle controls button (mobile) */}
       <button
-        className={`absolute top-4 right-4 z-50 p-2 rounded-full bg-background/20 backdrop-blur-sm border border-foreground/10 md:hidden transition-all duration-500 ${showUI ? 'opacity-100 scale-100' : 'opacity-0 scale-90 pointer-events-none'
+        className={`absolute top-4 right-4 z-50 p-2 rounded-full bg-panel backdrop-blur-sm border border-line md:hidden transition-all duration-500 ${showUI ? 'opacity-100 scale-100' : 'opacity-0 scale-90 pointer-events-none'
           }`}
         onClick={() => setShowControls(!showControls)}
+        aria-label="Player controls"
       >
-        <Settings className="h-5 w-5 text-foreground/70" />
+        <Settings className="h-5 w-5 text-ink/70" />
       </button>
 
       {/* Controls panel */}
-      <div className={`absolute right-0 top-0 bottom-0 md:right-4 md:top-4 md:bottom-4 z-40 w-full md:w-auto transition-transform duration-500 ease-in-out ${showControls && showUI ? 'translate-x-0' : 'translate-x-full'
-        } md:translate-x-0`}>
+      <div className={`absolute right-0 top-0 bottom-0 md:right-4 md:top-4 md:bottom-4 z-40 w-full md:w-auto transition-[transform,visibility] duration-500 ease-in-out ${showControls && showUI ? '' : 'invisible translate-x-full'
+        } ${showUI ? 'md:visible md:translate-x-0' : 'md:translate-x-[calc(100%+1rem)]'}`}>
         <AudioControls
           state={stateWithFps}
           settings={settings}
@@ -232,17 +224,17 @@ export function AudioVisualizer({ showUI = true, onToggleUI, initialAlbum, initi
 
       {/* Loading overlay */}
       {state.isLoading && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-panel backdrop-blur-sm">
           <div className="text-center">
-            <div className="w-8 h-8 border-2 border-foreground/20 border-t-foreground rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-sm font-sans text-foreground/70">Loading audio...</p>
+            <div className="w-8 h-8 border-2 border-line border-t-ink rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-sm font-sans text-ink/70">Loading audio...</p>
           </div>
         </div>
       )}
 
       {/* Error message */}
       {state.error && (
-        <div className="absolute bottom-4 left-4 z-50 p-3 rounded bg-destructive/90 text-destructive-foreground text-sm font-sans">
+        <div className="absolute bottom-4 left-4 z-50 p-3 rounded bg-panel text-ink text-sm font-sans">
           {state.error}
         </div>
       )}

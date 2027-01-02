@@ -1,62 +1,32 @@
-import type { Handler, HandlerEvent, HandlerContext } from "@netlify/functions";
+/**
+ * Netlify Function: World Air Quality Index map tiles. Keeps AIR_QUALITY_OPEN_DATA_API server-side.
+ * GET /api/air-quality-tile?aqi=usepa-aqi&z=3&x=1&y=2
+ */
+import type { Config } from '@netlify/functions';
+import { json, rejectCrossSite, relayTile, tilePath } from '../lib/upstream';
 
-const handler: Handler = async (event: HandlerEvent, context: HandlerContext) => {
-    const { aqi, z, x, y } = event.queryStringParameters || {};
-    const token = process.env.AIR_QUALITY_OPEN_DATA_API;
+const INDEXES = new Set(['usepa-aqi', 'usepa-pm25', 'usepa-o3']);
 
-    if (!token) {
-        return {
-            statusCode: 503,
-            body: JSON.stringify({ error: "Server configuration error: AIR_QUALITY_OPEN_DATA_API environment variable is missing" }),
-        };
-    }
+export default async (req: Request): Promise<Response> => {
+  const blocked = rejectCrossSite(req);
+  if (blocked) return blocked;
 
-    if (!aqi || !z || !x || !y) {
-        return {
-            statusCode: 400,
-            body: JSON.stringify({ error: "Missing required parameters: aqi, z, x, y" }),
-        };
-    }
+  const params = new URL(req.url).searchParams;
+  const index = params.get('aqi') ?? '';
+  const tile = tilePath(params);
+  if (!INDEXES.has(index) || !tile) return json({ message: 'Unknown air quality index or tile.' }, 400);
 
-    // Allow only specific AQI types to prevent abuse
-    const allowedTypes = ['usepa-aqi', 'usepa-pm25', 'usepa-10', 'usepa-o3', 'usepa-no2', 'usepa-so2', 'usepa-co', 'asean-pm10'];
-    if (!allowedTypes.includes(aqi)) {
-        return {
-            statusCode: 400,
-            body: JSON.stringify({ error: "Invalid AQI type" }),
-        };
-    }
+  const token = process.env.AIR_QUALITY_OPEN_DATA_API;
+  if (!token) return json({ message: 'AIR_QUALITY_OPEN_DATA_API is not configured on the server.' }, 503);
 
-    const url = `https://tiles.aqicn.org/tiles/${aqi}/${z}/${x}/${y}.png?token=${token}`;
-
-    try {
-        const response = await fetch(url);
-        if (!response.ok) {
-            return {
-                statusCode: response.status,
-                body: `Upstream error: ${response.statusText}`,
-            }
-        }
-
-        const arrayBuffer = await response.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
-
-        return {
-            statusCode: 200,
-            headers: {
-                "Content-Type": "image/png",
-                "Cache-Control": "public, max-age=3600", // Cache for 1 hour (data changes more frequently than base maps)
-            },
-            body: buffer.toString("base64"),
-            isBase64Encoded: true,
-        };
-    } catch (error) {
-        console.error("Error fetching air quality tile:", error);
-        return {
-            statusCode: 500,
-            body: JSON.stringify({ error: "Failed to fetch tile" }),
-        };
-    }
+  const target = new URL(`https://tiles.aqicn.org/tiles/${index}/${tile}.png`);
+  target.searchParams.set('token', token);
+  return relayTile(target, 3_600);
 };
 
-export { handler };
+export const config: Config = {
+  path: '/api/air-quality-tile',
+  method: 'GET',
+  // One screen of map is dozens of tiles, so this allows far more than the single-request tools.
+  rateLimit: { windowLimit: 600, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

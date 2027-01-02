@@ -1,5 +1,13 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import bash from 'react-syntax-highlighter/dist/esm/languages/prism/bash';
+import glsl from 'react-syntax-highlighter/dist/esm/languages/prism/glsl';
+import go from 'react-syntax-highlighter/dist/esm/languages/prism/go';
+import json from 'react-syntax-highlighter/dist/esm/languages/prism/json';
+import python from 'react-syntax-highlighter/dist/esm/languages/prism/python';
+import rust from 'react-syntax-highlighter/dist/esm/languages/prism/rust';
+import sql from 'react-syntax-highlighter/dist/esm/languages/prism/sql';
+import typescript from 'react-syntax-highlighter/dist/esm/languages/prism/typescript';
+import { SyntaxHighlighter } from '../lib/highlighter';
 import {
   okaidia,
   vscDarkPlus,
@@ -16,6 +24,11 @@ import {
   solarizedlight,
   coldarkCold,
 } from 'react-syntax-highlighter/dist/esm/styles/prism';
+
+// The rest of the languages in LANGUAGES come with lib/highlighter
+for (const [name, grammar] of Object.entries({ bash, glsl, go, json, python, rust, sql, typescript })) {
+  SyntaxHighlighter.registerLanguage(name, grammar);
+}
 
 interface ThemeDef {
   id: string;
@@ -217,7 +230,7 @@ export function Counter({ initial = 0 }: { initial?: number }) {
     <button
       type="button"
       onClick={() => setCount((c) => c + 1)}
-      className="px-4 py-2 border font-mono text-xs uppercase"
+      className="px-4 py-2 border font-mono text-label rounded-lg"
     >
       Count: {count}
     </button>
@@ -537,12 +550,12 @@ ${embedSnippet}
     <div className="w-full min-w-0 max-w-full mt-0 animate-fade-in text-left font-sans">
       {/* Header Description & Layout Toggle */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <p className="text-secondary dark:text-secondary-fixed text-sm leading-relaxed max-w-2xl">
+        <p className="text-muted text-sm leading-relaxed max-w-2xl">
           Interactive Prism.js syntax highlighting workbench. Paste or edit code across 12 languages, preview 14
           official themes with line numbers and line highlighting, and export ready-to-paste CDN embeds.
         </p>
 
-        <div className="inline-flex border border-primary/25 dark:border-on-primary/25 self-start md:self-auto shrink-0">
+        <div className="inline-flex border border-line self-start md:self-auto shrink-0 overflow-hidden rounded-full">
           {(
             [
               { id: 'split', label: 'Split Workbench' },
@@ -553,10 +566,10 @@ ${embedSnippet}
               key={m.id}
               type="button"
               onClick={() => setLayoutMode(m.id)}
-              className={`px-3 py-1.5 font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 text-label transition-colors cursor-pointer ${
                 layoutMode === m.id
-                  ? 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                  : 'text-primary dark:text-on-primary hover:bg-primary/5 dark:hover:bg-on-primary/5'
+                  ? 'bg-ink text-paper'
+                  : 'text-ink hover:bg-ink/5'
               }`}
             >
               {m.label}
@@ -566,15 +579,15 @@ ${embedSnippet}
       </div>
 
       {/* Controls Bar */}
-      <div className="border border-primary/25 dark:border-on-primary/25 bg-background dark:bg-neutral-950 p-4 mb-6 flex flex-col gap-4">
+      <div className="border border-line bg-panel p-4 mb-6 flex flex-col gap-4 rounded-2xl">
         {/* Theme Swatch Selector */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">
+            <span className="text-label text-muted">
               Theme ({activeTheme.name} · {activeTheme.mode})
             </span>
             {notice && (
-              <span className="font-label-mono text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <span className="text-label text-emerald-700 dark:text-emerald-400">
                 {notice}
               </span>
             )}
@@ -586,33 +599,33 @@ ${embedSnippet}
                 key={t.id}
                 type="button"
                 onClick={() => setThemeId(t.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 border font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-label transition-colors cursor-pointer rounded-lg ${
                   themeId === t.id
-                    ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                    : 'border-primary/20 dark:border-on-primary/20 text-secondary hover:border-primary dark:hover:border-on-primary hover:text-primary dark:hover:text-on-primary'
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-line text-muted hover:border-ink hover:text-ink'
                 }`}
               >
                 <span
-                  className="inline-block w-2.5 h-2.5 border border-black/30 shrink-0"
+                  className="inline-block w-2.5 h-2.5 border border-black/30 shrink-0 rounded-lg"
                   style={{ background: `linear-gradient(135deg, ${t.bg} 55%, ${t.accent} 55%)` }}
                 />
                 {t.name}
               </button>
             ))}
-            <span className="w-px bg-primary/20 dark:bg-on-primary/20 mx-1 self-stretch hidden sm:inline-block" />
+            <span className="w-px bg-ink/20 mx-1 self-stretch hidden sm:inline-block" />
             {lightThemes.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setThemeId(t.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 border font-label-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 border text-label transition-colors cursor-pointer rounded-lg ${
                   themeId === t.id
-                    ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                    : 'border-primary/20 dark:border-on-primary/20 text-secondary hover:border-primary dark:hover:border-on-primary hover:text-primary dark:hover:text-on-primary'
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-line text-muted hover:border-ink hover:text-ink'
                 }`}
               >
                 <span
-                  className="inline-block w-2.5 h-2.5 border border-black/30 shrink-0"
+                  className="inline-block w-2.5 h-2.5 border border-black/30 shrink-0 rounded-lg"
                   style={{ background: `linear-gradient(135deg, ${t.bg} 55%, ${t.accent} 55%)` }}
                 />
                 {t.name}
@@ -622,15 +635,15 @@ ${embedSnippet}
         </div>
 
         {/* Language, Plugin & Typography Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-primary/10 dark:border-on-primary/10">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-line">
           <div className="flex flex-wrap items-center gap-4">
             {/* Language */}
             <label className="flex items-center gap-2">
-              <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">Lang</span>
+              <span className="text-label text-muted">Lang</span>
               <select
                 value={languageId}
                 onChange={(e) => handleLanguageChange(e.target.value)}
-                className="bg-transparent border border-primary/25 dark:border-on-primary/25 px-2.5 py-1 font-label-mono text-[11px] text-primary dark:text-on-primary outline-none cursor-pointer dark:[color-scheme:dark]"
+                className="bg-transparent border border-line px-2.5 py-1 text-xs text-ink outline-none cursor-pointer dark:[color-scheme:dark] rounded-lg"
               >
                 {LANGUAGES.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -645,24 +658,24 @@ ${embedSnippet}
               <button
                 type="button"
                 onClick={() => setShowLineNumbers((v) => !v)}
-                className={`px-2.5 py-1 border font-label-mono text-[10px] uppercase tracking-wider cursor-pointer transition-colors ${
+                className={`px-2.5 py-1 border text-label cursor-pointer transition-colors rounded-lg ${
                   showLineNumbers
-                    ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                    : 'border-primary/20 dark:border-on-primary/20 text-secondary'
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-line text-muted'
                 }`}
               >
                 Line Numbers
               </button>
               {showLineNumbers && (
                 <label className="flex items-center gap-1.5">
-                  <span className="font-label-mono text-[10px] uppercase tracking-wider text-secondary">Start</span>
+                  <span className="text-label text-muted">Start</span>
                   <input
                     type="number"
                     min={1}
                     max={9999}
                     value={startLine}
                     onChange={(e) => setStartLine(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                    className="w-14 bg-transparent border border-primary/20 dark:border-on-primary/20 px-2 py-1 font-mono text-[11px] text-primary dark:text-on-primary outline-none tabular-nums"
+                    className="w-14 bg-transparent border border-line px-2 py-1 font-mono text-xs text-ink outline-none tabular-nums rounded-lg"
                   />
                 </label>
               )}
@@ -670,13 +683,13 @@ ${embedSnippet}
 
             {/* Highlight Lines */}
             <label className="flex items-center gap-2">
-              <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary">Highlight</span>
+              <span className="text-label text-muted">Highlight</span>
               <input
                 type="text"
                 value={highlightSpec}
                 onChange={(e) => setHighlightSpec(e.target.value)}
                 placeholder="e.g. 2, 5-7"
-                className="w-28 bg-transparent border border-primary/20 dark:border-on-primary/20 focus:border-primary dark:focus:border-on-primary px-2 py-1 font-mono text-[11px] text-primary dark:text-on-primary outline-none"
+                className="w-28 bg-transparent border border-line focus:border-ink px-2 py-1 font-mono text-xs text-ink outline-none rounded-lg"
               />
             </label>
 
@@ -684,10 +697,10 @@ ${embedSnippet}
             <button
               type="button"
               onClick={() => setWrapLines((v) => !v)}
-              className={`px-2.5 py-1 border font-label-mono text-[10px] uppercase tracking-wider cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 border text-label cursor-pointer transition-colors rounded-lg ${
                 wrapLines
-                  ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                  : 'border-primary/20 dark:border-on-primary/20 text-secondary'
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-line text-muted'
               }`}
             >
               Wrap
@@ -695,16 +708,16 @@ ${embedSnippet}
 
             {/* Font Size */}
             <div className="flex items-center gap-1">
-              <span className="font-label-mono text-[10px] uppercase tracking-widest text-secondary mr-1">Size</span>
+              <span className="text-label text-muted mr-1">Size</span>
               {[12, 13, 14, 16].map((sz) => (
                 <button
                   key={sz}
                   type="button"
                   onClick={() => setFontSize(sz)}
-                  className={`px-1.5 py-0.5 border font-label-mono text-[10px] tabular-nums cursor-pointer transition-colors ${
+                  className={`px-1.5 py-0.5 border text-xs tabular-nums cursor-pointer transition-colors rounded-lg ${
                     fontSize === sz
-                      ? 'border-primary dark:border-on-primary bg-primary text-on-primary dark:bg-on-primary dark:text-primary'
-                      : 'border-primary/20 dark:border-on-primary/20 text-secondary'
+                      ? 'border-ink bg-ink text-paper'
+                      : 'border-line text-muted'
                   }`}
                 >
                   {sz}
@@ -718,14 +731,14 @@ ${embedSnippet}
             <button
               type="button"
               onClick={() => setShowEmbedModal((v) => !v)}
-              className="px-3 py-1.5 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary cursor-pointer transition-colors"
+              className="px-3 py-1.5 border border-line hover:border-ink text-label text-ink cursor-pointer transition-colors rounded-lg"
             >
               {showEmbedModal ? 'Hide CDN Embed' : 'CDN Embed'}
             </button>
             <button
               type="button"
               onClick={downloadStandaloneHtml}
-              className="px-3 py-1.5 border border-primary/25 dark:border-on-primary/25 hover:border-primary dark:hover:border-on-primary font-label-mono text-[10px] uppercase tracking-wider text-primary dark:text-on-primary cursor-pointer transition-colors"
+              className="px-3 py-1.5 border border-line hover:border-ink text-label text-ink cursor-pointer transition-colors rounded-lg"
             >
               Export HTML
             </button>
@@ -735,9 +748,9 @@ ${embedSnippet}
 
       {/* Optional CDN Embed Drawer */}
       {showEmbedModal && (
-        <div className="border border-primary/25 dark:border-on-primary/25 bg-neutral-950 text-neutral-200 p-4 mb-6">
+        <div className="border border-line bg-neutral-950 text-neutral-200 p-4 mb-6 rounded-2xl">
           <div className="flex items-center justify-between gap-2 mb-3">
-            <span className="font-label-mono text-[10px] uppercase tracking-widest text-neutral-400">
+            <span className="text-label text-neutral-400">
               Ready-to-Paste Prism.js CDN Embed ({activeTheme.name} · {activeLanguage.label})
             </span>
             <button
@@ -746,12 +759,12 @@ ${embedSnippet}
                 navigator.clipboard.writeText(embedSnippet);
                 flash('CDN embed copied');
               }}
-              className="px-3 py-1 border border-neutral-600 hover:border-white font-label-mono text-[10px] uppercase tracking-wider text-white cursor-pointer transition-colors"
+              className="px-3 py-1 border border-neutral-600 hover:border-white text-label text-white cursor-pointer transition-colors rounded-lg"
             >
               Copy Embed
             </button>
           </div>
-          <pre className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words overflow-x-hidden max-h-60 overflow-y-auto text-neutral-300 m-0">
+          <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap break-words overflow-x-hidden max-h-60 overflow-y-auto text-neutral-300 m-0">
             {embedSnippet}
           </pre>
         </div>
@@ -764,13 +777,13 @@ ${embedSnippet}
         }`}
       >
         {layoutMode === 'split' && (
-          <div className="border border-primary/20 dark:border-on-primary/20 bg-background dark:bg-neutral-950 flex flex-col min-w-0">
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-primary/15 dark:border-on-primary/15">
+          <div className="border border-line bg-panel flex flex-col min-w-0 rounded-lg">
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-line">
               <div className="flex items-center gap-3">
-                <span className="font-label-mono text-[10px] font-bold uppercase tracking-widest text-primary dark:text-on-primary">
+                <span className="text-label font-bold text-ink">
                   Input
                 </span>
-                <span className="font-label-mono text-[10px] text-secondary tabular-nums">
+                <span className="text-xs text-muted tabular-nums">
                   {lineCount} lines · {charCount} chars
                 </span>
               </div>
@@ -781,14 +794,14 @@ ${embedSnippet}
                     setCode(activeLanguage.sample);
                     flash('Sample restored');
                   }}
-                  className="font-label-mono text-[10px] uppercase tracking-wider text-secondary hover:text-primary dark:hover:text-on-primary cursor-pointer"
+                  className="text-label text-muted hover:text-ink cursor-pointer"
                 >
                   Reset Sample
                 </button>
                 <button
                   type="button"
                   onClick={() => setCode('')}
-                  className="font-label-mono text-[10px] uppercase tracking-wider text-secondary hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                  className="text-label text-muted hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -802,14 +815,14 @@ ${embedSnippet}
               spellCheck={false}
               placeholder="Paste or type your code here..."
               aria-label="Source code editor"
-              className="w-full flex-1 min-h-[380px] p-4 bg-transparent text-primary dark:text-on-primary font-mono leading-relaxed outline-none resize-y"
+              className="w-full flex-1 min-h-[380px] p-4 bg-transparent text-ink font-mono leading-relaxed outline-none resize-y"
               style={{ fontSize: `${fontSize}px`, tabSize: 2 }}
             />
           </div>
         )}
 
         {/* Live Highlighted Preview */}
-        <div className="border border-primary/20 dark:border-on-primary/20 flex flex-col min-w-0 overflow-hidden">
+        <div className="border border-line flex flex-col min-w-0 overflow-hidden rounded-lg">
           <div
             className="flex items-center justify-between px-4 py-2.5 border-b border-black/15"
             style={{
@@ -822,10 +835,10 @@ ${embedSnippet}
                 className="inline-block w-2 h-2"
                 style={{ backgroundColor: activeTheme.accent }}
               />
-              <span className="font-label-mono text-[10px] font-bold uppercase tracking-widest">
+              <span className="text-label font-bold">
                 {activeLanguage.label}
               </span>
-              <span className="font-label-mono text-[10px] uppercase tracking-wider opacity-65">
+              <span className="text-label opacity-65">
                 {activeTheme.name}
               </span>
             </div>
@@ -835,14 +848,14 @@ ${embedSnippet}
                 navigator.clipboard.writeText(code);
                 flash('Code copied');
               }}
-              className="px-2.5 py-1 border border-current/30 hover:border-current font-label-mono text-[10px] uppercase tracking-wider cursor-pointer transition-opacity opacity-80 hover:opacity-100"
+              className="px-2.5 py-1 border border-current/30 hover:border-current text-label cursor-pointer transition-opacity opacity-80 hover:opacity-100 rounded-lg"
             >
               Copy Code
             </button>
           </div>
 
           <div
-            className={`flex-1 min-h-[380px] overflow-y-auto ${wrapLines ? 'overflow-x-hidden' : 'overflow-x-auto'}`}
+            className={`flex-1 min-h-[380px] overflow-y-auto ${activeTheme.mode === 'dark' ? '[&_.linenumber]:!text-white/70' : '[&_.linenumber]:!text-black/65'} ${wrapLines ? 'overflow-x-hidden' : 'overflow-x-auto'}`}
             style={{ backgroundColor: activeTheme.bg }}
           >
             <SyntaxHighlighter
@@ -877,8 +890,8 @@ ${embedSnippet}
                     overflowWrap: wrapLines ? 'anywhere' : 'normal',
                     backgroundColor: isHighlighted
                       ? activeTheme.mode === 'dark'
-                        ? 'rgba(255, 255, 255, 0.10)'
-                        : 'rgba(0, 0, 0, 0.07)'
+                        ? 'rgba(255, 255, 255, 0.045)'
+                        : 'rgba(0, 0, 0, 0.035)'
                       : undefined,
                     borderLeft: isHighlighted
                       ? `3px solid ${activeTheme.accent}`
@@ -903,7 +916,6 @@ ${embedSnippet}
               lineNumberStyle={{
                 minWidth: '2.5em',
                 paddingRight: '1em',
-                opacity: 0.45,
                 userSelect: 'none',
               }}
             >

@@ -97,48 +97,50 @@ export const HoroscopeApp = () => {
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
       
       <header className="mb-6">
-        <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
+        <p className="text-muted text-base leading-relaxed max-w-3xl mb-6">
           Select your zodiac sign to discover what the stars have in store for you today. Your personalized reading will provide insights into opportunities, challenges, and cosmic influences affecting your day.
         </p>
       </header>
 
       <div className="mb-10">
-        <h3 className="text-sm font-medium uppercase tracking-widest text-secondary dark:text-secondary-fixed mb-6">Select Your Sign</h3>
+        <h2 className="mb-6 font-display text-heading">Select your sign</h2>
         
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {zodiacSigns.map((sign) => (
-            <div 
+            <button
+              type="button" 
               key={sign.value}
+              aria-pressed={selectedZodiac?.value === sign.value}
               onClick={() => {
                 setSelectedZodiac(sign);
                 setShowRequired(false);
               }}
-              className={`relative overflow-hidden p-5 flex flex-col rounded-xl border cursor-pointer transition-all duration-300
+              className={`relative overflow-hidden p-5 flex flex-col text-left rounded-xl border cursor-pointer transition-all duration-300
                 ${selectedZodiac?.value === sign.value 
-                  ? 'bg-primary/5 dark:bg-on-primary/10 border-primary/30 dark:border-on-primary/40 shadow-lg -translate-y-1' 
-                  : 'bg-surface-container-low dark:bg-neutral-900 border-primary/10 dark:border-on-primary/10 hover:bg-primary/5 dark:hover:bg-on-primary/5 hover:border-primary/20 dark:hover:border-on-primary/20 hover:-translate-y-1 shadow-sm hover:shadow-md'
+                  ? 'bg-ink/5 border-ink -translate-y-1' 
+                  : 'bg-panel border-line hover:bg-ink/5 hover:border-ink/20 hover:-translate-y-1 shadow-sm hover:shadow-md'
                 }`}
             >
-              <div className="text-2xl text-primary dark:text-on-primary mb-3">
+              <div className="text-2xl text-ink mb-3">
                 <i className={`fas ${sign.icon}`}></i>
               </div>
-              <div className="text-primary dark:text-on-primary font-medium text-sm mb-1">{sign.name}</div>
-              <div className="text-secondary dark:text-secondary-fixed text-xs">{sign.dates}</div>
-            </div>
+              <div className="text-ink font-medium text-sm mb-1">{sign.name}</div>
+              <div className="text-muted text-xs">{sign.dates}</div>
+            </button>
           ))}
         </div>
 
         {showRequired && (
-          <div className="mt-6 flex items-center gap-3 p-4 rounded-xl bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 text-secondary dark:text-secondary-fixed font-medium animate-fade-in">
+          <div className="mt-6 flex items-center gap-3 p-4 rounded-xl bg-panel border border-line text-muted font-medium animate-fade-in">
             <i className="fas fa-exclamation-circle opacity-70"></i> 
             Please select a zodiac sign to continue
           </div>
         )}
       </div>
 
-      <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-xl p-5 mb-8 max-w-sm">
-        <div className="text-xs uppercase tracking-widest text-secondary dark:text-secondary-fixed mb-1">Today's Date</div>
-        <div className="text-lg font-medium text-primary dark:text-on-primary">
+      <div className="bg-panel border border-line rounded-xl p-5 mb-8 max-w-sm">
+        <div className="text-label text-muted mb-1">Today's Date</div>
+        <div className="text-lg font-medium text-ink">
           {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
         </div>
       </div>
@@ -147,39 +149,39 @@ export const HoroscopeApp = () => {
         <button 
           onClick={fetchHoroscope}
           disabled={loading}
-          className="group relative overflow-hidden bg-primary text-on-primary dark:bg-on-primary dark:text-primary px-10 py-4 rounded-xl font-medium tracking-wide transition-all duration-300 hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:hover:shadow-none disabled:hover:translate-y-0"
+          className="group relative overflow-hidden bg-ink text-paper px-10 py-4 rounded-xl font-medium tracking-wide transition-all duration-300 hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 disabled:hover:shadow-none disabled:hover:translate-y-0"
         >
           <span className="relative z-10">Get Today's Horoscope</span>
-          <div className="absolute inset-0 bg-white/20 dark:bg-black/10 -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out"></div>
+          <div className="absolute inset-0 bg-white/20 -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out"></div>
         </button>
       </div>
 
       {loading && (
-        <div className="flex items-center gap-4 py-8 text-secondary dark:text-secondary-fixed">
-          <div className="w-8 h-8 border-2 border-primary/20 dark:border-on-primary/20 border-t-primary dark:border-t-on-primary rounded-full animate-spin"></div>
+        <div className="flex items-center gap-4 py-8 text-muted">
+          <div className="w-8 h-8 border-2 border-line border-t-ink rounded-full animate-spin"></div>
           <p>Consulting the stars...</p>
         </div>
       )}
 
       {error && (
-        <div className="bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-xl p-8 mb-8 animate-fade-in">
-          <i className="fas fa-exclamation-triangle text-2xl text-secondary dark:text-secondary-fixed mb-4"></i>
-          <h3 className="text-xl font-medium text-primary dark:text-on-primary mb-2">Something went wrong</h3>
-          <p className="text-secondary dark:text-secondary-fixed">We couldn't retrieve your horoscope. Please try again later.</p>
+        <div className="bg-panel border border-line rounded-xl p-8 mb-8 animate-fade-in">
+          <i className="fas fa-exclamation-triangle text-2xl text-muted mb-4"></i>
+          <h3 className="text-xl font-medium text-ink mb-2">Something went wrong</h3>
+          <p className="text-muted">We couldn't retrieve your horoscope. Please try again later.</p>
         </div>
       )}
 
       {result && !loading && (
-        <div className="relative overflow-hidden bg-surface-container-low dark:bg-neutral-900 border border-primary/10 dark:border-on-primary/10 rounded-2xl p-10 mb-12 shadow-sm animate-fade-in">
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/20 dark:via-on-primary/20 to-transparent"></div>
+        <div className="relative overflow-hidden bg-panel border border-line rounded-2xl p-10 mb-12 shadow-sm animate-fade-in">
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-line to-transparent"></div>
           
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
-            <h2 className="text-3xl font-medium text-primary dark:text-on-primary tracking-tight">{result.name}</h2>
-            <div className="text-secondary dark:text-secondary-fixed">{result.date}</div>
+            <h2 className="text-3xl font-medium text-ink tracking-tight">{result.name}</h2>
+            <div className="text-muted">{result.date}</div>
           </div>
           
-          <div className="text-lg leading-relaxed text-primary/80 dark:text-on-primary/80 font-body">
-            <span className="float-left text-5xl font-medium leading-none mr-3 mt-1 text-primary dark:text-on-primary">
+          <div className="text-lg leading-relaxed text-ink/80">
+            <span className="float-left text-5xl font-medium leading-none mr-3 mt-1 text-ink">
               {result.text.charAt(0)}
             </span>
             {result.text.slice(1)}

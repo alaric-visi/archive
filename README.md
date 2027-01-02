@@ -18,46 +18,90 @@ Personal interactive archive by Mike Higgins — a curated collection of browser
 
 ## Tech Stack
 
-- **Framework:** [Astro 5](https://astro.build/) (static output with `@astrojs/netlify` adapter and `@astrojs/sitemap`)
-- **UI:** [React 19](https://react.dev/), TypeScript, [Tailwind CSS](https://tailwindcss.com/), Radix UI, Framer Motion
-- **3D, Graphics & Audio:** [Three.js](https://threejs.org/), React Three Fiber, Drei, Tone.js, OpenLayers, Vanta.js
-- **Serverless Proxies:** Netlify Functions (`netlify/functions/`)
+- **Framework:** [Astro 5](https://astro.build/), built as static pages and hosted on Netlify
+- **UI:** [React 19](https://react.dev/), TypeScript, [Tailwind CSS 3](https://tailwindcss.com/), Radix UI
+- **Fonts:** Host Grotesk and Inter, hosted with the site
+- **Map:** [OpenLayers](https://openlayers.org/)
+- **API tools:** Netlify Functions, which keep the API keys on the server
+
+Most pieces are self-contained pages under `public/`, each with its own libraries (Three.js, PixiJS, Vanta.js and others).
 
 ## Getting Started
 
-### Prerequisites
-
-- Node.js (v20+ recommended)
-- npm
-
-### Install & Run Locally
+You need Node.js 22.12 or newer, and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-### Scripts
+The site opens at `http://localhost:4321`. The API functions run there too. Tools that need a key say so until you add one (see [Environment Variables](#environment-variables)).
 
-| Command | Description |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the local Astro development server |
-| `npm run build` | Build the static site to `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run check` | Run Astro and TypeScript checks |
+| `npm run dev` | Starts the site locally, with the API functions |
+| `npm run build` | Builds the site into `dist/` |
+| `npm run preview` | Serves the built site locally, without the API functions |
+| `npm run check` | Checks types in Astro and TypeScript files |
+| `npm test` | Runs the automated tests |
+| `npm run check:routes` | After a build, fails if a page listed in `scripts/routes.txt` is missing |
+
+Before you commit, run:
+
+```bash
+npm run check && npm test && npm run build && npm run check:routes
+```
+
+## Where Things Are
+
+| Path | Contents |
+| --- | --- |
+| `src/data/catalogue.ts` | Every collection and piece. The home page, menus, search and page addresses come from it |
+| `src/data/homePage.ts` | The pieces shown on the home page |
+| `src/data/visualPieces.ts`, `embeddedApps.ts`, `toolPages.ts` | How each kind of piece is shown |
+| `src/assets/previews/` | One picture per piece, at the same path as its page |
+| `src/components/`, `src/layouts/` | The site around the pieces. Shared parts are in `components/ui/` |
+| `tailwind.config.js` | Colours, text sizes, spacing and motion, for light and dark |
+| `public/pieces/`, `public/embedded-apps/` | The pieces themselves |
+| `public/_headers`, `public/_redirects` | Security headers, and old addresses that still work |
+| `netlify/functions/`, `netlify/lib/` | The API functions and their shared code |
+| `scripts/routes.txt` | Every page that must exist |
+
+### Adding a piece
+
+1. Put its files in `public/pieces/<collection>/` or `public/embedded-apps/<name>/`.
+2. Add it to its collection in `src/data/catalogue.ts`.
+3. Say how to show it in `embeddedApps.ts`, `toolPages.ts` or `visualPieces.ts`.
+4. Add its picture to `src/assets/previews/`.
+5. Add its page to `scripts/routes.txt`.
+6. If it loads anything from another website, update the security policy, as below.
+
+## Security Policy
+
+`public/_headers` lists every outside address the site may load from. The browser blocks anything else, so a piece that uses a new address won't work fully until you add it.
+
+Netlify applies this file, but `npm run dev` and `npm run preview` don't. To test a change:
+
+1. Deploy it to a Netlify preview.
+2. Open the piece and use its controls, because some things load only after a click.
+3. Look in the browser console for "Content Security Policy". The message names the blocked address and the rule to add it to.
 
 ## Environment Variables
 
-API-backed utilities use Netlify Functions under `netlify/functions/`. To run them locally with `netlify dev` or in production, set the relevant variables in `.env` (gitignored) or in your Netlify site settings:
+Put these in `.env`, which git ignores, or in the Netlify site settings:
 
-- `SITE_URL` — Canonical site URL (defaults to `https://archive.mikehiggins.me.uk`)
-- `CRUX_API` — Chrome UX Report API key
-- `CURRENCY_FREAKS_API_KEY` — CurrencyFreaks API key
-- `HOST_TOKEN` — Host.io API token
-- `LOGO_DEV_SECRET` — Logo.dev secret key
-- `OPENWEATHER_API_KEY` — OpenWeather API key
-- `AIR_QUALITY_OPEN_DATA_API` — World Air Quality Index token
-- `RAPIDAPI_KEY` — RapidAPI key (GeoDB)
+| Variable | Used by |
+| --- | --- |
+| `CRUX_API` | Chrome UX Report |
+| `CURRENCY_FREAKS_API_KEY` | Currency converter |
+| `HOST_TOKEN` | Host.io |
+| `LOGO_DEV_SECRET` | Logo.dev |
+| `OPENWEATHER_API_KEY` | Weather layers on the map |
+| `AIR_QUALITY_OPEN_DATA_API` | Air quality layers on the map |
+| `RAPIDAPI_KEY` | GeoDB |
+| `SITE_URL` | Optional. The site's address, if not `https://archive.mikehiggins.me.uk` |
+
+Each function calls one fixed service with checked input, so a key can't be sent anywhere else. New functions should use the helpers in `netlify/lib/upstream.ts`, which add the time limit, refuse other websites and keep keys out of error messages.
 
 ## Secret Scanning
 

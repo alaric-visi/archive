@@ -166,6 +166,7 @@ export function useAudioVisualizer(initialAlbum?: string, initialTrack?: string)
     // Create audio element
     const audioElement = new Audio();
     audioElement.crossOrigin = 'anonymous';
+    audioElement.preload = 'metadata'; // the track's length now, the rest when it is played
     audioElementRef.current = audioElement;
 
     // Audio event listeners
@@ -412,9 +413,8 @@ export function useAudioVisualizer(initialAlbum?: string, initialTrack?: string)
     initAudio();
 
     return () => {
-      if (audioContextRef.current) {
-        audioContextRef.current.close();
-      }
+      audioElementRef.current?.pause();
+      void audioContextRef.current?.close();
     };
   }, [initAudio]);
 

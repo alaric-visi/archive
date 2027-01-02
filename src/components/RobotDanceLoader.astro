@@ -281,7 +281,8 @@
     };
     const Q = 2 * TILE;
     const CNR = [[-Q, Q], [-Q, -Q], [Q, -Q], [Q, Q]], MID = [0, 0];
-    const MOON_ROUTE = [
+    interface MoonMove { fn: (b: number, n: number) => any; len: number; toe?: boolean; ease?: string }
+    const MOON_ROUTE = ([
       { fn: spinTo(MID, CNR[0], -H_PI, TAU + H_PI), len: 2, toe: true },
       { fn: glide(CNR[0], CNR[1], 0, [0, 0, -1]),   len: 4 },
       { fn: spinTo(CNR[1], CNR[1], 0, TAU),         len: 2, toe: true },
@@ -291,7 +292,7 @@
       { fn: spinTo(CNR[3], CNR[3], PI, TAU + PI),   len: 2, toe: true },
       { fn: glide(CNR[3], CNR[0], 0, [-1, 0, 0]),   len: 4 },
       { fn: spinTo(CNR[0], MID, 0, TAU),            len: 2, toe: true }
-    ].map((m) => Object.assign({ sec: 'moon', fade: 0.3 }, m));
+    ] as MoonMove[]).map((m) => Object.assign({ sec: 'moon', fade: 0.3 }, m));
     MOON_ROUTE[MOON_ROUTE.length - 1].ease = 'snap';
     const TOE_STEPS: number[] = [];
     MOON_ROUTE.reduce((at, m) => { if (m.toe) TOE_STEPS.push((at + 1) * 4); return at + m.len; }, 0);
@@ -741,7 +742,7 @@
           next[k] = cur[k] + wrap(next[k] - cur[k]);
         }
         const x = (m - (e.len - e.fade)) / e.fade;
-        return blend(cur, next, e.ease === 'snap' ? easeOutBack(x) : smooth(x));
+        return blend(cur, next, 'ease' in e && e.ease === 'snap' ? easeOutBack(x) : smooth(x));
       }
       return cur;
     }

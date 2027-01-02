@@ -13,6 +13,8 @@ export interface EmbeddedApp {
   growsFrom?: number;
   /** For apps that can't follow the site's light/dark toggle by themselves. */
   syncTheme?: ThemeSync;
+  /** Adds the site's bar above a game that has no way back to the collection of its own. */
+  bar?: { github: string; about?: string; alwaysDark?: boolean };
 }
 
 const TOOL = 'fullscreen; clipboard-write; clipboard-read';
@@ -28,19 +30,27 @@ const dataTheme: ThemeSync = (frame, theme) => root(frame)?.setAttribute('data-t
 const themeMessage: ThemeSync = (frame, theme) => post(frame, { type: 'theme', theme });
 
 const games: Record<string, EmbeddedApp> = {
+  rockfall: {
+    title: 'Rockfall',
+    src: '/embedded-apps/rockfall/index.html',
+    background: 'bg-black',
+    allow: GAME,
+    bar: { github: 'https://github.com/alaric-visi/rockfall', about: '/games/about-rockfall/', alwaysDark: true },
+  },
   chess: {
     title: 'Chess 3D',
     src: '/embedded-apps/chess/index.html',
-    background: 'bg-surface-container-lowest dark:bg-primary',
+    background: 'bg-panel dark:bg-paper',
     allow: PLAYER,
     minHeight: 'min-h-[560px]',
   },
   carrom: {
     title: 'Carrom 3D',
     src: '/embedded-apps/carrom/index.html',
-    background: 'bg-surface-container-lowest dark:bg-primary',
+    background: 'bg-panel dark:bg-paper',
     allow: 'fullscreen; autoplay',
     minHeight: 'min-h-[600px]',
+    bar: { github: 'https://github.com/alaric-visi/carrom' },
   },
   'connect-4': {
     title: 'Connect 4',
@@ -69,7 +79,8 @@ const games: Record<string, EmbeddedApp> = {
     src: '/embedded-apps/signal-lost/index.html',
     background: 'bg-[#04010a]',
     allow: GAME,
-    fills: true,
+    minHeight: 'min-h-[600px]',
+    bar: { github: 'https://github.com/alaric-visi/signal-lost', alwaysDark: true },
   },
   'apache-canyon': {
     title: 'Apache Canyon',
@@ -88,13 +99,6 @@ const games: Record<string, EmbeddedApp> = {
 };
 
 const apps: Record<string, EmbeddedApp> = {
-  autonomedia: {
-    title: 'Autonomedia',
-    src: '/embedded-apps/autonomedia/index.html',
-    background: 'bg-[#070a14]',
-    allow: PLAYER,
-    minHeight: 'min-h-[600px]',
-  },
   'listen-to-wikipedia': {
     title: 'Listen to Wikipedia',
     src: '/embedded-apps/listen-to-wikipedia/index.html',
@@ -108,13 +112,6 @@ const apps: Record<string, EmbeddedApp> = {
     background: 'bg-[#f4efe4] dark:bg-[#12161f]',
     allow: PLAYER,
     growsFrom: 760,
-  },
-  'morse-code': {
-    title: 'Morse Code',
-    src: '/embedded-apps/morse-code/index.html',
-    background: 'bg-[#f3ecde] dark:bg-[#110e0a]',
-    allow: `${PLAYER}; microphone`,
-    growsFrom: 820,
   },
   'phonetic-alphabet': {
     title: 'Phonetic Alphabet',
@@ -186,6 +183,12 @@ const apps: Record<string, EmbeddedApp> = {
     background: 'bg-[#e9e9e9] dark:bg-[#141414]',
     allow: TOOL,
     syncTheme: dataTheme,
+  },
+  'wiggle-studio': {
+    title: 'Wiggle Studio',
+    src: '/embedded-apps/wiggle-studio/index.html',
+    background: 'bg-[#FFF8EB]',
+    allow: TOOL,
   },
   chromatophores: {
     title: 'Chromatophores',

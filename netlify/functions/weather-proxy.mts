@@ -1,53 +1,32 @@
-import type { Handler, HandlerEvent, HandlerContext } from "@netlify/functions";
+/**
+ * Netlify Function: OpenWeather map tiles. Keeps OPENWEATHER_API_KEY server-side.
+ * GET /api/weather-tile?layer=clouds_new&z=3&x=1&y=2
+ */
+import type { Config } from '@netlify/functions';
+import { json, rejectCrossSite, relayTile, tilePath } from '../lib/upstream';
 
-const handler: Handler = async (event: HandlerEvent, context: HandlerContext) => {
-    const { layer, z, x, y } = event.queryStringParameters || {};
-    const apiKey = process.env.OPENWEATHER_API_KEY;
+const LAYERS = new Set(['clouds_new', 'precipitation_new', 'temp_new', 'wind_new']);
 
-    if (!apiKey) {
-        return {
-            statusCode: 503, // Service Unavailable (Configuration Error)
-            body: JSON.stringify({ error: "Server configuration error: OPENWEATHER_API_KEY environment variable is missing" }),
-        };
-    }
+export default async (req: Request): Promise<Response> => {
+  const blocked = rejectCrossSite(req);
+  if (blocked) return blocked;
 
-    if (!layer || !z || !x || !y) {
-        return {
-            statusCode: 400,
-            body: JSON.stringify({ error: "Missing required parameters: layer, z, x, y" }),
-        };
-    }
+  const params = new URL(req.url).searchParams;
+  const layer = params.get('layer') ?? '';
+  const tile = tilePath(params);
+  if (!LAYERS.has(layer) || !tile) return json({ message: 'Unknown map layer or tile.' }, 400);
 
-    const url = `https://tile.openweathermap.org/map/${layer}/${z}/${x}/${y}.png?appid=${apiKey}`;
+  const apiKey = process.env.OPENWEATHER_API_KEY;
+  if (!apiKey) return json({ message: 'OPENWEATHER_API_KEY is not configured on the server.' }, 503);
 
-    try {
-        const response = await fetch(url);
-        if (!response.ok) {
-            return {
-                statusCode: response.status,
-                body: `Upstream error: ${response.statusText}`,
-            }
-        }
-
-        const arrayBuffer = await response.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
-
-        return {
-            statusCode: 200,
-            headers: {
-                "Content-Type": "image/png",
-                "Cache-Control": "public, max-age=86400", // Cache for 1 day
-            },
-            body: buffer.toString("base64"),
-            isBase64Encoded: true,
-        };
-    } catch (error) {
-        console.error("Error fetching weather tile:", error);
-        return {
-            statusCode: 500,
-            body: JSON.stringify({ error: "Failed to fetch tile" }),
-        };
-    }
+  const target = new URL(`https://tile.openweathermap.org/map/${layer}/${tile}.png`);
+  target.searchParams.set('appid', apiKey);
+  return relayTile(target, 86_400);
 };
 
-export { handler };
+export const config: Config = {
+  path: '/api/weather-tile',
+  method: 'GET',
+  // One screen of map is dozens of tiles, so this allows far more than the single-request tools.
+  rateLimit: { windowLimit: 600, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

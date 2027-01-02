@@ -1,7 +1,8 @@
 ---
 import Layout from './Layout.astro';
-import { navigationData, visualSubcollections } from '../data/mockData';
-import '../index.css';
+import { buttonVariants } from '../components/ui/button';
+import { Pill } from '../components/ui/pill';
+import { findCollection, findVisualCollection, piecesIn } from '../data/catalogue';
 
 export interface Props {
   frontmatter: {
@@ -15,111 +16,61 @@ export interface Props {
 const { frontmatter } = Astro.props;
 const { title = "Note", description = "", projectId, subId } = frontmatter;
 
-const project = navigationData.archiveProjects.find(p => {
-  const slug = 'slug' in p ? p.slug : `${p.number}-${p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-  return slug === projectId;
-});
-const projectNumber = project ? project.number : '';
-const visualSlug = projectId?.startsWith('visuals/') ? projectId.slice('visuals/'.length) : null;
-const visualCollection = visualSlug ? visualSubcollections.find((c) => c.slug === visualSlug) : null;
+const visualCollection = projectId?.startsWith('visuals/') ? findVisualCollection(projectId.slice('visuals/'.length)) : undefined;
+const collection = visualCollection ?? findCollection(projectId);
 ---
 
 <Layout title={title} description={description}>
-  <main class={`min-h-screen w-full max-w-container-max mx-auto flex flex-col pt-[128px] overflow-clip text-primary dark:text-on-primary relative z-10`}>
-    <section class="w-full max-w-4xl mx-auto flex flex-col relative px-edge-margin-mobile md:px-12 pt-2 pb-16 md:pb-24 min-h-[700px]">
-      <div class="w-full relative z-10">
-        {projectNumber && (
-          <span class="font-label-mono text-label-mono text-secondary dark:text-secondary-fixed uppercase block mb-4">
-            Project Ref // {projectNumber}
-          </span>
-        )}
-        <h1 class="font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 text-primary dark:text-on-primary font-extrabold">
-          {title}
-        </h1>
-        
-        <div class="flex items-center gap-3 mb-8">
-          <a
-            href={`/${projectId}`}
-            class="group inline-flex items-center justify-center w-7 h-7 border transition-all duration-200 shadow-[2px_2px_0px_0px_rgba(0,0,0,0.8)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.3)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] bg-transparent text-primary dark:text-on-primary border-primary/40 dark:border-on-primary/40 hover:border-primary dark:hover:border-on-primary hover:bg-primary hover:text-on-primary dark:hover:bg-on-primary dark:hover:text-primary"
-            title={`Back to ${project ? project.title : 'Archive'}`}
-          >
-            <svg class="w-3.5 h-3.5 transform group-hover:-translate-x-0.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-          </a>
-          <span class="font-label-mono text-[10px] font-bold uppercase tracking-widest text-secondary dark:text-secondary-fixed">
-            BACK
-          </span>
-        </div>
-      </div>
-      
-      <div class="blog-content w-full relative z-10 border-t border-primary/20 dark:border-outline-variant pt-8">
-        <slot />
-      </div>
+  <main class="mx-auto w-full max-w-4xl flex-1 px-gutter pb-24 pt-32 text-ink md:px-12 md:pt-40">
+    {collection && <a href={`/${projectId}`} class={buttonVariants({ variant: 'outline' })}>Back to {collection.title}</a>}
+    <h1 class="mt-8 text-balance font-display text-title">{title}</h1>
 
-      {visualCollection && (
-        <nav
-          aria-label={`${visualCollection.title} pages`}
-          class="mt-16 pt-8 border-t border-primary/20 dark:border-outline-variant flex flex-wrap gap-1.5 items-center relative z-10"
-        >
-          {visualCollection.items.map((entry) => {
-            const isActive = entry.slug === subId;
-            return (
-              <a
-                href={`/visuals/${visualCollection.slug}/${entry.slug}`}
-                aria-current={isActive ? 'page' : undefined}
-                class={`font-label-mono text-[10px] uppercase tracking-wider px-2.5 py-1 border transition-colors ${
-                  isActive
-                    ? 'bg-primary text-on-primary border-primary dark:bg-on-primary dark:text-primary dark:border-on-primary font-bold'
-                    : 'bg-surface-container-lowest/85 dark:bg-black/75 text-primary dark:text-on-primary border-primary/50 dark:border-on-primary/40 hover:bg-primary hover:text-on-primary hover:border-primary dark:hover:bg-on-primary dark:hover:text-primary dark:hover:border-on-primary'
-                }`}
-              >
-                {entry.name}
-              </a>
-            );
-          })}
-        </nav>
-      )}
-    </section>
+    <div class="blog-content mt-10 border-t border-line pt-10">
+      <slot />
+    </div>
+
+    {visualCollection && (
+      <nav aria-label={`${visualCollection.title} pieces`} class="mt-16 border-t border-line pt-8">
+        <ul class="flex flex-wrap gap-1.5">
+          {piecesIn(visualCollection).map(({ slug, name }) => (
+            <li>
+              <Pill href={`/visuals/${visualCollection.slug}/${slug}`} aria-current={slug === subId ? 'page' : undefined}>{name}</Pill>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </main>
 </Layout>
 
 <script>
-  const scrollContainers = [window, document.querySelector('section.overflow-y-auto')].filter(Boolean);
-  let scrollTimeout;
-  
-  function postToIframes(msg) {
-    document.querySelectorAll('iframe').forEach(iframe => {
-      if (iframe.contentWindow) iframe.contentWindow.postMessage(msg, '*');
-    });
-  }
+  import { buttonVariants } from '../components/ui/button';
 
-  scrollContainers.forEach(container => {
-    container.addEventListener('scroll', () => {
-      document.body.classList.add('is-scrolling');
-      if (!scrollTimeout) postToIframes('scroll_start');
-      
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        document.body.classList.remove('is-scrolling');
-        postToIframes('scroll_end');
-        scrollTimeout = null;
-      }, 150);
-    }, { passive: true });
-  });
+  // Tells the demos in a note to rest while the page scrolls over them
+  const tellDemos = (message: string) =>
+    document.querySelectorAll('iframe').forEach((frame) => frame.contentWindow?.postMessage(message, window.location.origin));
+  let scrollTimeout: number | undefined;
+  window.addEventListener('scroll', () => {
+    if (!scrollTimeout) tellDemos('scroll_start');
+    clearTimeout(scrollTimeout);
+    scrollTimeout = window.setTimeout(() => {
+      tellDemos('scroll_end');
+      scrollTimeout = undefined;
+    }, 150);
+  }, { passive: true });
 
   function initCodeCopyButtons() {
     document.querySelectorAll('.blog-content pre').forEach(pre => {
       if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
 
       const wrapper = document.createElement('div');
-      wrapper.className = 'code-block-wrapper relative mb-8';
+      wrapper.className = 'code-block-wrapper dark relative mb-8';
       pre.parentNode?.insertBefore(wrapper, pre);
       wrapper.appendChild(pre);
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'code-copy-btn';
+      btn.className = buttonVariants({ variant: 'outline', size: 'sm', className: 'absolute right-4 top-4' });
       btn.textContent = 'Copy code';
       btn.setAttribute('aria-label', 'Copy code to clipboard');
 
@@ -140,11 +91,9 @@ const visualCollection = visualSlug ? visualSubcollections.find((c) => c.slug ==
           document.body.removeChild(ta);
         }
         btn.textContent = 'Copied!';
-        btn.classList.add('copied');
         if (resetTimer) window.clearTimeout(resetTimer);
         resetTimer = window.setTimeout(() => {
           btn.textContent = 'Copy code';
-          btn.classList.remove('copied');
         }, 2000);
       });
 
@@ -152,134 +101,68 @@ const visualCollection = visualSlug ? visualSubcollections.find((c) => c.slug ==
     });
   }
 
-  initCodeCopyButtons();
   document.addEventListener('astro:page-load', initCodeCopyButtons);
 </script>
 
 <style is:global>
-  body.is-scrolling iframe {
-    pointer-events: none !important;
-  }
-
-  /* Blog Content Typography */
   .blog-content {
-    @apply text-body-lg text-primary dark:text-on-primary leading-relaxed;
+    @apply text-lead;
   }
-  
-  /* H1 */
-  .blog-content h1 {
-    @apply font-display text-headline-lg-mobile md:text-[80px] uppercase leading-[0.9] tracking-tighter mb-12 mt-16 text-primary dark:text-on-primary font-extrabold;
-  }
-
-  /* H2 */
+  .blog-content h1,
   .blog-content h2 {
-    @apply font-display text-headline-lg-mobile md:text-[64px] uppercase leading-[0.9] tracking-tighter mb-12 mt-16 text-primary dark:text-on-primary font-extrabold;
+    @apply mb-8 mt-16 font-display text-title;
   }
-  
-  .blog-content h1:first-child,
-  .blog-content h2:first-child {
+  .blog-content > :first-child {
     @apply mt-0;
   }
-
-  /* Other Headings */
   .blog-content h3 {
-    @apply font-display text-headline-md uppercase leading-tight tracking-tight mb-8 mt-12 font-bold;
+    @apply mb-6 mt-12 font-display text-heading;
   }
-  
-  .blog-content h4, .blog-content h5, .blog-content h6 {
-    @apply font-display text-2xl uppercase tracking-wide mb-6 mt-10 font-semibold text-primary/80 dark:text-on-primary/80;
+  .blog-content :is(h4, h5, h6) {
+    @apply mb-4 mt-10 font-display text-xl font-medium;
   }
-
-  /* Paragraphs with line breaks */
   .blog-content p {
-    @apply mb-8 leading-relaxed font-body-lg;
+    @apply mb-8;
   }
-
-  /* Links */
   .blog-content a {
-    @apply underline decoration-primary/30 dark:decoration-on-primary/30 underline-offset-4 hover:decoration-primary dark:hover:decoration-on-primary transition-colors;
+    @apply underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink;
   }
-
-  /* Lists */
+  .blog-content :is(ul, ol) {
+    @apply mb-8 ml-6 list-outside;
+  }
   .blog-content ul {
-    @apply list-disc list-outside ml-6 mb-8;
+    @apply list-disc;
   }
-  
   .blog-content ol {
-    @apply list-decimal list-outside ml-6 mb-8;
+    @apply list-decimal;
   }
-  
   .blog-content li {
-    @apply mb-3 leading-relaxed;
+    @apply mb-3;
   }
-
-  /* Blockquotes */
   .blog-content blockquote {
-    @apply border-l-4 border-primary dark:border-on-primary pl-6 py-2 mb-8 italic text-primary/80 dark:text-on-primary/80;
+    @apply mb-8 border-l-4 border-ink py-2 pl-6 italic text-muted;
   }
-
-  /* Code Blocks */
-  .blog-content pre {
-    @apply bg-inverse-surface dark:bg-[#121212] text-inverse-on-surface p-6 pt-12 rounded-xl mb-8 text-sm font-mono border border-outline-variant/30 shadow-sm whitespace-pre-wrap break-words;
-  }
-
-  .code-block-wrapper pre {
-    @apply mb-0;
-  }
-
-  .code-copy-btn {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 10;
-    padding: 0.35rem 0.75rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 10px;
-    line-height: 1;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #f4f4f5;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 0.375rem;
-    cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  }
-
-  .code-copy-btn:hover {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(255, 255, 255, 0.45);
-  }
-
-  .code-copy-btn.copied {
-    color: #052e16;
-    background: #4ade80;
-    border-color: #4ade80;
-  }
-  
-  .blog-content code {
-    @apply font-mono bg-surface-container-highest dark:bg-inverse-surface px-1.5 py-0.5 rounded text-sm text-primary dark:text-on-primary;
-  }
-  
-  .blog-content pre code {
-    @apply bg-transparent p-0 text-inherit whitespace-pre-wrap break-words;
-  }
-
-  /* Images */
   .blog-content img {
-    @apply rounded-2xl w-full h-auto mb-8 border border-outline-variant/20 shadow-sm;
+    @apply mb-8 h-auto w-full rounded-card border border-line;
   }
-  
-  /* Tables */
   .blog-content table {
-    @apply w-full mb-8 text-left border-collapse;
+    @apply mb-8 w-full border-collapse text-left;
   }
-  
   .blog-content th {
-    @apply border-b-2 border-outline-variant/50 p-4 font-bold uppercase text-sm tracking-wide;
+    @apply border-b-2 border-line p-4 font-medium;
   }
-  
   .blog-content td {
-    @apply border-b border-outline-variant/30 p-4;
+    @apply border-b border-line p-4;
+  }
+
+  .blog-content code {
+    @apply rounded bg-ink/10 px-1.5 py-0.5 font-mono text-sm;
+  }
+  /* Dark in both themes, like the "View code" panels. The `dark` class is added with the copy button. */
+  .blog-content pre {
+    @apply overflow-x-auto whitespace-pre-wrap break-words rounded-card border border-line bg-panel p-6 pt-16 text-ink;
+  }
+  .blog-content pre code {
+    @apply bg-transparent p-0;
   }
 </style>

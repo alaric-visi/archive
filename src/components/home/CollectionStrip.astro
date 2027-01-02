@@ -1,0 +1,16 @@
+---
+import { collections, piecesIn, unitOf } from '../../data/catalogue';
+---
+
+<nav id="collections" aria-label="Collections on this page" class="mx-auto w-full max-w-container-max px-gutter pb-16 pt-4">
+  <ul class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+    {collections.map((collection) => (
+      <li class="border-t border-line">
+        <a href={`#${collection.slug}`} class="group flex h-full items-baseline justify-between gap-4 py-4">
+          <span class="font-display text-lg transition-transform duration-500 ease-soft motion-safe:group-hover:translate-x-2">{collection.title}</span>
+          <span class="shrink-0 text-label tabular-nums text-muted">{piecesIn(collection).length} {unitOf(collection)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

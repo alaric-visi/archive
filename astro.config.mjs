@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import tailwind from '@astrojs/tailwind';
 import netlify from '@astrojs/netlify';
+import netlifyDev from '@netlify/vite-plugin';
 import sitemap from '@astrojs/sitemap';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -9,11 +10,18 @@ import { fileURLToPath } from 'node:url';
 
 const siteUrl = process.env.SITE_URL || process.env.URL || 'https://archive.mikehiggins.me.uk';
 
+// In development the Netlify plugin serves netlify/functions at /api/*. It is added directly because the
+// adapter can't switch off edge functions, whose local server fails to start. This site has none.
+const isDev = process.argv.includes('dev');
+
 // https://astro.build/config
 export default defineConfig({
   site: siteUrl,
   output: 'static',
-  adapter: netlify(),
+  // Pictures are resized during the build, so they don't depend on Netlify's image service.
+  adapter: isDev ? undefined : netlify({ imageCDN: false }),
+  // Its grey comments are easier to read than the usual theme's
+  markdown: { shikiConfig: { theme: 'github-dark-default' } },
   integrations: [
     react(),
     tailwind({
@@ -52,7 +60,6 @@ export default defineConfig({
     }
   ],
   vite: {
-    resolve: {
-    }
+    plugins: isDev ? [netlifyDev({ edgeFunctions: { enabled: false } })] : [],
   }
 });

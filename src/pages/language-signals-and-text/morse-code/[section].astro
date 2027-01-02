@@ -1,6 +1,6 @@
 ---
-import Layout from '../../../layouts/Layout.astro';
-import { ToolsViewer } from '../../../components/ToolsViewer';
+import PieceLayout from '../../../layouts/PieceLayout.astro';
+import { MorseCodeViewer } from '../../../components/MorseCodeViewer';
 
 export function getStaticPaths() {
   const sections = [
@@ -30,10 +30,6 @@ const { slug, title, description } = Astro.props as {
 const titleText = `${title.toUpperCase()} | MORSE CODE | Language, Signals & Text`;
 ---
 
-<Layout title={titleText} description={description}>
-  <main class="flex-1 w-full max-w-full mx-auto flex flex-col pt-[81px] overflow-clip text-primary dark:text-on-primary relative z-10 pointer-events-none">
-    <section class="transition-all duration-500 ease-in-out w-full flex-1 flex flex-col min-w-0 relative min-h-0">
-      <ToolsViewer client:only="react" item="morse-code" initialSection={slug} />
-    </section>
-  </main>
-</Layout>
+<PieceLayout title={titleText} description={description}>
+  <MorseCodeViewer client:only="react" initialSection={slug} />
+</PieceLayout>

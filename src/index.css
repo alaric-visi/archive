@@ -1,85 +1,143 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/host-grotesk';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --header-height: 5rem;
+  }
+  /* Keeps what the browser scrolls to clear of the fixed header */
+  html {
+    @apply scroll-pt-header;
+  }
   body {
-    @apply bg-surface-container-lowest text-primary dark:bg-primary dark:text-on-primary min-h-[max(884px,100dvh)] transition-colors duration-300;
-    font-family: 'Inter', sans-serif;
-    -webkit-font-smoothing: antialiased;
+    @apply flex min-h-[100dvh] flex-col bg-paper font-sans text-ink antialiased transition-colors duration-300;
   }
   astro-island {
     display: contents;
   }
-}
-
-@layer components {
-  .control-section {
-    @apply space-y-2.5;
-  }
-  .control-label {
-    @apply text-[10px] font-bold text-white/50 uppercase tracking-widest block;
-  }
-  .style-btn, .direction-btn, .format-btn {
-    @apply flex items-center justify-center rounded-lg text-xs font-semibold border transition-all duration-200 border-white/10 hover:border-white/30 text-white/70 hover:text-white bg-white/5 hover:bg-white/10;
-  }
-  .style-btn {
-    @apply py-2;
-  }
-  .style-btn.active, .direction-btn.active, .format-btn.active {
-    @apply bg-white text-black border-white hover:bg-white/90 shadow-[0_0_15px_rgba(255,255,255,0.3)] hover:text-black;
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ink;
   }
 }
 
-@layer utilities {
-  .nav-hover {
-    position: relative;
-    display: inline-block;
-  }
-  .nav-hover::after {
-    content: '';
-    position: absolute;
-    width: 100%;
-    transform: scaleX(0);
-    height: 1px;
-    bottom: -2px;
-    left: 0;
-    background-color: currentColor;
-    transform-origin: bottom right;
-    transition: transform 0.25s ease-out;
-  }
-  .nav-hover:hover::after {
-    transform: scaleX(1);
-    transform-origin: bottom left;
-  }
-}
-
-/* ---------------------------------------------------- */
-/* RETROSCOPIC CLEAN SWIPE (VIEW TRANSITION)            */
-/* ---------------------------------------------------- */
-html:not(.disable-swipe)::view-transition-old(root) {
-  animation: 0.5s cubic-bezier(0.4, 0, 0.2, 1) both clean-slide-out;
-  mix-blend-mode: normal;
-}
-html:not(.disable-swipe)::view-transition-new(root) {
-  animation: 0.5s cubic-bezier(0.4, 0, 0.2, 1) both clean-slide-in;
-  mix-blend-mode: normal;
-}
-
-html.disable-swipe::view-transition-old(root),
-html.disable-swipe::view-transition-new(root) {
+/* The glitch swipe replaces the browser's own fade between pages */
+::view-transition-old(root),
+::view-transition-new(root) {
   animation: none !important;
 }
 
-@keyframes clean-slide-out {
-  0% { transform: translateX(0); opacity: 1; }
-  100% { transform: translateX(-20%); opacity: 0; }
+/* Glitch swipe between pages, run by src/lib/glitchNavigate.ts */
+#swipe {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  display: none;
+}
+#swipe.on {
+  display: block;
+}
+#swipe .band {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  transform: translateX(-102%);
+  will-change: transform;
+  @apply bg-ink;
+}
+#swipe .band.alt {
+  @apply bg-accent;
 }
 
-@keyframes clean-slide-in {
-  0% { transform: translateX(100%); opacity: 0; }
-  100% { transform: translateX(0); opacity: 1; }
+main.chroma {
+  filter: url(#warp) drop-shadow(-2px 0 0 rgb(var(--accent-alt) / 0.5)) drop-shadow(2px 0 0 rgb(var(--accent) / 0.5));
+}
+@media (prefers-reduced-motion: reduce) {
+  main.chroma { filter: none; }
+}
+
+body.is-scrolling iframe {
+  pointer-events: none !important;
+}
+
+/* A piece with the whole screen to itself: see hooks/useFullscreen.ts */
+html.piece-fullscreen {
+  --header-height: 0px;
+}
+html.piece-fullscreen body > astro-island > header,
+html.piece-fullscreen [data-site-footer] {
+  display: none;
+}
+
+/* Glitch Text Effect */
+.glitch-text .word {
+  display: inline-block !important;
+  white-space: nowrap !important;
+}
+
+.glitch-text .char {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-text .char::before,
+.glitch-text .char::after {
+  content: var(--glyph, "");
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.glitch-text .char.is-glitching {
+  color: transparent;
+}
+
+.glitch-text .char.is-glitching::after {
+  opacity: 1;
+  color: inherit;
+}
+
+.glitch-text .char.is-glitching::before {
+  opacity: 0.85;
+  color: #00e5ff;
+  text-shadow: 0.06em 0 #ff003c;
+  transform: translate(-0.05em, -0.04em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch-text .char { color: inherit !important; }
+  .glitch-text .char::before,
+  .glitch-text .char::after { opacity: 0 !important; }
+}
+
+/* Rises into place as it is scrolled into view. Browsers without scroll-driven animation just show it. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(3rem); }
+}
+
+/* Visitors who ask for less motion get none from the site itself */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Custom Scrollbar for sleek white on black scrollbars */

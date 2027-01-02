@@ -1,9 +1,12 @@
+# The security policy names every outside address the site uses. A piece that needs a new one is blocked until the
+# address is added here. The pieces carry their own inline scripts, and the PixiJS games build code as they run, so
+# 'unsafe-inline' and 'unsafe-eval' have to stay. README.md says how to test a change.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
-  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://esm.sh https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://gutendex.com https://nominatim.openstreetmap.org https://binaryjazz.us https://robohash.org https://stream.wikimedia.org https://listen-to-wikipedia-relay.fly.dev; worker-src 'self' blob:; frame-src 'self' blob:; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'
 
 # The pieces are shown inside the archive's pages, so keep the bare files out of search results
 /pieces/*

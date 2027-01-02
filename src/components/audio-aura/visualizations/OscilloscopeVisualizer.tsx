@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { FrequencyData } from '../../hooks/useAudioVisualizer';
+import type { FrequencyData } from '../../../hooks/useAudioVisualizer';
 
 interface OscilloscopeVisualizerProps {
   frequencyData: FrequencyData;
@@ -88,7 +88,7 @@ export function OscilloscopeVisualizer({ frequencyData, intensity }: Oscilloscop
 
     // Smooth the time data for calmer movement
     if (smoothDataRef.current.length !== bufferLength) {
-      smoothDataRef.current = Array.from(timeData).slice(0, bufferLength);
+      smoothDataRef.current = Array.from<number>(timeData).slice(0, bufferLength);
     }
     for (let i = 0; i < bufferLength; i++) {
       smoothDataRef.current[i] += (timeData[i] - smoothDataRef.current[i]) * 0.3;

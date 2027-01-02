@@ -1,0 +1,40 @@
+---
+import CollectionCard from './CollectionCard.astro';
+import { buttonVariants } from './ui/button';
+import { SectionHeading } from './ui/section-heading';
+import type { Collection } from '../data/catalogue';
+
+export interface Props {
+  collection: Collection;
+  /** Address of the collection, which its pieces sit under. */
+  base: string;
+  back: { href: string; label: string };
+}
+
+const { collection, base, back } = Astro.props;
+---
+
+<main class="mx-auto w-full max-w-container-max flex-1 px-gutter pb-24 pt-32 text-ink md:pt-40">
+  <SectionHeading as="h1" title={collection.title} intro={collection.description} className="mb-14 md:mb-20">
+    <a href={back.href} class={buttonVariants({ variant: 'outline' })}>{back.label}</a>
+  </SectionHeading>
+
+  <div class="space-y-20">
+    {collection.groups.map((group, groupIndex) => (
+      <section>
+        {group.title && <h2 class="mb-8 border-t border-line pt-5 text-lead text-muted">{group.title}</h2>}
+        <ul class="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {group.pieces.map((piece, index) => (
+            <CollectionCard
+              piece={piece}
+              href={`${base}/${piece.slug}`}
+              name={`${collection.cardPrefix ?? ''}${piece.name}`}
+              heading={group.title ? 'h3' : 'h2'}
+              eager={groupIndex === 0 && index < 3}
+            />
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</main>

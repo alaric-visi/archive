@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback, useMemo } from 'react';
-import { FrequencyData } from '../../hooks/useAudioVisualizer';
+import type { FrequencyData } from '../../../hooks/useAudioVisualizer';
 
 interface GalaxyVisualizerProps {
   frequencyData: FrequencyData;
@@ -17,7 +17,7 @@ interface Star {
 export function GalaxyVisualizer({ frequencyData, intensity }: GalaxyVisualizerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number | undefined>(undefined);
   const timeRef = useRef(0);
   const lastBassRef = useRef(0);
   const sizeRef = useRef({ width: 0, height: 0 });

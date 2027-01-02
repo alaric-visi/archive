@@ -26,9 +26,27 @@ export function rejectCrossSite(req: Request): Response | null {
     : json({ message: 'Cross-site requests are not allowed.' }, 403);
 }
 
+/** An error in the shape the CrUX, Host.io and Logo.dev tools expect. */
+export function errorJson(code: string, message: string, status: number, extra: object = {}): Response {
+  return json({ error: { code, message, ...extra } }, status);
+}
+
+/** Reads a JSON request body. Null if it isn't a JSON object. */
+export async function readBody(req: Request): Promise<Record<string, unknown> | null> {
+  const body: unknown = await req.json().catch(() => null);
+  return body && typeof body === 'object' ? (body as Record<string, unknown>) : null;
+}
+
+/** A field of a request body as trimmed text. Anything but text counts as empty. */
+export const textOf = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+
 /** Fetches a fixed upstream without following redirects, so keys can't be forwarded elsewhere. */
-export function fetchUpstream(url: URL, headers: Record<string, string> = {}): Promise<Response> {
-  return fetch(url, { headers, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
+export function fetchUpstream(
+  url: URL,
+  headers: Record<string, string> = {},
+  init: Pick<RequestInit, 'method' | 'body'> = {}
+): Promise<Response> {
+  return fetch(url, { ...init, headers, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
 }
 
 /** Fetches JSON from a fixed upstream and relays its status and body. */

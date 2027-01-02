@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback } from 'react';
-import { FrequencyData } from '../../hooks/useAudioVisualizer';
+import type { FrequencyData } from '../../../hooks/useAudioVisualizer';
 
 interface KaleidoscopeVisualizerProps {
   frequencyData: FrequencyData;
@@ -19,7 +19,7 @@ const COLORS = [
 export function KaleidoscopeVisualizer({ frequencyData, intensity }: KaleidoscopeVisualizerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationRef = useRef<number>();
+  const animationRef = useRef<number | undefined>(undefined);
   const timeRef = useRef(0);
   const smoothBassRef = useRef(0);
   const smoothMidRef = useRef(0);

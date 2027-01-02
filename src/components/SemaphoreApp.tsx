@@ -119,7 +119,7 @@ export const SemaphoreApp = () => {
     return (
         <div className="w-full mt-0 animate-fade-in text-left">
             <header className="mb-6">
-                <p className="text-secondary dark:text-secondary-fixed text-base leading-relaxed max-w-3xl mb-6">
+                <p className="text-muted text-base leading-relaxed max-w-3xl mb-6">
                     Translate text to the Semaphore flag signalling system.
                 </p>
             </header>
@@ -132,7 +132,7 @@ export const SemaphoreApp = () => {
                             onChange={(e) => setInputText(e.target.value)}
                             onKeyDown={handleKeyPress}
                             placeholder="Enter text to translate"
-                            className="w-full p-4 border border-primary/20 dark:border-on-primary/20 rounded-lg bg-transparent text-primary dark:text-on-primary min-h-[120px] resize-y focus:outline-none focus:border-primary transition-colors font-mono text-sm"
+                            className="w-full p-4 border border-line rounded-lg bg-transparent text-ink min-h-[120px] resize-y focus:outline-none focus:border-ink transition-colors font-mono text-sm"
                         />
                     </div>
                     
@@ -140,37 +140,37 @@ export const SemaphoreApp = () => {
                         <button
                             onClick={handleTranslate}
                             disabled={!inputText.trim() || isAnimating}
-                            className={`px-6 py-4 rounded-lg font-medium transition-all min-w-[140px] flex-1 md:flex-none ${!inputText.trim() || isAnimating ? 'bg-surface-container-low dark:bg-neutral-800 text-secondary cursor-not-allowed opacity-50' : 'bg-primary text-on-primary dark:bg-on-primary dark:text-primary hover:shadow-lg'}`}
+                            className={`px-6 py-4 rounded-lg font-medium transition-all min-w-[140px] flex-1 md:flex-none ${!inputText.trim() || isAnimating ? 'bg-panel text-muted cursor-not-allowed opacity-50' : 'bg-ink text-paper hover:shadow-lg'}`}
                         >
-                            {isAnimating ? 'TRANSLATING' : 'TRANSLATE'}
+                            {isAnimating ? 'Translating' : 'Translate'}
                         </button>
 
                         <button
                             onClick={handleClear}
-                            className="px-6 py-4 rounded-lg font-medium transition-all border border-primary/20 dark:border-on-primary/20 text-primary dark:text-on-primary hover:bg-primary/5 dark:hover:bg-on-primary/10 flex-1 md:flex-none"
+                            className="px-6 py-4 rounded-lg font-medium transition-all border border-line text-ink hover:bg-ink/5 flex-1 md:flex-none"
                         >
-                            CLEAR
+                            Clear
                         </button>
                     </div>
                 </div>
 
-                <div className="w-full p-6 border border-primary/20 dark:border-on-primary/20 rounded-lg bg-surface-container-low dark:bg-neutral-900 mt-4">
-                    <div className="flex justify-between items-center mb-6 pb-4 border-b border-primary/10">
+                <div className="w-full p-6 border border-line rounded-lg bg-panel mt-4">
+                    <div className="flex justify-between items-center mb-6 pb-4 border-b border-line">
                         <div className="flex items-center gap-2">
-                            <span className={`w-2.5 h-2.5 rounded-full shadow-sm ${isAnimating ? 'bg-green-500 shadow-green-500/50' : 'bg-secondary opacity-50'}`}></span>
-                            <span className="text-sm font-medium text-primary dark:text-on-primary uppercase tracking-wider">
+                            <span className={`w-2.5 h-2.5 rounded-full shadow-sm ${isAnimating ? 'bg-green-500 shadow-green-500/50' : 'bg-muted opacity-50'}`}></span>
+                            <span className="text-sm font-medium text-ink">
                                 {isAnimating
-                                    ? `TRANSMITTING: ${currentIndex}/${displayText.length}`
+                                    ? `Sending ${currentIndex} of ${displayText.length}`
                                     : displayText
-                                        ? 'TRANSMISSION COMPLETE'
-                                        : 'AWAITING INPUT'
+                                        ? 'Finished'
+                                        : 'Ready'
                                 }
                             </span>
                         </div>
 
                         {displayText && (
-                            <div className="text-xs text-secondary font-mono">
-                                {displayText.length} CHAR{displayText.length !== 1 ? 'S' : ''}
+                            <div className="text-xs text-muted font-mono">
+                                {displayText.length} character{displayText.length !== 1 ? 's' : ''}
                             </div>
                         )}
                     </div>
@@ -180,43 +180,43 @@ export const SemaphoreApp = () => {
                             displayText.split('').map((char, idx) => (
                                 <div
                                     key={idx}
-                                    className={`aspect-square flex items-center justify-center border rounded-md transition-all duration-300 ${idx < currentIndex ? 'border-primary/20 bg-surface-container-high dark:bg-neutral-800' : 'border-primary/5 bg-surface-container dark:bg-neutral-950 opacity-40 grayscale-[0.8]'}`}
+                                    className={`aspect-square flex items-center justify-center border rounded-md transition-all duration-300 ${idx < currentIndex ? 'border-line bg-ink/5' : 'border-line bg-ink/5 opacity-40 grayscale-[0.8]'}`}
                                 >
                                     {idx < currentIndex ? renderSemaphore(char) : (
-                                        <div className="w-2 h-2 rounded-full bg-secondary/30"></div>
+                                        <div className="w-2 h-2 rounded-full bg-muted/30"></div>
                                     )}
                                 </div>
                             ))
                         ) : (
-                            <div className="col-span-full flex flex-col items-center justify-center py-16 text-secondary dark:text-secondary-fixed">
+                            <div className="col-span-full flex flex-col items-center justify-center py-16 text-muted">
                                 <div className="mb-4 opacity-50">
                                     <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"></path>
                                     </svg>
                                 </div>
-                                <p className="text-sm italic tracking-wide">ENTER TEXT TO SEE SEMAPHORE FLAGS</p>
+                                <p className="text-sm italic tracking-wide">Enter text to see semaphore flags</p>
                             </div>
                         )}
                     </div>
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-primary/10">
-                    <div className="flex flex-wrap gap-6 text-xs text-secondary uppercase tracking-wider font-medium">
+                <div className="mt-8 pt-6 border-t border-line">
+                    <div className="flex flex-wrap gap-6 text-label text-muted font-medium">
                         <div className="flex items-center gap-2">
-                            <div className="w-3 h-3 border border-primary/30 rounded-sm"></div>
-                            <span>INACTIVE SIGNAL</span>
+                            <div className="w-3 h-3 border border-line rounded-sm"></div>
+                            <span>Inactive signal</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="w-3 h-3 bg-primary/20 dark:bg-on-primary/20 border border-primary/40 rounded-sm"></div>
-                            <span>ACTIVE SIGNAL</span>
+                            <div className="w-3 h-3 bg-ink/20 border border-ink/40 rounded-sm"></div>
+                            <span>Active signal</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-4 bg-[#2563eb] rounded-sm"></div>
-                            <span>LEFT FLAG</span>
+                            <span>Left flag</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <div className="w-2 h-4 bg-[#dc2626] rounded-sm"></div>
-                            <span>RIGHT FLAG</span>
+                            <span>Right flag</span>
                         </div>
                     </div>
                 </div>

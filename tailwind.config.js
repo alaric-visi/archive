@@ -1,96 +1,110 @@
+import plugin from 'tailwindcss/plugin';
+
+/**
+ * The site's colours, type, spacing and motion, all set here. A piece keeps its own look inside its frame.
+ *
+ * Use the theme colours by name (`bg-paper`, `text-ink`) without a `dark:` twin: they follow the light/dark
+ * switch. Put the class `dark` on an element to keep everything inside it dark in both modes.
+ */
+export const themes = {
+  light: {
+    paper: '#f4f5f7', // page background
+    panel: '#ffffff', // cards and menus, raised above the page
+    ink: '#0c0d10', // text
+    muted: '#5b5f68', // quieter text
+    line: '#d5d7dc', // borders and rules
+    accent: '#00c2d1', // for marks and movement; too pale for text
+    'accent-alt': '#ff3b6b',
+    'on-accent': '#0c0d10', // text on an accent background
+  },
+  dark: {
+    paper: '#0c0d10',
+    panel: '#181a1f',
+    ink: '#f4f5f7',
+    muted: '#a3a7b0',
+    line: '#2f3239',
+    accent: '#ff3b6b',
+    'accent-alt': '#00c2d1',
+    'on-accent': '#0c0d10',
+  },
+};
+
+const { light, dark } = themes;
+
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(' ');
+
+const asVariables = (theme) =>
+  Object.fromEntries(Object.entries(theme).map(([name, hex]) => [`--${name}`, channels(hex)]));
+
+const themeColors = Object.fromEntries(Object.keys(light).map((name) => [name, `rgb(var(--${name}) / <alpha-value>)`]));
+
+// Each size added here must also be listed in src/lib/utils.ts
+export const textSizes = {
+  display: ['clamp(2.75rem, 1.25rem + 6vw, 6.5rem)', { lineHeight: '0.98', letterSpacing: '-0.04em', fontWeight: '500' }],
+  title: ['clamp(2.5rem, 1.9rem + 2.6vw, 4rem)', { lineHeight: '1.02', letterSpacing: '-0.035em', fontWeight: '500' }],
+  heading: ['1.5rem', { lineHeight: '1.2', letterSpacing: '-0.02em', fontWeight: '500' }],
+  lead: ['clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem)', { lineHeight: '1.5' }],
+  label: ['0.8125rem', { lineHeight: '1.25rem', fontWeight: '500' }],
+};
+
+const HEADER_HEIGHT = 'var(--header-height)'; // set in src/index.css
+const GUTTER = 'clamp(1.5rem, 5.5vw, 5rem)';
+const CONTAINER_MAX = '1440px';
+const SOFT_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const SANS_FALLBACK = ['ui-sans-serif', 'system-ui', 'sans-serif'];
+
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}",
-  ],
-  darkMode: "class",
+  content: ['./src/**/*.{astro,js,jsx,md,mdx,ts,tsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
-      "colors": {
-        "surface-container-low": "#f5f3f3",
-        "on-tertiary": "#ffffff",
-        "surface": "#fbf9f9",
-        "surface-dim": "#dbdad9",
-        "tertiary-fixed-dim": "#c6c6c6",
-        "on-primary-container": "#848484",
-        "surface-container": "#efeded",
-        "primary-container": "#1b1b1b",
-        "on-tertiary-fixed-variant": "#474747",
-        "on-background": "#1b1c1c",
-        "on-tertiary-container": "#848484",
-        "surface-container-high": "#e9e8e7",
-        "primary": "#000000",
-        "outline-variant": "#cfc4c5",
-        "inverse-surface": "#303031",
-        "secondary": "#5d5f5f",
-        "on-error": "#ffffff",
-        "tertiary": "#000000",
-        "on-secondary-fixed": "#1a1c1c",
-        "error-container": "#ffdad6",
-        "on-secondary-container": "#616363",
-        "on-surface-variant": "#4c4546",
-        "on-tertiary-fixed": "#1b1b1b",
-        "on-primary-fixed": "#1b1b1b",
-        "secondary-container": "#dfe0e0",
-        "inverse-primary": "#c6c6c6",
-        "outline": "#7e7576",
-        "on-primary-fixed-variant": "#474747",
-        "surface-container-lowest": "#ffffff",
-        "primary-fixed": "#e2e2e2",
-        "background": "#fbf9f9",
-        "surface-bright": "#fbf9f9",
-        "tertiary-fixed": "#e2e2e2",
-        "secondary-fixed": "#e2e2e2",
-        "tertiary-container": "#1b1b1b",
-        "on-error-container": "#93000a",
-        "on-surface": "#1b1c1c",
-        "primary-fixed-dim": "#c6c6c6",
-        "secondary-fixed-dim": "#c6c6c7",
-        "inverse-on-surface": "#f2f0f0",
-        "error": "#ba1a1a",
-        "on-secondary": "#ffffff",
-        "surface-tint": "#5e5e5e",
-        "on-primary": "#ffffff",
-        "surface-variant": "#e4e2e2",
-        "surface-container-highest": "#e4e2e2",
-        "on-secondary-fixed-variant": "#454747"
+      colors: themeColors,
+      fontFamily: {
+        sans: ['"Inter Variable"', ...SANS_FALLBACK],
+        display: ['"Host Grotesk Variable"', ...SANS_FALLBACK],
       },
-      "borderRadius": {
-        "DEFAULT": "0.25rem",
-        "lg": "0.5rem",
-        "xl": "0.75rem",
-        "full": "9999px"
+      fontSize: textSizes,
+      spacing: {
+        header: HEADER_HEIGHT,
+        gutter: GUTTER,
+        'container-max': CONTAINER_MAX,
+        // From the window's edge to the page's content, for rows that run past it
+        edge: `max(${GUTTER}, calc((100vw - ${CONTAINER_MAX}) / 2 + ${GUTTER}))`,
       },
-      "spacing": {
-        "edge-margin-mobile": "24px",
-        "section-gap": "160px",
-        "container-max": "1440px",
-        "element-gap": "24px",
-        "edge-margin-desktop": "80px",
-        "nav-tight-gap": "12px"
+      // What is left of the window under the header
+      height: { stage: `calc(100svh - ${HEADER_HEIGHT})` },
+      minHeight: { stage: `calc(100svh - ${HEADER_HEIGHT})` },
+      borderRadius: {
+        card: '1.5rem',
+        shell: '2.5rem',
       },
-      "fontFamily": {
-        "headline-md": ["Inter"],
-        "label-caps": ["Inter"],
-        "headline-lg-mobile": ["Inter"],
-        "body-md": ["Inter"],
-        "headline-lg": ["Inter"],
-        "nav-link": ["Inter"],
-        "body-lg": ["Inter"],
-        "display": ["Inter"]
+      boxShadow: {
+        float: '0 24px 60px -24px rgb(12 13 16 / 0.35)',
       },
-      "fontSize": {
-        "headline-md": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
-        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "600"}],
-        "headline-lg-mobile": ["40px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "500"}],
-        "body-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
-        "headline-lg": ["64px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "500"}],
-        "nav-link": ["14px", {"lineHeight": "20px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
-        "body-lg": ["20px", {"lineHeight": "30px", "letterSpacing": "0", "fontWeight": "400"}],
-        "display": ["120px", {"lineHeight": "110px", "letterSpacing": "-0.04em", "fontWeight": "600"}]
-      }
+      transitionTimingFunction: {
+        soft: SOFT_EASE,
+      },
+      keyframes: {
+        'menu-in': { from: { opacity: '0', transform: 'translateY(-0.5rem)' } },
+        'fade-in': { from: { opacity: '0' } },
+        'fade-out': { to: { opacity: '0' } },
+        rise: { from: { opacity: '0', transform: 'translateY(2.5rem)' } },
+      },
+      animation: {
+        'menu-in': `menu-in 240ms ${SOFT_EASE}`,
+        'fade-in': `fade-in 500ms ${SOFT_EASE}`,
+        'loader-out': 'fade-out 800ms ease-in-out 4s forwards', // see DesktopPiece.tsx
+        rise: `rise 900ms ${SOFT_EASE} both`,
+      },
     },
   },
-  plugins: [],
-}
+  plugins: [
+    plugin(({ addBase, addVariant }) => {
+      addBase({ ':root': asVariables(light), '.dark': asVariables(dark) });
+      // Windows tall enough for a full-height panel. In em, so larger text counts as less room.
+      addVariant('tall', '@media (min-height: 38em)');
+      addVariant('max-tall', '@media not all and (min-height: 38em)');
+    }),
+  ],
+};

@@ -135,7 +135,7 @@ export const Scene3DLoader: React.FC<Scene3DLoaderProps> = ({
         </div>
       </div>
 
-      <div className="scene3d-loader__meta font-label-mono">
+      <div className="scene3d-loader__meta">
         <span className="scene3d-loader__eyebrow">3D Scene // {index}</span>
         <span className="scene3d-loader__title">Loading {title}</span>
         <span className="scene3d-loader__subtitle">{subtitle}</span>

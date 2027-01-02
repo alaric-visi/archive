@@ -25,6 +25,17 @@ interface AudioControlsProps {
   onClose?: () => void;
 }
 
+const oneDecimal = (value: number) => value.toFixed(1);
+
+const SLIDERS: { setting: keyof AudioSettings; label: string; min: number; max: number; step: number; show: (value: number) => string }[] = [
+  { setting: 'bassBoost', label: 'Bass', min: 0.5, max: 3, step: 0.1, show: oneDecimal },
+  { setting: 'trebleBoost', label: 'Treble', min: 0.5, max: 3, step: 0.1, show: oneDecimal },
+  { setting: 'intensity', label: 'Intensity', min: 0.5, max: 2, step: 0.1, show: oneDecimal },
+  { setting: 'stereoWidth', label: 'Stereo', min: -1, max: 1, step: 0.1, show: oneDecimal },
+  { setting: 'reverbMix', label: 'Reverb', min: 0, max: 1, step: 0.05, show: (value) => `${(value * 100).toFixed(0)}%` },
+  { setting: 'compressorThreshold', label: 'Compress', min: -50, max: 0, step: 1, show: (value) => `${value}dB` },
+];
+
 function formatTime(seconds: number): string {
   if (isNaN(seconds)) return '00:00';
   const mins = Math.floor(seconds / 60);
@@ -77,43 +88,45 @@ export function AudioControls({
     }
   };
 
-  const progressPercent = state.duration > 0 ? (state.currentTime / state.duration) * 100 : 0;
-
   return (
     <div className="controls-panel w-full md:w-72 h-full flex flex-col overflow-y-auto scrollbar-custom">
       {/* Mobile Close Button */}
       <div className="md:hidden flex justify-end mb-2">
-        <Button variant="ghost" size="sm" onClick={onClose} className="text-foreground/60">
+        <Button variant="ghost" size="sm" onClick={onClose} className="text-ink/60">
           Close
         </Button>
       </div>
       {/* Track info */}
       <div className="mb-3">
-        <div className="text-[10px] uppercase tracking-wider text-foreground/45 font-sans mb-0.5 truncate">
+        <div className="text-label text-muted mb-0.5 truncate">
           {state.currentTrackIndex >= 0
             ? `${state.currentTrackIndex + 1} / ${playlist.length} · ${state.albumName}`
             : state.albumName}
         </div>
-        <h2 className="text-sm font-sans text-foreground/95 break-words leading-snug">{state.songTitle}</h2>
-        <div className="text-xs text-foreground/50 font-sans mt-0.5">
+        <h2 className="font-display text-base font-medium text-ink break-words leading-snug">{state.songTitle}</h2>
+        <div className="text-label tabular-nums text-muted mt-0.5">
           {formatTime(state.currentTime)} / {formatTime(state.duration)}
         </div>
       </div>
 
-      {/* Progress bar */}
-      <div
-        className="h-1 bg-foreground/10 rounded-full mb-3 cursor-pointer relative overflow-hidden shrink-0"
-        onClick={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const percent = (e.clientX - rect.left) / rect.width;
-          onSeek(percent * state.duration);
+      <input
+        type="range"
+        aria-label="Position in the track"
+        aria-valuetext={`${formatTime(state.currentTime)} of ${formatTime(state.duration)}`}
+        min={0}
+        max={state.duration || 1}
+        step="any"
+        value={state.currentTime}
+        onChange={(e) => onSeek(Number(e.target.value))}
+        onKeyDown={(e) => {
+          // Five seconds at a time
+          const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          onSeek(Math.min(Math.max(state.currentTime + step, 0), state.duration));
         }}
-      >
-        <div
-          className="h-full bg-foreground/80 transition-all duration-100"
-          style={{ width: `${progressPercent}%` }}
-        />
-      </div>
+        className="mb-3 h-1 w-full shrink-0 cursor-pointer accent-ink"
+      />
 
       {/* Playback controls */}
       <div className="flex items-center gap-1.5 mb-4 shrink-0">
@@ -174,18 +187,18 @@ export function AudioControls({
       </div>
 
       {/* Library / Track Browser */}
-      <div className="mb-4 pb-3 border-b border-foreground/10">
+      <div className="mb-4 pb-3 border-b border-line">
         <div className="flex items-center justify-between mb-1.5">
-          <label className="text-[10px] uppercase tracking-wider text-foreground/50 flex items-center gap-1">
+          <p className="text-label text-muted flex items-center gap-1">
             <Music className="h-3 w-3" />
             <span>Library ({visibleTracks.length})</span>
-          </label>
+          </p>
         </div>
         <Select value={selectedAlbum} onValueChange={setSelectedAlbum}>
-          <SelectTrigger className="h-8 text-xs bg-background/50 mb-2">
+          <SelectTrigger aria-label="Album" className="h-8 bg-transparent mb-2">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="bg-black/95 backdrop-blur-xl border-white/10 max-h-64">
+          <SelectContent className="dark">
             <SelectItem value="__all__">All Albums ({playlist.length})</SelectItem>
             {albums.map(([album, count]) => (
               <SelectItem key={album} value={album}>
@@ -200,6 +213,7 @@ export function AudioControls({
             return (
               <a
                 key={track.id}
+                aria-current={active ? 'true' : undefined}
                 href={`/music-26/${track.albumSlug}/${track.trackSlug}/`}
                 onClick={(e) => {
                   if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
@@ -207,14 +221,14 @@ export function AudioControls({
                     onSelectTrack(index);
                   }
                 }}
-                className={`w-full text-left px-2 py-1.5 rounded text-[11px] font-sans transition-colors truncate block ${
+                className={`w-full text-left px-2 py-1.5 rounded text-label font-normal transition-colors truncate block ${
                   active
                     ? 'bg-white text-black font-semibold'
-                    : 'text-foreground/75 hover:bg-white/10 hover:text-foreground'
+                    : 'text-ink/75 hover:bg-white/10 hover:text-ink'
                 }`}
                 title={`${track.album} — ${track.title}`}
               >
-                <span className="opacity-50 mr-1.5">{index + 1}.</span>
+                <span className="opacity-70 mr-1.5">{index + 1}.</span>
                 {track.title}
               </a>
             );
@@ -224,12 +238,12 @@ export function AudioControls({
 
       {/* Visualization mode */}
       <div className="mb-4">
-        <label className="text-[10px] uppercase tracking-wider text-foreground/50 mb-1 block">Mode</label>
+        <p className="text-label text-muted mb-1">Mode</p>
         <Select value={visualizationMode} onValueChange={onModeChange}>
-          <SelectTrigger className="h-10 md:h-8 text-xs bg-background/50">
+          <SelectTrigger aria-label="Mode" className="h-10 md:h-8 bg-transparent">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="bg-black/90 backdrop-blur-xl border-white/10">
+          <SelectContent className="dark">
             <SelectItem value="liquid">Liquid</SelectItem>
             <SelectItem value="waveform">Waveform</SelectItem>
             <SelectItem value="circular">Circular</SelectItem>
@@ -247,94 +261,27 @@ export function AudioControls({
 
       {/* Audio settings */}
       <div className="space-y-3">
-        <div>
-          <div className="flex justify-between mb-1">
-            <label className="text-[10px] uppercase tracking-wider text-foreground/50">Bass</label>
-            <span className="text-[10px] font-sans text-foreground/50">{settings.bassBoost.toFixed(1)}</span>
+        {SLIDERS.map(({ setting, label, min, max, step, show }) => (
+          <div key={setting}>
+            <div className="mb-1 flex justify-between text-label text-muted">
+              <span>{label}</span>
+              <span className="tabular-nums">{show(settings[setting])}</span>
+            </div>
+            <Slider
+              aria-label={label}
+              value={[settings[setting]]}
+              min={min}
+              max={max}
+              step={step}
+              onValueChange={([value]) => onSettingsChange({ [setting]: value })}
+            />
           </div>
-          <Slider
-            value={[settings.bassBoost]}
-            min={0.5}
-            max={3}
-            step={0.1}
-            onValueChange={([v]) => onSettingsChange({ bassBoost: v })}
-          />
-        </div>
-
-        <div>
-          <div className="flex justify-between mb-1">
-            <label className="text-[10px] uppercase tracking-wider text-foreground/50">Treble</label>
-            <span className="text-[10px] font-sans text-foreground/50">{settings.trebleBoost.toFixed(1)}</span>
-          </div>
-          <Slider
-            value={[settings.trebleBoost]}
-            min={0.5}
-            max={3}
-            step={0.1}
-            onValueChange={([v]) => onSettingsChange({ trebleBoost: v })}
-          />
-        </div>
-
-        <div>
-          <div className="flex justify-between mb-1">
-            <label className="text-[10px] uppercase tracking-wider text-foreground/50">Intensity</label>
-            <span className="text-[10px] font-sans text-foreground/50">{settings.intensity.toFixed(1)}</span>
-          </div>
-          <Slider
-            value={[settings.intensity]}
-            min={0.5}
-            max={2}
-            step={0.1}
-            onValueChange={([v]) => onSettingsChange({ intensity: v })}
-          />
-        </div>
-
-        <div>
-          <div className="flex justify-between mb-1">
-            <label className="text-[10px] uppercase tracking-wider text-foreground/50">Stereo</label>
-            <span className="text-[10px] font-sans text-foreground/50">{settings.stereoWidth.toFixed(1)}</span>
-          </div>
-          <Slider
-            value={[settings.stereoWidth]}
-            min={-1}
-            max={1}
-            step={0.1}
-            onValueChange={([v]) => onSettingsChange({ stereoWidth: v })}
-          />
-        </div>
-
-        <div>
-          <div className="flex justify-between mb-1">
-            <label className="text-[10px] uppercase tracking-wider text-foreground/50">Reverb</label>
-            <span className="text-[10px] font-sans text-foreground/50">{(settings.reverbMix * 100).toFixed(0)}%</span>
-          </div>
-          <Slider
-            value={[settings.reverbMix]}
-            min={0}
-            max={1}
-            step={0.05}
-            onValueChange={([v]) => onSettingsChange({ reverbMix: v })}
-          />
-        </div>
-
-        <div>
-          <div className="flex justify-between mb-1">
-            <label className="text-[10px] uppercase tracking-wider text-foreground/50">Compress</label>
-            <span className="text-[10px] font-sans text-foreground/50">{settings.compressorThreshold}dB</span>
-          </div>
-          <Slider
-            value={[settings.compressorThreshold]}
-            min={-50}
-            max={0}
-            step={1}
-            onValueChange={([v]) => onSettingsChange({ compressorThreshold: v })}
-          />
-        </div>
+        ))}
       </div>
 
       {/* FPS counter */}
-      <div className="mt-4 pt-3 border-t border-foreground/10">
-        <div className="flex items-center gap-2 text-[10px] font-sans text-foreground/40">
+      <div className="mt-4 pt-3 border-t border-line">
+        <div className="flex items-center gap-2 text-label tabular-nums text-muted">
           <Volume2 className="h-3 w-3" />
           <span>FPS: {state.fps}</span>
         </div>

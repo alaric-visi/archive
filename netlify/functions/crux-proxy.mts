@@ -6,6 +6,7 @@
  * Body: { target: string, scope?: 'url' | 'origin', formFactor?: '' | 'PHONE' | 'DESKTOP' | 'TABLET', includeHistory?: boolean }
  */
 import type { Config } from '@netlify/functions';
+import { errorJson, fetchUpstream, json, readBody, rejectCrossSite, textOf } from '../lib/upstream';
 
 const RECORD_ENDPOINT = 'https://chromeuxreport.googleapis.com/v1/records:queryRecord';
 const HISTORY_ENDPOINT = 'https://chromeuxreport.googleapis.com/v1/records:queryHistoryRecord';
@@ -29,16 +30,6 @@ const LCP_SUBPART_METRICS = [
 
 const VALID_FORM_FACTORS = new Set(['', 'PHONE', 'DESKTOP', 'TABLET']);
 
-function jsonResponse(body: unknown, status = 200, cacheControl = 'no-store'): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': cacheControl,
-    },
-  });
-}
-
 function normalizeTarget(raw: string): URL | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -54,50 +45,26 @@ function normalizeTarget(raw: string): URL | null {
 }
 
 export default async (req: Request): Promise<Response> => {
+  const blocked = rejectCrossSite(req);
+  if (blocked) return blocked;
+
   const apiKey = process.env.CRUX_API;
   if (!apiKey) {
-    return jsonResponse(
-      {
-        error: {
-          code: 'MISSING_API_KEY',
-          message: 'Server configuration error: CRUX_API environment variable is not set.',
-        },
-      },
-      503
-    );
+    return errorJson('MISSING_API_KEY', 'Server configuration error: CRUX_API environment variable is not set.', 503);
   }
 
-  let payload: {
-    target?: string;
-    scope?: 'url' | 'origin';
-    formFactor?: string;
-    includeHistory?: boolean;
-  };
+  const payload = await readBody(req);
+  if (!payload) return errorJson('BAD_REQUEST', 'Request body must be a JSON object.', 400);
 
-  try {
-    payload = await req.json();
-  } catch {
-    return jsonResponse(
-      { error: { code: 'BAD_REQUEST', message: 'Request body must be valid JSON.' } },
-      400
-    );
-  }
-
-  const parsedUrl = normalizeTarget(payload.target || '');
+  const parsedUrl = normalizeTarget(textOf(payload.target));
   if (!parsedUrl) {
-    return jsonResponse(
-      { error: { code: 'INVALID_URL', message: 'Please enter a valid http(s) URL or domain.' } },
-      400
-    );
+    return errorJson('INVALID_URL', 'Please enter a valid http(s) URL or domain.', 400);
   }
 
   const scope: 'url' | 'origin' = payload.scope === 'origin' ? 'origin' : 'url';
-  const formFactor = (payload.formFactor || '').toUpperCase();
+  const formFactor = textOf(payload.formFactor).toUpperCase();
   if (!VALID_FORM_FACTORS.has(formFactor)) {
-    return jsonResponse(
-      { error: { code: 'INVALID_FORM_FACTOR', message: 'Invalid formFactor value.' } },
-      400
-    );
+    return errorJson('INVALID_FORM_FACTOR', 'Invalid formFactor value.', 400);
   }
 
   const includeHistory = payload.includeHistory !== false;
@@ -125,20 +92,17 @@ export default async (req: Request): Promise<Response> => {
     ...(formFactor ? { formFactor } : {}),
   };
 
+  const query = (endpoint: string, body: unknown) => {
+    const url = new URL(endpoint);
+    url.searchParams.set('key', apiKey);
+    const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+    return fetchUpstream(url, headers, { method: 'POST', body: JSON.stringify(body) });
+  };
+
   try {
     const [recordRes, historyRes] = await Promise.all([
-      fetch(`${RECORD_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(recordBody),
-      }),
-      includeHistory
-        ? fetch(`${HISTORY_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(historyBody),
-          }).catch(() => null)
-        : Promise.resolve(null),
+      query(RECORD_ENDPOINT, recordBody),
+      includeHistory ? query(HISTORY_ENDPOINT, historyBody).catch(() => null) : null,
     ]);
 
     if (!recordRes.ok) {
@@ -151,38 +115,18 @@ export default async (req: Request): Promise<Response> => {
       }
 
       if (recordRes.status === 404) {
-        return jsonResponse(
-          {
-            error: {
-              code: 'NOT_FOUND',
-              message:
-                scope === 'url'
-                  ? `No Chrome UX Report field data found for this specific URL. Try querying origin-level data for ${parsedUrl.origin} instead.`
-                  : `No Chrome UX Report field data found for origin ${parsedUrl.origin}${formFactor ? ` on ${formFactor.toLowerCase()}` : ''}.`,
-              canFallbackToOrigin: scope === 'url',
-              suggestedOrigin: parsedUrl.origin,
-            },
-          },
-          404
-        );
+        const message =
+          scope === 'url'
+            ? `No Chrome UX Report field data found for this specific URL. Try querying origin-level data for ${parsedUrl.origin} instead.`
+            : `No Chrome UX Report field data found for origin ${parsedUrl.origin}${formFactor ? ` on ${formFactor.toLowerCase()}` : ''}.`;
+        return errorJson('NOT_FOUND', message, 404, { canFallbackToOrigin: scope === 'url', suggestedOrigin: parsedUrl.origin });
       }
 
       if (recordRes.status === 401 || recordRes.status === 403) {
-        return jsonResponse(
-          {
-            error: {
-              code: 'AUTH_ERROR',
-              message: 'CrUX API authentication failed. Please check the server CRUX_API token.',
-            },
-          },
-          recordRes.status
-        );
+        return errorJson('AUTH_ERROR', 'CrUX API authentication failed. Please check the server CRUX_API token.', recordRes.status);
       }
 
-      return jsonResponse(
-        { error: { code: 'UPSTREAM_ERROR', message: upstreamMessage } },
-        recordRes.status
-      );
+      return errorJson('UPSTREAM_ERROR', upstreamMessage, recordRes.status);
     }
 
     const recordData = await recordRes.json();
@@ -196,7 +140,7 @@ export default async (req: Request): Promise<Response> => {
       }
     }
 
-    return jsonResponse(
+    return json(
       {
         record: recordData.record,
         urlNormalizationDetails: recordData.urlNormalizationDetails ?? null,
@@ -211,12 +155,9 @@ export default async (req: Request): Promise<Response> => {
       200,
       'public, max-age=3600'
     );
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unexpected network error';
-    return jsonResponse(
-      { error: { code: 'PROXY_ERROR', message: `Failed to reach CrUX API: ${message}` } },
-      502
-    );
+  } catch {
+    // The error can include the request URL, and with it a key, so it is never relayed.
+    return errorJson('PROXY_ERROR', 'CrUX could not be reached.', 502);
   }
 };
 

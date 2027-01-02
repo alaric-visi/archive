@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/NoteLayout.astro
-title: "ABOUT VANTAJS"
+title: "About VantaJS"
 projectId: "visuals/vantajs"
 subId: "about-vantajs"
 order: 1
@@ -13,7 +13,7 @@ There is a particular genre of JavaScript library that earns its reputation not 
 Below is our live gallery. Use the menu button in the lower-left corner to switch between effects. The **Retroscope** button in the lower-right is, as we will explain shortly, a bit of fun.
 
 <div style="width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 3rem 0; transform: translateZ(0); will-change: transform;">
-    <iframe src="/blog-demos/vantajs-gallery.html" loading="lazy" style="width: 100%; height: 100%; border: none;"></iframe>
+    <iframe title="VantaJS gallery" src="/blog-demos/vantajs-gallery.html" loading="lazy" style="width: 100%; height: 100%; border: none;"></iframe>
 </div>
 
 ## What is VantaJS?

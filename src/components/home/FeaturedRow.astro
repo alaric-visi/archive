@@ -1,0 +1,55 @@
+---
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import PieceCard from '../PieceCard.astro';
+import { Button } from '../ui/button';
+import { SectionHeading } from '../ui/section-heading';
+import { featuredPieces } from '../../data/homePage';
+---
+
+<section aria-labelledby="featured" class="w-full py-24 md:py-32" data-row>
+  <div class="mx-auto max-w-container-max px-gutter">
+    <SectionHeading id="featured" title="More to explore" className="mb-10">
+      <div class="flex gap-2">
+        <Button variant="outline" size="icon" aria-label="Previous pieces" data-step="-1"><ArrowLeft /></Button>
+        <Button variant="outline" size="icon" aria-label="Next pieces" data-step="1"><ArrowRight /></Button>
+      </div>
+    </SectionHeading>
+  </div>
+  {/* Starts in line with the heading and runs off the edge of the window */}
+  <ul
+    data-track
+    class="reveal flex snap-x gap-5 overflow-x-auto scroll-px-edge px-edge py-1 [scrollbar-width:none]"
+  >
+    {featuredPieces.map((href) => (
+      <li class="w-[80vw] max-w-[26rem] shrink-0 snap-start">
+        <PieceCard href={href} sizes="(min-width: 520px) 26rem, 80vw" class="aspect-[4/3]" />
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const row = document.querySelector('[data-row]');
+    const track = row?.querySelector('[data-track]');
+    if (!row || !track) return;
+
+    const buttons = row.querySelectorAll<HTMLButtonElement>('[data-step]');
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+    const markEnds = () => {
+      const room = track.scrollWidth - track.clientWidth;
+      buttons.forEach((button) => {
+        button.disabled = button.dataset.step === '1' ? track.scrollLeft >= room - 1 : track.scrollLeft <= 1;
+      });
+    };
+
+    buttons.forEach((button) =>
+      button.addEventListener('click', () =>
+        track.scrollBy({ left: Number(button.dataset.step) * track.clientWidth * 0.8, behavior }),
+      ),
+    );
+    track.addEventListener('scroll', markEnds, { passive: true });
+    markEnds();
+  });
+</script>

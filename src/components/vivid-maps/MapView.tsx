@@ -1,4 +1,7 @@
+import 'ol/ol.css';
+
 import { useEffect, useRef, useState, useCallback } from 'react';
+import type Feature from 'ol/Feature';
 import Map from 'ol/Map';
 import View from 'ol/View';
 import TileLayer from 'ol/layer/Tile';
@@ -9,10 +12,51 @@ import VectorSource from 'ol/source/Vector';
 import KML from 'ol/format/KML';
 import { fromLonLat, toLonLat } from 'ol/proj';
 import { defaults as defaultControls } from 'ol/control';
-import JSZip from 'jszip';
 import { Style, Stroke, Fill, Circle as CircleStyle } from 'ol/style';
 import ImageLayer from 'ol/layer/Image';
 import Static from 'ol/source/ImageStatic';
+
+const DYNAMIC_EARTH_KMZ = '/kmz/dynamic_earth_kmz_file.v2.kmz';
+
+const isPoint = (feature: Feature) => feature.getGeometry()?.getType() === 'Point';
+const nameOf = (feature: Feature): string => feature.get('name') || '';
+
+const isPlateBoundary = (feature: Feature) => {
+    const type = feature.getGeometry()?.getType();
+    return Boolean(type && (type.includes('Line') || type === 'GeometryCollection'));
+};
+// Earthquakes are named by magnitude or by year.
+const isQuake = (feature: Feature) => isPoint(feature) && /Magnitude|^\d{4}$|^M /.test(nameOf(feature));
+// What is left once quakes, the "OTF" and "OSR" markers and seafloor age labels ("20 Ma") are taken out.
+const isVolcano = (feature: Feature) =>
+    isPoint(feature) && !isQuake(feature) && !/^OTF|^OSR|\d+\s?Ma$/.test(nameOf(feature));
+
+/** One kind of feature from the Dynamic Earth KMZ (a zipped KML file), loaded when its layer is first shown. */
+function dynamicEarthSource(keep: (feature: Feature) => boolean, extractStyles = false): VectorSource {
+    const format = new KML({ extractStyles });
+    return new VectorSource({
+        format,
+        loader: async (_extent, _resolution, projection) => {
+            const response = await fetch(DYNAMIC_EARTH_KMZ);
+            const { default: JSZip } = await import('jszip');
+            const zip = await JSZip.loadAsync(await response.arrayBuffer());
+            const [kmlFile] = zip.file(/\.kml$/);
+            // Icon styles point at images on other sites that refuse to load here.
+            const kml = (await kmlFile.async('text')).replace(/<IconStyle>[\s\S]*?<\/IconStyle>/g, '');
+            return format.readFeatures(kml, { dataProjection: 'EPSG:4326', featureProjection: projection }).filter(keep);
+        },
+    });
+}
+
+/** A picture of the whole world from the Age of Earth's Lithosphere set. Only fetched once its layer is shown. */
+function lithosphereLayer(picture: string): ImageLayer<Static> {
+    return new ImageLayer({
+        source: new Static({ url: `/kmz/lithosphere-${picture}.webp`, imageExtent: [-180, -90, 180, 90], projection: 'EPSG:4326' }),
+        opacity: 0.7,
+        visible: false,
+        zIndex: 25,
+    });
+}
 
 interface MapViewProps {
     activeOverlays: string[];
@@ -29,6 +73,9 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
     // Create overlay layer configurations
     const createOverlayLayers = useCallback(() => {
         return {
+            lithosphere_ocean_contours: lithosphereLayer('contours'),
+            lithosphere_ocean_rainbow: lithosphereLayer('rainbow'),
+            lithosphere_continental: lithosphereLayer('continental'),
             // Demographics & Human Activity - using NASA GIBS and reliable public tiles
             nightlights: new TileLayer({
                 source: new XYZ({
@@ -69,7 +116,7 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
             weather: new TileLayer({
                 source: new XYZ({
                     // Backend function proxy
-                    url: '/.netlify/functions/weather-proxy?layer=clouds_new&z={z}&x={x}&y={y}',
+                    url: '/api/weather-tile?layer=clouds_new&z={z}&x={x}&y={y}',
                     attributions: '© OpenWeatherMap',
                     crossOrigin: 'anonymous',
                 }),
@@ -80,7 +127,7 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
             precipitation: new TileLayer({
                 source: new XYZ({
                     // Backend function proxy
-                    url: '/.netlify/functions/weather-proxy?layer=precipitation_new&z={z}&x={x}&y={y}',
+                    url: '/api/weather-tile?layer=precipitation_new&z={z}&x={x}&y={y}',
                     attributions: '© OpenWeatherMap',
                     crossOrigin: 'anonymous',
                 }),
@@ -91,7 +138,7 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
             temperature: new TileLayer({
                 source: new XYZ({
                     // Backend function proxy
-                    url: '/.netlify/functions/weather-proxy?layer=temp_new&z={z}&x={x}&y={y}',
+                    url: '/api/weather-tile?layer=temp_new&z={z}&x={x}&y={y}',
                     attributions: '© OpenWeatherMap',
                     crossOrigin: 'anonymous',
                 }),
@@ -102,7 +149,7 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
             wind: new TileLayer({
                 source: new XYZ({
                     // Backend function proxy
-                    url: '/.netlify/functions/weather-proxy?layer=wind_new&z={z}&x={x}&y={y}',
+                    url: '/api/weather-tile?layer=wind_new&z={z}&x={x}&y={y}',
                     attributions: '© OpenWeatherMap',
                     crossOrigin: 'anonymous',
                 }),
@@ -134,7 +181,7 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
             // Air Quality
             aqi: new TileLayer({
                 source: new XYZ({
-                    url: '/.netlify/functions/air-quality-proxy?aqi=usepa-aqi&z={z}&x={x}&y={y}',
+                    url: '/api/air-quality-tile?aqi=usepa-aqi&z={z}&x={x}&y={y}',
                     attributions: '© AQICN',
                     crossOrigin: 'anonymous',
                 }),
@@ -144,7 +191,7 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
             }),
             pm25: new TileLayer({
                 source: new XYZ({
-                    url: '/.netlify/functions/air-quality-proxy?aqi=usepa-pm25&z={z}&x={x}&y={y}',
+                    url: '/api/air-quality-tile?aqi=usepa-pm25&z={z}&x={x}&y={y}',
                     attributions: '© AQICN',
                     crossOrigin: 'anonymous',
                 }),
@@ -154,7 +201,7 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
             }),
             ozone: new TileLayer({
                 source: new XYZ({
-                    url: '/.netlify/functions/air-quality-proxy?aqi=usepa-o3&z={z}&x={x}&y={y}',
+                    url: '/api/air-quality-tile?aqi=usepa-o3&z={z}&x={x}&y={y}',
                     attributions: '© AQICN',
                     crossOrigin: 'anonymous',
                 }),
@@ -220,82 +267,13 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
             }),
             // Dynamic Earth KMZ Layers - unzip and parse
             platebound: new VectorLayer({
-                source: new VectorSource({
-                    format: new KML({ extractStyles: true }),
-                    loader: async function (this: any, _extent, _resolution, projection) {
-                        try {
-                            const response = await fetch('/kmz/dynamic_earth_kmz_file.v2.kmz');
-                            const arrayBuffer = await response.arrayBuffer();
-                            const zip = await JSZip.loadAsync(arrayBuffer);
-                            let kmlContent = null;
-                            for (const filename in zip.files) {
-                                if (filename.endsWith('.kml')) {
-                                    kmlContent = await zip.files[filename].async('text');
-                                    // Strip IconStyles to prevent CORS errors while keeping PolyStyles
-                                    kmlContent = kmlContent.replace(/<IconStyle>[\s\S]*?<\/IconStyle>/g, '');
-                                    break;
-                                }
-                            }
-                            if (kmlContent) {
-                                const kmlFormat = new KML({ extractStyles: true });
-                                const features = kmlFormat.readFeatures(kmlContent, {
-                                    dataProjection: 'EPSG:4326',
-                                    featureProjection: projection,
-                                });
-                                // Filter for Lines only (Plate Boundaries)
-                                const lineFeatures = features.filter(f => {
-                                    const type = f.getGeometry()?.getType();
-                                    return type && (type.includes('Line') || type === 'GeometryCollection');
-                                });
-                                console.log('Filtered Plate features:', lineFeatures.length);
-                                this.addFeatures(lineFeatures);
-                            }
-                        } catch (error) {
-                            console.error('Error loading KMZ for platebound:', error);
-                        }
-                    },
-                }),
+                source: dynamicEarthSource(isPlateBoundary, true),
                 opacity: 0.8,
                 visible: false,
                 zIndex: 30,
             }),
             seismicity: new VectorLayer({
-                source: new VectorSource({
-                    format: new KML({ extractStyles: false }),
-                    loader: async function (this: any, _extent, _resolution, projection) {
-                        try {
-                            const response = await fetch('/kmz/dynamic_earth_kmz_file.v2.kmz');
-                            const arrayBuffer = await response.arrayBuffer();
-                            const zip = await JSZip.loadAsync(arrayBuffer);
-                            let kmlContent = null;
-                            for (const filename in zip.files) {
-                                if (filename.endsWith('.kml')) {
-                                    kmlContent = await zip.files[filename].async('text');
-                                    // Strip IconStyles to prevent CORS errors while keeping PolyStyles
-                                    kmlContent = kmlContent.replace(/<IconStyle>[\s\S]*?<\/IconStyle>/g, '');
-                                    break;
-                                }
-                            }
-                            if (kmlContent) {
-                                const kmlFormat = new KML({ extractStyles: false });
-                                const features = kmlFormat.readFeatures(kmlContent, {
-                                    dataProjection: 'EPSG:4326',
-                                    featureProjection: projection,
-                                });
-                                // Filter for Points with "Magnitude", "M ", or Year in name (Seismicity)
-                                const quakeFeatures = features.filter(f => {
-                                    const type = f.getGeometry()?.getType();
-                                    const name = f.get('name') || '';
-                                    return type === 'Point' && (name.includes('Magnitude') || /^\d{4}$/.test(name) || name.startsWith('M '));
-                                });
-                                console.log('Filtered Seismicity features:', quakeFeatures.length);
-                                this.addFeatures(quakeFeatures);
-                            }
-                        } catch (error) {
-                            console.error('Error loading KMZ for seismicity:', error);
-                        }
-                    },
-                }),
+                source: dynamicEarthSource(isQuake),
                 style: new Style({
                     image: new CircleStyle({
                         radius: 3,
@@ -308,45 +286,7 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
                 zIndex: 31,
             }),
             volcanoes: new VectorLayer({
-                source: new VectorSource({
-                    format: new KML({ extractStyles: false }),
-                    loader: async function (this: any, _extent, _resolution, projection) {
-                        try {
-                            const response = await fetch('/kmz/dynamic_earth_kmz_file.v2.kmz');
-                            const arrayBuffer = await response.arrayBuffer();
-                            const zip = await JSZip.loadAsync(arrayBuffer);
-                            let kmlContent = null;
-                            for (const filename in zip.files) {
-                                if (filename.endsWith('.kml')) {
-                                    kmlContent = await zip.files[filename].async('text');
-                                    // Strip IconStyles to prevent CORS errors while keeping PolyStyles
-                                    kmlContent = kmlContent.replace(/<IconStyle>[\s\S]*?<\/IconStyle>/g, '');
-                                    break;
-                                }
-                            }
-                            if (kmlContent) {
-                                const kmlFormat = new KML({ extractStyles: false });
-                                const features = kmlFormat.readFeatures(kmlContent, {
-                                    dataProjection: 'EPSG:4326',
-                                    featureProjection: projection,
-                                });
-                                // Filter for Points that are NOT earthquakes (Volcanoes)
-                                const volcanoFeatures = features.filter(f => {
-                                    const type = f.getGeometry()?.getType();
-                                    const name = f.get('name') || '';
-                                    const isQuake = name.includes('Magnitude') || /^\d{4}$/.test(name) || name.startsWith('M ');
-                                    // Also exclude the oddly named "OTF" points/lines if they appear as points
-                                    // And exclude Seafloor Age labels (ending in "Ma") to prevent clutter
-                                    return type === 'Point' && !isQuake && !name.startsWith('OTF') && !name.startsWith('OSR') && !/\d+\s?Ma$/.test(name);
-                                });
-                                console.log('Filtered Volcanoes features:', volcanoFeatures.length);
-                                this.addFeatures(volcanoFeatures);
-                            }
-                        } catch (error) {
-                            console.error('Error loading KMZ for volcanoes:', error);
-                        }
-                    },
-                }),
+                source: dynamicEarthSource(isVolcano),
                 style: new Style({
                     image: new CircleStyle({
                         radius: 5,
@@ -436,95 +376,6 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
         });
     }, [activeOverlays, overlayLayers]);
 
-    // Load AgeOfEarthLithosphere KMZ
-    useEffect(() => {
-        const loadAgeOfEarthKmz = async () => {
-            try {
-                const response = await fetch('/kmz/AgeOfEarthLithosphere.kmz');
-                const arrayBuffer = await response.arrayBuffer();
-                const zip = await JSZip.loadAsync(arrayBuffer);
-
-                let kmlContent = null;
-                for (const filename in zip.files) {
-                    if (filename.endsWith('.kml')) {
-                        kmlContent = await zip.files[filename].async('text');
-                        break;
-                    }
-                }
-
-                if (!kmlContent) return;
-
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(kmlContent, 'text/xml');
-                const groundOverlays = doc.getElementsByTagName('GroundOverlay');
-                const newLayers: Record<string, ImageLayer<Static>> = {};
-
-                for (let i = 0; i < groundOverlays.length; i++) {
-                    const overlay = groundOverlays[i];
-                    const nameNode = overlay.getElementsByTagName('name')[0];
-                    const name = nameNode ? nameNode.textContent?.toLowerCase() || '' : '';
-
-                    const iconNode = overlay.getElementsByTagName('Icon')[0];
-                    const hrefNode = iconNode ? iconNode.getElementsByTagName('href')[0] : null;
-                    const href = hrefNode ? hrefNode.textContent : null;
-
-                    const latLatBox = overlay.getElementsByTagName('LatLonBox')[0];
-                    const north = parseFloat(latLatBox?.getElementsByTagName('north')[0]?.textContent || '0');
-                    const south = parseFloat(latLatBox?.getElementsByTagName('south')[0]?.textContent || '0');
-                    const east = parseFloat(latLatBox?.getElementsByTagName('east')[0]?.textContent || '0');
-                    const west = parseFloat(latLatBox?.getElementsByTagName('west')[0]?.textContent || '0');
-
-                    if (href) {
-                        let imageBlobUrl = '';
-                        // Handle relative paths (most likely just the filename in root of zip)
-                        const imagePath = href;
-                        if (zip.files[imagePath]) {
-                            const blob = await zip.files[imagePath].async('blob');
-                            imageBlobUrl = URL.createObjectURL(blob);
-                        } else {
-                            console.warn('Image not found in zip:', imagePath);
-                            continue;
-                        }
-
-                        let layerId = `lithosphere_unknown_${i}`;
-                        if (name.includes('isocontour')) {
-                            layerId = 'lithosphere_ocean_contours';
-                        } else if (name.includes('isochron')) {
-                            layerId = 'lithosphere_ocean_rainbow';
-                        } else if (name.includes('age continent')) {
-                            layerId = 'lithosphere_continental';
-                        }
-
-                        const layer = new ImageLayer({
-                            source: new Static({
-                                url: imageBlobUrl,
-                                imageExtent: [west, south, east, north],
-                                projection: 'EPSG:4326'
-                            }),
-                            opacity: 0.7,
-                            visible: false,
-                            zIndex: 25 // Adjust as needed
-                        });
-
-                        newLayers[layerId] = layer;
-
-                        // Add to map immediately if map exists
-                        if (mapRef.current) {
-                            mapRef.current.addLayer(layer);
-                        }
-                    }
-                }
-
-                setOverlayLayers(prev => ({ ...prev, ...newLayers }));
-
-            } catch (error) {
-                console.error('Error loading AgeOfEarthLithosphere KMZ:', error);
-            }
-        };
-
-        loadAgeOfEarthKmz();
-    }, []); // Run once on mount
-
     // Fly to location when flyToLocation changes
     useEffect(() => {
         if (flyToLocation && mapRef.current) {
@@ -552,7 +403,11 @@ const MapView = ({ activeOverlays, layerOpacity, onCoordinateChange, flyToLocati
     return (
         <div
             ref={mapContainer}
-            className="absolute inset-0 w-full h-full"
+            // Lets the keyboard reach the map, which then moves with the arrow keys and zooms with + and -
+            tabIndex={0}
+            role="application"
+            aria-label="Map. Use the arrow keys to move, and plus or minus to zoom."
+            className="absolute inset-0 w-full h-full focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-10 focus-visible:after:border-2 focus-visible:after:border-ink"
             style={{ background: 'hsl(222 47% 6%)' }}
         />
     );
