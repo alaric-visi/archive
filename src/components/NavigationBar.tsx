@@ -163,16 +163,16 @@ export const NavigationBar: React.FC = () => {
               Collections
               <ChevronDown aria-hidden="true" className={`transition-transform duration-300 ${menuOpen ? 'rotate-180' : ''}`} />
             </Button>
+            <Button variant="ghost" size="sm" className={PILL_ITEM} onClick={openSearch}>
+              Search
+              <kbd className="rounded-md border border-line px-1.5 text-[0.6875rem] text-muted">⌘K</kbd>
+            </Button>
             <Button variant="ghost" size="sm" className={PILL_ITEM} asChild>
               <a href="https://mikehiggins.me.uk/" target="_blank" rel="noopener noreferrer">
                 MikeHiggins.me.uk
                 <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-            </Button>
-            <Button variant="ghost" size="sm" className={PILL_ITEM} onClick={openSearch}>
-              Search
-              <kbd className="rounded-md border border-line px-1.5 text-[0.6875rem] text-muted">⌘K</kbd>
             </Button>
           </div>
 
