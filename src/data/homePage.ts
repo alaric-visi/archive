@@ -32,7 +32,6 @@ export const panelPieces: Record<string, string[]> = {
   ],
   'generators-and-data': ['/generators-and-data/binaryjazz', '/generators-and-data/robohash', '/generators-and-data/horoscope'],
   'design-tools': ['/design-tools/wiggle-studio', '/design-tools/colour-palette', '/design-tools/css-gradient-lab'],
-  'music-26': ['/music-26/drift', '/music-26/mimesis', '/music-26/unlife-of-the-earth'],
   visuals: ['/visuals/cathedrals/hyperion', '/visuals/critter-models-02/trilobite-beetle', '/visuals/3d-scenes/canyon-run'],
 };
 

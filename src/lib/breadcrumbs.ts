@@ -1,5 +1,4 @@
 import { findCollection, findPiece } from '../data/catalogue';
-import { MUSIC_PLAYLIST } from '../data/musicPlaylist';
 
 export interface Breadcrumb {
   label: string;
@@ -21,8 +20,7 @@ export function buildBreadcrumbs(pathname: string): Breadcrumb[] {
   for (const slug of slugs.slice(0, 2)) {
     const parent = crumbs[crumbs.length - 1].href;
     const href = `${parent}/${slug}`;
-    const track = MUSIC_PLAYLIST.find((t) => parent === `/music-26/${t.albumSlug}` && t.trackSlug === slug);
-    crumbs.push({ label: findPiece(href)?.piece.name ?? track?.title ?? formatSlugLabel(slug), href });
+    crumbs.push({ label: findPiece(href)?.piece.name ?? formatSlugLabel(slug), href });
   }
   return crumbs;
 }

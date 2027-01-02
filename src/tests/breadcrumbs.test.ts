@@ -19,10 +19,6 @@ describe('buildBreadcrumbs', () => {
     expect(labels('/visuals/retroscopic/24-cell')).toEqual(['3D, Shaders & Visuals', 'Retroscopic', '24-Cell']);
   });
 
-  it('names a track inside a music release', () => {
-    expect(labels('/music-26/drift/drift-part-1')).toEqual(['Music 26', 'Drift', 'Drift Part 1']);
-  });
-
   it('makes a label from the address when a page is not in the lists', () => {
     expect(labels('/language-signals-and-text/morse-code/some-section').at(-1)).toBe('Some Section');
   });

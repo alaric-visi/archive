@@ -163,9 +163,6 @@ export const NavigationBar: React.FC = () => {
               Collections
               <ChevronDown aria-hidden="true" className={`transition-transform duration-300 ${menuOpen ? 'rotate-180' : ''}`} />
             </Button>
-            <Button variant="ghost" size="sm" className={PILL_ITEM} asChild>
-              <a href="/music-26">Music</a>
-            </Button>
             <Button variant="ghost" size="sm" className={PILL_ITEM} onClick={openSearch}>
               Search
               <kbd className="rounded-md border border-line px-1.5 text-[0.6875rem] text-muted">⌘K</kbd>

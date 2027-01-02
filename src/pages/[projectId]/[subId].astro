@@ -1,6 +1,5 @@
 ---
 import PieceLayout from '../../layouts/PieceLayout.astro';
-import AudioAura from '../../components/AudioAura';
 import { AutonomediaViewer } from '../../components/AutonomediaViewer';
 import { EmbeddedAppViewer } from '../../components/EmbeddedAppViewer';
 import { GutindexViewer } from '../../components/GutindexViewer';
@@ -22,18 +21,10 @@ export function getStaticPaths() {
         .filter((piece) => !piece.article)
         .map((piece) => [collection.slug, piece.slug]),
     );
-  // Other addresses the music player answers to.
-  const musicAliases = [
-    ['music-26', 'app'],
-    ['music', 'junkies-for-the-808'],
-    ['music', 'app'],
-    ['junkies-for-the-808', 'app'],
-  ];
-  return [...pieces, ...musicAliases].map(([projectId, subId]) => ({ params: { projectId, subId } }));
+  return pieces.map(([projectId, subId]) => ({ params: { projectId, subId } }));
 }
 
 const { projectId, subId: slug } = Astro.params;
-const isMusic = ['music-26', 'music', 'junkies-for-the-808'].includes(projectId);
 
 const words = slug.replace(/-/g, ' ');
 const wiggleStudio = {
@@ -48,11 +39,9 @@ const game = {
   title: `${words.toUpperCase()} | Games`,
   description: `Interactive browser game ${words} engineered with custom sound synthesis and real-time canvas or 3D WebGL rendering.`,
 };
-const music = { title: 'JUNKIES FOR THE 808 | Archive', description: 'Interactive Reactive Audio Visualizer.' };
 const app = { title: `${words.toUpperCase()} | Apps`, description: 'Interactive apps and utilities.' };
 
 function pageMeta() {
-  if (isMusic) return music;
   if (projectId === 'games') return game;
   if (slug === 'wiggle-studio') return wiggleStudio;
   if (projectId === 'design-tools') return designTool;
@@ -61,7 +50,6 @@ function pageMeta() {
 ---
 
 <PieceLayout {...pageMeta()}>
-  {isMusic && <AudioAura client:only="react" initialAlbum={slug === 'app' ? undefined : slug} />}
   {slug in embeddedApps && <EmbeddedAppViewer client:only="react" item={slug} />}
   {slug in toolPages && <ToolPageViewer client:only="react" collection={projectId} slug={slug} />}
   {slug === 'morse-code' && <MorseCodeViewer client:only="react" />}

@@ -1,13 +1,5 @@
 /notes/*                             /:splat                                         301
 /notes                               /                                               301
-/music/*                             /music-26/:splat                                301
-/music                               /music-26                                       301
-/music-26/app/*                      /music-26/junkies-for-the-808/:splat            301
-/music-26/app                        /music-26/junkies-for-the-808                   301
-/junkies-for-the-808/*               /music-26/junkies-for-the-808                   301
-/junkies-for-the-808                 /music-26/junkies-for-the-808                   301
-/junies-for-the-808/*                /music-26/junkies-for-the-808                   301
-/junies-for-the-808                  /music-26/junkies-for-the-808                   301
 /board-games/*                       /games/:splat                                   301
 /board-games                         /games                                          301
 /games-26/*                          /games/:splat                                   301

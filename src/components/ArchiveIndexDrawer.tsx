@@ -4,7 +4,6 @@ import { Button } from './ui/button';
 import { Pill } from './ui/pill';
 import { cn } from '../lib/utils';
 import { collections, piecesIn, unitOf, visualCollections } from '../data/catalogue';
-import { MUSIC_PLAYLIST } from '../data/musicPlaylist';
 
 const RESULTS_ID = 'search-results';
 const resultId = (index: number) => `search-result-${index}`;
@@ -69,14 +68,6 @@ export const ArchiveIndexDrawer: React.FC<ArchiveIndexDrawerProps> = ({ open, on
           href: `/visuals/${col.slug}/${item.slug}`,
         });
       }
-    }
-    for (const track of MUSIC_PLAYLIST) {
-      entries.push({
-        label: track.title,
-        sublabel: `Music 26 / ${track.album}`,
-        href: `/music-26/${track.albumSlug}/${track.trackSlug}/`,
-        badge: 'Track',
-      });
     }
     return entries;
   }, []);

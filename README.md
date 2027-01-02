@@ -1,6 +1,6 @@
 # Archive
 
-A personal interactive web archive by Mike Higgins — **279 statically generated routes** spanning browser arcade games, procedural 3D fauna, WebGL2 shaders, generative music instruments, an interactive audio visualiser, geospatial cartography, and developer utilities.
+A personal interactive web archive by Mike Higgins — **172 statically generated routes** spanning browser arcade games, procedural 3D fauna, WebGL2 shaders, generative audio instruments, geospatial cartography, and developer utilities.
 
 **Live site:** [archive.mikehiggins.me.uk](https://archive.mikehiggins.me.uk)  
 **Repository:** [github.com/alaric-visi/archive](https://github.com/alaric-visi/archive)
@@ -37,7 +37,7 @@ A personal interactive web archive by Mike Higgins — **279 statically generate
   </tr>
 </table>
 
-### Interactive Viewers — WebGL2 Shaders, 3D Scenes & Audio Visualiser
+### Interactive Viewers — WebGL2 Shaders &amp; 3D Scenes
 <table>
   <tr>
     <td width="50%">
@@ -50,9 +50,6 @@ A personal interactive web archive by Mike Higgins — **279 statically generate
     </td>
   </tr>
 </table>
-
-![Audio Aura spectrum visualiser playing Junkies For The 808 in Liquid mode with real-time Web Audio EQ, stereo, reverb, and compression controls](docs/screenshots/music-26-visualizer.png)
-<p align="center"><em>Music 26 — Audio Aura Spectrum Visualiser</em></p>
 
 ---
 
@@ -68,8 +65,7 @@ All navigation menus, collection index pages, `⌘K` search results, breadcrumbs
 | **04** | **Developer &amp; Web Utilities** | `/developer-and-web-utilities` | Prism.js Studio, URL Extractor, HTML Entity Escaper, Host.io, CrUX API (Core Web Vitals), Logo.dev |
 | **05** | **Generators &amp; Data** | `/generators-and-data` | Robohash Explorer, Binary Jazz, Horoscope, Currency Freaks, GeoDB |
 | **06** | **Design Tools** | `/design-tools` | CSS Gradient Lab, Colour Palette Generator, Chromatophores, Wiggle Studio |
-| **07** | **Music 26** | `/music-26` | 20+ releases &amp; 80+ tracks with **Audio Aura** (11 real-time canvas/WebGL visualiser modes &amp; Web Audio DSP) |
-| **08** | **3D, Shaders &amp; Visuals** | `/visuals` | 11 subcollections: Retroscopic (22 WebGL2 shaders), VantaJS (12), Cathedrals (8), 3D Scenes (7), Critter Models 02 (14), Critter Models 01 (7), CSS Insects (4), Voronoi (5), Terrain (6), Chromatophores (4), Conformal Maps (5) |
+| **07** | **3D, Shaders &amp; Visuals** | `/visuals` | 11 subcollections: Retroscopic (22 WebGL2 shaders), VantaJS (12), Cathedrals (8), 3D Scenes (7), Critter Models 02 (14), Critter Models 01 (7), CSS Insects (4), Voronoi (5), Terrain (6), Chromatophores (4), Conformal Maps (5) |
 
 ---
 
@@ -80,17 +76,17 @@ The site uses a **hybrid static-shell + isolated-bundle** architecture:
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
 │                        Astro 5 Static Site (dist/)                         │
-│   279 pre-rendered HTML routes · ClientRouter View Transitions · Sitemap   │
+│   172 pre-rendered HTML routes · ClientRouter View Transitions · Sitemap   │
 ├────────────────────────────────────────────────────────────────────────────┤
 │  Catalogue & Routing Layer (src/data/catalogue.ts, src/pages/*)            │
 │   • Unified layouts (Layout.astro, PieceLayout.astro, NoteLayout.astro)    │
-│   • 152 build-time optimised WebP preview cards (src/assets/previews/)     │
+│   • 131 build-time optimised WebP preview cards (src/assets/previews/)     │
 │   • Persistent NavigationBar, CollectionsMenu, ⌘K ArchiveIndexDrawer       │
 ├────────────────────────────────────────────────────────────────────────────┤
 │  React 19 Island Viewers (src/components/*)                                │
 │   • VisualViewer / Scene3DViewer / CritterViewer  → WebGL / 3D iframes     │
 │   • EmbeddedAppViewer / MorseCodeViewer / OwnZonesViewer → App iframes     │
-│   • ToolPageViewer / AudioAura / VividMaps        → Native React islands   │
+│   • ToolPageViewer / VividMaps                    → Native React islands   │
 │   • PieceBar + VisualSiblingNav + persistent documentElement fullscreen    │
 ├─────────────────────────────────────┬──────────────────────────────────────┤
 │  Isolated Static Piece Bundles      │  Serverless API Proxies              │
@@ -117,7 +113,7 @@ The site uses a **hybrid static-shell + isolated-bundle** architecture:
 6. **Build-Time Sitemap Flattening (`astro.config.mjs`)**  
    A custom `flatten-sitemap` Astro integration copies `@astrojs/sitemap`'s chunked `sitemap-0.xml` directly to `/sitemap.xml`, removes chained index files, and emits `robots.txt` pointing to the flattened sitemap.
 7. **Build-Time Image Optimisation**  
-   `@astrojs/netlify` is configured with `imageCDN: false` so all 152 preview images in `src/assets/previews/` are resized and encoded at build time via `PiecePicture.astro`, with zero runtime dependency on Netlify Image CDN.
+   `@astrojs/netlify` is configured with `imageCDN: false` so all 131 preview images in `src/assets/previews/` are resized and encoded at build time via `PiecePicture.astro`, with zero runtime dependency on Netlify Image CDN.
 
 ---
 
@@ -190,7 +186,7 @@ The site runs locally at `http://localhost:4321` with `@netlify/vite-plugin` emu
 | `npm run preview` | Serves the built `dist/` output locally (without Netlify Functions) |
 | `npm run check` | Runs `astro check` across all `.astro`, `.ts`, and `.tsx` files |
 | `npm test` | Runs Vitest suites (`src/tests/*.test.ts` and `netlify/tests/functions.test.ts`) |
-| `npm run check:routes` | Verifies every one of the 279 routes in `scripts/routes.txt` exists in `dist/` |
+| `npm run check:routes` | Verifies every one of the 172 routes in `scripts/routes.txt` exists in `dist/` |
 
 ### Pre-Commit Verification
 
@@ -235,12 +231,12 @@ archive/
 │   └── pieces/                     # Self-contained visual/shader/3D scene bundles
 ├── scripts/
 │   ├── check-routes.mjs            # Post-build static route completeness verifier
-│   └── routes.txt                  # Manifest of all 279 required output routes
+│   └── routes.txt                  # Manifest of all 172 required output routes
 └── src/
-    ├── assets/previews/            # 152 build-time WebP piece preview thumbnails
-    ├── components/                 # Viewers, NavigationBar, PieceBar, Loaders, AudioAura, VividMaps, ui/
+    ├── assets/previews/            # 131 build-time WebP piece preview thumbnails
+    ├── components/                 # Viewers, NavigationBar, PieceBar, Loaders, VividMaps, ui/
     ├── data/                       # catalogue.ts, homePage.ts, visualPieces.ts, embeddedApps.ts, toolPages.ts, previews.ts
-    ├── hooks/                      # useFirstFrame, useFullscreen, useIsDark, useRootClass, useSource, useAudioVisualizer
+    ├── hooks/                      # useFirstFrame, useFullscreen, useIsDark, useRootClass, useSource
     ├── layouts/                    # Layout.astro, PieceLayout.astro, NoteLayout.astro
     ├── lib/                        # breadcrumbs.ts, glitchNavigate.ts, utils.ts
     ├── pages/                      # Dynamic & static Astro routes

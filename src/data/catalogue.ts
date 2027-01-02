@@ -1,5 +1,3 @@
-import { MUSIC_ALBUMS } from './musicPlaylist';
-
 /**
  * Every collection and piece in the archive. The home page, collection pages, menus, search
  * and page addresses are all built from these two lists, in the order given here.
@@ -653,30 +651,6 @@ export const collections: Collection[] = [
   },
   {
     number: '07',
-    title: 'Music 26',
-    slug: 'music-26',
-    unit: 'releases',
-    description:
-      'Interactive reactive audio visualiser and full discography archive. Select any release to launch the visualiser or jump straight to a track.',
-    metaDescription:
-      'Interactive reactive audio visualizer and algorithmic sound synthesis across the Music 26 discography.',
-    groups: [
-      {
-        title: `Releases (${MUSIC_ALBUMS.length})`,
-        pieces: MUSIC_ALBUMS.map(({ name, slug, tracks }) => ({
-          name,
-          slug,
-          contents: {
-            count: `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`,
-            links: tracks.slice(0, 4).map((track) => ({ name: track.title, href: `/music-26/${slug}/${track.trackSlug}/` })),
-            more: Math.max(0, tracks.length - 4),
-          },
-        })),
-      },
-    ],
-  },
-  {
-    number: '08',
     title: '3D, Shaders & Visuals',
     slug: 'visuals',
     unit: 'series',
