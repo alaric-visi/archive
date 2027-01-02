@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { useIsDark } from '../hooks/useIsDark';
 import { buildBreadcrumbs } from '../lib/breadcrumbs';
 import { glitchNavigate } from '../lib/glitchNavigate';
@@ -162,6 +162,13 @@ export const NavigationBar: React.FC = () => {
             <Button variant="ghost" size="sm" className={PILL_ITEM} {...menuButton}>
               Collections
               <ChevronDown aria-hidden="true" className={`transition-transform duration-300 ${menuOpen ? 'rotate-180' : ''}`} />
+            </Button>
+            <Button variant="ghost" size="sm" className={PILL_ITEM} asChild>
+              <a href="https://mikehiggins.me.uk/" target="_blank" rel="noopener noreferrer">
+                MikeHiggins.me.uk
+                <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </Button>
             <Button variant="ghost" size="sm" className={PILL_ITEM} onClick={openSearch}>
               Search

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { collections, piecesIn, unitOf } from '../data/catalogue';
 
 interface CollectionsMenuProps {
@@ -44,6 +45,19 @@ export const CollectionsMenu: React.FC<CollectionsMenuProps> = ({ id, currentPat
             </li>
           );
         })}
+        <li className="border-b border-line md:hidden">
+          <a
+            href="https://mikehiggins.me.uk/"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onClose}
+            className="flex items-center justify-between gap-4 py-4 font-display text-heading text-ink transition-colors duration-300 hover:bg-ink/5"
+          >
+            <span>MikeHiggins.me.uk</span>
+            <ArrowUpRight aria-hidden="true" className="h-5 w-5 text-muted" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
       </ul>
     </div>
   );
